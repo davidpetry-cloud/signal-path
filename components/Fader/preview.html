@@ -1,0 +1,19 @@
+<!-- @dsCard group="Levels" height=380 subtitle="Drag, arrow keys (Shift = coarse), type a value, double-click for 0 dB" -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Fader — preview</title></head>
+<body>
+<div id="root"></div>
+<script>
+var S = window.SignalPath, h = React.createElement;
+
+function Demo() {
+  var s = React.useState(0), v = s[0], set = s[1];
+  return h(React.Fragment, null,
+    h(S.Fader, { label: 'Vocal', value: v, onChange: set }),
+    h(S.Fader, { label: 'Bass', defaultValue: -12 }));
+}
+ReactDOM.createRoot(document.getElementById('root')).render(h('div', { className: 'sp-stage' }, h(Demo)));
+</script>
+</body>
+</html>

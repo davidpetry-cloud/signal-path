@@ -1,0 +1,99 @@
+Signal Path design system: licence
+==================================
+
+Copyright (c) 2026 David Petry
+
+Signal Path was conceived, designed and directed by David Petry and built
+with the help of AI tools (Claude). David Petry offers it under the
+licences below, to the full extent of the rights he holds in it.
+
+In short: you are welcome to use, share, learn from and build on Signal
+Path for any noncommercial purpose, as long as you credit David Petry.
+Commercial use needs his written permission.
+
+
+1. Which licence covers what
+----------------------------
+
+CODE AND TOKENS: PolyForm Noncommercial License 1.0.0
+  The design tokens (tokens.json), the components (components/bundle.css,
+  components/bundle.js, components/index.d.ts) and the markup and script
+  inside the component and card previews.
+  Full text: LICENSES/PolyForm-Noncommercial-1.0.0.txt
+  Online:    https://polyformproject.org/licenses/noncommercial/1.0.0
+
+CONTENT: Creative Commons Attribution-NonCommercial 4.0 International
+(CC BY-NC 4.0)
+  The words and visuals: the README, the component notes, the guidelines
+  and usage notes, the cover, and the visual design as a whole.
+  Full text: LICENSES/CC-BY-NC-4.0.txt
+  Online:    https://creativecommons.org/licenses/by-nc/4.0/
+
+Where content sits inside a code file, the content licence covers the
+content and the code licence covers the code.
+
+
+2. How to credit David Petry
+----------------------------
+
+Code: the PolyForm licence requires you to pass on this line with any
+copy of any part of the code, including changed versions:
+
+Required Notice: Copyright (c) 2026 David Petry (Signal Path design system)
+
+Content: CC BY-NC 4.0 requires you to name the creator, link to the
+licence, and say whether you made changes. For example:
+
+  Based on "Signal Path" by David Petry, licensed under CC BY-NC 4.0
+  (https://creativecommons.org/licenses/by-nc/4.0/).
+  Changes: [what you changed].
+
+Where practical, please also credit David Petry wherever your work is
+shown, such as an About page, a credits screen or a description.
+
+
+3. Commercial use
+-----------------
+
+Anything these licences don't permit, including selling Signal Path or
+work based on it, building it into a product or service you charge for,
+or using it to earn money, needs David Petry's prior written permission,
+usually as a paid commercial licence. To ask, contact him through
+https://david-petry.netlify.app/.
+
+
+4. Names
+--------
+
+Neither licence grants any right to use the names "Signal Path" or
+"David Petry", except to give the credit in section 2. Please don't use
+them in a way that suggests David Petry made or endorses your version.
+
+
+5. Third-party components
+-------------------------
+
+The fonts (Archivo and IBM Plex Mono, SIL Open Font License 1.1) are not
+covered by this file. They keep their own licences, whose full texts sit
+in fonts/OFL-archivo.txt and fonts/OFL-ibm-plex-mono.txt and must travel
+with the font files.
+
+
+6. Contributions
+----------------
+
+If you send a change to this project, you confirm you have the right to
+do so, and you license your change to David Petry under the same
+licences as the part of the project it changes. You also permit David
+Petry to offer Signal Path, including your change, under other terms,
+such as a commercial licence.
+
+
+7. No warranty
+--------------
+
+Signal Path is provided "as is", without warranty of any kind, as set out
+in both licences. Contrast figures and accessibility notes are checked
+against WCAG 2.1 but are not a guarantee that a product built with this
+system is accessible; please test with real people and assistive
+technology.

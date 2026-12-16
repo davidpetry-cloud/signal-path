@@ -1,0 +1,17 @@
+<!-- @dsCard group="Levels" height=190 subtitle="Drag up/down, arrow keys, or type a value" -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Knob — preview</title></head>
+<body>
+<div id="root"></div>
+<script>
+var S = window.SignalPath, h = React.createElement;
+
+function Demo() { return h(React.Fragment, null,
+  h(S.Knob, { label: 'Gain', min: 0, max: 60, step: 1, unit: 'dB', defaultValue: 34 }),
+  h(S.Knob, { label: 'Pan', min: -50, max: 50, step: 1, defaultValue: 0, signed: true }),
+  h(S.Knob, { label: 'HPF', min: 20, max: 400, step: 5, unit: 'Hz', defaultValue: 80 })); }
+ReactDOM.createRoot(document.getElementById('root')).render(h('div', { className: 'sp-stage' }, h(Demo)));
+</script>
+</body>
+</html>

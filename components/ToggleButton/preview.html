@@ -1,0 +1,18 @@
+<!-- @dsCard group="Actions" height=112 subtitle="Filled when on; the LED and label carry the state too" -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>ToggleButton — preview</title></head>
+<body>
+<div id="root"></div>
+<script>
+var S = window.SignalPath, h = React.createElement;
+
+function Demo() { return h(React.Fragment, null,
+  h(S.ToggleButton, { kind: 'arm', 'aria-label': 'Record arm', defaultPressed: true }, 'R'),
+  h(S.ToggleButton, { kind: 'solo', 'aria-label': 'Solo' }, 'S'),
+  h(S.ToggleButton, { kind: 'mute', 'aria-label': 'Mute', defaultPressed: true }, 'M'),
+  h(S.ToggleButton, { kind: 'live', 'aria-label': 'On air' }, 'On air')); }
+ReactDOM.createRoot(document.getElementById('root')).render(h('div', { className: 'sp-stage' }, h(Demo)));
+</script>
+</body>
+</html>
