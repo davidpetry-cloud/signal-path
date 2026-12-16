@@ -1,3 +1,5 @@
+> **Status: draft (version 0.1).** This is an early version kept for storage and reference, and it will change. The Live strip preview has been tested only against a stand-in for the components, and nothing here has been tested with a screen reader, a touch device or real speakers yet. `templates/COMMERCIAL-LICENCE-TEMPLATE.md` is a draft with blanks, not an offer, and has not been reviewed by a lawyer. The licence terms are in `LICENSE`.
+
 Signal Path is the visual language for tools and pages about music production, audio engineering and live sound: DAW companions, mixing and mastering services, monitor-mix apps, venue tech riders, studio booking. It is dark-first like the gear, built to stay legible in a dim control room or at front-of-house under stage wash. It treats every number as something an engineer will act on.
 
 ## Content fundamentals
