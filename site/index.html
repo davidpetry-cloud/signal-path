@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en" data-theme="studio">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+<title>Signal Path: a design system for music production and live sound</title>
+<meta name="description" content="Tokens, accessible components and guidelines for tools about music production, audio engineering and live sound.">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="components/bundle.css">
+<link rel="stylesheet" href="site.css">
+<script src="site.js"></script>
+</head>
+<body>
+<nav class="site-nav" aria-label="Site">
+  <a href="https://github.com/davidpetry-cloud/signal-path">Signal Path on GitHub</a>
+  <div class="theme-switch" role="group" aria-label="Theme">
+    <span class="sp-label">Theme</span>
+    <button type="button" data-choose="studio" aria-pressed="true">Studio</button>
+    <button type="button" data-choose="daylight" aria-pressed="false">Daylight</button>
+    <button type="button" data-choose="high-contrast" aria-pressed="false">High contrast</button>
+  </div>
+</nav>
+<p id="theme-status" class="sp-sr" role="status"></p>
+
+<main class="site-main" id="main">
+  <h1>Signal Path</h1>
+  <p class="site-lede">A design system for tools and pages about music production, audio engineering and live sound. Dark-first like the gear, legible in a dim control room or at front-of-house under stage wash, and it treats every number as something an engineer will act on.</p>
+
+  <p class="site-status" role="note"><strong>Draft, version 0.1.</strong> This is an early version and it will change. The previews have not yet been tested with a screen reader, a touch device or real speakers.</p>
+
+  <h2>Components</h2>
+  <p>Each preview is the real component running on this page. Change the theme above and it follows.</p>
+  <ul class="site-cards">
+<!--CARDS-->
+  </ul>
+
+  <h2>Colour</h2>
+  <p>Ten colours in three themes. Text pairs reach at least 4.5:1, and the border colour used on things you operate does too. Never use colour as the only cue.</p>
+  <table class="site-swatches">
+    <thead><tr><th scope="col">Token</th><th scope="col">Studio</th><th scope="col">Daylight</th><th scope="col">High contrast</th></tr></thead>
+    <tbody>
+<!--SWATCHES-->
+    </tbody>
+  </table>
+
+  <h2>Licence</h2>
+  <p>Free for noncommercial use with credit to David Petry. Code and tokens are under the PolyForm Noncommercial License 1.0.0 and the guidelines and visual design under CC BY-NC 4.0. Commercial use is by paid licence, on request. See the <a href="LICENSE">licence</a> and <a href="THIRD-PARTY-NOTICES.md">third-party notices</a>.</p>
+
+  <p class="site-foot">Source and guidelines: <a href="https://github.com/davidpetry-cloud/signal-path">github.com/davidpetry-cloud/signal-path</a>. The preview pages use React 18 (MIT), self-hosted. No tracking, no cookies, and nothing leaves your browser; the theme choice stays on this device.</p>
+</main>
+</body>
+</html>

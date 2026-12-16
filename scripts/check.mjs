@@ -1,6 +1,7 @@
 // Checks that keep Signal Path's promises from silently breaking.
 // Plain Node, no packages: run with `node scripts/check.mjs`.
-import { readFileSync, readdirSync, existsSync, statSync } from "node:fs";
+import { readFileSync, readdirSync, existsSync, statSync, mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { execFileSync } from "node:child_process";
 import { join } from "node:path";
 
@@ -60,17 +61,48 @@ for (const c of comps) check(`${c} has a preview`, existsSync(join("components",
 for (const f of [
   "LICENSE", "LICENSES/PolyForm-Noncommercial-1.0.0.txt", "LICENSES/CC-BY-NC-4.0.txt",
   "fonts/OFL-archivo.txt", "fonts/OFL-ibm-plex-mono.txt",
+  "THIRD-PARTY-NOTICES.md", "vendor/react/LICENSE-react.txt", "vendor/react/LICENSE-react-dom.txt",
 ]) check(`${f} is present`, existsSync(f));
 const lic = readFileSync("LICENSE", "utf8");
 check("LICENSE keeps the Required Notice line", lic.includes("Required Notice: Copyright (c) 2026 David Petry"));
 
-// 4. Nothing sensitive in the files that are published.
-const skip = new Set([".git", "node_modules"]);
+const skip = new Set([".git", "node_modules", "vendor", "_site"]);
 const walk = (d) => readdirSync(d).flatMap((n) => {
   if (skip.has(n)) return [];
   const p = join(d, n);
   return statSync(p).isDirectory() ? walk(p) : [p];
 });
+// 4. The web page builds, follows the strict Content-Security-Policy, and the
+//    pinned third-party files are exactly the reviewed ones (the build refuses
+//    to run if they differ from vendor/react/SHA256SUMS).
+const outDir = mkdtempSync(join(tmpdir(), "signal-path-site-"));
+try {
+  execFileSync(process.execPath, ["scripts/build-site.mjs", outDir], { stdio: "pipe" });
+  check("the web page builds (and vendor files match SHA256SUMS)", true);
+  const pages = walk(outDir).filter((p) => p.endsWith(".html"));
+  check("the web page has an index and a page for every component", existsSync(join(outDir, "index.html")) && comps.every((c) => existsSync(join(outDir, "previews", c + ".html"))));
+  const problems = [];
+  for (const p of pages) {
+    const h = readFileSync(p, "utf8");
+    const rel = p.slice(outDir.length + 1);
+    if (!/http-equiv="Content-Security-Policy"[^>]*script-src 'self'; style-src 'self'/.test(h)) problems.push(rel + ": missing the strict CSP");
+    if (/<script(?![^>]*\bsrc=)[^>]*>/i.test(h)) problems.push(rel + ": inline script");
+    if (/<style[\s>]/i.test(h)) problems.push(rel + ": <style> block");
+    if (/\sstyle\s*=/i.test(h)) problems.push(rel + ": style attribute");
+    if (/\son[a-z]+\s*=/i.test(h)) problems.push(rel + ": inline event handler");
+    for (const m of h.matchAll(/(?:src|href)="((?!https?:|#|mailto:)[^"]+)"/g)) {
+      if (!existsSync(join(p, "..", m[1].split("#")[0]))) problems.push(rel + ": broken link " + m[1]);
+    }
+  }
+  check("every page has the strict CSP, no inline code or styles, and no broken local links", problems.length === 0, problems.slice(0, 3).join("; "));
+} catch (e) {
+  const lines = String(e.stderr || e.message).split("\n");
+  check("the web page builds (and vendor files match SHA256SUMS)", false, lines.find((l) => /Error/.test(l)) || lines[0]);
+} finally {
+  rmSync(outDir, { recursive: true, force: true });
+}
+
+// 5. Nothing sensitive in the files that are published.
 const text = walk(".").filter((p) => /\.(md|txt|json|css|js|ts|html|yml|mjs)$/.test(p) && !p.startsWith("LICENSES"));
 const bad = [
   [/claude\.ai\/code\/session/i, "a session link"],
