@@ -1,1 +1,101 @@
-# signal-path
+Signal Path is the visual language for tools and pages about music production, audio engineering and live sound: DAW companions, mixing and mastering services, monitor-mix apps, venue tech riders, studio booking. It is dark-first like the gear, built to stay legible in a dim control room or at front-of-house under stage wash. It treats every number as something an engineer will act on.
+
+## Content fundamentals
+
+- Write like a good engineer talks on comms: short, specific, calm. "Ch 4 is clipping. Pull the gain 6 dB." Never "Oops! Something went wrong."
+- Address the reader as *you*; the product doesn't say *I*.
+- Use sentence case for headings and buttons ("Arm track", "Save scene"). UPPERCASE only through the `label` style, for control labels.
+- Lead with the verb on actions: "Record", "Bounce mix", "Send to FOH".
+- Always give numbers their unit, with a space: `-18 dBFS`, `120 BPM`, `48 kHz`, `2.5 ms`. Use a real minus sign (−) in display, and give signed values a sign (`+3 dB`).
+- Prefer the trade's terms and explain them once: gain staging, headroom, pre/post-fader, FOH, wedges, IEMs. Don't invent cute replacements.
+- A little warmth is welcome in empty states ("Nothing armed. The room is quiet."). In errors and live states it isn't: be direct.
+- No emoji in the interface.
+
+## Color
+
+- Put pages on `console` and raised panels, channel strips and cards on `rack`. Divide with `hairline`.
+- Set text in `ink`, and secondary text and units in `muted`. Both read at better than 7:1 on `console` and `rack`.
+- `signal` (amber) is the brand and the one primary action per view: record-arm, "Book session", "Save scene". Text on it is `on-signal`, never white.
+- `cue` (cyan) means *listen here / you are here*: solo, cue, selection, links and the focus ring.
+- `clip` (red) means over-level, error or ON AIR. It is only 1.5:1 from `signal`, so **never rely on hue to tell them apart**: a clip state always carries the word CLIP, an icon, or a filled vs. outlined difference.
+- Borders on anything you can operate (inputs, buttons, knobs, faders) use `edge`, which meets the 3:1 non-text floor on both surfaces. `hairline` is decorative only.
+- Status colors run cyan → amber → red, never green → red, so color-blind users can still read them by brightness and position.
+
+## Themes
+
+Set the theme with `data-theme` on the root element. Studio is the default.
+
+- `studio`: dark. For control rooms, front-of-house and late sessions.
+- `daylight`: light, warm paper with white panels. For bright rooms, outdoor stages and phones in sunlight. `signal` deepens to amber-brown so it still reads on a light page; its text is `on-signal` (white).
+- `high-contrast`: true black, white borders, bright accents. Every text color is 7:1 or better (AAA) and every control has a visible border of at least 3:1. Focus rings are 3px and control borders 2px. It is an added theme, not a re-tint of the brand's own.
+
+Choose by the person's settings first, then by place: `prefers-contrast: more` selects `high-contrast`, `prefers-color-scheme: light` selects `daylight`, otherwise `studio`. Always let the person switch by hand, and remember their choice.
+
+In every theme `signal` and `clip` are only 1.2 to 1.5:1 apart, so the word-or-icon rule for clip states holds everywhere.
+
+## Meters and levels
+
+- Meters fill bottom-to-top (or left-to-right) in `radius-sm` segments separated by `space-1`. Unlit segments are `hairline`.
+- Use these zones: `cue` below −12 dBFS (nominal), `signal` from −12 to −3 dBFS (hot), `clip` from −3 dBFS to 0 (over). Keep a peak-hold readout in the `readout` style beside every meter. The number is the truth and the color is the hint.
+- A clip indicator latches until clicked and is labelled CLIP.
+
+## Type
+
+- Archivo for words, IBM Plex Mono for numbers. Both ship as files in `fonts/` (latin subset).
+- `display` once per view; `heading` for sections; `title` for panels and channel names; `body` for running text; `caption` in `muted` for metadata.
+- `label` is the console-engraving voice: 12px, 600 weight, tracked +0.08em, uppercase through CSS. Keep it to one to three words.
+- Use `readout` (mono, tabular) for every value that can change: levels, frequency, tempo, timecode, latency. That way digits don't dance while a fader moves.
+
+## Spacing, radius, depth
+
+- Lay out on a 4px base: `space-1` (4), `space-2` (8), `space-4` (16), `space-8` (32). Pad panels with `space-4` and separate sections with `space-8`.
+- Corners: `radius-sm` for meters, fader slots and tags; `radius-md` for buttons, inputs and panels; `radius-pill` for knobs, LEDs and toggles.
+- Show depth with surface steps (`console` → `rack`) and `hairline` borders, not drop shadows. Gear is flat-panel.
+
+## States and focus
+
+- Keyboard focus: a solid 2px `cue` ring, offset 2px. It is at least 5.8:1 on every surface in every theme (3px in High contrast). Never remove it.
+- Hover lightens the border to `ink`. Pressed or engaged (mute on, solo on) fills the control: `signal` for arm/record, `cue` for solo/cue, `clip` for mute or ON AIR, with `on-signal` text.
+- Disabled controls drop to `muted` text and a `hairline` border, with a reason in a tooltip or caption.
+
+## Motion
+
+- Motion follows the signal and is never decorative. Meters respond in real time with ballistic decay, and other transitions run 120–200ms ease-out.
+- Under `prefers-reduced-motion`, meters still update but drop smoothing and peak-fall animation. Nothing slides or bounces.
+
+## Accessibility across the senses
+
+Audio work is sensory work, so design for every channel a person uses.
+
+- **Sight**: text 4.5:1 minimum (every pair here reaches 4.9:1 or more in every theme; High contrast reaches 7:1), controls 3:1. Never use color as the only cue. Readouts sit beside meters.
+- **Hearing**: anything the product *plays* (metronome, talkback, alert tones, previews) has a visible counterpart: a flashing beat indicator, a toast, a caption. Tutorials and previews with speech have captions. Never assume the person can hear the output. They may be wearing IEMs, in a loud venue, or Deaf or hard of hearing.
+- **Touch**: hit targets at least 44 × 44px, wider on stage-side tablets where hands are cold or gloved. Faders and knobs also take arrow keys (fine) and Shift+arrow (coarse), and a value can always be typed in. Where devices support haptics, give a light tick at unity gain (0 dB) and at detents.
+- **Hearing safety**: show level warnings (above 85 dB SPL for monitoring) in words, not just red.
+
+## Iconography
+
+- No icon set is chosen yet. Until one is, use a single-weight 1.5px stroke set on a 24px grid, drawn in `ink` or `muted`. Record is a filled circle, mute is a speaker with a slash, solo is a capital S in a rounded square.
+- There is no logo yet: set the name "Signal Path" in Archivo 800 in `ink`.
+
+## Components
+
+Load `components/bundle.css` after the tokens, then `components/bundle.js` (it expects React 18 on the page and exposes `window.SignalPath`).
+
+- `Button`: quiet by default, one `signal` primary per view.
+- `ToggleButton`: arm, solo, mute and on-air; state is fill + LED + `aria-pressed`.
+- `Meter`: 20-segment dBFS meter, peak readout, latching CLIP.
+- `Fader`: −∞ to +10 dB with a 0 dB unity mark and a typed readout.
+- `Knob`: rotary trim control with a typed readout.
+- `ChannelStrip`: the above composed into one console channel.
+- Hear it: the Live strip card (Console group) plays a quiet test tone through a `ChannelStrip`, so you can hear gain, fader and mute change and watch the meter follow. Start with your volume low.
+
+Every continuous control takes pointer, keyboard (arrows fine, Shift+arrows coarse, Home/End) and typed input, and has a 44px or larger target.
+
+## Licences
+
+The two typefaces are third-party and keep their own licence, the SIL Open Font License 1.1. The full text for each sits beside the font files and must travel with them:
+
+- Archivo: `fonts/OFL-archivo.txt` (Copyright 2020 The Archivo Project Authors)
+- IBM Plex Mono: `fonts/OFL-ibm-plex-mono.txt` (Copyright 2017 IBM Corp., Reserved Font Name "Plex")
+
+The OFL lets the fonts be bundled with software as long as the licence comes with them and the fonts are not sold on their own. The system's own work is offered for noncommercial use with credit, and commercial use is by paid licence. The code, tokens and components are under the PolyForm Noncommercial License 1.0.0; the guidelines, notes and visual design are under CC BY-NC 4.0. The full terms, how to credit the author and how to ask for a commercial licence are in `LICENSE`, with the full licence texts in `LICENSES/`. This matches Drum Studio, so the two projects follow the same rule. A draft commercial licence sits in `templates/COMMERCIAL-LICENCE-TEMPLATE.md` for reference only: it is a template with blanks, not an offer, and needs a lawyer's review before anyone signs it.

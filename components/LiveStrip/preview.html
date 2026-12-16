@@ -1,0 +1,90 @@
+<!-- @dsCard group="Console" height=820 subtitle="Hear it: a test tone runs through the strip and the meter reads what you hear" -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Live strip — preview</title></head>
+<body>
+<div id="root"></div>
+<script>
+var S = window.SignalPath, h = React.createElement;
+
+/* Signal flow: tone -> trim (Gain knob) -> fader -> mute -> analyser (the meter reads here)
+   -> limiter -> quiet master -> speakers. The meter is placed before the limiter so it shows
+   over-level honestly, while the sound that reaches you is always capped. */
+var TONE_HZ = 220, SRC = 0.12, MASTER = 0.25;
+
+function dbToGain(db) { return Math.pow(10, db / 20); }
+
+function useLiveStrip(gainDb, faderDb, muted) {
+  var st = React.useState({ running: false, level: -60 }), state = st[0], setState = st[1];
+  var g = React.useRef(null);
+
+  React.useEffect(function () {
+    if (!g.current) return;
+    var t = g.current.ctx.currentTime;
+    g.current.trim.gain.setTargetAtTime(dbToGain(gainDb - 30), t, 0.03);
+    g.current.fader.gain.setTargetAtTime(faderDb <= -60 ? 0 : dbToGain(faderDb), t, 0.03);
+    g.current.mute.gain.setTargetAtTime(muted ? 0 : 1, t, 0.03);
+  }, [gainDb, faderDb, muted, state.running]);
+
+  function start() {
+    if (g.current) return;
+    var Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    var ctx = new Ctx();
+    var osc = ctx.createOscillator(); osc.type = 'triangle'; osc.frequency.value = TONE_HZ;
+    var swell = ctx.createGain(); swell.gain.value = SRC * 0.55;
+    var lfo = ctx.createOscillator(); lfo.frequency.value = 0.45;
+    var depth = ctx.createGain(); depth.gain.value = SRC * 0.45;
+    lfo.connect(depth); depth.connect(swell.gain);
+    var trim = ctx.createGain(), fader = ctx.createGain(), mute = ctx.createGain();
+    var an = ctx.createAnalyser(); an.fftSize = 1024;
+    var lim = ctx.createDynamicsCompressor();
+    lim.threshold.value = -12; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = 0.003; lim.release.value = 0.1;
+    var master = ctx.createGain(); master.gain.value = MASTER;
+    osc.connect(swell); swell.connect(trim); trim.connect(fader); fader.connect(mute); mute.connect(an);
+    an.connect(lim); lim.connect(master); master.connect(ctx.destination);
+    osc.start(); lfo.start();
+    var buf = new Float32Array(an.fftSize);
+    var timer = setInterval(function () {
+      an.getFloatTimeDomainData(buf);
+      var pk = 0; for (var i = 0; i < buf.length; i++) { var a = Math.abs(buf[i]); if (a > pk) pk = a; }
+      setState({ running: true, level: pk < 0.001 ? -60 : Math.max(-60, Math.min(3, 20 * Math.log10(pk))) });
+    }, 50);
+    g.current = { ctx: ctx, trim: trim, fader: fader, mute: mute, osc: osc, lfo: lfo, timer: timer };
+    ctx.resume();
+    setState({ running: true, level: -60 });
+  }
+  function stop() {
+    var c = g.current; if (!c) return;
+    clearInterval(c.timer); try { c.osc.stop(); c.lfo.stop(); } catch (e) {}
+    c.ctx.close(); g.current = null;
+    setState({ running: false, level: -60 });
+  }
+  React.useEffect(function () { return stop; }, []);
+  return { running: state.running, level: state.level, start: start, stop: stop };
+}
+
+function Demo() {
+  var gs = React.useState(42), gain = gs[0], setGain = gs[1];
+  var fs = React.useState(-6), fader = fs[0], setFader = fs[1];
+  var ms = React.useState(false), muted = ms[0], setMuted = ms[1];
+  var live = useLiveStrip(gain, fader, muted);
+  return h('div', { style: { display: 'flex', flexDirection: 'column', gap: 'var(--space-4)', maxWidth: 280 } },
+    h('p', { className: 'sp-unit', style: { margin: 0, maxWidth: 260 } },
+      'Turn your volume down first. The tone is quiet and capped, but start low.'),
+    h('div', { style: { display: 'flex', gap: 'var(--space-2)' } },
+      live.running
+        ? h(S.Button, { onClick: live.stop }, 'Stop tone')
+        : h(S.Button, { variant: 'primary', onClick: live.start }, 'Start tone')),
+    h('p', { className: 'sp-unit', role: 'status', style: { margin: 0 } },
+      live.running ? 'Playing a ' + TONE_HZ + ' Hz test tone. The meter shows its level.' : 'Silent. Press Start tone to hear the strip.'),
+    h(S.ChannelStrip, {
+      number: 1, name: 'Test tone', level: live.level,
+      gain: gain, onGainChange: setGain, fader: fader, onFaderChange: setFader,
+      muted: muted, onMutedChange: setMuted
+    }));
+}
+ReactDOM.createRoot(document.getElementById('root')).render(h('div', { className: 'sp-stage' }, h(Demo)));
+</script>
+</body>
+</html>

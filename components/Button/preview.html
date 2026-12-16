@@ -1,0 +1,17 @@
+<!-- @dsCard group="Actions" height=112 subtitle="Primary once per view" -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Button — preview</title></head>
+<body>
+<div id="root"></div>
+<script>
+var S = window.SignalPath, h = React.createElement;
+
+function Demo() { return h(React.Fragment, null,
+  h(S.Button, { variant: 'primary' }, 'Book session'),
+  h(S.Button, null, 'Bounce mix'),
+  h(S.Button, { disabled: true }, 'Send to FOH')); }
+ReactDOM.createRoot(document.getElementById('root')).render(h('div', { className: 'sp-stage' }, h(Demo)));
+</script>
+</body>
+</html>

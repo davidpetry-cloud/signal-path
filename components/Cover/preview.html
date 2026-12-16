@@ -1,0 +1,107 @@
+<!-- @dsCard height=288 -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Signal Path</title>
+<style>
+  html, body { margin:0; height:100%; }
+  body { background:var(--console); color:var(--ink); font-family:var(--font-sans); overflow:hidden; }
+  .cover { position:relative; height:288px; overflow:hidden; }
+  .art { position:absolute; top:0; left:480px; width:480px; height:288px; overflow:hidden; }
+  .art svg { display:block; width:480px; height:288px; }
+  .slab { fill:var(--signal); }
+  .cueb { fill:var(--cue); }
+  .panel { fill:var(--hairline); }
+  .blk { rx:var(--radius-md); }
+  .seg { rx:var(--radius-sm); }
+  .seg.cue { fill:var(--cue); }
+  .seg.sig { fill:var(--signal); }
+  .seg.clip { fill:var(--clip); }
+  .seg.cut { fill:var(--console); }
+  .words { position:absolute; left:var(--space-8); bottom:var(--space-8); max-width:440px; }
+  .name { margin:0; font-size:104px; line-height:.94; font-weight:800; letter-spacing:-.02em; color:var(--ink); }
+  .tag { margin:var(--space-2) 0 0 4px; font-size:14px; line-height:20px; color:var(--muted); }
+</style>
+</head>
+<body>
+<div class="cover">
+<div class="art" aria-hidden="true">
+<svg viewBox="0 0 480 288" width="480" height="288">
+<!--
+  blocks      signal 192x304 slab bleeding top/right/bottom (the brand, largest) · hairline panel 112x144 bleeding top · cue 112x128 bleeding bottom (accent) · clip only as three meter segments (a state colour stays small)
+  arrangement one tall amber slab with two stacked satellites, space-4 gutters, a meter bridge on the ground at left
+  pattern     LED meter ladders from "meters fill bottom-to-top in radius-sm segments separated by space-1": 5 lit columns on the ground in cue/signal/clip zones, 2 unlit columns cut into the slab in console (59 units)
+  scales      segment 16x8 (space-4 x space-2), row pitch 12 (space-2 + space-1), column pitch 24; gutters space-4; baseline space-8 from the bottom; corners radius-md (blocks), radius-sm (segments)
+-->
+<rect class="panel blk" x="160" y="-8" width="112" height="144"/>
+<rect class="cueb blk" x="160" y="152" width="112" height="144"/>
+<rect class="slab" x="288" y="-8" width="200" height="304"/>
+<rect class="seg cue" x="24" y="248" width="16" height="8"/>
+<rect class="seg cue" x="24" y="236" width="16" height="8"/>
+<rect class="seg cue" x="24" y="224" width="16" height="8"/>
+<rect class="seg cue" x="24" y="212" width="16" height="8"/>
+<rect class="seg cue" x="24" y="200" width="16" height="8"/>
+<rect class="seg cue" x="24" y="188" width="16" height="8"/>
+<rect class="seg cue" x="48" y="248" width="16" height="8"/>
+<rect class="seg cue" x="48" y="236" width="16" height="8"/>
+<rect class="seg cue" x="48" y="224" width="16" height="8"/>
+<rect class="seg cue" x="48" y="212" width="16" height="8"/>
+<rect class="seg cue" x="48" y="200" width="16" height="8"/>
+<rect class="seg cue" x="48" y="188" width="16" height="8"/>
+<rect class="seg cue" x="48" y="176" width="16" height="8"/>
+<rect class="seg sig" x="48" y="164" width="16" height="8"/>
+<rect class="seg sig" x="48" y="152" width="16" height="8"/>
+<rect class="seg sig" x="48" y="140" width="16" height="8"/>
+<rect class="seg cue" x="72" y="248" width="16" height="8"/>
+<rect class="seg cue" x="72" y="236" width="16" height="8"/>
+<rect class="seg cue" x="72" y="224" width="16" height="8"/>
+<rect class="seg cue" x="72" y="212" width="16" height="8"/>
+<rect class="seg cue" x="72" y="200" width="16" height="8"/>
+<rect class="seg cue" x="72" y="188" width="16" height="8"/>
+<rect class="seg cue" x="72" y="176" width="16" height="8"/>
+<rect class="seg sig" x="72" y="164" width="16" height="8"/>
+<rect class="seg cue" x="96" y="248" width="16" height="8"/>
+<rect class="seg cue" x="96" y="236" width="16" height="8"/>
+<rect class="seg cue" x="96" y="224" width="16" height="8"/>
+<rect class="seg cue" x="96" y="212" width="16" height="8"/>
+<rect class="seg cue" x="96" y="200" width="16" height="8"/>
+<rect class="seg cue" x="96" y="188" width="16" height="8"/>
+<rect class="seg cue" x="96" y="176" width="16" height="8"/>
+<rect class="seg sig" x="96" y="164" width="16" height="8"/>
+<rect class="seg sig" x="96" y="152" width="16" height="8"/>
+<rect class="seg sig" x="96" y="140" width="16" height="8"/>
+<rect class="seg sig" x="96" y="128" width="16" height="8"/>
+<rect class="seg clip" x="96" y="116" width="16" height="8"/>
+<rect class="seg clip" x="96" y="104" width="16" height="8"/>
+<rect class="seg cue" x="120" y="248" width="16" height="8"/>
+<rect class="seg cue" x="120" y="236" width="16" height="8"/>
+<rect class="seg cue" x="120" y="224" width="16" height="8"/>
+<rect class="seg cue" x="120" y="212" width="16" height="8"/>
+<rect class="seg cue" x="120" y="200" width="16" height="8"/>
+<rect class="seg cue" x="120" y="188" width="16" height="8"/>
+<rect class="seg cue" x="120" y="176" width="16" height="8"/>
+<rect class="seg sig" x="120" y="164" width="16" height="8"/>
+<rect class="seg sig" x="120" y="152" width="16" height="8"/>
+<rect class="seg cut" x="392" y="248" width="16" height="8"/>
+<rect class="seg cut" x="392" y="236" width="16" height="8"/>
+<rect class="seg cut" x="392" y="224" width="16" height="8"/>
+<rect class="seg cut" x="392" y="212" width="16" height="8"/>
+<rect class="seg cut" x="392" y="200" width="16" height="8"/>
+<rect class="seg cut" x="416" y="248" width="16" height="8"/>
+<rect class="seg cut" x="416" y="236" width="16" height="8"/>
+<rect class="seg cut" x="416" y="224" width="16" height="8"/>
+<rect class="seg cut" x="416" y="212" width="16" height="8"/>
+<rect class="seg cut" x="416" y="200" width="16" height="8"/>
+<rect class="seg cut" x="416" y="188" width="16" height="8"/>
+<rect class="seg cut" x="416" y="176" width="16" height="8"/>
+<rect class="seg cut" x="416" y="164" width="16" height="8"/>
+</svg>
+</div>
+<div class="words">
+<h1 class="name">Signal<br>Path</h1>
+<p class="tag">Built for dark rooms, loud stages and long sessions.</p>
+</div>
+</div>
+</body>
+</html>
