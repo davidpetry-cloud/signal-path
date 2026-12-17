@@ -57,6 +57,35 @@ try {
 const comps = readdirSync("components").filter((d) => statSync(join("components", d)).isDirectory());
 for (const c of comps) check(`${c} has a preview`, existsSync(join("components", c, "preview.html")));
 
+// 2b. Every Library entry is complete and says where its figures come from.
+//     Folders that start with "_" (the template) are checked but not published.
+const libDirs = readdirSync("library").filter((d) => statSync(join("library", d)).isDirectory());
+const published = libDirs.filter((d) => !d.startsWith("_"));
+check("the Library has its template", libDirs.includes("_template"));
+const ISO = /^\d{4}-\d{2}-\d{2}$/;
+for (const d of libDirs) {
+  const dir = join("library", d);
+  const missing = ["entry.json", "preview.html", "README.md"].filter((f) => !existsSync(join(dir, f)));
+  if (missing.length) { check(`library/${d} has entry.json, preview.html and README.md`, false, "missing " + missing.join(", ")); continue; }
+  let e;
+  try { e = JSON.parse(readFileSync(join(dir, "entry.json"), "utf8")); } catch (err) { check(`library/${d}/entry.json is valid JSON`, false, err.message); continue; }
+  const probs = [];
+  for (const k of ["title", "summary", "kind", "source"]) if (typeof e[k] !== "string" || !e[k].trim()) probs.push(`no ${k}`);
+  if (!Array.isArray(e.tags) || !e.tags.length || !e.tags.every((t) => typeof t === "string" && t.trim())) probs.push("tags must be a non-empty list");
+  if (!["draft", "reviewed", "retired"].includes(e.status)) probs.push("status must be draft, reviewed or retired");
+  if (d.startsWith("_")) {
+    if (e.basedOn !== null) probs.push("the template's basedOn should be null");
+  } else {
+    for (const k of ["verified", "added"]) if (!ISO.test(e[k] || "") || isNaN(Date.parse(e[k]))) probs.push(`${k} must be a YYYY-MM-DD date`);
+    if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(d)) probs.push("folder name must be lowercase with hyphens");
+    if (e.basedOn !== null) {
+      if (!e.basedOn || !e.basedOn.product || !e.basedOn.maker) probs.push("basedOn needs product and maker, or null");
+      else if (!readFileSync(join(dir, "preview.html"), "utf8").includes(`Not made or endorsed by ${e.basedOn.maker}`)) probs.push(`the page must say "Not made or endorsed by ${e.basedOn.maker}"`);
+    }
+  }
+  check(`library/${d} entry is complete${e.basedOn ? " and says it is unofficial" : ""}`, probs.length === 0, probs.join("; "));
+}
+
 // 3. Licences travel with the code and the fonts.
 for (const f of [
   "LICENSE", "LICENSES/PolyForm-Noncommercial-1.0.0.txt", "LICENSES/CC-BY-NC-4.0.txt",
@@ -81,6 +110,8 @@ try {
   check("the web page builds (and vendor files match SHA256SUMS)", true);
   const pages = walk(outDir).filter((p) => p.endsWith(".html"));
   check("the web page has an index and a page for every component", existsSync(join(outDir, "index.html")) && comps.every((c) => existsSync(join(outDir, "previews", c + ".html"))));
+  check("the web page has a Library index and a page for every published entry, and none for the template",
+    existsSync(join(outDir, "library", "index.html")) && published.every((d) => existsSync(join(outDir, "library", d + ".html"))) && !existsSync(join(outDir, "library", "_template.html")));
   const problems = [];
   for (const p of pages) {
     const h = readFileSync(p, "utf8");
