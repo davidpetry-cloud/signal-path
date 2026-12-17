@@ -127,15 +127,16 @@ const entries = readdirSync("library")
   .filter((d) => !d.startsWith("_") && statSync(join("library", d)).isDirectory())
   .map((slug) => ({ slug, ...JSON.parse(read(join("library", slug, "entry.json"))) }))
   .sort((a, b) => (b.added || "").localeCompare(a.added || "") || a.title.localeCompare(b.title));
-const libCard = (e, href) => {
+const libCard = (e, href, level) => {
+  const id = `lib-${e.slug}`;
   const filters = [e.kind, ...e.tags];
   const based = e.basedOn ? `Based on the ${esc(e.basedOn.product)}. Unofficial, not made or endorsed by ${esc(e.basedOn.maker)}.` : "Not based on a specific product.";
   const words = [e.title, e.summary, e.kind, ...e.tags, e.basedOn ? e.basedOn.product : "", e.source].join(" ").toLowerCase();
-  return `    <li data-filters="${esc(filters.join("|"))}" data-text="${esc(words)}"><a class="site-card lib-card" href="${href}">
-      <span class="sp-label">${esc(e.kind)} · ${esc(STATUS[e.status])}</span>
-      <strong>${esc(e.title)}</strong>
-      <span class="site-sub">${esc(e.summary)}</span>
-      <span class="lib-meta">${based} Figures: ${esc(e.source)}, checked ${esc(day(e.verified))}.</span>
+  return `    <li data-filters="${esc(filters.join("|"))}" data-text="${esc(words)}"><a class="site-card lib-card" href="${href}" aria-labelledby="${id}-t" aria-describedby="${id}-k ${id}-s ${id}-m">
+      <span class="sp-label" id="${id}-k">${esc(e.kind)} · ${esc(STATUS[e.status])}</span>
+      <h${level} class="lib-title" id="${id}-t">${esc(e.title)}</h${level}>
+      <span class="site-sub" id="${id}-s">${esc(e.summary)}</span>
+      <span class="lib-meta" id="${id}-m">${based} Figures: ${esc(e.source)}, checked ${esc(day(e.verified))}.</span>
       <span class="lib-tags">${e.tags.map((t) => `<span class="lib-tag">${esc(t)}</span>`).join(" ")}</span>
     </a></li>`;
 };
@@ -149,8 +150,8 @@ writeFileSync(join(out, "library", "index.html"), read("site/library.html")
   .replace("<!--NAV-->", nav("../index.html", "← Signal Path"))
   .replace("<!--COUNT-->", entries.length === 1 ? "1 mock-up" : `${entries.length} mock-ups`)
   .replace("<!--FILTERS-->", filterButtons)
-  .replace("<!--ENTRIES-->", entries.map((e) => libCard(e, `${e.slug}.html`)).join("\n")));
-const libraryHome = entries.slice(0, 3).map((e) => libCard(e, `library/${e.slug}.html`)).join("\n");
+  .replace("<!--ENTRIES-->", entries.map((e) => libCard(e, `${e.slug}.html`, 2)).join("\n")));
+const libraryHome = entries.slice(0, 3).map((e) => libCard(e, `library/${e.slug}.html`, 3)).join("\n");
 
 const swatches = t.color.tokens.map((c) => {
   const cell = (id) => `<td class="mono">${esc(c.value[id])}</td>`;

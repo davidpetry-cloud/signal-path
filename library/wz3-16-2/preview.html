@@ -6,6 +6,8 @@
 .mx { max-width: 1760px; margin: 0 auto; padding: var(--space-4); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
 .mx h1 { font: 800 28px/34px var(--font-sans); letter-spacing: -0.01em; margin: 0; }
 .mx h2 { font: 600 18px/24px var(--font-sans); margin: 0; }
+.mx-skip { justify-self: start; display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); font: 600 14px/20px var(--font-sans); text-underline-offset: 3px; }
+.mx-skip:focus-visible, #mx-detail-h:focus-visible { outline: 2px solid var(--cue); outline-offset: 2px; }
 .mx-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: var(--space-4); }
 .mx-note { color: var(--muted); font: 400 14px/20px var(--font-sans); max-width: 72ch; margin: var(--space-1) 0 0; }
 .mx-path { list-style: none; display: flex; flex-wrap: wrap; gap: var(--space-2); padding: 0; margin: 0; }
@@ -79,7 +81,9 @@ function mainLevels(chs, lv, master, mute) {
 }
 
 function Desk() {
-  var s = useState(function () { return { ch: NAMES.map(function (n, i) { return makeChannel(i); }), sel: 0, master: -3, mmute: false, playing: true }; });
+  var s = useState(function () { return { ch: NAMES.map(function (n, i) { return makeChannel(i); }), sel: 0, master: -3, mmute: false,
+    /* Moving meters start paused for people who ask their system for less motion. */
+    playing: !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) }; });
   var st = s[0], setSt = s[1];
   var d = useState(function () { return NAMES.map(function () { return -4; }); }), dyn = d[0], setDyn = d[1];
 
@@ -143,6 +147,9 @@ function Desk() {
     h('ol', { className: 'mx-path', 'aria-label': 'Signal path of the selected channel, in order' },
       STAGES.map(function (t, i) { return h('li', { key: t }, h('b', null, i + 1), t); })),
 
+    h('a', { className: 'mx-skip', href: '#mx-detail-h', onClick: function (e) { e.preventDefault(); var t = document.getElementById('mx-detail-h'); t.focus(); t.scrollIntoView({ block: 'start' }); } },
+      'Skip the strips: go to channel ' + (sel + 1) + ' controls'),
+
     h('div', { className: 'mx-main' },
       h('ul', { className: 'mx-strips', 'aria-label': 'Channel strips 1 to 16' }, strips),
       h('section', { className: 'mx-master', 'aria-label': 'Main mix, left and right' },
@@ -154,7 +161,7 @@ function Desk() {
         h(S.ToggleButton, { kind: 'mute', pressed: st.mmute, onPressedChange: function (v) { top({ mmute: v }); }, 'aria-label': 'Mute main mix' }, 'M'))),
 
     h('section', { className: 'mx-detail', 'aria-labelledby': 'mx-detail-h' },
-      h('h2', { id: 'mx-detail-h' }, 'Channel ' + (sel + 1) + ': ' + nm),
+      h('h2', { id: 'mx-detail-h', tabIndex: -1 }, 'Channel ' + (sel + 1) + ': ' + nm),
       h('p', { className: 'mx-pfl', role: 'status' }, soloed.length ? 'Solo (PFL) on channel ' + soloed.join(', ') + ': heard in headphones, main mix unchanged.' : 'No channel soloed.'),
       h('div', { className: 'mx-groups' },
         h('fieldset', null, h('legend', null, 'Input'),

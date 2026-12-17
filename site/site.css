@@ -17,6 +17,7 @@
 .site-cards li { max-width: none; }
 .site-card { display: block; height: 100%; box-sizing: border-box; padding: var(--space-4); border: 1px solid var(--edge); border-radius: var(--radius-md); background: var(--rack); color: var(--ink); text-decoration: none; }
 .site-card:hover { border-color: var(--ink); }
+.site-scroll:focus-visible { outline: 2px solid var(--cue); outline-offset: 2px; }
 .site-card:focus-visible { outline: 2px solid var(--cue); outline-offset: 2px; }
 .site-card .sp-label { display: block; margin-bottom: var(--space-1); }
 .site-card strong { display: block; font: 600 18px/24px var(--font-sans); }
@@ -47,8 +48,9 @@
 .lib-filters button[aria-pressed="true"]::before { content: "✓ "; content: "✓ " / ""; }
 .lib-count { color: var(--muted); margin: var(--space-2) 0 0; }
 .lib-list li[hidden], .lib-empty[hidden] { display: none; }
+.lib-card .lib-title { display: block; margin: 0; font: 600 18px/24px var(--font-sans); }
 .lib-card .lib-meta { display: block; margin-top: var(--space-2); color: var(--muted); font-size: 13px; line-height: 18px; }
 .lib-tags { display: flex; flex-wrap: wrap; gap: var(--space-1); margin-top: var(--space-2); }
 .lib-tag { font: 500 12px/16px var(--font-mono); padding: 2px 8px; border: 1px solid var(--edge); border-radius: var(--radius-pill); }
-@media (max-width: 600px) { .site-main h1 { font-size: 40px; line-height: 44px; } .site-swatches { display: block; overflow-x: auto; } }
+@media (max-width: 600px) { .site-main h1 { font-size: 40px; line-height: 44px; } .site-scroll { overflow-x: auto; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
