@@ -1,4 +1,4 @@
-<!-- @dsCard group="Console" height=1100 subtitle="Concept: a 16-channel, 2-bus desk. Select a channel to see its whole signal path" -->
+<!-- @dsCard group="Console" height=1100 subtitle="Concept matched to the MixWizard WZ3 16:2 used in the Live Sound EQ SOP. Select a channel to see its whole signal path" -->
 <!doctype html>
 <html lang="en">
 <head><meta charset="utf-8"><title>Desk concept — preview</title>
@@ -29,6 +29,7 @@
 .mx-detail { border: 1px solid var(--hairline); border-radius: var(--radius-md); background: var(--rack); padding: var(--space-4); display: grid; gap: var(--space-4); }
 .mx-groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: var(--space-4); }
 .mx-groups fieldset { margin: 0; padding: var(--space-2) var(--space-4) var(--space-4); border: 1px solid var(--hairline); border-radius: var(--radius-md); min-width: 0; }
+.mx-fixed { margin: var(--space-2) 0 0; font: 400 13px/18px var(--font-sans); color: var(--muted); max-width: 40ch; }
 .mx-groups legend { padding: 0 var(--space-1); font: 600 12px/16px var(--font-sans); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 .mx-knobs { display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: flex-start; }
 .mx-sw { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-2); }
@@ -41,21 +42,23 @@
 <script>
 var S = window.SignalPath, h = React.createElement, useState = React.useState, useEffect = React.useEffect;
 
-/* A concept desk: 16 channels into a 2-bus main mix (left and right). Nothing here is
-   audio: the meters show demo levels so you can see where the signal would go. */
+/* A concept desk matched to the channel strip of the Allen & Heath MixWizard WZ3 16:2,
+   the console the Live Sound EQ SOP is written for. Strip figures follow the WZ3 16:2 / 12:2
+   User Guide (publication AP5331), as verified in that SOP. Nothing here is audio: the
+   meters show demo levels so you can see where the signal would go. */
 var NAMES = ['Kick','Snare','Hat','Tom 1','Tom 2','OH L','OH R','Bass','Gtr 1','Gtr 2','Keys L','Keys R','Vox 1','Vox 2','Vox 3','Talkback'];
 var BASE  = [-2,-3,-10,-6,-6,-12,-12,-5,-7,-7,-9,-9,-3,-3,-4,-14];   /* dBFS at gain 30, before the fader */
 var PEAKY = [1,1,0,1,1,0,0,0,0,0,0,0,0,0,0,0];
 var PAN   = [0,0,10,-20,20,-45,45,0,-25,25,-35,35,0,-10,10,0];
-var STAGES = ['Input','Pad and 48 V','Gain','High-pass','EQ','Aux sends','Mute','Fader','Pan','Main L/R'];
+var STAGES = ['Input','Pad and 48 V','Gain','High-pass','Insert','EQ','Mute','Fader','Pan','Main L/R'];
 
 function seeded(seed) { var a = seed; return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 var rand = seeded(7);
 
 function makeChannel(i) {
   return { name: NAMES[i], gain: 30, pad: false, phantom: i === 5 || i === 6, phase: false,
-    hpfOn: i !== 7, hpf: 80, eqOn: true, hf: 0, hmf: 0, hmfF: 2500, lmf: 0, lmfF: 400, lf: 0,
-    aux: [-30, -30, -30, -30, -30, -30], pan: PAN[i], mute: false, solo: false, fader: -6 };
+    hpfOn: i !== 7, eqOn: true, hf: 0, hmf: 0, hmfF: 2500, lmf: 0, lmfF: 400, lf: 0,
+    aux: [-30, -30, -30, -30, -30, -30], aux34Post: false, pan: PAN[i], mute: false, solo: false, fader: -6 };
 }
 function dbToPow(db) { return Math.pow(10, db / 10); }
 function powToDb(p) { return p > 0 ? 10 * Math.log(p) / Math.LN10 : -60; }
@@ -118,14 +121,14 @@ function Desk() {
 
   function knob(label, key, min, max, unit, opts) {
     opts = opts || {};
-    return h(S.Knob, { key: key, label: label, 'aria-label': nm + ' ' + label.toLowerCase(), value: c[key], min: min, max: max, step: opts.step || 1, unit: unit, signed: !!opts.signed, decimals: opts.decimals || 0,
+    return h(S.Knob, { key: key, label: label, 'aria-label': nm + ' ' + (opts.aria || label.toLowerCase()), value: c[key], min: min, max: max, step: opts.step || 1, unit: unit, signed: !!opts.signed, decimals: opts.decimals || 0,
       onChange: function (v) { var p = {}; p[key] = v; upd(sel, p); } });
   }
   function sw(label, key, aria, kind) {
     return h(S.ToggleButton, { key: key, kind: kind || 'arm', pressed: c[key], onPressedChange: function (v) { var p = {}; p[key] = v; upd(sel, p); }, 'aria-label': nm + ' ' + aria }, label);
   }
   var auxKnobs = c.aux.map(function (v, k) {
-    var mode = k < 2 ? 'pre' : (k < 4 ? 'pre/post' : 'post');
+    var mode = k < 2 ? 'pre' : (k < 4 ? (c.aux34Post ? 'post' : 'pre') : 'post');
     return h(S.Knob, { key: k, label: 'Aux ' + (k + 1), 'aria-label': nm + ' aux ' + (k + 1) + ' send, ' + mode + ' fader', value: v, min: -30, max: 10, step: 1, unit: 'dB',
       onChange: function (val) { setAux(sel, k, val); } });
   });
@@ -133,8 +136,8 @@ function Desk() {
   return h('div', { className: 'mx' },
     h('header', { className: 'mx-head' },
       h('div', null,
-        h('h1', null, 'Desk concept: 16 channels, 2 buses'),
-        h('p', { className: 'mx-note' }, 'An unofficial concept in the Signal Path style, not tied to any maker\u2019s product. No audio is processed: the meters show demo levels so you can follow the signal.')),
+        h('h1', null, 'Desk concept: MixWizard WZ3 16:2 channel layout'),
+        h('p', { className: 'mx-note' }, 'An unofficial concept in the Signal Path style, laid out to match the console the Live Sound EQ SOP is written for. Not made or endorsed by Allen & Heath. No audio is processed: the meters show demo levels so you can follow the signal.')),
       h(S.Button, { variant: 'quiet', onClick: function () { top({ playing: !st.playing }); } }, st.playing ? 'Pause demo levels' : 'Resume demo levels')),
 
     h('ol', { className: 'mx-path', 'aria-label': 'Signal path of the selected channel, in order' },
@@ -155,23 +158,26 @@ function Desk() {
       h('p', { className: 'mx-pfl', role: 'status' }, soloed.length ? 'Solo (PFL) on channel ' + soloed.join(', ') + ': heard in headphones, main mix unchanged.' : 'No channel soloed.'),
       h('div', { className: 'mx-groups' },
         h('fieldset', null, h('legend', null, 'Input'),
-          h('div', { className: 'mx-knobs' }, knob('Gain', 'gain', 0, 60, 'dB')),
+          h('div', { className: 'mx-knobs' }, knob('Gain', 'gain', 10, 60, 'dB')),
           h('div', { className: 'mx-sw' }, sw('Pad', 'pad', 'pad, minus 20 dB'), sw('48 V', 'phantom', 'phantom power, 48 volts'), sw('\u00D8', 'phase', 'polarity reverse'))),
         h('fieldset', null, h('legend', null, 'High-pass'),
-          h('div', { className: 'mx-knobs' }, knob('Freq', 'hpf', 20, 400, 'Hz')),
-          h('div', { className: 'mx-sw' }, sw('On', 'hpfOn', 'high-pass filter'))),
+          h('p', { className: 'mx-fixed' }, 'Fixed at 80 Hz, 12 dB per octave, before the insert and EQ.'),
+          h('div', { className: 'mx-sw' }, sw('On', 'hpfOn', 'high-pass filter, 80 hertz'))),
         h('fieldset', null, h('legend', null, 'EQ, 4 bands'),
           h('div', { className: 'mx-knobs' },
-            knob('HF', 'hf', -15, 15, 'dB', { signed: true, decimals: 1, step: 0.5 }),
+            knob('HF 12k', 'hf', -15, 15, 'dB', { signed: true, decimals: 1, step: 0.5, aria: 'high shelf, 12 kilohertz' }),
             knob('HM gain', 'hmf', -15, 15, 'dB', { signed: true, decimals: 1, step: 0.5 }),
-            knob('HM freq', 'hmfF', 600, 8000, 'Hz', { step: 50 }),
+            knob('HM freq', 'hmfF', 500, 15000, 'Hz', { step: 50 }),
             knob('LM gain', 'lmf', -15, 15, 'dB', { signed: true, decimals: 1, step: 0.5 }),
-            knob('LM freq', 'lmfF', 80, 1500, 'Hz', { step: 10 }),
-            knob('LF', 'lf', -15, 15, 'dB', { signed: true, decimals: 1, step: 0.5 })),
-          h('div', { className: 'mx-sw' }, sw('EQ in', 'eqOn', 'EQ in circuit'))),
-        h('fieldset', null, h('legend', null, 'Aux sends 1 to 6'), h('div', { className: 'mx-knobs' }, auxKnobs)),
+            knob('LM freq', 'lmfF', 35, 1000, 'Hz', { step: 5 }),
+            knob('LF 80', 'lf', -15, 15, 'dB', { signed: true, decimals: 1, step: 0.5, aria: 'low shelf, 80 hertz' })),
+          h('div', { className: 'mx-sw' }, sw('EQ in', 'eqOn', 'EQ in circuit')),
+          h('p', { className: 'mx-fixed' }, 'Both mids peak or dip with Q fixed at 1.8. All four bands \u00B115 dB, centre detent at 0.')),
+        h('fieldset', null, h('legend', null, 'Aux sends 1 to 6'), h('div', { className: 'mx-knobs' }, auxKnobs),
+          h('div', { className: 'mx-sw' }, sw('3\u20134 post', 'aux34Post', 'aux 3 and 4 post-fade')),
+          h('p', { className: 'mx-fixed' }, 'Aux 1\u20132 pre-fade, 3\u20134 ' + (c.aux34Post ? 'post-fade' : 'pre-fade') + ', 5\u20136 post-fade (5 and 6 also feed the effects engine). Pre-fade sends tap before the insert and EQ, after mute, so channel EQ does not reach a pre-fade wedge mix.')),
         h('fieldset', null, h('legend', null, 'Pan'), h('div', { className: 'mx-knobs' }, knob('Pan', 'pan', -50, 50, '', { signed: true })))),
-      h('p', { className: 'mx-foot' }, 'Ranges are typical for a desk of this kind, not a specific product\u2019s specification. The channel meter reads after the fader; the main meters sum the pan-weighted channels. A clip stays lit until you click it.')));
+      h('p', { className: 'mx-foot' }, 'Strip figures follow the WZ3 16:2 / 12:2 User Guide (publication AP5331), as verified in the Live Sound EQ SOP. Fader, aux and pan scales are illustrative. Stereo returns and the M output are not shown. Allen & Heath and MixWizard are trademarks of their owner. The channel meter reads after the fader; the main meters sum the pan-weighted channels. A clip stays lit until you click it.')));
 }
 ReactDOM.createRoot(document.getElementById('root')).render(h(Desk));
 </script>
