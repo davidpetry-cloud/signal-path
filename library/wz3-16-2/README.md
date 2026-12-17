@@ -1,4 +1,4 @@
-# Mixer (desk concept)
+# MixWizard WZ3 16:2 desk (Library mock-up)
 
 A concept layout matched to the channel strip of the Allen & Heath MixWizard WZ3 16:2, the console the Live Sound EQ SOP is written for, built only from the system's own components. Strip figures follow the WZ3 16:2 / 12:2 User Guide (publication AP5331), as verified in that SOP; fader, aux and pan scales are illustrative. It is unofficial, not made or endorsed by Allen & Heath, uses no maker's logo or styling, and processes no audio: the meters show demo levels so a person can follow the signal.
 

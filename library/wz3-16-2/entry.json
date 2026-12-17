@@ -1,0 +1,11 @@
+{
+  "title": "MixWizard WZ3 16:2 desk",
+  "summary": "16 channel strips into Main L/R. Select a channel to follow its whole signal path, from gain to the main mix.",
+  "kind": "Console",
+  "tags": ["live sound", "mixing", "analogue"],
+  "basedOn": { "product": "Allen & Heath MixWizard WZ3 16:2", "maker": "Allen & Heath" },
+  "source": "WZ3 16:2 / 12:2 User Guide (publication AP5331), as verified in the Live Sound EQ SOP",
+  "verified": "2026-08-27",
+  "status": "draft",
+  "added": "2026-12-17"
+}

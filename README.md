@@ -95,6 +95,18 @@ Load `components/bundle.css` after the tokens, then `components/bundle.js` (it e
 
 Every continuous control takes pointer, keyboard (arrows fine, Shift+arrows coarse, Home/End) and typed input, and has a 44px or larger target.
 
+## Library
+
+Mock-ups of real gear and working layouts live in `library/`, one folder each, and are published on the web page's Library, with search and filters by kind and tag. The first entry is a desk matched to the Allen & Heath MixWizard WZ3 16:2 from the Live Sound EQ SOP.
+
+Every entry has three files:
+
+- `entry.json`: title, summary, kind, tags, where the figures come from, the date they were verified, status (`draft`, `reviewed` or `retired`), the date added, and `basedOn` (the product and maker, or `null`).
+- `preview.html`: the page, built only from Signal Path's components and tokens.
+- `README.md`: what it shows, which figures are verified and which are illustrative.
+
+To add one, copy `library/_template/` to `library/<short-name>/` and run `node scripts/check.mjs`. The check fails if a field is missing, a date is malformed, or a mock-up of a real product doesn't say it is unofficial ("Not made or endorsed by <maker>"). Mock-ups use no maker's logo, colours or panel styling.
+
 ## Licences
 
 The two typefaces are third-party and keep their own licence, the SIL Open Font License 1.1. The full text for each sits beside the font files and must travel with them:
