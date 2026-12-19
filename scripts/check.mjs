@@ -1,6 +1,7 @@
 // Checks that keep Signal Path's promises from silently breaking.
 // Plain Node, no packages: run with `node scripts/check.mjs`.
-import { readFileSync, readdirSync, existsSync, statSync } from "node:fs";
+import { readFileSync, readdirSync, existsSync, statSync, mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { execFileSync } from "node:child_process";
 import { join } from "node:path";
 
@@ -56,21 +57,83 @@ try {
 const comps = readdirSync("components").filter((d) => statSync(join("components", d)).isDirectory());
 for (const c of comps) check(`${c} has a preview`, existsSync(join("components", c, "preview.html")));
 
+// 2b. Every Library entry is complete and says where its figures come from.
+//     Folders that start with "_" (the template) are checked but not published.
+const libDirs = readdirSync("library").filter((d) => statSync(join("library", d)).isDirectory());
+const published = libDirs.filter((d) => !d.startsWith("_"));
+check("the Library has its template", libDirs.includes("_template"));
+const ISO = /^\d{4}-\d{2}-\d{2}$/;
+for (const d of libDirs) {
+  const dir = join("library", d);
+  const missing = ["entry.json", "preview.html", "README.md"].filter((f) => !existsSync(join(dir, f)));
+  if (missing.length) { check(`library/${d} has entry.json, preview.html and README.md`, false, "missing " + missing.join(", ")); continue; }
+  let e;
+  try { e = JSON.parse(readFileSync(join(dir, "entry.json"), "utf8")); } catch (err) { check(`library/${d}/entry.json is valid JSON`, false, err.message); continue; }
+  const probs = [];
+  for (const k of ["title", "summary", "kind", "source"]) if (typeof e[k] !== "string" || !e[k].trim()) probs.push(`no ${k}`);
+  if (!Array.isArray(e.tags) || !e.tags.length || !e.tags.every((t) => typeof t === "string" && t.trim())) probs.push("tags must be a non-empty list");
+  if (!["draft", "reviewed", "retired"].includes(e.status)) probs.push("status must be draft, reviewed or retired");
+  if (d.startsWith("_")) {
+    if (e.basedOn !== null) probs.push("the template's basedOn should be null");
+  } else {
+    for (const k of ["verified", "added"]) if (!ISO.test(e[k] || "") || isNaN(Date.parse(e[k]))) probs.push(`${k} must be a YYYY-MM-DD date`);
+    if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(d)) probs.push("folder name must be lowercase with hyphens");
+    if (e.basedOn !== null) {
+      if (!e.basedOn || !e.basedOn.product || !e.basedOn.maker) probs.push("basedOn needs product and maker, or null");
+      else if (!readFileSync(join(dir, "preview.html"), "utf8").includes(`Not made or endorsed by ${e.basedOn.maker}`)) probs.push(`the page must say "Not made or endorsed by ${e.basedOn.maker}"`);
+    }
+  }
+  check(`library/${d} entry is complete${e.basedOn ? " and says it is unofficial" : ""}`, probs.length === 0, probs.join("; "));
+}
+
 // 3. Licences travel with the code and the fonts.
 for (const f of [
   "LICENSE", "LICENSES/PolyForm-Noncommercial-1.0.0.txt", "LICENSES/CC-BY-NC-4.0.txt",
   "fonts/OFL-archivo.txt", "fonts/OFL-ibm-plex-mono.txt",
+  "THIRD-PARTY-NOTICES.md", "vendor/react/LICENSE-react.txt", "vendor/react/LICENSE-react-dom.txt",
 ]) check(`${f} is present`, existsSync(f));
 const lic = readFileSync("LICENSE", "utf8");
 check("LICENSE keeps the Required Notice line", lic.includes("Required Notice: Copyright (c) 2026 David Petry"));
 
-// 4. Nothing sensitive in the files that are published.
-const skip = new Set([".git", "node_modules"]);
+const skip = new Set([".git", "node_modules", "vendor", "_site"]);
 const walk = (d) => readdirSync(d).flatMap((n) => {
   if (skip.has(n)) return [];
   const p = join(d, n);
   return statSync(p).isDirectory() ? walk(p) : [p];
 });
+// 4. The web page builds, follows the strict Content-Security-Policy, and the
+//    pinned third-party files are exactly the reviewed ones (the build refuses
+//    to run if they differ from vendor/react/SHA256SUMS).
+const outDir = mkdtempSync(join(tmpdir(), "signal-path-site-"));
+try {
+  execFileSync(process.execPath, ["scripts/build-site.mjs", outDir], { stdio: "pipe" });
+  check("the web page builds (and vendor files match SHA256SUMS)", true);
+  const pages = walk(outDir).filter((p) => p.endsWith(".html"));
+  check("the web page has an index and a page for every component", existsSync(join(outDir, "index.html")) && comps.every((c) => existsSync(join(outDir, "previews", c + ".html"))));
+  check("the web page has a Library index and a page for every published entry, and none for the template",
+    existsSync(join(outDir, "library", "index.html")) && published.every((d) => existsSync(join(outDir, "library", d + ".html"))) && !existsSync(join(outDir, "library", "_template.html")));
+  const problems = [];
+  for (const p of pages) {
+    const h = readFileSync(p, "utf8");
+    const rel = p.slice(outDir.length + 1);
+    if (!/http-equiv="Content-Security-Policy"[^>]*script-src 'self'; style-src 'self'/.test(h)) problems.push(rel + ": missing the strict CSP");
+    if (/<script(?![^>]*\bsrc=)[^>]*>/i.test(h)) problems.push(rel + ": inline script");
+    if (/<style[\s>]/i.test(h)) problems.push(rel + ": <style> block");
+    if (/\sstyle\s*=/i.test(h)) problems.push(rel + ": style attribute");
+    if (/\son[a-z]+\s*=/i.test(h)) problems.push(rel + ": inline event handler");
+    for (const m of h.matchAll(/(?:src|href)="((?!https?:|#|mailto:)[^"]+)"/g)) {
+      if (!existsSync(join(p, "..", m[1].split("#")[0]))) problems.push(rel + ": broken link " + m[1]);
+    }
+  }
+  check("every page has the strict CSP, no inline code or styles, and no broken local links", problems.length === 0, problems.slice(0, 3).join("; "));
+} catch (e) {
+  const lines = String(e.stderr || e.message).split("\n");
+  check("the web page builds (and vendor files match SHA256SUMS)", false, lines.find((l) => /Error/.test(l)) || lines[0]);
+} finally {
+  rmSync(outDir, { recursive: true, force: true });
+}
+
+// 5. Nothing sensitive in the files that are published.
 const text = walk(".").filter((p) => /\.(md|txt|json|css|js|ts|html|yml|mjs)$/.test(p) && !p.startsWith("LICENSES"));
 const bad = [
   [/claude\.ai\/code\/session/i, "a session link"],

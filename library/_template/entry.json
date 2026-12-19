@@ -1,0 +1,11 @@
+{
+  "title": "Name of the mock-up",
+  "summary": "One or two sentences: what it shows and what a person can do with it.",
+  "kind": "Console",
+  "tags": ["live sound"],
+  "basedOn": null,
+  "source": "Where the figures come from: a manual and its publication number, a measurement, or 'illustrative'",
+  "verified": "YYYY-MM-DD",
+  "status": "draft",
+  "added": "YYYY-MM-DD"
+}
