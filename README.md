@@ -1,5 +1,7 @@
 > **Status: draft (version 0.1).** This is an early version kept for storage and reference, and it will change. The Live strip preview has been tested only against a stand-in for the components, and nothing here has been tested with a screen reader, a touch device or real speakers yet. `templates/COMMERCIAL-LICENCE-TEMPLATE.md` is a draft with blanks, not an offer, and has not been reviewed by a lawyer. The licence terms are in `LICENSE`.
 
+> **Web page:** https://davidpetry-cloud.github.io/signal-path/ shows every component running, with a theme switch. It is built by `scripts/build-site.mjs` and published by the Pages workflow (Settings → Pages → Source must be "GitHub Actions").
+
 Signal Path is the visual language for tools and pages about music production, audio engineering and live sound: DAW companions, mixing and mastering services, monitor-mix apps, venue tech riders, studio booking. It is dark-first like the gear, built to stay legible in a dim control room or at front-of-house under stage wash. It treats every number as something an engineer will act on.
 
 ## Content fundamentals
@@ -92,6 +94,18 @@ Load `components/bundle.css` after the tokens, then `components/bundle.js` (it e
 - Hear it: the Live strip card (Console group) plays a quiet test tone through a `ChannelStrip`, so you can hear gain, fader and mute change and watch the meter follow. Start with your volume low.
 
 Every continuous control takes pointer, keyboard (arrows fine, Shift+arrows coarse, Home/End) and typed input, and has a 44px or larger target.
+
+## Library
+
+Mock-ups of real gear and working layouts live in `library/`, one folder each, and are published on the web page's Library, with search and filters by kind and tag. The first entry is a desk matched to the Allen & Heath MixWizard WZ3 16:2 from the Live Sound EQ SOP.
+
+Every entry has three files:
+
+- `entry.json`: title, summary, kind, tags, where the figures come from, the date they were verified, status (`draft`, `reviewed` or `retired`), the date added, and `basedOn` (the product and maker, or `null`).
+- `preview.html`: the page, built only from Signal Path's components and tokens.
+- `README.md`: what it shows, which figures are verified and which are illustrative.
+
+To add one, copy `library/_template/` to `library/<short-name>/` and run `node scripts/check.mjs`. The check fails if a field is missing, a date is malformed, or a mock-up of a real product doesn't say it is unofficial ("Not made or endorsed by <maker>"). Mock-ups use no maker's logo, colours or panel styling.
 
 ## Licences
 

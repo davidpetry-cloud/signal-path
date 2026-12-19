@@ -1,0 +1,192 @@
+<!-- @dsCard group="Library" height=1100 subtitle="Concept matched to the MixWizard WZ3 16:2 used in the Live Sound EQ SOP. Select a channel to see its whole signal path" -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Desk concept — preview</title>
+<style>
+.mx { max-width: 1760px; margin: 0 auto; padding: var(--space-4); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+.mx h1 { font: 800 28px/34px var(--font-sans); letter-spacing: -0.01em; margin: 0; }
+.mx h2 { font: 600 18px/24px var(--font-sans); margin: 0; }
+.mx-skip { justify-self: start; display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); font: 600 14px/20px var(--font-sans); text-underline-offset: 3px; }
+.mx-skip:focus-visible, #mx-detail-h:focus-visible { outline: 2px solid var(--cue); outline-offset: 2px; }
+.mx-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: var(--space-4); }
+.mx-note { color: var(--muted); font: 400 14px/20px var(--font-sans); max-width: 72ch; margin: var(--space-1) 0 0; }
+.mx-path { list-style: none; display: flex; flex-wrap: wrap; gap: var(--space-2); padding: 0; margin: 0; }
+.mx-path li { display: flex; align-items: baseline; gap: 6px; padding: 4px 12px; border: 1px solid var(--edge); border-radius: var(--radius-pill); background: var(--rack); font: 500 13px/18px var(--font-mono); }
+.mx-path b { font-weight: 500; color: var(--muted); }
+.mx-main { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-4); align-items: start; }
+.mx-strips { position: relative; list-style: none; margin: 0; padding: var(--space-2); display: flex; gap: var(--space-2); overflow-x: auto; border: 1px solid var(--hairline); border-radius: var(--radius-md); background: var(--rack); }
+.mx-strip, .mx-master { display: grid; gap: var(--space-2); justify-items: center; align-content: start; padding: var(--space-2) var(--space-1); border: 2px solid var(--hairline); border-radius: var(--radius-md); background: var(--console); }
+.mx-strip { flex: 0 0 104px; }
+.mx-strip.is-sel { border-color: var(--ink); }
+.mx-master { min-width: 190px; padding: var(--space-2) var(--space-4); border-color: var(--edge); }
+.mx-master .mx-pair { display: flex; gap: var(--space-4); }
+.mx-sel { display: grid; justify-items: center; gap: 2px; width: 100%; min-height: 56px; padding: 6px 4px; border: 1px solid var(--edge); border-radius: var(--radius-md); background: var(--rack); color: var(--ink); font: 600 13px/16px var(--font-sans); cursor: pointer; }
+.mx-sel:hover { border-color: var(--ink); }
+.mx-sel:focus-visible { outline: 2px solid var(--cue); outline-offset: 2px; }
+.mx-sel .mx-num { display: flex; align-items: center; gap: 6px; font: 500 13px/16px var(--font-mono); }
+.mx-sel .mx-led { width: 10px; height: 10px; border-radius: var(--radius-pill); border: 2px solid var(--ink); box-sizing: border-box; }
+.mx-sel[aria-pressed="true"] { background: var(--ink); color: var(--console); border-color: var(--ink); }
+.mx-sel[aria-pressed="true"] .mx-led { background: var(--console); border-color: var(--console); }
+.mx-ms { display: flex; gap: var(--space-1); }
+.mx-detail { border: 1px solid var(--hairline); border-radius: var(--radius-md); background: var(--rack); padding: var(--space-4); display: grid; gap: var(--space-4); }
+.mx-groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: var(--space-4); }
+.mx-groups fieldset { margin: 0; padding: var(--space-2) var(--space-4) var(--space-4); border: 1px solid var(--hairline); border-radius: var(--radius-md); min-width: 0; }
+.mx-fixed { margin: var(--space-2) 0 0; font: 400 13px/18px var(--font-sans); color: var(--muted); max-width: 40ch; }
+.mx-groups legend { padding: 0 var(--space-1); font: 600 12px/16px var(--font-sans); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.mx-knobs { display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: flex-start; }
+.mx-sw { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-2); }
+.mx-pfl { font: 500 14px/20px var(--font-mono); margin: 0; }
+.mx-foot { color: var(--muted); font: 400 13px/18px var(--font-sans); max-width: 90ch; margin: 0; }
+@media (max-width: 900px) { .mx-main { grid-template-columns: minmax(0, 1fr); } .mx-master { justify-self: start; } }
+</style></head>
+<body>
+<div id="root"></div>
+<script>
+var S = window.SignalPath, h = React.createElement, useState = React.useState, useEffect = React.useEffect;
+
+/* A concept desk matched to the channel strip of the Allen & Heath MixWizard WZ3 16:2,
+   the console the Live Sound EQ SOP is written for. Strip figures follow the WZ3 16:2 / 12:2
+   User Guide (publication AP5331), as verified in that SOP. Nothing here is audio: the
+   meters show demo levels so you can see where the signal would go. */
+var NAMES = ['Kick','Snare','Hat','Tom 1','Tom 2','OH L','OH R','Bass','Gtr 1','Gtr 2','Keys L','Keys R','Vox 1','Vox 2','Vox 3','Talkback'];
+var BASE  = [-2,-3,-10,-6,-6,-12,-12,-5,-7,-7,-9,-9,-3,-3,-4,-14];   /* dBFS at gain 30, before the fader */
+var PEAKY = [1,1,0,1,1,0,0,0,0,0,0,0,0,0,0,0];
+var PAN   = [0,0,10,-20,20,-45,45,0,-25,25,-35,35,0,-10,10,0];
+var STAGES = ['Input','Pad and 48 V','Gain','High-pass','Insert','EQ','Mute','Fader','Pan','Main L/R'];
+
+function seeded(seed) { var a = seed; return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+var rand = seeded(7);
+
+function makeChannel(i) {
+  return { name: NAMES[i], gain: 30, pad: false, phantom: i === 5 || i === 6, phase: false,
+    hpfOn: i !== 7, eqOn: true, hf: 0, hmf: 0, hmfF: 2500, lmf: 0, lmfF: 400, lf: 0,
+    aux: [-30, -30, -30, -30, -30, -30], aux34Post: false, pan: PAN[i], mute: false, solo: false, fader: -6 };
+}
+function dbToPow(db) { return Math.pow(10, db / 10); }
+function powToDb(p) { return p > 0 ? 10 * Math.log(p) / Math.LN10 : -60; }
+function clampLvl(x) { return Math.max(-60, Math.min(6, x)); }
+function chLevel(c, dyn, i) {
+  if (c.mute || c.fader <= -60) return -60;
+  return clampLvl(BASE[i] + dyn + (c.gain - 30) + (c.pad ? -20 : 0) + c.fader);
+}
+function mainLevels(chs, lv, master, mute) {
+  if (mute || master <= -60) return [-60, -60];
+  var pl = 0, pr = 0;
+  chs.forEach(function (c, i) {
+    if (lv[i] <= -60) return;
+    var th = (c.pan + 50) / 100 * Math.PI / 2, p = dbToPow(lv[i]);
+    pl += p * Math.cos(th) * Math.cos(th); pr += p * Math.sin(th) * Math.sin(th);
+  });
+  return [clampLvl(powToDb(pl) + master), clampLvl(powToDb(pr) + master)];
+}
+
+function Desk() {
+  var s = useState(function () { return { ch: NAMES.map(function (n, i) { return makeChannel(i); }), sel: 0, master: -3, mmute: false,
+    /* Moving meters start paused for people who ask their system for less motion. */
+    playing: !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) }; });
+  var st = s[0], setSt = s[1];
+  var d = useState(function () { return NAMES.map(function () { return -4; }); }), dyn = d[0], setDyn = d[1];
+
+  useEffect(function () {
+    if (!st.playing) return;
+    var id = setInterval(function () {
+      setDyn(function (prev) {
+        return prev.map(function (v, i) {
+          if (PEAKY[i]) { var hit = rand() < 0.16; return hit ? -rand() * 3 : Math.max(-16, v - 3.5); }
+          var target = -2 - rand() * 6; return v * 0.5 + target * 0.5;
+        });
+      });
+    }, 100);
+    return function () { clearInterval(id); };
+  }, [st.playing]);
+
+  function upd(i, patch) { setSt(function (p) { var ch = p.ch.slice(); ch[i] = Object.assign({}, ch[i], patch); return Object.assign({}, p, { ch: ch }); }); }
+  function setAux(i, k, v) { var a = st.ch[i].aux.slice(); a[k] = v; upd(i, { aux: a }); }
+  function top(patch) { setSt(function (p) { return Object.assign({}, p, patch); }); }
+
+  var lv = st.ch.map(function (c, i) { return chLevel(c, dyn[i], i); });
+  var main = mainLevels(st.ch, lv, st.master, st.mmute);
+  var sel = st.sel, c = st.ch[sel], nm = c.name;
+  var soloed = st.ch.map(function (x, i) { return x.solo ? (i + 1) : null; }).filter(Boolean);
+
+  var strips = st.ch.map(function (x, i) {
+    var on = i === sel;
+    return h('li', { key: i, className: 'mx-strip' + (on ? ' is-sel' : '') },
+      h('button', { type: 'button', className: 'mx-sel', 'aria-pressed': on, onClick: function () { top({ sel: i }); },
+          'aria-label': 'Channel ' + (i + 1) + ', ' + x.name + ': show its controls' },
+        h('span', { className: 'mx-num' }, h('span', { className: 'mx-led', 'aria-hidden': 'true' }), i + 1),
+        h('span', null, x.name)),
+      h(S.Meter, { level: lv[i], label: x.name + ' level', showScale: false }),
+      h(S.Fader, { label: x.name + ' fader', value: x.fader, onChange: function (v) { upd(i, { fader: v }); }, min: -60, max: 10 }),
+      h('div', { className: 'mx-ms' },
+        h(S.ToggleButton, { kind: 'mute', pressed: x.mute, onPressedChange: function (v) { upd(i, { mute: v }); }, 'aria-label': 'Mute ' + x.name }, 'M'),
+        h(S.ToggleButton, { kind: 'solo', pressed: x.solo, onPressedChange: function (v) { upd(i, { solo: v }); }, 'aria-label': 'Solo ' + x.name }, 'S')));
+  });
+
+  function knob(label, key, min, max, unit, opts) {
+    opts = opts || {};
+    return h(S.Knob, { key: key, label: label, 'aria-label': nm + ' ' + (opts.aria || label.toLowerCase()), value: c[key], min: min, max: max, step: opts.step || 1, unit: unit, signed: !!opts.signed, decimals: opts.decimals || 0,
+      onChange: function (v) { var p = {}; p[key] = v; upd(sel, p); } });
+  }
+  function sw(label, key, aria, kind) {
+    return h(S.ToggleButton, { key: key, kind: kind || 'arm', pressed: c[key], onPressedChange: function (v) { var p = {}; p[key] = v; upd(sel, p); }, 'aria-label': nm + ' ' + aria }, label);
+  }
+  var auxKnobs = c.aux.map(function (v, k) {
+    var mode = k < 2 ? 'pre' : (k < 4 ? (c.aux34Post ? 'post' : 'pre') : 'post');
+    return h(S.Knob, { key: k, label: 'Aux ' + (k + 1), 'aria-label': nm + ' aux ' + (k + 1) + ' send, ' + mode + ' fader', value: v, min: -30, max: 10, step: 1, unit: 'dB',
+      onChange: function (val) { setAux(sel, k, val); } });
+  });
+
+  return h('div', { className: 'mx' },
+    h('header', { className: 'mx-head' },
+      h('div', null,
+        h('h1', null, 'Desk concept: MixWizard WZ3 16:2 channel layout'),
+        h('p', { className: 'mx-note' }, 'An unofficial concept in the Signal Path style, laid out to match the console the Live Sound EQ SOP is written for. Not made or endorsed by Allen & Heath. No audio is processed: the meters show demo levels so you can follow the signal.')),
+      h(S.Button, { variant: 'quiet', onClick: function () { top({ playing: !st.playing }); } }, st.playing ? 'Pause demo levels' : 'Resume demo levels')),
+
+    h('ol', { className: 'mx-path', 'aria-label': 'Signal path of the selected channel, in order' },
+      STAGES.map(function (t, i) { return h('li', { key: t }, h('b', null, i + 1), t); })),
+
+    h('a', { className: 'mx-skip', href: '#mx-detail-h', onClick: function (e) { e.preventDefault(); var t = document.getElementById('mx-detail-h'); t.focus(); t.scrollIntoView({ block: 'start' }); } },
+      'Skip the strips: go to channel ' + (sel + 1) + ' controls'),
+
+    h('div', { className: 'mx-main' },
+      h('ul', { className: 'mx-strips', 'aria-label': 'Channel strips 1 to 16' }, strips),
+      h('section', { className: 'mx-master', 'aria-label': 'Main mix, left and right' },
+        h('h2', null, 'Main L/R'),
+        h('div', { className: 'mx-pair' },
+          h(S.Meter, { level: main[0], label: 'Main left level', showScale: false }),
+          h(S.Meter, { level: main[1], label: 'Main right level', showScale: false })),
+        h(S.Fader, { label: 'Main fader', value: st.master, onChange: function (v) { top({ master: v }); }, min: -60, max: 10 }),
+        h(S.ToggleButton, { kind: 'mute', pressed: st.mmute, onPressedChange: function (v) { top({ mmute: v }); }, 'aria-label': 'Mute main mix' }, 'M'))),
+
+    h('section', { className: 'mx-detail', 'aria-labelledby': 'mx-detail-h' },
+      h('h2', { id: 'mx-detail-h', tabIndex: -1 }, 'Channel ' + (sel + 1) + ': ' + nm),
+      h('p', { className: 'mx-pfl', role: 'status' }, soloed.length ? 'Solo (PFL) on channel ' + soloed.join(', ') + ': heard in headphones, main mix unchanged.' : 'No channel soloed.'),
+      h('div', { className: 'mx-groups' },
+        h('fieldset', null, h('legend', null, 'Input'),
+          h('div', { className: 'mx-knobs' }, knob('Gain', 'gain', 10, 60, 'dB')),
+          h('div', { className: 'mx-sw' }, sw('Pad', 'pad', 'pad, minus 20 dB'), sw('48 V', 'phantom', 'phantom power, 48 volts'), sw('\u00D8', 'phase', 'polarity reverse'))),
+        h('fieldset', null, h('legend', null, 'High-pass'),
+          h('p', { className: 'mx-fixed' }, 'Fixed at 80 Hz, 12 dB per octave, before the insert and EQ.'),
+          h('div', { className: 'mx-sw' }, sw('On', 'hpfOn', 'high-pass filter, 80 hertz'))),
+        h('fieldset', null, h('legend', null, 'EQ, 4 bands'),
+          h('div', { className: 'mx-knobs' },
+            knob('HF 12k', 'hf', -15, 15, 'dB', { signed: true, decimals: 1, step: 0.5, aria: 'high shelf, 12 kilohertz' }),
+            knob('HM gain', 'hmf', -15, 15, 'dB', { signed: true, decimals: 1, step: 0.5 }),
+            knob('HM freq', 'hmfF', 500, 15000, 'Hz', { step: 50 }),
+            knob('LM gain', 'lmf', -15, 15, 'dB', { signed: true, decimals: 1, step: 0.5 }),
+            knob('LM freq', 'lmfF', 35, 1000, 'Hz', { step: 5 }),
+            knob('LF 80', 'lf', -15, 15, 'dB', { signed: true, decimals: 1, step: 0.5, aria: 'low shelf, 80 hertz' })),
+          h('div', { className: 'mx-sw' }, sw('EQ in', 'eqOn', 'EQ in circuit')),
+          h('p', { className: 'mx-fixed' }, 'Both mids peak or dip with Q fixed at 1.8. All four bands \u00B115 dB, centre detent at 0.')),
+        h('fieldset', null, h('legend', null, 'Aux sends 1 to 6'), h('div', { className: 'mx-knobs' }, auxKnobs),
+          h('div', { className: 'mx-sw' }, sw('3\u20134 post', 'aux34Post', 'aux 3 and 4 post-fade')),
+          h('p', { className: 'mx-fixed' }, 'Aux 1\u20132 pre-fade, 3\u20134 ' + (c.aux34Post ? 'post-fade' : 'pre-fade') + ', 5\u20136 post-fade (5 and 6 also feed the effects engine). Pre-fade sends tap before the insert and EQ, after mute, so channel EQ does not reach a pre-fade wedge mix.')),
+        h('fieldset', null, h('legend', null, 'Pan'), h('div', { className: 'mx-knobs' }, knob('Pan', 'pan', -50, 50, '', { signed: true })))),
+      h('p', { className: 'mx-foot' }, 'Strip figures follow the WZ3 16:2 / 12:2 User Guide (publication AP5331), as verified in the Live Sound EQ SOP. Fader, aux and pan scales are illustrative. Stereo returns and the M output are not shown. Allen & Heath and MixWizard are trademarks of their owner. The channel meter reads after the fader; the main meters sum the pan-weighted channels. A clip stays lit until you click it.')));
+}
+ReactDOM.createRoot(document.getElementById('root')).render(h(Desk));
+</script>
+</body>
+</html>
