@@ -1,9 +1,18 @@
 {
-  "title": "Qu-5 digital mixer simulator (Phase 1)",
-  "summary": "A playable training desk: 16 + 1 faders on 4 layers, mix keys, sends on faders, the Processing and Routing screens, DCAs, mute groups and PAFL, with a band playing through real processing.",
+  "title": "Qu-5 digital mixer simulator (Phase 2)",
+  "summary": "A playable training desk: 16 + 1 faders on 4 layers, mix keys, sends on faders, the Processing, Routing, FX, Meters and Scenes screens, DCAs, mute groups and PAFL, with a band playing through real processing and effects.",
   "kind": "Console",
-  "tags": ["live sound", "mixing", "digital", "training", "audio"],
-  "basedOn": { "product": "Allen & Heath Qu-5", "maker": "Allen & Heath" },
+  "tags": [
+    "live sound",
+    "mixing",
+    "digital",
+    "training",
+    "audio"
+  ],
+  "basedOn": {
+    "product": "Allen & Heath Qu-5",
+    "maker": "Allen & Heath"
+  },
   "source": "Qu user guide for firmware 1.1 (Section Export of the online guide) and the Qu-5 / Qu-5D Technical Datasheet, issue 1; figures neither states are illustrative and listed in the README",
   "verified": "2026-12-19",
   "status": "draft",
