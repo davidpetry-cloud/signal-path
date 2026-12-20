@@ -3338,7 +3338,7 @@ function Status() { useModel(); var m = M.msg || 'Ready. Select a channel, or pr
    Progress lives in memory only and is gone when you leave the page. Accepted ranges are starting points. */
 var EQSOP = 'https://davidpetry-cloud.github.io/live-sound-eq-sop/';
 var GAINWIN = 2500;   /* how long the kick must stay in the window, in ms */
-var L = { open: false, min: false, id: null, mode: 'learn', step: 0, hint: 0, done: {}, results: null, say: '', hist: [], histGain: null, focus: null };
+var L = { open: false, min: false, id: null, mode: 'learn', step: 0, hint: 0, done: {}, results: null, say: '', hist: [], histGain: null, told: false, focus: null };
 var lessonSubs = new Set();
 function lemit(say) { if (say != null) L.say = say; lessonSubs.forEach(function (f) { f(); }); }
 function useLessons() { var s = useState(0); useEffect(function () { var f = function () { s[1](function (x) { return x + 1; }); }; lessonSubs.add(f); return function () { lessonSubs.delete(f); }; }, []); }
@@ -3472,9 +3472,11 @@ function lessonCheck() {
 function lessonMeter() {
   var les = curLesson(); if (!les || !les.watch) return;
   var c = C(les.watch), now = performance.now();
-  if (L.histGain !== c.gain || !Engine.on) { L.hist = []; L.histGain = c.gain; }
+  if (L.histGain !== c.gain || !Engine.on) { L.hist = []; L.histGain = c.gain; L.told = false; }
   if (Engine.on) { L.hist.push({ t: now, db: lv(les.watch).db }); while (L.hist.length && L.hist[0].t < now - GAINWIN) L.hist.shift(); }
   lessonCheck();
+  var st = L.mode === 'learn' && les.steps[L.step], w = st && st.meter ? kickWin() : null;
+  if (w != null && !L.told && !inRange(w, -18, -6)) { L.told = true; lemit(c.name + ' peaks at ' + dbfs(w) + ' dBFS with ' + c.gain + ' dB of gain: ' + (w > -6 ? 'too hot, turn the gain down.' : 'too quiet, turn the gain up.')); }
 }
 subs.add(lessonCheck); meterSubs.add(lessonMeter);
 
@@ -3486,7 +3488,7 @@ function startLesson(id, mode) {
 }
 function lessonList() { L.id = null; L.results = null; L.focus = 'title'; lemit('Choose a lesson.'); }
 function toggleLessons() { L.open = !L.open; L.focus = L.open ? 'title' : 'button'; lemit(L.open ? (L.id ? '' : 'Choose a lesson.') : ''); }
-function nextHint() { var les = curLesson(), st = les.steps[L.step]; if (L.hint < st.hints.length) { L.hint++; lemit('Hint ' + L.hint + ': ' + st.hints[L.hint - 1]); } }
+function nextHint() { var les = curLesson(), st = les.steps[L.step]; if (L.hint < st.hints.length) { L.hint++; lemit('Hint ' + L.hint + ': ' + st.hints[L.hint - 1]); } else lemit('No more hints for this step.' + (st.show ? ' Show me puts focus on the control.' : '')); }
 function showMe() {
   var les = curLesson(), st = les && les.steps[L.step]; if (!st || !st.show) return;
   if (st.go) { st.go(); emit(); }
@@ -3558,7 +3560,7 @@ function LessonLearn(p) {
       : h('div', { className: 'qs-les-body' },
         L.hint ? h('ul', { className: 'qs-les-hints', 'aria-label': 'Hints' }, st.hints.slice(0, L.hint).map(function (x, i) { return h('li', { key: i }, x); })) : null,
         h('div', { className: 'qs-row qs-les-acts' },
-          h(Key, { onClick: nextHint, disabled: L.hint >= st.hints.length, always: true }, L.hint >= st.hints.length ? 'No more hints' : 'Hint'),
+          h(Key, { onClick: nextHint, always: true }, L.hint >= st.hints.length ? 'No more hints' : 'Hint'),
           st.show ? h(Key, { onClick: showMe, always: true }, 'Show me') : null,
           h(Key, { onClick: lessonList, always: true }, 'All lessons'))));
 }

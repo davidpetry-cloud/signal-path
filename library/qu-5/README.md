@@ -84,7 +84,7 @@ The Dante 32 × 32 upgrade, the ME output patch, MIDI strips and remote apps are
 - **Learn** gives the steps one at a time. Each step has up to three hints: a nudge, then where the control is, then **Show me**, which moves focus to the control and outlines it. On a phone, Show me minimises the drawer first so the control isn't covered. Steps you would hear also say what to listen for and what to look for, so the lesson works without sound too.
 - **Challenge** gives only the goal. **Check my work** lists what is right and what isn't yet, and why. **Show the steps** switches to Learn.
 - Starting a lesson sets up only the channels it uses and says what it changed. Progress lives in memory and is gone when you leave the page; Reset desk doesn't clear it.
-- Steps and results are announced to screen readers in the panel's status line. Focus moves only when you start a lesson, go back to the list, close the panel or press Show me.
+- Steps and results are announced to screen readers in the panel's status line. In lesson 1, once the gain has held for 2.5 seconds, the line also says whether the Kick is too hot or too quiet, once for each gain setting. Focus moves only when you start a lesson, go back to the list, close the panel or press Show me.
 
 The lessons:
 
