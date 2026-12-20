@@ -1,4 +1,4 @@
-# Qu-5 digital mixer simulator (Library mock-up, Phase 3a)
+# Qu-5 digital mixer simulator (Library mock-up, Phase 3b)
 
 This is a training simulator matched to the Allen & Heath Qu-5 and built from the Signal Path components. It follows the Qu user guide for firmware 1.1 and the Qu-5 / Qu-5D technical datasheet (issue 1). It is unofficial and is not made or endorsed by Allen & Heath. It copies no logo, photo, panel artwork or text from the guide.
 
@@ -56,7 +56,26 @@ Sound starts only when a person presses **Start sound**. A short band, synthesis
 - **Signal generator** (SETUP screen): Sine, White, Pink or Band-pass, frequency, level, mute and mix assigns. It starts muted and sent nowhere. Talkback has priority over it.
 - **Scenes.** The Phase 3a recall filters now work: input AMM and insert, and each mix type's insert, FBA/GEQ and matrix sends. The Global Filter blocks FBA/GEQ by default, and a recall keeps the Live FBA filters that are on the mix now.
 
-Phase 3b adds the rest of SETUP (preferences, soft keys, strip assign, mixer config, MIDI, network, clock, USB mode, users, Shows), the rest of UTILITY (Qu Drive, data transfer) and the I/O patching screen.
+## What Phase 3b adds
+
+- **I/O screen.** Pick the model, Qu-5 or Qu-5D. The Inputs page patches every channel to a socket: Local 1–16, ST1 and ST2, USB, SLink, talkback or the signal generator, and on the Qu-5D, Dante. What you patch is what the channel hears: move the kick to Local 2 and it plays the snare. Two channels on one socket share its preamp, and the Source tab says so. Each channel has "+1" to patch the next socket, and there is a default patch. The Outputs page patches the Local, USB, SLink and Dante (Qu-5D only) outputs, with quick patches for direct outs. Patches can be stored in and recalled from the Input Patch Library.
+- **SETUP screen.**
+  - **Surface:** Processing and FX screens that follow SEL, and screen, LED and display brightness.
+  - **Soft keys:** what each of the 8 keys does (mute groups, channel and DCA mute and PAFL, DCA spill, mix select, scene recall and stepping, AMM, MIDI and MMC, PAFL clear and more), and the footswitch's tip and ring, each set to Momentary, Latching or Soft Latch.
+  - **Strip assign:** any channel or mix on any strip of layers A–D, with a default layout.
+  - **Mixer config:** stereo pairs for inputs, mixes 1–6 and matrices, applied with Apply. A paired mix key is greyed out and says which mix it's paired with.
+  - **Sync & USB:** the clock source (Internal, SLink or Dante), the AES output rate and the USB mode (Stereo or Multitrack) and rate. A clock with no signal shows a cross.
+  - **PAFL:** Sel Follow PAFL, PAFL Follow Mix, input override, PFL trim and a monitor delay.
+  - **Users:** Admin plus 10 users, each with an active switch, a permission preset and per-item rights. You can log in as any user to see what is blocked.
+  - **Network:** DHCP or a fixed address, mask, gateway and name. A malformed address is refused with a message.
+- **UTILITY screen.**
+  - **Qu Drive:** stereo record and play with a clock and the 4 GB limit; multitrack record and play with its track count set by the sample rate; and moving scenes, Shows and libraries to and from the drive.
+  - **Data:** store, overwrite, rename and recall Shows (the whole desk), and scenes and libraries.
+  - **USB Utility:** insert and format the SD card or the USB-A drive.
+  - **General:** the MIDI channel, MMC controls, the NRPN fader law and firmware details.
+- **Scenes.** The I/O and SETUP recall filters now work: the Local, SLink, USB and Dante output patches, input stereo config, strip assign and the footswitch. Recall Defaults resets them too.
+
+The Dante 32 × 32 upgrade, the ME output patch, MIDI strips and remote apps are not part of this simulator.
 
 ## Which figures are verified
 
@@ -70,6 +89,7 @@ These figures are verified against the user guide or the datasheet:
 - Direct-out source points, the PAFL behaviours, and Pk lighting at −3 dBFS.
 - From the guide, for Phase 2: 6 FX units fed by 4 FX sends or a mix, 6 stereo FX returns with PEQ, the 8 FX types and their variants named above, Global Tap, an FX Library with factory and user presets, meters reading −40 to +10 dB with 0 dB at −18 dBFS and gain reduction to −30 dB, the four input meter source points, 300 scenes, All Scenes and Cue List modes, Auto Increment, global and per-scene recall filters with the global one taking precedence, Channel Safes, Confirm Scene Operations, and the Cue List Editor's actions.
 - From the guide, for Phase 3a: where the insert sits on inputs and on mixes; insert sends and returns to an FX unit or a socket, matched automatically for an FX unit; the three operating levels; one FBA/GEQ block per mix, switched from the Library or the setup screen; the FBA's 16 filters, Fixed and Live, how each may replace the other, Detect and Adjust settings and the limit of 8 detectors; that scene recall ignores Live filters and the Global Filter blocks FBA/GEQ by default; the COPY, PASTE and RESET shortcuts with GEQ FADER FLIP; gate, expander and compressor side chains with an Off, HPF, BPF or LPF filter; 4 matrices fed from Main LR, groups and auxes; AMM with per-channel On and priority; talkback assigns and Momentary + latch; the signal generator's four types; talkback's priority over the generator; and the Library actions, the 128-item user limit and what channel recall includes.
+- From the guide, for Phase 3b: socket patching for inputs and outputs, with SLink, USB and the Qu-5D's 16 × 16 Dante port; the input patch library; soft key types; footswitch tip and ring, each Momentary, Latching or Soft Latch; strip assign to layers A–D; stereo pairs set in mixer config, with input stereo, mix stereo and soft keys blocked by the Global Filter by default; Internal, SLink and Dante clock sources; Stereo or Multitrack USB; Admin plus 10 users with passwords and permissions; DHCP or a fixed address; Qu Drive stereo and multitrack record and play, 16 tracks at 96 kHz or 32 at 48 kHz, each file up to 4 GB; Shows; and the MIDI channel.
 - Delay units, 96 kHz and the −20 to +40 °C temperature range.
 - From the datasheet: preamp 0 to +60 dB in 1 dB steps; HPF 20 Hz–2 kHz at 12, 18 or 24 dB/oct; gate threshold −72 to +18 dB, depth 0–60 dB, attack 50 µs–300 ms, hold 10 ms–5 s, release 10 ms–1 s; PEQ 20 Hz–20 kHz, ±15 dB, width 1.5 to 1/9 octave; compressor threshold −46 to +18 dB, attack 30 µs–300 ms, release 50 ms–2 s, makeup up to +18 dB; parallel dry and wet −∞ to 0 dB; input delay up to 341 ms and mix delay up to 682 ms; 8 soft keys; a dual 12-segment main meter that follows PAFL.
 
@@ -85,6 +105,8 @@ These are illustrative, because neither document states them, or the browser can
 - Auto Set's target of −12 dBFS.
 - In this simulator every pre-fade send is taken after delay, whatever source point is chosen.
 - Phase 3a: the 28-band count and third-octave spacing of the GEQ; the room resonances, how fast they ring, the detector's timing, the 6 dB first cut and 3 dB steps, and the width scaling of the FBA; the AMM's −30 dB floor and smoothing; matrix sends taken after each source's fader; the factory library item names other than GEQ, FBA Reset and Tube Stage; the expander's ratio range; the talkback "voice", a synthesised tone pattern; and the 400 ms boundary between a quick press and a hold on TALK.
+- Phase 3b: how many SLink channels are offered (32); the default input patch (Ip1–16 on Local 1–16, Ip17–32 on USB 17–32) and the default output patch; the factory permission presets; the PFL trim and monitor delay ranges; the address the desk takes when DHCP finds no server; the drive and SD sizes, the file names and the three sample recordings; how much brightness changes; and the firmware details.
+- Phase 3b, simplified: Users show what a user may do but don't lock the screens, and no real password is ever asked for. Playback from the drive is silent, and only Local 1–11, talkback and the signal generator carry sound when patched. A matrix stereo pair changes labels only.
 - A compressor keyed from another channel, or through a key filter, runs at control rate (every 8 ms) in the browser, so its fastest attacks are slower than on the desk. Only inputs 1–12 carry sound, so only they are offered as key sources.
 
 ## Do and Don't
