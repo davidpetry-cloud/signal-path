@@ -102,6 +102,11 @@
 .qs-rot { display: grid; justify-items: center; gap: var(--space-1); padding: var(--space-2) var(--space-1); border: 1px solid var(--hairline); border-radius: var(--radius-md); background: var(--rack); }
 .qs-rot p { margin: 0; font: 400 12px/16px var(--font-sans); color: var(--muted); text-align: center; }
 .qs-hint { margin: 0; font: 400 13px/18px var(--font-sans); color: var(--muted); max-width: 70ch; }
+.qs-model { align-self: center; font: 400 14px/20px var(--font-sans); color: var(--ink); }
+.qs-addons { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.qs-addons li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; padding: 8px 10px; border: 1px solid var(--hairline); border-radius: var(--radius-sm); }
+.qs-addons .nm { font: 600 14px/20px var(--font-sans); color: var(--ink); }
+.qs-addons .ds { grid-column: 1; font: 400 13px/18px var(--font-sans); color: var(--muted); }
 .qs-graph { width: 100%; height: auto; display: block; border: 1px solid var(--hairline); border-radius: var(--radius-sm); background: var(--rack); touch-action: none; }
 .qs-graph .grid { stroke: var(--hairline); stroke-width: 1; }
 .qs-graph .zero { stroke: var(--edge); stroke-width: 1; }
@@ -281,15 +286,58 @@ var MIXES = 12, FXN = 4, FXR = 6, MTX = 4, DCAN = 8, MGN = 8;
 function peqDefault() { return { on: true, rta: false, bands: [
   { type: 'shelf', f: 100, g: 0, w: 1 }, { type: 'bell', f: 400, g: 0, w: 1 },
   { type: 'bell', f: 2500, g: 0, w: 1 }, { type: 'shelf', f: 8000, g: 0, w: 1 }] }; }
-function compDefault() { return { on: false, rms: true, soft: true, thr: -12, ratio: 3, att: 10, rel: 150, gain: 0, par: false, dry: -6, wet: 0, sc: 'self', scf: 'off', scfreq: 1000 }; }
+function compDefault() { return { model: 'std', allb: false, relAuto: false, on: false, rms: true, soft: true, thr: -12, ratio: 3, att: 10, rel: 150, gain: 0, par: false, dry: -6, wet: 0, sc: 'self', scf: 'off', scfreq: 1000 }; }
 function gateDefault() { return { on: false, type: 'gate', ratio: 2, thr: -50, att: 1, hold: 50, rel: 200, depth: 40, sc: 'self', scf: 'off', scfreq: 1000 }; }
 /* Insert point: send and return are an FX unit (fxu1-6), a socket ('sock') or nothing. */
 function insDefault() { return { on: false, send: 'none', ret: 'none', level: 'Digital' }; }
 /* GEQ bands: 28 third-octave bands. The guide gives the range (+/-12 dB) but not the band count, so the count is illustrative. */
 var GEQF = [31.5, 40, 50, 63, 80, 100, 125, 160, 200, 250, 315, 400, 500, 630, 800, 1000, 1250, 1600, 2000, 2500, 3150, 4000, 5000, 6300, 8000, 10000, 12500, 16000];
 var GEQQ = 4.32;   /* constant-Q, one third of an octave */
+/* Phase 5a add-ons. Generic names; 'desk' is the Allen & Heath add-on each stands in for (README). Behaviour is illustrative. */
+var ADDONS = [
+  { id: 'tube', name: 'Valve preamp stage', desk: 'Tube Stage Preamp', kind: 'Preamp', what: 'Adds valve-style harmonics and saturation to an input.' },
+  { id: 'fet', name: 'FET limiter (vintage and modern)', desk: 'Peak Limiter 76', kind: 'Compressor', what: 'Very fast attack; stepped ratios with an all-buttons mode that bites hard and adds grit.' },
+  { id: 'vcat', name: 'VCA RMS compressor, tight', desk: '16T Compressor Limiter', kind: 'Compressor', what: 'Tight, punchy RMS compression with natural-sounding gain reduction.' },
+  { id: 'vcac', name: 'VCA RMS compressor, classic', desk: '16VU Compressor Limiter', kind: 'Compressor', what: 'Classic RMS compression that lifts the low mids a little as you drive it.' },
+  { id: 'trans', name: 'Transistor array compressor', desk: 'Mighty Compressor', kind: 'Compressor', what: 'A snappy attack and lots of gain reduction with low distortion.' },
+  { id: 'opto', name: 'Optical compressor', desk: 'Opto Compressor', kind: 'Compressor', what: 'Smooth, program-dependent compression: two controls, Threshold and Gain.' },
+  { id: 'optt', name: 'Optical levelling amp with valve', desk: 'OptTronik Compressor', kind: 'Compressor', what: 'Optical levelling with valve warmth, in Compress or Limit mode.' },
+  { id: 'bus', name: 'Bus compressor', desk: 'Bus Compressor', kind: 'Compressor', what: 'Glues a mix together: stepped ratio, attack and release with an Auto release.' },
+  { id: 'pq', name: 'Proportional-Q GEQ', desk: 'Proportional Q GEQ', kind: 'GEQ', what: 'Wide bands that narrow as you cut or boost further.' },
+  { id: 'hy', name: 'Hybrid GEQ', desk: 'Hybrid GEQ', kind: 'GEQ', what: 'Smooth, wide boosts and narrow, precise cuts.' },
+  { id: 'dg', name: 'Low-interaction GEQ', desk: 'DiGi GEQ', kind: 'GEQ', what: 'Narrower bands with gain matched so neighbouring bands interact less.' }];
+function addonsDefault() { var o = {}; ADDONS.forEach(function (a) { o[a.id] = true; }); return o; }
+function addonOn(id) { return !id || !M.addons || !!M.addons[id]; }
+function addonName(id) { var a = ADDONS.filter(function (x) { return x.id === id; })[0]; return a ? a.name : id; }
+/* Compressor models. ratios/atts/rels: stepped values ('all' = all-buttons, 'auto' = auto release); null = continuous. */
+var COMPM = {
+  std: { name: 'Standard compressor', addon: null },
+  fet: { name: 'FET limiter, vintage', addon: 'fet', ratios: [4, 8, 12, 20, 'all'], atts: [0.02, 0.1, 0.4, 0.8], rels: [50, 150, 400, 1100], knee: 0, drive: 0.35 },
+  fetm: { name: 'FET limiter, modern', addon: 'fet', ratios: [4, 8, 12, 20, 'all'], atts: [0.02, 0.1, 0.4, 0.8], rels: [50, 150, 400, 1100], knee: 0, drive: 0.12 },
+  vcat: { name: 'VCA RMS compressor, tight', addon: 'vcat', knee: 0, rms: true },
+  vcac: { name: 'VCA RMS compressor, classic', addon: 'vcac', knee: 6, rms: true, lowmid: 0.25 },
+  trans: { name: 'Transistor array compressor', addon: 'trans', attMul: 0.5, knee: 3, drive: 0.15 },
+  opto: { name: 'Optical compressor', addon: 'opto', opto: true, knee: 18 },
+  optt: { name: 'Optical levelling amp with valve', addon: 'optt', opto: true, knee: 18, drive: 0.3 },
+  bus: { name: 'Bus compressor', addon: 'bus', ratios: [2, 4, 10], atts: [0.1, 0.3, 1, 3, 10, 30], rels: [100, 300, 600, 1200, 'auto'], knee: 3 } };
+function compModel(cp) { var m = COMPM[cp && cp.model] || COMPM.std; return addonOn(m.addon) ? m : COMPM.std; }
+function compModelSet(cp, id) {
+  var m = COMPM[id] || COMPM.std; cp.model = id; cp.allb = false; cp.relAuto = false;
+  function near(list, v) { var nums = list.filter(function (x) { return typeof x === 'number'; }); return nums.reduce(function (a, b) { return Math.abs(b - v) < Math.abs(a - v) ? b : a; }); }
+  if (m.ratios) cp.ratio = near(m.ratios, cp.ratio); if (m.atts) cp.att = near(m.atts, cp.att); if (m.rels) cp.rel = near(m.rels, cp.rel);
+  if (m.opto) { cp.ratio = cp.ratio > 6 ? 10 : 3; }
+  return cp;
+}
+function compRatio(cp) { return cp.allb ? 20 : cp.ratio; }
+/* GEQ models: the Q of each band for its gain. Constant-Q is the desk's standard GEQ. */
+var GEQM = { cq: { name: 'Constant-Q GEQ', addon: null }, pq: { name: 'Proportional-Q GEQ', addon: 'pq' }, hy: { name: 'Hybrid GEQ', addon: 'hy' }, dg: { name: 'Low-interaction GEQ', addon: 'dg' } };
+function geqType(G) { var t = G && G.type || 'cq'; return GEQM[t] && addonOn(GEQM[t].addon) ? t : 'cq'; }
+function geqQ(t, g) {
+  var a = Math.min(Math.abs(g), 12) / 12, wide = 1.1 + a * (GEQQ * 1.25 - 1.1);
+  return t === 'pq' ? wide : t === 'hy' ? (g > 0 ? wide : GEQQ * 1.25) : t === 'dg' ? GEQQ * 1.6 : GEQQ;
+}
 function fbaDefault() { return { det: false, auto: 'fixed', resp: 50, rec: 50, filters: [], sel: 0, allW: 0, allCut: 0 }; }
-function geqDefault(mode) { return { mode: mode || 'geq', on: true, rta: false, g: GEQF.map(function () { return 0; }), fba: fbaDefault() }; }
+function geqDefault(mode, type) { return { mode: mode || 'geq', type: type || 'cq', on: true, rta: false, g: GEQF.map(function () { return 0; }), fba: fbaDefault() }; }
 function msendsDefault() { var o = {}; for (var x = 1; x <= MTX; x++) o['mtx' + x] = { on: true, lvl: -60 }; return o; }
 function procDefault(kind, i) {
   var p = { peq: peqDefault(), comp: compDefault(), delay: { ms: 0 } };
@@ -396,7 +444,7 @@ function mkModel() {
     tb: { gain: 30, trim: 0, hpf: true, hpff: 120, latch: true, on: false, to: { mx1: true, mx2: true } },
     sg: { type: 'Pink', f: 1000, lvl: -30, mute: true, to: {} },
     lib: { open: false, scope: 'proc', src: 'factory', sel: 0, preamp: false, name: false }, userLib: [],
-    setupTab: 'tb', utilTab: 'amm',
+    setupTab: 'tb', utilTab: 'amm', addons: addonsDefault(),
     /* Phase 3b: configuration, patching, Qu Drive and data. Defaults marked illustrative in the README. */
     model: 'Qu-5', layers: layerDefault(), inStereo: range(1, 16).map(function () { return false; }), outs: outsDefault(),
     surf: { procFollow: true, fxFollow: true, screenB: 100, ledB: 100, lcdB: 100 },
@@ -512,7 +560,7 @@ function fbaAdd(c, f) {
 function geqBands(c) {
   var G = c.geq, flat = function () { return { f: 1000, g: 0, q: 1 }; };
   if (!G || !G.on) return GEQF.map(flat);
-  if (G.mode === 'geq') return GEQF.map(function (f, i) { return { f: f, g: G.g[i], q: GEQQ }; });
+  if (G.mode === 'geq') { var gt = geqType(G); return GEQF.map(function (f, i) { var g = G.g[i]; return { f: f, g: gt === 'dg' ? g * 1.12 : g, q: geqQ(gt, g) }; }); }
   var F = G.fba, out = F.filters.map(function (x) { return { f: x.f, g: -clamp(x.cut + F.allCut, 0, 30), q: wToQ(clamp(x.w * Math.pow(2, F.allW / 50), 0.02, 1)) }; });
   while (out.length < GEQF.length) out.push(flat());
   return out;
@@ -549,6 +597,13 @@ var Engine = (function () {
   function mkGain(v) { var g = A().createGain(); g.gain.value = v == null ? 1 : v; return g; }
   function mkBq(type) { var b = A().createBiquadFilter(); b.type = type; return b; }
   function mkAn(size) { var a = A().createAnalyser(); a.fftSize = size || 1024; a.smoothingTimeConstant = 0.6; return a; }
+  var DRV = {};
+  function driveCurve(d) {   /* soft saturation, level-matched at full scale */
+    var key = d.toFixed(2); if (DRV[key]) return DRV[key];
+    var k = 1 + d * 8, n = 1024, cv = new Float32Array(n), nm = Math.tanh(k);
+    for (var i = 0; i < n; i++) { var x = i * 2 / n - 1; cv[i] = Math.tanh(k * x) / nm; }
+    return (DRV[key] = cv);
+  }
   function tubeCurve(mode, fine) {
     var k = { Clean: 1.5, Warm: 4, Hot: 10 }[mode] * (0.25 + fine / 66), n = 1024, cv = new Float32Array(n);
     for (var i = 0; i < n; i++) { var x = i * 2 / n - 1; cv[i] = (1 + k) * x / (1 + k * Math.abs(x)) * (mode === 'Warm' ? (x > 0 ? 1 : 0.92) : 1); }
@@ -588,7 +643,9 @@ var Engine = (function () {
     /* Self-keyed with no filter uses the browser's compressor; keyed or filtered uses a control-rate one (n.kc). */
     n.cSel = mkGain(1); n.kc = mkGain(1); n.kSel = mkGain(0);
     last.connect(n.dry); last.connect(n.comp); n.comp.connect(n.cSel); n.cSel.connect(n.mk); last.connect(n.kc); n.kc.connect(n.kSel); n.kSel.connect(n.mk);
-    n.mk.connect(n.wet); n.dry.connect(n.cout); n.wet.connect(n.cout);
+    /* Compressor model colour (Phase 5a): drive (soft saturation) and a low-mid lift that follows gain reduction. */
+    n.cdrv = A().createWaveShaper(); n.clm = mkBq('peaking'); n.clm.frequency.value = 250; n.clm.Q.value = 0.8; n.clm.gain.value = 0;
+    n.mk.connect(n.cdrv); n.cdrv.connect(n.clm); n.clm.connect(n.wet); n.dry.connect(n.cout); n.wet.connect(n.cout);
     if (isInput) { n.anComp = mkAn(1024); n.cout.connect(n.anComp); }
     n.delay = A().createDelay(1); n.cout.connect(n.delay);
     n.post = mkGain(1);
@@ -834,7 +891,7 @@ var Engine = (function () {
         if (want) { var K = Math.tan(Math.PI * want / k.sampleRate); n.foNode = k.createIIRFilter([1 / (1 + K), -1 / (1 + K)], [1, (K - 1) / (K + 1)]); n.hp2.connect(n.foNode); out = n.foNode; } else n.foNode = null;
         out.connect(n.scTap); n.fo = want;
       }
-      var t = c.tube; var ton = t && t.added && t.on;
+      var t = c.tube; var ton = t && t.added && t.on && addonOn('tube');
       if (ton) { n.tshape.curve = tubeCurve(t.mode, t.fine); }
       setP(n.tdry.gain, ton ? 0 : 1); setP(n.twet.gain, ton ? dbLin(t.level - 6) * 2 : 0);
       if (!c.gate.on) setP(n.gate.gain, 1);
@@ -848,8 +905,14 @@ var Engine = (function () {
     var cp = c.comp;
     n.keyed = !!cp.on && (cp.sc !== 'self' || cp.scf !== 'off');
     setP(n.cSel.gain, n.keyed ? 0 : 1); setP(n.kSel.gain, n.keyed ? 1 : 0); if (!n.keyed) { setP(n.kc.gain, 1); n.kgr = 0; }
-    n.comp.threshold.value = clamp(cp.thr, -100, 0); n.comp.ratio.value = clamp(cp.ratio, 1, 20); n.comp.knee.value = cp.soft ? 12 : 0;
-    n.comp.attack.value = clamp(cp.att / 1000 * (cp.rms ? 1.5 : 1), 0, 1); n.comp.release.value = clamp(cp.rel / 1000, 0, 1);   /* Web Audio stops at 1 s; the desk goes to 2 s */
+    var cm = compModel(cp); n.cm = cm;
+    n.comp.threshold.value = clamp(cp.thr, -100, 0); n.comp.ratio.value = clamp(compRatio(cp), 1, 20); n.comp.knee.value = cm.knee != null ? cm.knee : cp.soft ? 12 : 0;
+    if (cm.opto) { n.comp.attack.value = 0.01; }
+    else n.comp.attack.value = clamp(cp.att / 1000 * ((cm.rms || (cm === COMPM.std && cp.rms)) ? 1.5 : 1) * (cm.attMul || 1), 0, 1);
+    if (!cm.opto && !(cm.rels && cp.relAuto)) n.comp.release.value = clamp(cp.rel / 1000, 0, 1);   /* Web Audio stops at 1 s; the desk goes to 2 s */
+    var drv = cp.on ? (cm.drive || 0) + (cp.allb ? 0.3 : 0) : 0;
+    if (n.cdrvK !== drv) { n.cdrv.curve = drv ? driveCurve(drv) : null; n.cdrvK = drv; }
+    if (!cp.on || !cm.lowmid) setP(n.clm.gain, 0);
     setP(n.mk.gain, dbLin(cp.gain));
     if (!cp.on) { setP(n.dry.gain, 1); setP(n.wet.gain, 0); }
     else if (cp.par) { setP(n.dry.gain, dbLin(cp.dry)); setP(n.wet.gain, dbLin(cp.wet)); }
@@ -1102,7 +1165,14 @@ var Engine = (function () {
       o.gr = gr || 0; o.gate = gate;
     }
     var tap = { 'Post Preamp': 'anPre', 'Post PEQ': 'anEq', 'Post Compressor': 'anComp', 'Post Delay': 'an' }[M.meter.inSrc] || 'an', pre = M.meter.mixSrc === 'Pre Fader';
-    function grOf(n, c) { return c.comp.on ? (n.keyed ? -(n.kgr || 0) : n.comp.reduction) : 0; }
+    function grOf(n, c) { var g = c.comp.on ? (n.keyed ? -(n.kgr || 0) : n.comp.reduction) : 0; modelTick(n, c, g); return g; }
+    /* Program-dependent parts of the compressor models: optical and auto release, and the classic VCA's low-mid lift. */
+    function modelTick(n, c, g) {
+      var cm = n.cm, cp = c.comp; if (!cm || !cp.on || n.keyed) return; var d = Math.min(Math.abs(g || 0), 20);
+      if (cm.opto) n.comp.release.value = clamp(0.06 + d / 12 * 0.9, 0.06, 1);
+      else if (cm.rels && cp.relAuto) n.comp.release.value = clamp(0.1 + d / 10 * 0.7, 0.1, 1);
+      if (cm.lowmid) setP(n.clm.gain, Math.min(cm.lowmid * d, 3));
+    }
     AUDIBLE.forEach(function (id) { var n = E.n[id]; put(id, peakOf(n[tap]), grOf(n, C(id)), n.gs ? n.gs.open : true); });
     for (var r = 1; r <= FXR; r++) put('fxr' + r, peakOf(E.n['fxr' + r].an));
     for (var m = 1; m <= MIXES; m++) { var b = E.bus['mx' + m]; put('mx' + m, peakOf(pre ? b.an : b.outAn), grOf(b, C('mx' + m))); }
@@ -1464,7 +1534,8 @@ function ProcBody(c) {
       h('div', { key: 'tube', className: 'qs-blk' },
         h('div', { className: 'qs-blk-h' }, h('h3', null, 'Tube Stage (DEEP preamp add-on)'),
           c.tube.added ? h(Toggle, { on: c.tube.on, onClick: function () { c.tube.on = !c.tube.on; emit('Tube Stage ' + (c.tube.on ? 'on.' : 'off.')); }, aria: 'Tube Stage on' }, 'On')
-            : h(Key, { onClick: function () { c.tube.added = true; c.tube.on = true; emit('Tube Stage added to ' + c.name + '.'); } }, '+ Tube Stage')),
+            : addonOn('tube') ? h(Key, { onClick: function () { c.tube.added = true; c.tube.on = true; emit('Tube Stage added to ' + c.name + '.'); } }, '+ Tube Stage')
+            : h('span', { className: 'qs-hint' }, 'Add-on off: turn it on in UTILITY > General > Add-Ons.')),
         c.tube.added ? h('div', { className: 'qs-params' },
           h(Key, { onClick: function () { var L = ['Clean', 'Warm', 'Hot']; c.tube.mode = L[(L.indexOf(c.tube.mode) + 1) % 3]; emit('Tube mode: ' + c.tube.mode + '.'); } }, 'Mode: ' + c.tube.mode),
           h(ParamBtn, { d: P(id, 'tube.fine', 'Fine adj.', 0, 100, 1, function (v) { return v + '%'; }) }),
@@ -1473,15 +1544,35 @@ function ProcBody(c) {
   if (t === 'gate') return GateBody(c);
   if (t === 'eq') return [h(EqGraph, { key: 'g', c: c }), h(EqParams, { key: 'p', c: c })];
   if (t === 'comp') {
-    var cp = c.comp;
-    return [h('div', { key: 'r', className: 'qs-params' },
+    var cp = c.comp, cm = compModel(cp), want = COMPM[cp.model] || COMPM.std, std = cm === COMPM.std;
+    function rTxt(v) { return v === 'all' ? 'All buttons' : v >= 20 ? '\u221E:1' : v + ':1'; }
+    function step(label, key, list, fmt) {   /* stepped control: each press moves to the next value */
+      var cur = key === 'ratio' ? (cp.allb ? 'all' : cp.ratio) : key === 'rel' && cp.relAuto ? 'auto' : cp[key], i = list.indexOf(cur);
+      return h(Key, { key: key, onClick: function () { var v = list[(i + 1) % list.length];
+        if (key === 'ratio') { cp.allb = v === 'all'; if (v !== 'all') cp.ratio = v; else cp.ratio = 20; }
+        else if (key === 'rel') { cp.relAuto = v === 'auto'; if (v !== 'auto') cp.rel = v; }
+        else cp[key] = v;
+        emit(label + ': ' + fmt(v) + '.'); } }, label + ': ' + fmt(cur)); }
+    var ctl = std ? [
+      h(Key, { key: 'rms', onClick: function () { cp.rms = !cp.rms; emit(cp.rms ? 'RMS detection.' : 'Peak detection.'); } }, cp.rms ? 'RMS' : 'Peak'),
+      h(Key, { key: 'knee', onClick: function () { cp.soft = !cp.soft; emit(cp.soft ? 'Soft knee.' : 'Hard knee.'); } }, cp.soft ? 'Soft knee' : 'Hard knee'),
+      h(ParamBtn, { key: 'thr', d: P(id, 'comp.thr', 'Threshold', -46, 18, 1, function (v) { return sgn(v, 0) + ' dB'; }) }),
+      h(ParamBtn, { key: 'ratio', d: P(id, 'comp.ratio', 'Ratio', 1, 20, 0.1, function (v) { return v >= 20 ? '\u221E:1' : v.toFixed(1) + ':1'; }, true) }),
+      h(ParamBtn, { key: 'att', d: P(id, 'comp.att', 'Attack', 0.03, 300, 0, msTxt, true) }),
+      h(ParamBtn, { key: 'rel', d: P(id, 'comp.rel', 'Release', 50, 2000, 0, msTxt, true) })]
+      : cm.opto ? [
+      h(ParamBtn, { key: 'thr', d: P(id, 'comp.thr', 'Threshold', -46, 18, 1, function (v) { return sgn(v, 0) + ' dB'; }) }),
+      h(Key, { key: 'mode', onClick: function () { cp.ratio = cp.ratio > 6 ? 3 : 10; emit(cp.ratio > 6 ? 'Limit mode.' : 'Compress mode.'); } }, cp.ratio > 6 ? 'Mode: Limit' : 'Mode: Compress')]
+      : [h(ParamBtn, { key: 'thr', d: P(id, 'comp.thr', 'Threshold', -46, 18, 1, function (v) { return sgn(v, 0) + ' dB'; }) }),
+        cm.ratios ? step('Ratio', 'ratio', cm.ratios, rTxt) : h(ParamBtn, { key: 'ratio', d: P(id, 'comp.ratio', 'Ratio', 1, 20, 0.1, function (v) { return v >= 20 ? '\u221E:1' : v.toFixed(1) + ':1'; }, true) }),
+        cm.atts ? step('Attack', 'att', cm.atts, msTxt) : h(ParamBtn, { key: 'att', d: P(id, 'comp.att', 'Attack', 0.03, 300, 0, msTxt, true) }),
+        cm.rels ? step('Release', 'rel', cm.rels, function (v) { return v === 'auto' ? 'Auto' : msTxt(v); }) : h(ParamBtn, { key: 'rel', d: P(id, 'comp.rel', 'Release', 50, 2000, 0, msTxt, true) })];
+    return [h('div', { key: 'md', className: 'qs-params' },
+        h('span', { className: 'qs-model' }, 'Model: ', h('strong', null, want.name), want !== cm ? ' (add-on off: plays as the standard compressor)' : null),
+        h(Key, { onClick: function () { M.lib.open = true; M.lib.scope = 'proc'; M.lib.src = 'factory'; M.lib.sel = 0; emit('Library open: recall a compressor model from the Factory items.'); } }, 'Change model\u2026')),
+      h('div', { key: 'r', className: 'qs-params' },
       h(Toggle, { on: cp.on, onClick: function () { inKey('comp'); }, aria: 'Compressor in' }, cp.on ? 'Comp In' : 'Comp Out'),
-      h(Key, { onClick: function () { cp.rms = !cp.rms; emit(cp.rms ? 'RMS detection.' : 'Peak detection.'); } }, cp.rms ? 'RMS' : 'Peak'),
-      h(Key, { onClick: function () { cp.soft = !cp.soft; emit(cp.soft ? 'Soft knee.' : 'Hard knee.'); } }, cp.soft ? 'Soft knee' : 'Hard knee'),
-      h(ParamBtn, { d: P(id, 'comp.thr', 'Threshold', -46, 18, 1, function (v) { return sgn(v, 0) + ' dB'; }) }),
-      h(ParamBtn, { d: P(id, 'comp.ratio', 'Ratio', 1, 20, 0.1, function (v) { return v >= 20 ? '\u221E:1' : v.toFixed(1) + ':1'; }, true) }),
-      h(ParamBtn, { d: P(id, 'comp.att', 'Attack', 0.03, 300, 0, msTxt, true) }),
-      h(ParamBtn, { d: P(id, 'comp.rel', 'Release', 50, 2000, 0, msTxt, true) }),
+      ctl,
       h(ParamBtn, { d: P(id, 'comp.gain', 'Gain', 0, 18, 0.5, function (v) { return sgn(v) + ' dB'; }) })),
       h('div', { key: 'pp', className: 'qs-params' },
         h(Toggle, { on: cp.par, onClick: function () { cp.par = !cp.par; emit('Parallel path ' + (cp.par ? 'in.' : 'out.')); }, aria: 'Parallel path' }, 'Parallel path'),
@@ -1489,7 +1580,7 @@ function ProcBody(c) {
         cp.par ? h(ParamBtn, { d: P(id, 'comp.wet', 'Wet', -60, 0, 0.5, dbTxt) }) : null),
       h(CompView, { key: 'v', c: c }),
       h(SideChain, { key: 'sc', c: c, block: 'comp' }),
-      h('p', { key: 'n', className: 'qs-hint' }, 'Release above 1 s plays as 1 s here (a browser limit). With another key source or a key filter, this simulator runs the compressor at control rate (every 8 ms), so its fastest attacks are slower than on the desk. DEEP compressor models are paid add-ons and are not simulated.')];
+      h('p', { key: 'n', className: 'qs-hint' }, 'Release above 1 s plays as 1 s here (a browser limit). With another key source or a key filter, this simulator runs the compressor at control rate (every 8 ms), so its fastest attacks are slower than on the desk. Models other than the standard compressor stand in for the desk\u2019s optional add-ons; how they sound here is illustrative.')];
   }
   if (t === 'delay') {
     var temp = M.temp, cms = 331.3 * Math.sqrt(1 + temp / 273.15), ms = c.delay.ms, m = cms * ms / 1000;
@@ -1520,9 +1611,10 @@ function CompView(p) {
   var c = p.c, cp = c.comp, gr = Engine.on ? Math.abs(lv(c.id).gr || 0) : 0, W = 180, H = 150;
   function y(db) { return H - (db + 60) / 66 * H; } function x(db) { return (db + 60) / 66 * W; }
   var pts = [];
-  for (var i = -60; i <= 6; i += 1) { var o = i < cp.thr ? i : cp.thr + (i - cp.thr) / cp.ratio; pts.push(x(i).toFixed(1) + ',' + y(o + cp.gain).toFixed(1)); }
+  var rr = compRatio(cp);
+  for (var i = -60; i <= 6; i += 1) { var o = i < cp.thr ? i : cp.thr + (i - cp.thr) / rr; pts.push(x(i).toFixed(1) + ',' + y(o + cp.gain).toFixed(1)); }
   return h('div', { className: 'qs-dyn' },
-    h('svg', { className: 'qs-graph', viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': 'Compressor curve: threshold ' + cp.thr + ' dB, ratio ' + cp.ratio.toFixed(1) + ' to 1' },
+    h('svg', { className: 'qs-graph', viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': compModel(cp).name + ' curve: threshold ' + cp.thr + ' dB, ' + (cp.allb ? 'all-buttons mode' : 'ratio ' + (+rr).toFixed(1) + ' to 1') },
       h('line', { className: 'zero', x1: 0, y1: H, x2: W, y2: 0 }),
       h('line', { className: 'thr', x1: x(cp.thr), y1: 0, x2: x(cp.thr), y2: H }),
       h('polyline', { className: 'curve' + (cp.on ? '' : ' off'), points: pts.join(' ') })),
@@ -1749,8 +1841,9 @@ function InsertBody(c) {
 
 /* FBA/GEQ */
 function geqSwitch(c, mode) {
-  c.geq = geqDefault(mode); if (M.flip === c.id && mode !== 'geq') M.flip = null;
-  emit(mode === 'geq' ? 'Recalled a flat constant-Q GEQ on ' + c.name + '.' : 'Recalled FBA Reset on ' + c.name + ': 16 empty filters, detection off.');
+  var parts = mode.split(':'), type = parts[1] || 'cq'; mode = parts[0];
+  c.geq = geqDefault(mode, type); if (M.flip === c.id && mode !== 'geq') M.flip = null;
+  emit(mode === 'geq' ? 'Recalled a flat ' + GEQM[type].name + ' on ' + c.name + '.' : 'Recalled FBA Reset on ' + c.name + ': 16 empty filters, detection off.');
 }
 function rtaPts(id) {
   var d = Engine.rta(id); if (!d) return null;
@@ -1783,13 +1876,14 @@ function GeqBody(c) {
   var head = h('div', { key: 'm', className: 'qs-params' },
     h(Toggle, { on: G.on, onClick: function () { G.on = !G.on; emit((G.mode === 'fba' ? 'Feedback Assistant ' : 'GEQ ') + (G.on ? 'in.' : 'out.')); }, aria: (G.mode === 'fba' ? 'FBA' : 'GEQ') + ' in' }, (G.mode === 'fba' ? 'FBA ' : 'GEQ ') + (G.on ? 'In' : 'Out')),
     h(Toggle, { on: G.rta, onClick: function () { G.rta = !G.rta; emit('RTA ' + (G.rta ? 'on.' : 'off.')); }, aria: 'RTA' }, 'RTA'),
-    h(Key, { onClick: function () { M.lib.open = true; M.lib.scope = 'proc'; M.lib.src = 'factory'; M.lib.sel = 0; emit('Library open: recall GEQ or FBA Reset to change what this block is.'); } }, 'Library\u2026'));
+    h(Key, { onClick: function () { M.lib.open = true; M.lib.scope = 'proc'; M.lib.src = 'factory'; M.lib.sel = 0; emit('Library open: recall a GEQ model or FBA Reset to change what this block is.'); } }, 'Library\u2026'),
+    G.mode === 'geq' ? h('span', { className: 'qs-model' }, 'Model: ', h('strong', null, GEQM[G.type || 'cq'].name), geqType(G) !== (G.type || 'cq') ? ' (add-on off: plays as constant-Q)' : null) : null);
   if (G.mode === 'geq') return [head, h(GeqGraph, { key: 'g', c: c }),
     h('div', { key: 'b', className: 'qs-params' }, GEQF.map(function (f, i) { return h(ParamBtn, { key: i, d: P(id, 'geq.g.' + i, hz(f), -12, 12, 0.5, dbS, false, 0) }); })),
     h('div', { key: 'f', className: 'qs-params' },
       h(Key, { pressed: M.flip === id, onClick: flipKey }, M.flip === id ? 'Faders show the GEQ' : 'GEQ on the faders'),
       h(Key, { onClick: function () { G.g = GEQF.map(function () { return 0; }); emit('All 28 bands flat.'); } }, 'Flatten')),
-    h('p', { key: 'n', className: 'qs-hint' }, 'A constant-Q graphic EQ, \u00B112 dB per band. The guide gives the range but not the band count, so 28 third-octave bands are illustrative. GEQ FADER FLIP puts the bands on the faders. To use the Feedback Assistant instead, recall FBA Reset from the Library, or switch in SETUP > FBA/GEQ config.')];
+    h('p', { key: 'n', className: 'qs-hint' }, 'A graphic EQ, \u00B112 dB per band. The standard GEQ is constant-Q; the Proportional-Q, Hybrid and Low-interaction models stand in for the desk\u2019s optional GEQ add-ons and are recalled from the Library. The guide gives the range but not the band count, so 28 third-octave bands are illustrative. GEQ FADER FLIP puts the bands on the faders. To use the Feedback Assistant instead, recall FBA Reset from the Library, or switch in SETUP > FBA/GEQ config.')];
   var tab = M.fbaTab || 'detect';
   var tabs = h('div', { key: 't', className: 'qs-params', role: 'group', 'aria-label': 'Feedback Assistant pages' },
     [['detect', 'Detect'], ['adjust', 'Adjust']].map(function (x) { return h(Key, { key: x[0], pressed: tab === x[0], onClick: function () { M.fbaTab = x[0]; M.param = null; emit(); } }, x[1]); }));
@@ -1902,8 +1996,24 @@ var LIBF = {
     ['Vocal presence', peqOf([['shelf', 120, -2, 1], ['bell', 350, -2, 1], ['bell', 3200, 3, 1], ['shelf', 10000, 2, 1]])],
     ['Kick punch', peqOf([['shelf', 60, 3, 1], ['bell', 380, -5, 1.5], ['bell', 3500, 4, 1], ['shelf', 9000, -2, 1]])],
     ['Acoustic guitar', peqOf([['shelf', 100, -3, 1], ['bell', 220, -2, 1], ['bell', 2500, 2, 1], ['shelf', 9000, 3, 1]])]],
-  comp: [['Standard compressor', Object.assign(compDefault(), { on: true })], ['Smooth vocal', Object.assign(compDefault(), { on: true, thr: -18, ratio: 3, att: 10, rel: 150, gain: 3 })]],
-  geq: [['GEQ', 'geq'], ['FBA Reset', 'fba']] };
+  comp: [['Standard compressor', Object.assign(compDefault(), { on: true })], ['Smooth vocal', Object.assign(compDefault(), { on: true, thr: -18, ratio: 3, att: 10, rel: 150, gain: 3 })],
+    ['FET limiter, vintage', Object.assign(compDefault(), { on: true, model: 'fet', thr: -14, ratio: 4, att: 0.4, rel: 150, gain: 3 })],
+    ['FET limiter, modern', Object.assign(compDefault(), { on: true, model: 'fetm', thr: -14, ratio: 4, att: 0.4, rel: 150, gain: 3 })],
+    ['VCA RMS compressor, tight', Object.assign(compDefault(), { on: true, model: 'vcat', thr: -16, ratio: 4, att: 5, rel: 120, gain: 3 })],
+    ['VCA RMS compressor, classic', Object.assign(compDefault(), { on: true, model: 'vcac', thr: -16, ratio: 3, att: 10, rel: 200, gain: 3 })],
+    ['Transistor array compressor', Object.assign(compDefault(), { on: true, model: 'trans', thr: -20, ratio: 6, att: 3, rel: 150, gain: 4 })],
+    ['Optical compressor', Object.assign(compDefault(), { on: true, model: 'opto', thr: -18, ratio: 3, gain: 3 })],
+    ['Optical levelling amp with valve', Object.assign(compDefault(), { on: true, model: 'optt', thr: -18, ratio: 3, gain: 3 })],
+    ['Bus compressor', Object.assign(compDefault(), { on: true, model: 'bus', thr: -12, ratio: 2, att: 10, rel: 300, relAuto: true, gain: 2 })]],
+  geq: [['GEQ', 'geq'], ['Proportional-Q GEQ', 'geq:pq'], ['Hybrid GEQ', 'geq:hy'], ['Low-interaction GEQ', 'geq:dg'], ['FBA Reset', 'fba']] };
+/* The add-on a library item needs, if any. */
+function libAddon(it) {
+  if (!it || it.scope !== 'proc') return null;
+  if (it.block === 'comp') return (COMPM[it.data.model] || COMPM.std).addon;
+  if (it.block === 'geq' && typeof it.data === 'string') { var t = it.data.split(':')[1]; return t && GEQM[t] ? GEQM[t].addon : null; }
+  if (it.block === 'preamp') return it.data.tube && it.data.tube.added ? 'tube' : null;
+  return null;
+}
 function chanKind(c) { return c.kind === 'in' || c.kind === 'st' ? 'in' : c.kind === 'mix' || c.kind === 'lr' || c.kind === 'mtx' ? 'mix' : null; }
 function libBlock(c) { var b = { source: c.kind === 'in' ? 'preamp' : null, gate: 'gate', eq: 'peq', comp: 'comp', geq: 'geq' }[M.procTab]; return b && (b === 'preamp' || c[b]) ? b : null; }
 var CHKEYS = { in: ['trim', 'hpf', 'gate', 'peq', 'comp'], mix: ['geq', 'peq', 'comp'] };
@@ -1924,6 +2034,7 @@ function libSnap(c, scope) {
 }
 function libRecall(c, it) {
   if (it.scope === 'proc') {
+    var need = libAddon(it); if (need && !addonOn(need)) return emit(it.name + ' needs the ' + addonName(need) + ' add-on. Turn it on in UTILITY > General > Add-Ons.');
     if (it.block === 'geq' && typeof it.data === 'string') return geqSwitch(c, it.data);
     if (it.block === 'preamp') Object.keys(it.data).forEach(function (k) { if (c[k] !== undefined) c[k] = clone(it.data[k]); });
     else c[it.block] = clone(it.data);
@@ -1961,7 +2072,7 @@ function LibraryPanel() {
       h(Key, { pressed: user, onClick: function () { L.src = 'user'; L.sel = 0; emit('User items.'); } }, 'User'),
       h(Key, { onClick: function () { L.open = false; emit('Library closed.'); } }, 'Close library')),
     ok ? h(ListBox, { label: (user ? 'User ' : 'Factory ') + (L.scope === 'chan' ? 'channel' : LIBNAME[b]) + ' library for ' + c.name, empty: 'No user items here yet. Press Store New to keep ' + c.name + '\u2019s settings.',
-      items: items.map(function (x, k) { return { num: pad3(k + 1), text: x.name, tag: x.factory ? 'Factory' : 'User', sel: k === L.sel }; }), onSelect: function (k) { L.sel = k; emit(); } })
+      items: items.map(function (x, k) { var need = libAddon(x); return { num: pad3(k + 1), text: x.name, tag: (x.factory ? 'Factory' : 'User') + (need ? (addonOn(need) ? ' \u00B7 Add-on' : ' \u00B7 Add-on off') : ''), sel: k === L.sel }; }), onSelect: function (k) { L.sel = k; emit(); } })
       : h('p', { className: 'qs-hint' }, L.scope === 'chan' ? 'FX returns have no channel library here.' : 'This block has no library. Pick the Source, Gate, EQ, Comp or FBA/GEQ tab above.'),
     h('div', { className: 'qs-params' },
       h(Key, { disabled: !it, onClick: function () { libRecall(c, it); } }, 'Recall'),
@@ -1973,7 +2084,7 @@ function LibraryPanel() {
       h(Toggle, { on: L.name, onClick: function () { L.name = !L.name; emit('Recall ' + (L.name ? 'includes' : 'leaves out') + ' the name.'); } }, 'Include name')) : null,
     user && it ? h(Rename, { label: 'Item name', value: it.name, onSave: function (v) { it.name = v; emit('Renamed to ' + v + '.'); } }) : null,
     h('p', { className: 'qs-hint' }, L.scope === 'chan' ? (chanKind(c) === 'mix' ? 'A mix channel item holds the FBA/GEQ, PEQ and compressor; the name is optional.' : 'An input channel item holds trim, HPF, gate, PEQ and compressor; the preamp and name are optional. Phantom power is never recalled here.')
-      : 'A processing item holds one block. The user library keeps up to 128 items. Factory names other than GEQ, FBA Reset and Tube Stage are illustrative. DEEP compressor models are paid add-ons on the desk and are not simulated.'));
+      : 'A processing item holds one block. The user library keeps up to 128 items. Factory names other than GEQ, FBA Reset and Tube Stage are illustrative. Items tagged Add-on stand in for the desk\u2019s optional add-ons, as on the desk, where the extra compressor and GEQ models are recalled from the Factory library.'));
 }
 
 /* Matrix sends */
@@ -2884,9 +2995,32 @@ function usbBody() {
       confirmOp('fmtsd', 'Format', function () { if (D.mtRec || D.mtPlay) return emit('Stop the multitrack first.'); SD.mtk = []; D.mtTrack = 0; emit('SD card formatted (simulated).'); }))),
     h('p', { key: 'n', className: 'qs-hint' }, 'Format in the desk so it builds the AH_QU folders. A drive may first need FAT32 formatting on a computer. Formatting erases everything on it.')];
 }
+function addonUse(id) {   /* how many channels use an add-on right now */
+  var n = 0; Object.keys(M.ch).forEach(function (k) { var c = M.ch[k]; if (!c) return;
+    if (id === 'tube' && c.tube && c.tube.added) n++;
+    else if (c.comp && COMPM[c.comp.model] && COMPM[c.comp.model].addon === id) n++;
+    else if (c.geq && c.geq.mode === 'geq' && GEQM[c.geq.type] && GEQM[c.geq.type].addon === id) n++; });
+  return n;
+}
+function addonsBody() {
+  function all(v) { ADDONS.forEach(function (a) { M.addons[a.id] = v; }); emit(v ? 'All add-ons on.' : 'Stock desk: all add-ons off. Channels using them play as the standard processing.'); }
+  return [
+    h('h3', { key: 'ah' }, 'Add-Ons'),
+    h('p', { key: 'ai', className: 'qs-hint' }, 'On the desk, add-ons are bought from Allen & Heath and switched on with a key unique to that desk. Here each switch only tries the add-on in this simulator: nothing is bought, entered or activated. The names are generic; each row says which desk add-on it stands in for.'),
+    h('div', { key: 'ab', className: 'qs-params' },
+      h(Key, { onClick: function () { all(true); } }, 'All on'),
+      h(Key, { onClick: function () { all(false); } }, 'Stock desk (all off)')),
+    h('ul', { key: 'al', className: 'qs-addons', 'aria-label': 'Add-ons' }, ADDONS.map(function (a) {
+      var on = !!M.addons[a.id], u = addonUse(a.id);
+      return h('li', { key: a.id },
+        h('span', { className: 'nm' }, a.kind + ': ' + a.name),
+        h(Toggle, { on: on, onClick: function () { M.addons[a.id] = !on; emit(a.name + (on ? ' off' + (u ? '. ' + u + ' channel' + (u === 1 ? '' : 's') + ' using it now play' + (u === 1 ? 's' : '') + ' as the standard processing.' : '.') : ' on.')); }, aria: 'Try it: ' + a.name }, on ? 'Try it: On' : 'Try it: Off'),
+        h('span', { className: 'ds' }, a.what + ' On the desk: ' + a.desk + '.' + (u ? ' In use on ' + u + ' channel' + (u === 1 ? '' : 's') + '.' : '')));
+    }))];
+}
 function generalBody() {
   var Mi = M.midi;
-  return [
+  return addonsBody().concat([
     h('h3', { key: 'h' }, 'MIDI'),
     h('div', { key: 'm', className: 'qs-params' },
       h(Sel, { label: 'MIDI channel', value: Mi.ch, options: range(1, 16).map(function (n) { return [n, String(n)]; }), onChange: function (v) { Mi.ch = +v; emit('MIDI channel ' + Mi.ch + '; DAW control uses channel ' + (Mi.ch % 16 + 1) + '.'); } }),
@@ -2895,7 +3029,7 @@ function generalBody() {
     h('div', { key: 'k', className: 'qs-params', role: 'group', 'aria-label': 'MMC controls' }, ['Rewind', 'Play', 'Pause', 'Stop', 'FFwd', 'Record'].map(function (x) {
       return h(Key, { key: x, small: true, onClick: function () { emit('MMC ' + x + ' sent to all channels (simulated: nothing leaves your browser).'); } }, x); })),
     h('h3', { key: 'f' }, 'Firmware'),
-    h('p', { key: 'v', className: 'qs-hint' }, 'This simulator follows the Qu user guide for firmware 1.1. On the desk, firmware updates come from a USB drive or the Qu-MixPad app; that is not simulated. Keep the desk and apps on the same major version.')];
+    h('p', { key: 'v', className: 'qs-hint' }, 'This simulator follows the Qu user guide for firmware 1.1. On the desk, firmware updates come from a USB drive or the Qu-MixPad app; that is not simulated. Keep the desk and apps on the same major version.')]);
 }
 var SETUP3B = { surf: function () {
   var F = M.surf;
