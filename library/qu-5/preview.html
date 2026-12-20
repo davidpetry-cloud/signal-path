@@ -1,4 +1,4 @@
-<!-- @dsCard group="Library" height=1500 subtitle="Training simulator matched to the Qu-5 digital mixer: layers, mix keys, processing, routing, FX, meters, scenes, the Feedback Assistant, GEQ, inserts, matrices, AMM and talkback, with real sound" -->
+<!-- @dsCard group="Library" height=1500 subtitle="Training simulator matched to the Qu-5 digital mixer: layers, mix keys, processing, routing, FX, meters, scenes, the Feedback Assistant, GEQ, inserts, matrices, patching, setup, users and Qu Drive, with real sound" -->
 <!doctype html>
 <html lang="en">
 <head><meta charset="utf-8"><title>Qu-5 simulator — preview</title>
@@ -3180,7 +3180,7 @@ function ListBox(p) {
   var ref = useRef(null), n = p.items.length;
   function go(k) { k = clamp(k, 0, n - 1); p.onSelect(k); requestAnimationFrame(function () { var el = ref.current && ref.current.querySelector('[data-i="' + k + '"]'); if (el) { el.focus(); el.scrollIntoView({ block: 'nearest' }); } }); }
   var selIdx = p.items.map(function (x) { return x.sel; }).indexOf(true);
-  return h('div', { ref: ref, className: 'qs-list', role: 'listbox', 'aria-label': p.label },
+  return h('div', { ref: ref, className: 'qs-list', role: n ? 'listbox' : 'group', 'aria-label': p.label },
     n ? p.items.map(function (it, k) {
       return h('div', { key: k, 'data-i': k, role: 'option', 'aria-selected': !!it.sel, tabIndex: (selIdx < 0 ? k === 0 : it.sel) ? 0 : -1, className: 'qs-opt',
         onClick: function () { p.onSelect(k); },
