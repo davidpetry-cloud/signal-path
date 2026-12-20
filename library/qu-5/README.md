@@ -1,4 +1,4 @@
-# Qu-5 digital mixer simulator (Library mock-up, Phase 3b)
+# Qu-5 digital mixer simulator (Library mock-up, Phase 4a)
 
 This is a training simulator matched to the Allen & Heath Qu-5 and built from the Signal Path components. It follows the Qu user guide for firmware 1.1 and the Qu-5 / Qu-5D technical datasheet (issue 1). It is unofficial and is not made or endorsed by Allen & Heath. It copies no logo, photo, panel artwork or text from the guide.
 
@@ -77,6 +77,23 @@ Sound starts only when a person presses **Start sound**. A short band, synthesis
 
 The Dante 32 × 32 upgrade, the ME output patch, MIDI strips and remote apps are not part of this simulator.
 
+## What Phase 4a adds: guided lessons
+
+**Lessons** at the top of the page opens a panel at the bottom right of the desk. On a phone it becomes a drawer along the bottom. The lessons teach with the desk itself: each step reads the desk, so it ticks off as soon as you do it.
+
+- **Learn** gives the steps one at a time. Each step has up to three hints: a nudge, then where the control is, then **Show me**, which moves focus to the control and outlines it. On a phone, Show me minimises the drawer first so the control isn't covered. Steps you would hear also say what to listen for and what to look for, so the lesson works without sound too.
+- **Challenge** gives only the goal. **Check my work** lists what is right and what isn't yet, and why. **Show the steps** switches to Learn.
+- Starting a lesson sets up only the channels it uses and says what it changed. Progress lives in memory and is gone when you leave the page; Reset desk doesn't clear it.
+- Steps and results are announced to screen readers in the panel's status line. In lesson 1, once the gain has held for 2.5 seconds, the line also says whether the Kick is too hot or too quiet, once for each gain setting. Focus moves only when you start a lesson, go back to the list, close the panel or press Show me.
+
+The lessons:
+
+1. **First sound and gain.** Start the sound, select and PAFL the Kick, and set its gain so it peaks between −18 and −6 dBFS for 2.5 seconds without lighting Pk. A readout tells you where it sits.
+2. **Clean up a vocal.** The Lead vox gets the lead vocal starting points from the Live Sound EQ SOP: the HPF in, a low-mid cut near 300–400 Hz, a presence lift near 4–4.5 kHz and a little HF shelf. The lesson links to the SOP.
+3. **Build a wedge mix.** Put the faders on Wedge 1, give the Lead vox a strong send with the Backing vox and Keys under it, make the vocal sends pre-fade, PAFL the wedge and go back to LR.
+
+Phase 4b adds ringing out a wedge with the Feedback Assistant, patching with a soft key, and scenes for a show.
+
 ## Which figures are verified
 
 These figures are verified against the user guide or the datasheet:
@@ -107,6 +124,7 @@ These are illustrative, because neither document states them, or the browser can
 - Phase 3a: the 28-band count and third-octave spacing of the GEQ; the room resonances, how fast they ring, the detector's timing, the 6 dB first cut and 3 dB steps, and the width scaling of the FBA; the AMM's −30 dB floor and smoothing; matrix sends taken after each source's fader; the factory library item names other than GEQ, FBA Reset and Tube Stage; the expander's ratio range; the talkback "voice", a synthesised tone pattern; and the 400 ms boundary between a quick press and a hold on TALK.
 - Phase 3b: how many SLink channels are offered (32); the default input patch (Ip1–16 on Local 1–16, Ip17–32 on USB 17–32) and the default output patch; the factory permission presets; the PFL trim and monitor delay ranges; the address the desk takes when DHCP finds no server; the drive and SD sizes, the file names and the three sample recordings; how much brightness changes; and the firmware details.
 - Phase 3b, simplified: Users show what a user may do but don't lock the screens, and no real password is ever asked for. Playback from the drive is silent, and only Local 1–11, talkback and the signal generator carry sound when patched. A matrix stereo pair changes labels only.
+- Phase 4a: every accepted range in the lessons is a starting point, not a rule: the −18 to −6 dBFS gain window and its 2.5 seconds, the 80–150 Hz HPF, the tolerances around the EQ SOP's figures (cut 1.5–6 dB at 250–500 Hz, lift 1.5–5 dB at 2.5–6 kHz, HF 0.5–4 dB), the −10 to 0 dB lead send and the 3 dB gap under it. The EQ figures themselves are David Petry's, from the Live Sound EQ SOP.
 - A compressor keyed from another channel, or through a key filter, runs at control rate (every 8 ms) in the browser, so its fastest attacks are slower than on the desk. Only inputs 1–12 carry sound, so only they are offered as key sources.
 
 ## Do and Don't
