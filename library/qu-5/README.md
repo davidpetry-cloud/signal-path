@@ -1,4 +1,4 @@
-# Qu-5 digital mixer simulator (Library mock-up, Phase 2)
+# Qu-5 digital mixer simulator (Library mock-up, Phase 3a)
 
 This is a training simulator matched to the Allen & Heath Qu-5 and built from the Signal Path components. It follows the Qu user guide for firmware 1.1 and the Qu-5 / Qu-5D technical datasheet (issue 1). It is unofficial and is not made or endorsed by Allen & Heath. It copies no logo, photo, panel artwork or text from the guide.
 
@@ -33,13 +33,30 @@ Sound starts only when a person presses **Start sound**. A short band, synthesis
   - Send and return: each unit's FX send level, mute and PAFL, and its return level and balance. The 6 FX returns have PEQ, pan, fader, mute and routing, and an FX return can't be sent back into the unit that feeds it.
 - **Meters screen.** Pages for Overview, Inputs, FX, Mixes, USB/SD and Layers. The input meter source steps through Post Preamp, Post PEQ, Post Compressor and Post Delay, and the strip meters follow it. The mix meter source is Post Fader or Pre Fader. Each meter shows a peak arrow, a filled or hollow square for a closed or open gate, and a gain-reduction bar while the compressor is in. Screen readers hear the same as text.
 - **Scenes screen.** 300 scene slots, in All Scenes or Cue List mode. Go recalls the selected scene and, with Auto Increment on, moves to the next one. Also here: Store New, Overwrite, Rename, Delete and Recall Defaults.
-  - Recall filters: a global filter and one per scene. The global filter wins. Items that arrive in Phase 3 are marked "Ph 3" and recall nothing yet.
+  - Recall filters: a global filter and one per scene. The global filter wins. Items that arrive in a later phase are marked and recall nothing yet.
   - Channel Safes: a safe channel is left alone by every recall. Input 12 starts safe.
   - Cue List Editor: Add, Remove, Remove All, Up, Down and Renumber, with cue numbers to two decimal places.
   - Confirm Scene Operations: when on, Overwrite, Delete and Recall Defaults ask for a second press within 4 seconds.
   - Two starting scenes: 001 Band, and 002 Interval: talk only, which mutes the band and the effects except the vocal plate.
 
-The SETUP, UTILITY and I/O screens, the channel Library, inserts, GEQ and matrices say they arrive in Phase 3. Phase 3 adds setup, utility, I/O, MIDI, the Feedback Assistant and GEQ, AMM and the add-ons.
+## What Phase 3a adds
+
+- **Insert.** Every input and mix has an insert point: after the gate on inputs, before the FBA/GEQ on mixes. Send and return can be one of the 6 FX units (they pair up automatically) or an output socket, with operating level Digital, Analogue (+4 dBu) or −10 dBV, plus In/Out and Unassign. An inserted FX unit's return channel goes quiet, and the unit's back panel shows where it is inserted. A socket return is silent, because nothing is plugged in.
+- **FBA/GEQ.** Main LR, the 12 mixes and the 4 matrices each have one block, either a GEQ or the Feedback Assistant (FBA). You switch it from the Library (GEQ or FBA Reset) or SETUP > FBA/GEQ config.
+  - GEQ: ±12 dB per band, a curve, an RTA and In/Out. GEQ FADER FLIP puts the bands on the faders in two pages.
+  - FBA Detect page: detection on or off (at most 8 detectors at once), Auto Apply Fixed or Live, Live Response, and Live Recovery (which can be Off).
+  - FBA Adjust page: 16 filters, each marked ■ Fixed or △ Live, with width, cut, type and Remove, plus width and cut for all filters at once.
+  - A **room feedback simulation** (off by default) makes the wedges and Main LR ring when the vocal mics are loud in them, so the detector has something to catch.
+  - COPY, PASTE and RESET held with GEQ FADER FLIP copy, paste and reset the block.
+- **Side chains and the Expander.** The gate and the compressor can be self keyed or keyed from another input, through an Off, HPF, BPF or LPF key filter. The gate has an Expander type with a ratio.
+- **Libraries.** LIBRARY on the Processing screen opens the Channel library (the whole channel) or the Processing library (the block on screen: Preamp, Gate, PEQ, Compressor or FBA/GEQ). Each has Factory and User items, with Recall, Store New, Overwrite, Delete and Rename, and up to 128 user items. Channel recall can include the preamp and the name.
+- **Matrices.** Matrices 1–4 are fed from Main LR and the 12 mixes. Each source's Routing screen has a Matrix sends page, and each matrix has a Sources page. Main LR feeds Matrix 1, "Stream", as a starting point.
+- **AMM** (UTILITY screen): AMM In/Out, plus per-input On, priority and a live gain readout.
+- **Talkback** (SETUP screen, and the TALK key): gain, trim, HPF, mix assigns, and Momentary + latch (a quick press latches, holding talks only while held). It works with a pointer or the keyboard.
+- **Signal generator** (SETUP screen): Sine, White, Pink or Band-pass, frequency, level, mute and mix assigns. It starts muted and sent nowhere. Talkback has priority over it.
+- **Scenes.** The Phase 3a recall filters now work: input AMM and insert, and each mix type's insert, FBA/GEQ and matrix sends. The Global Filter blocks FBA/GEQ by default, and a recall keeps the Live FBA filters that are on the mix now.
+
+Phase 3b adds the rest of SETUP (preferences, soft keys, strip assign, mixer config, MIDI, network, clock, USB mode, users, Shows), the rest of UTILITY (Qu Drive, data transfer) and the I/O patching screen.
 
 ## Which figures are verified
 
@@ -47,11 +64,12 @@ These figures are verified against the user guide or the datasheet:
 
 - The channel counts: 32 mono inputs and 3 stereo inputs (ST1, ST2, USB), 12 mixes (1–6 mono and pairable, 7–12 stereo), 4 FX sends, 6 FX returns, 4 matrices, 8 DCAs, 8 mute groups, and 16 + 1 faders on 4 layers.
 - Preamp gain up to +60 dB, a fixed −20 dB pad on the TRS jack, and phantom power on the XLR only.
-- Trim ±24 dB, PEQ gain ±15 dB, and GEQ ±12 dB (Phase 3).
+- Trim ±24 dB, PEQ gain ±15 dB, and GEQ ±12 dB.
 - The LF/HF band types and the 8 stereo image modes.
 - The parallel path, and that post-fade send level is the mix send plus the Main LR send.
 - Direct-out source points, the PAFL behaviours, and Pk lighting at −3 dBFS.
 - From the guide, for Phase 2: 6 FX units fed by 4 FX sends or a mix, 6 stereo FX returns with PEQ, the 8 FX types and their variants named above, Global Tap, an FX Library with factory and user presets, meters reading −40 to +10 dB with 0 dB at −18 dBFS and gain reduction to −30 dB, the four input meter source points, 300 scenes, All Scenes and Cue List modes, Auto Increment, global and per-scene recall filters with the global one taking precedence, Channel Safes, Confirm Scene Operations, and the Cue List Editor's actions.
+- From the guide, for Phase 3a: where the insert sits on inputs and on mixes; insert sends and returns to an FX unit or a socket, matched automatically for an FX unit; the three operating levels; one FBA/GEQ block per mix, switched from the Library or the setup screen; the FBA's 16 filters, Fixed and Live, how each may replace the other, Detect and Adjust settings and the limit of 8 detectors; that scene recall ignores Live filters and the Global Filter blocks FBA/GEQ by default; the COPY, PASTE and RESET shortcuts with GEQ FADER FLIP; gate, expander and compressor side chains with an Off, HPF, BPF or LPF filter; 4 matrices fed from Main LR, groups and auxes; AMM with per-channel On and priority; talkback assigns and Momentary + latch; the signal generator's four types; talkback's priority over the generator; and the Library actions, the 128-item user limit and what channel recall includes.
 - Delay units, 96 kHz and the −20 to +40 °C temperature range.
 - From the datasheet: preamp 0 to +60 dB in 1 dB steps; HPF 20 Hz–2 kHz at 12, 18 or 24 dB/oct; gate threshold −72 to +18 dB, depth 0–60 dB, attack 50 µs–300 ms, hold 10 ms–5 s, release 10 ms–1 s; PEQ 20 Hz–20 kHz, ±15 dB, width 1.5 to 1/9 octave; compressor threshold −46 to +18 dB, attack 30 µs–300 ms, release 50 ms–2 s, makeup up to +18 dB; parallel dry and wet −∞ to 0 dB; input delay up to 341 ms and mix delay up to 682 ms; 8 soft keys; a dual 12-segment main meter that follows PAFL.
 
@@ -66,6 +84,8 @@ These are illustrative, because neither document states them, or the browser can
 - The default strip layout and the layout of the dedicated controls.
 - Auto Set's target of −12 dBFS.
 - In this simulator every pre-fade send is taken after delay, whatever source point is chosen.
+- Phase 3a: the 28-band count and third-octave spacing of the GEQ; the room resonances, how fast they ring, the detector's timing, the 6 dB first cut and 3 dB steps, and the width scaling of the FBA; the AMM's −30 dB floor and smoothing; matrix sends taken after each source's fader; the factory library item names other than GEQ, FBA Reset and Tube Stage; the expander's ratio range; the talkback "voice", a synthesised tone pattern; and the 400 ms boundary between a quick press and a hold on TALK.
+- A compressor keyed from another channel, or through a key filter, runs at control rate (every 8 ms) in the browser, so its fastest attacks are slower than on the desk. Only inputs 1–12 carry sound, so only they are offered as key sources.
 
 ## Do and Don't
 

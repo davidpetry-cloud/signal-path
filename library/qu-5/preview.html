@@ -1,4 +1,4 @@
-<!-- @dsCard group="Library" height=1500 subtitle="Training simulator matched to the Qu-5 digital mixer: layers, mix keys, processing, routing, FX, meters and scenes, with real sound" -->
+<!-- @dsCard group="Library" height=1500 subtitle="Training simulator matched to the Qu-5 digital mixer: layers, mix keys, processing, routing, FX, meters, scenes, the Feedback Assistant, GEQ, inserts, matrices, AMM and talkback, with real sound" -->
 <!doctype html>
 <html lang="en">
 <head><meta charset="utf-8"><title>Qu-5 simulator — preview</title>
@@ -70,6 +70,12 @@
 .qs-tab[aria-selected="true"] { border: 2px solid var(--cue); box-shadow: inset 0 -4px 0 var(--cue); }
 .qs-tab .st { font: 500 11px/14px var(--font-mono); color: var(--muted); }
 .qs-tab .st.in { color: var(--cue); }
+.qs-fbag { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 4px; }
+.qs-fbf { display: grid; gap: 2px; align-content: start; min-height: 72px; padding: 4px 6px; border: 1px solid var(--edge); border-radius: var(--radius-sm); background: var(--rack); color: var(--ink); font: 500 12px/15px var(--font-sans); text-align: left; cursor: pointer; }
+.qs-fbf .n { font-weight: 700; }
+.qs-fbf:disabled { cursor: default; border-color: var(--hairline); color: var(--muted); }
+.qs-fbf[aria-pressed="true"] { border-color: var(--cue); box-shadow: inset 0 0 0 2px var(--cue); }
+.qs-fbf:focus-visible { outline: 2px solid var(--cue); outline-offset: 2px; }
 .qs-tab.one { min-height: 44px; align-content: center; }
 .qs-msec > .qk { justify-self: start; }
 .qs-tab.mod { border-style: dashed; border-color: var(--signal); }
@@ -224,10 +230,20 @@ var MIXES = 12, FXN = 4, FXR = 6, MTX = 4, DCAN = 8, MGN = 8;
 function peqDefault() { return { on: true, rta: false, bands: [
   { type: 'shelf', f: 100, g: 0, w: 1 }, { type: 'bell', f: 400, g: 0, w: 1 },
   { type: 'bell', f: 2500, g: 0, w: 1 }, { type: 'shelf', f: 8000, g: 0, w: 1 }] }; }
-function compDefault() { return { on: false, rms: true, soft: true, thr: -12, ratio: 3, att: 10, rel: 150, gain: 0, par: false, dry: -6, wet: 0 }; }
-function gateDefault() { return { on: false, thr: -50, att: 1, hold: 50, rel: 200, depth: 40, sc: 'self', scf: 'off', scfreq: 1000 }; }
+function compDefault() { return { on: false, rms: true, soft: true, thr: -12, ratio: 3, att: 10, rel: 150, gain: 0, par: false, dry: -6, wet: 0, sc: 'self', scf: 'off', scfreq: 1000 }; }
+function gateDefault() { return { on: false, type: 'gate', ratio: 2, thr: -50, att: 1, hold: 50, rel: 200, depth: 40, sc: 'self', scf: 'off', scfreq: 1000 }; }
+/* Insert point: send and return are an FX unit (fxu1-6), a socket ('sock') or nothing. */
+function insDefault() { return { on: false, send: 'none', ret: 'none', level: 'Digital' }; }
+/* GEQ bands: 28 third-octave bands. The guide gives the range (+/-12 dB) but not the band count, so the count is illustrative. */
+var GEQF = [31.5, 40, 50, 63, 80, 100, 125, 160, 200, 250, 315, 400, 500, 630, 800, 1000, 1250, 1600, 2000, 2500, 3150, 4000, 5000, 6300, 8000, 10000, 12500, 16000];
+var GEQQ = 4.32;   /* constant-Q, one third of an octave */
+function fbaDefault() { return { det: false, auto: 'fixed', resp: 50, rec: 50, filters: [], sel: 0, allW: 0, allCut: 0 }; }
+function geqDefault(mode) { return { mode: mode || 'geq', on: true, rta: false, g: GEQF.map(function () { return 0; }), fba: fbaDefault() }; }
+function msendsDefault() { var o = {}; for (var x = 1; x <= MTX; x++) o['mtx' + x] = { on: true, lvl: -60 }; return o; }
 function procDefault(kind, i) {
   var p = { peq: peqDefault(), comp: compDefault(), delay: { ms: 0 } };
+  if (kind !== 'fxr') p.ins = insDefault();
+  if (kind === 'mix' || kind === 'lr' || kind === 'mtx') p.geq = geqDefault();
   if (kind === 'in' || kind === 'st') {   /* FX returns have PEQ, pan and level only (datasheet) */
     p.hpf = { on: kind === 'in' && HPF0[i] > 0, f: HPF0[i] || 100, slope: 12 };
     p.gate = gateDefault();
@@ -258,7 +274,7 @@ function mkFxRet(n) {
 }
 function mkMix(n) {
   return Object.assign({ id: 'mx' + n, kind: 'mix', num: n, short: 'Mix' + n, name: 'Mix ' + n, type: 'aux', stereo: n > 6, fader: 0, mute: false,
-    pafl: false, bal: 0, source: 'Post-Delay', dca: [], mg: [] }, procDefault('mix'));
+    pafl: false, bal: 0, source: 'Post-Delay', dca: [], mg: [], msends: msendsDefault() }, procDefault('mix'));
 }
 /* FX: 6 engines (guide). The 8 types are from the datasheet; their parameter sets, ranges and the
    preset names below are illustrative, written for this simulator. */
@@ -282,7 +298,7 @@ var FXPRE = {
            ['Wild flange', { mode: 'Wild', rate: 1.5, depth: 90, regen: 80, manual: 1.5 }]],
   phaser: [['Slow phase', { rate: 0.25, depth: 70, centre: 800, regen: 40 }], ['Fast phase', { rate: 2.5, depth: 50, centre: 1200, regen: 30 }]] };
 function fxUnit(type, k, src) { var pr = FXPRE[type][k]; return { type: type, preset: pr[0], src: src, p: clone(pr[1]) }; }
-function snapOf(m) { return clone({ ch: m.ch, mg: m.mg, mgName: m.mgName, fx: m.fx, softKeys: m.softKeys }); }
+function snapOf(m) { return clone({ ch: m.ch, mg: m.mg, mgName: m.mgName, fx: m.fx, softKeys: m.softKeys, amm: m.amm }); }
 function mkModel() {
   var ch = {};
   for (var i = 0; i < 32; i++) { var c = mkInput(i); ch[c.id] = c; }
@@ -293,7 +309,7 @@ function mkModel() {
   for (var m = 1; m <= MIXES; m++) ch['mx' + m] = mkMix(m);
   ch.mx1.name = 'Wedge 1'; ch.mx2.name = 'Wedge 2'; ch.mx7.name = 'IEM 7/8';
   for (var f = 1; f <= FXN; f++) ch['fx' + f] = { id: 'fx' + f, kind: 'fxs', short: 'FX' + f, name: 'FX send ' + f, fader: 0, mute: false, pafl: false, dca: [], mg: [] };
-  ch.lr = Object.assign({ id: 'lr', kind: 'lr', short: 'LR', name: 'Main LR', fader: 0, mute: false, pafl: false, bal: 0, dca: [], mg: [] }, procDefault('lr'));
+  ch.lr = Object.assign({ id: 'lr', kind: 'lr', short: 'LR', name: 'Main LR', fader: 0, mute: false, pafl: false, bal: 0, dca: [], mg: [], msends: msendsDefault() }, procDefault('lr'));
   for (var x = 1; x <= MTX; x++) ch['mtx' + x] = Object.assign({ id: 'mtx' + x, kind: 'mtx', short: 'Mtx' + x, name: 'Matrix ' + x, fader: 0, mute: false, pafl: false, dca: [], mg: [] }, procDefault('mtx'));
   for (var d = 1; d <= DCAN; d++) ch['dca' + d] = { id: 'dca' + d, kind: 'dca', short: 'DCA' + d, name: 'DCA ' + d, fader: 0, mute: false, pafl: false };
   /* A starting mix: wedge 1 is a vocal wedge, DCA 1 holds the drums, DCA 2 the vocals. */
@@ -311,6 +327,11 @@ function mkModel() {
   ch.fxr1.fader = -4; ch.fxr2.fader = -2; ch.fxr3.fader = -8; ch.fxr4.fader = -6;
   ch.fxr1.name = 'Hall'; ch.fxr2.name = 'Plate'; ch.fxr3.name = 'Delay'; ch.fxr4.name = 'Chorus'; ch.fxr5.name = 'ADT'; ch.fxr6.name = 'Gated';
   ch.fxr2.sends.mx1.lvl = -14;
+  /* Phase 3a starting points (illustrative): the wedges use the Feedback Assistant, Main LR feeds matrix 1 for a stream. */
+  ch.mx1.geq.mode = 'fba'; ch.mx2.geq.mode = 'fba';
+  ch.lr.msends.mtx1.lvl = 0; ch.mtx1.name = 'Stream';
+  var amm = { on: false, ch: {} };
+  for (var a = 1; a <= 32; a++) amm.ch['ip' + a] = { on: a === 9 || a === 10, pri: 0 };
   var m = {
     ch: ch, mg: [false, false, false, false, false, false, false, false], mgName: ['MG1', 'MG2', 'MG3', 'MG4', 'MG5', 'MG6', 'MG7', 'MG8'],
     sel: null, mix: 'lr', layer: 0, screen: 'proc', procTab: 'eq', routeTab: 'mix', band: 1, param: null,
@@ -320,9 +341,14 @@ function mkModel() {
     softKeys: [1, 2, 3, 4, 5, 6, 7, 8], spill: null, temp: 20, unit: 'ms', armed48: null,
     fx: [fxUnit('smr', 0, 'fx1'), fxUnit('smr', 1, 'fx2'), fxUnit('tap', 0, 'fx3'), fxUnit('chorus', 0, 'fx4'), fxUnit('adt', 0, 'none'), fxUnit('gated', 0, 'none')],
     fxSel: 0, fxPanel: 'front', fxLib: false, fxLibType: 'smr', fxLibSel: 0, fxUser: [], tap: 500,
+    amm: amm, fbSim: false, flip: null, flipPage: 0, fbaCfg: false,
+    tb: { gain: 30, trim: 0, hpf: true, hpff: 120, latch: true, on: false, to: { mx1: true, mx2: true } },
+    sg: { type: 'Pink', f: 1000, lvl: -30, mute: true, to: {} },
+    lib: { open: false, scope: 'proc', src: 'factory', sel: 0, preamp: false, name: false }, userLib: [],
+    setupTab: 'tb', utilTab: 'amm',
     meter: { tab: 'overview', inSrc: 'Post Delay', mixSrc: 'Post Fader' },
     scenes: { list: range(1, 300).map(function () { return null; }), sel: 0, cur: null, mode: 'all', auto: true, cues: [], cueSel: 0, edScene: 0,
-      tab: 'manager', gfilt: {}, safes: { ip12: true }, safeTab: 'in', filtTab: 'if', filtFor: null, confirm: true, pending: null }
+      tab: 'manager', gfilt: { 'grp.geq': true, 'aux.geq': true, 'main.geq': true, 'mtx.geq': true }, safes: { ip12: true }, safeTab: 'in', filtTab: 'if', filtFor: null, confirm: true, pending: null }
   };
   /* Two starting scenes and a cue list: the band, and an interval with only the lead vocal mic open. */
   m.scenes.list[0] = { name: 'Band', data: snapOf(m), filt: {} };
@@ -369,6 +395,7 @@ function emit(msg) { if (msg != null) M.msg = msg; subs.forEach(function (f) { f
 function useModel() { var s = useState(0); useEffect(function () { var f = function () { s[1](function (x) { return x + 1; }); }; subs.add(f); return function () { subs.delete(f); }; }, []); }
 function useMeters() { var s = useState(0); useEffect(function () { var f = function () { s[1](function (x) { return x + 1; }); }; meterSubs.add(f); return function () { meterSubs.delete(f); }; }, []); }
 var LV = {};   /* level per channel id: { db, pk (time of last peak), gr } */
+var AMMG = {};   /* AMM gain per input, in dB */
 function lv(id) { return LV[id] || { db: -120, pk: 0, gr: 0, gate: true }; }
 function peaking(id) { return performance.now() - lv(id).pk < 1500; }
 
@@ -407,6 +434,49 @@ function eqCurve(c, f) {
   return t;
 }
 
+/* Feedback Assistant: put a filter on a detected frequency. A filter already near it gets deeper;
+   when all 16 are in use, a Live filter can only take a Live one, a Fixed filter can take any. Depths are illustrative. */
+function fbaAdd(c, f) {
+  var F = c.geq.fba, near = F.filters.filter(function (x) { return Math.abs(Math.log(x.f / f) / Math.LN2) < 1 / 12; })[0];
+  if (near) { if (near.cut >= 24) return false; near.cut = Math.min(24, near.cut + 3); if (F.auto === 'fixed') near.mode = 'fixed'; return true; }
+  var fx = { f: f, cut: 6, w: 0.1, mode: F.auto };
+  if (F.filters.length < 16) { F.filters.push(fx); return true; }
+  var pool = F.filters.filter(function (x) { return F.auto === 'fixed' || x.mode === 'live'; });
+  if (!pool.length) return false;
+  var victim = pool.reduce(function (a, b) { return b.cut < a.cut ? b : a; });
+  F.filters[F.filters.indexOf(victim)] = fx; return true;
+}
+/* FBA/GEQ block: the filters a mix's block applies right now (used by the engine and the graphs). */
+function geqBands(c) {
+  var G = c.geq, flat = function () { return { f: 1000, g: 0, q: 1 }; };
+  if (!G || !G.on) return GEQF.map(flat);
+  if (G.mode === 'geq') return GEQF.map(function (f, i) { return { f: f, g: G.g[i], q: GEQQ }; });
+  var F = G.fba, out = F.filters.map(function (x) { return { f: x.f, g: -clamp(x.cut + F.allCut, 0, 30), q: wToQ(clamp(x.w * Math.pow(2, F.allW / 50), 0.02, 1)) }; });
+  while (out.length < GEQF.length) out.push(flat());
+  return out;
+}
+function geqCurve(c, f) { return geqBands(c).reduce(function (t, b) { return t + (b.g ? biquadMag('peaking', b.f, b.g, b.q, f) : 0); }, 0); }
+/* Room model for the feedback simulation (illustrative): each mix has frequencies where its speakers
+   ring back into the vocal mics, and the loop gain (dB) at which each starts to ring. */
+var ROOM = { lr: [[2500, -14], [630, -16]], mx1: [[1600, -6], [3150, -8], [800, -11]], mx2: [[1250, -7], [2500, -9], [400, -12]] };
+function roomOf(mid) { return ROOM[mid] || [[2000, -8], [1000, -11]]; }
+var MIXDEST = ['lr'].concat(range(1, MIXES).map(function (n) { return 'mx' + n; }));
+/* Loop gain for the feedback simulation: how loud the vocal mics (inputs 9 and 10) reach this mix. */
+function micLevel(mid) {
+  var best = -120;
+  ['ip9', 'ip10'].forEach(function (id) {
+    var c = C(id); if (effMuted(c)) return;
+    var v = mid === 'lr' ? (c.lrOn ? c.fader + dcaOffset(c) : -120) : (c.sends[mid].on ? c.sends[mid].lvl : -120);
+    if (v > best) best = v;
+  });
+  return best;
+}
+function loopGain(mid, f, k) {
+  var c = C(mid); if (effMuted(c)) return -120;
+  var mic = micLevel(mid); if (mic <= -60) return -120;
+  return c.fader + dcaOffset(c) + mic + roomOf(mid)[k][1] + geqCurve(c, f) + eqCurve(c, f);
+}
+
 /* ------------------------------------------------------------------ audio engine */
 var Engine = (function () {
   var E = { ctx: null, on: false, n: {}, bus: {}, timer: null, rafId: 0, gateTimer: null, nextT: 0, step: 0, noise: null };
@@ -433,18 +503,35 @@ var Engine = (function () {
       n.tdry = mkGain(1); n.twet = mkGain(0); n.tshape = A().createWaveShaper(); n.tshape.oversample = '2x'; n.tout = mkGain(1);
       last.connect(n.tdry); last.connect(n.tshape); n.tshape.connect(n.twet); n.tdry.connect(n.tout); n.twet.connect(n.tout);
       n.hp1 = mkBq('highpass'); n.hp2 = mkBq('highpass'); n.tout.connect(n.hp1); n.hp1.connect(n.hp2);
-      n.gateAn = mkAn(512); n.hp2.connect(n.gateAn);
-      n.gate = mkGain(1); n.hp2.connect(n.gate); last = n.gate;
+      /* Post-HPF tap: feeds the gate, and the gate side chain of any channel keyed from this one. */
+      n.scTap = mkGain(1); n.hp2.connect(n.scTap);
+      n.keyIn = mkGain(1); n.keyBq = mkBq('allpass'); n.gateAn = mkAn(512); n.keyIn.connect(n.keyBq); n.keyBq.connect(n.gateAn);
+      n.gate = mkGain(1); n.scTap.connect(n.gate); last = n.gate;
       n.anPre = mkAn(1024); n.pol.connect(n.anPre);   /* meter source points for the Meters screen */
+    }
+    /* Insert point: after the gate on inputs, first on mixes. An inserted FX unit feeds insRet. */
+    n.insDry = mkGain(1); n.insSend = mkGain(0); n.insRet = mkGain(0); n.insOut = mkGain(1);
+    last.connect(n.insDry); n.insDry.connect(n.insOut); last.connect(n.insSend); n.insRet.connect(n.insOut); last = n.insOut;
+    if (!isInput) {   /* FBA/GEQ block on mixes: 28 peaking filters, used as GEQ bands or as up to 16 FBA notches */
+      n.geq = GEQF.map(function (f) { var b = mkBq('peaking'); b.frequency.value = f; b.Q.value = GEQQ; b.gain.value = 0; return b; });
+      n.geq.forEach(function (b) { last.connect(b); last = b; });
     }
     n.eq = [0, 1, 2, 3].map(function () { return mkBq('peaking'); });
     n.eq.forEach(function (b) { last.connect(b); last = b; });
     if (isInput) { n.anEq = mkAn(1024); last.connect(n.anEq); }
+    /* Compressor side chain: a tap other channels can key from, and this channel's own key input and filter. */
+    n.ckTap = mkGain(1); last.connect(n.ckTap);
+    n.ckIn = mkGain(1); n.ckBq = mkBq('allpass'); n.ckAn = mkAn(512); n.ckIn.connect(n.ckBq); n.ckBq.connect(n.ckAn);
     n.dry = mkGain(1); n.comp = A().createDynamicsCompressor(); n.mk = mkGain(1); n.wet = mkGain(0); n.cout = mkGain(1);
-    last.connect(n.dry); last.connect(n.comp); n.comp.connect(n.mk); n.mk.connect(n.wet); n.dry.connect(n.cout); n.wet.connect(n.cout);
+    /* Self-keyed with no filter uses the browser's compressor; keyed or filtered uses a control-rate one (n.kc). */
+    n.cSel = mkGain(1); n.kc = mkGain(1); n.kSel = mkGain(0);
+    last.connect(n.dry); last.connect(n.comp); n.comp.connect(n.cSel); n.cSel.connect(n.mk); last.connect(n.kc); n.kc.connect(n.kSel); n.kSel.connect(n.mk);
+    n.mk.connect(n.wet); n.dry.connect(n.cout); n.wet.connect(n.cout);
     if (isInput) { n.anComp = mkAn(1024); n.cout.connect(n.anComp); }
     n.delay = A().createDelay(1); n.cout.connect(n.delay);
-    n.post = mkGain(1); n.delay.connect(n.post);
+    n.post = mkGain(1);
+    if (isInput) { n.anAmm = mkAn(512); n.delay.connect(n.anAmm); n.amm = mkGain(1); n.delay.connect(n.amm); n.amm.connect(n.post); }   /* AMM gain sharing */
+    else n.delay.connect(n.post);
     n.an = mkAn(2048); n.post.connect(n.an);
     n.mute = mkGain(1); n.post.connect(n.mute);
     n.fader = mkGain(1); n.mute.connect(n.fader);
@@ -474,6 +561,34 @@ var Engine = (function () {
       b.afl = mkGain(0); b.bal.connect(b.afl); b.afl.connect(E.mon);
       E.bus['mx' + m] = b;
     }
+    /* Matrices 1-4: mono mixes of Main LR and the 12 mixes (post-fader). */
+    for (var x = 1; x <= MTX; x++) {
+      var mb = chain('mtx' + x, false); mb.in.channelCount = 1; mb.in.channelCountMode = 'explicit'; mb.in.channelInterpretation = 'speakers';
+      mb.bal = ctx.createStereoPanner(); mb.fader.connect(mb.bal); mb.outAn = mkAn(1024); mb.bal.connect(mb.outAn);
+      mb.pfl = mkGain(0); mb.post.connect(mb.pfl); mb.pfl.connect(E.mon); mb.afl = mkGain(0); mb.bal.connect(mb.afl); mb.afl.connect(E.mon);
+      E.bus['mtx' + x] = mb;
+    }
+    E.msend = {};
+    MIXDEST.forEach(function (sid) { E.msend[sid] = {}; for (var y = 1; y <= MTX; y++) { var g = mkGain(0); E.bus[sid].bal.connect(g); g.connect(E.bus['mtx' + y].in); E.msend[sid]['mtx' + y] = g; } });
+    /* Talkback: a synthesised voice stands in for the talkback mic. Signal generator: sine, white, pink and band-pass noise. */
+    E.tbIn = mkGain(1); E.tbPre = mkGain(1); E.tbHp = mkBq('highpass'); E.tbOut = mkGain(0);
+    E.tbIn.connect(E.tbPre); E.tbPre.connect(E.tbHp); E.tbHp.connect(E.tbOut);
+    E.sgLvl = mkGain(0); E.sgSel = {};
+    E.sgOsc = ctx.createOscillator(); E.sgOsc.start();
+    E.sgSel.Sine = mkGain(0); E.sgOsc.connect(E.sgSel.Sine);
+    function loopNoise(buf) { var src = ctx.createBufferSource(); src.buffer = buf; src.loop = true; src.start(); return src; }
+    var wbuf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate), wd = wbuf.getChannelData(0), pbuf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate), pd = pbuf.getChannelData(0);
+    var b0 = 0, b1 = 0, b2 = 0;
+    for (var q = 0; q < wd.length; q++) { var wn = Math.random() * 2 - 1; wd[q] = wn * 0.5; b0 = 0.99765 * b0 + wn * 0.0990460; b1 = 0.96300 * b1 + wn * 0.2965164; b2 = 0.57000 * b2 + wn * 1.0526913; pd[q] = (b0 + b1 + b2 + wn * 0.1848) * 0.11; }
+    E.sgSel.White = mkGain(0); loopNoise(wbuf).connect(E.sgSel.White);
+    E.sgSel.Pink = mkGain(0); loopNoise(pbuf).connect(E.sgSel.Pink);
+    E.sgBp = mkBq('bandpass'); E.sgBp.Q.value = 4; E.sgSel['Band-pass'] = mkGain(0); loopNoise(wbuf).connect(E.sgBp); E.sgBp.connect(E.sgSel['Band-pass']);
+    Object.keys(E.sgSel).forEach(function (k) { E.sgSel[k].connect(E.sgLvl); });
+    E.tbTo = {}; E.sgTo = {};
+    MIXDEST.forEach(function (mid) { var a = mkGain(0), b = mkGain(0); E.tbOut.connect(a); a.connect(E.bus[mid].in); E.sgLvl.connect(b); b.connect(E.bus[mid].in); E.tbTo[mid] = a; E.sgTo[mid] = b; });
+    /* Feedback simulation: one quiet sine per room resonance, injected at the mix input so the FBA/GEQ can notch it. */
+    E.fb = {};
+    MIXDEST.forEach(function (mid) { E.fb[mid] = roomOf(mid).map(function (r) { var o = ctx.createOscillator(); o.frequency.value = r[0]; var g = mkGain(0); o.connect(g); g.connect(E.bus[mid].in); o.start(); return { o: o, g: g, a: 0, t: 0 }; }); });
     /* FX sends 1-4: summed and metered, then into the FX units they feed. */
     for (var f = 1; f <= FXN; f++) {
       var fx = { in: mkGain(1), mute: mkGain(1), fader: mkGain(1), outAn: mkAn(1024), pfl: mkGain(0), afl: mkGain(0) };
@@ -499,11 +614,14 @@ var Engine = (function () {
     /* Inputs 1-12 carry the demo band; the rest of the inputs have nothing plugged in. */
     AUDIBLE.forEach(function (id) { strip(id, true); });
     /* FX units 1-6, each returning to its own stereo FX return channel. */
+    E.fxrIn = [];
     E.fxu = range(1, FXR).map(function (u) {
       var U = { in: mkGain(1), out: mkGain(1), g: null, type: null, from: null, src: null };
-      U.out.connect(strip('fxr' + u, false).in);
+      var r = strip('fxr' + u, false); U.out.connect(r.in); U.outTo = r.in; E.fxrIn.push(r.in);
       return U;
     });
+    /* Every chain with a compressor, for the control-rate side-chain compressor. */
+    E.comps = Object.keys(E.n).map(function (id) { return [id, E.n[id]]; }).concat(Object.keys(E.bus).filter(function (id) { return E.bus[id].kc; }).map(function (id) { return [id, E.bus[id]]; }));
     E.noise = ctx.createBuffer(1, ctx.sampleRate * 1, ctx.sampleRate);
     var d = E.noise.getChannelData(0); for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   }
@@ -629,9 +747,15 @@ var Engine = (function () {
         side.forEach(function (x, i) { x.aps.forEach(function (a) { setP(a.frequency, p.centre); }); setP(x.og.gain, p.depth / 100 * p.centre * 0.8 * (i ? -1 : 1)); setP(x.fb.gain, p.regen / 100 * 0.9); }); } };
     }
   };
-  function srcNode(id) { var b = id && id !== 'none' ? E.bus[id] : null; return b ? (b.bal || b.fader) : null; }
-  function fxSync(U, fu) {
+  function nodeOf(id) { return E.n[id] || E.bus[id] || null; }
+  function srcNode(id) {
+    if (id && id.indexOf('ins:') === 0) { var t = nodeOf(id.slice(4)); return t ? t.insSend : null; }   /* inserted: fed from the channel's insert send */
+    var b = id && id !== 'none' ? E.bus[id] : null; return b ? (b.bal || b.fader) : null;
+  }
+  function fxSync(U, fu, i) {
     if (U.src !== fu.src) { if (U.from) { try { U.from.disconnect(U.in); } catch (e) {} } U.from = srcNode(fu.src); if (U.from) U.from.connect(U.in); U.src = fu.src; }
+    var ins = fu.src && fu.src.indexOf('ins:') === 0 ? nodeOf(fu.src.slice(4)) : null, to = ins ? ins.insRet : E.fxrIn[i];
+    if (U.outTo !== to) { U.out.disconnect(); if (to) U.out.connect(to); U.outTo = to; }
     if (U.type !== fu.type) { U.in.disconnect(); if (U.g) U.g.kill(); U.g = FXB[fu.type](U.in, U.out); U.type = fu.type; }
     U.g.set(fu.p);
   }
@@ -646,7 +770,7 @@ var Engine = (function () {
         n.hp2.disconnect(); if (n.foNode) n.foNode.disconnect();
         var out = n.hp2;
         if (want) { var K = Math.tan(Math.PI * want / k.sampleRate); n.foNode = k.createIIRFilter([1 / (1 + K), -1 / (1 + K)], [1, (K - 1) / (K + 1)]); n.hp2.connect(n.foNode); out = n.foNode; } else n.foNode = null;
-        out.connect(n.gateAn); out.connect(n.gate); n.fo = want;
+        out.connect(n.scTap); n.fo = want;
       }
       var t = c.tube; var ton = t && t.added && t.on;
       if (ton) { n.tshape.curve = tubeCurve(t.mode, t.fine); }
@@ -658,7 +782,10 @@ var Engine = (function () {
       if (n.eq[i].type !== bn.type) n.eq[i].type = bn.type;
       setP(n.eq[i].frequency, bn.f); setP(n.eq[i].gain, bn.g); setP(n.eq[i].Q, bn.q);
     });
+    if (n.geq && c.geq) geqBands(c).forEach(function (b, i) { setP(n.geq[i].frequency, b.f); setP(n.geq[i].gain, b.g); setP(n.geq[i].Q, b.q); });
     var cp = c.comp;
+    n.keyed = !!cp.on && (cp.sc !== 'self' || cp.scf !== 'off');
+    setP(n.cSel.gain, n.keyed ? 0 : 1); setP(n.kSel.gain, n.keyed ? 1 : 0); if (!n.keyed) { setP(n.kc.gain, 1); n.kgr = 0; }
     n.comp.threshold.value = clamp(cp.thr, -100, 0); n.comp.ratio.value = clamp(cp.ratio, 1, 20); n.comp.knee.value = cp.soft ? 12 : 0;
     n.comp.attack.value = clamp(cp.att / 1000 * (cp.rms ? 1.5 : 1), 0, 1); n.comp.release.value = clamp(cp.rel / 1000, 0, 1);   /* Web Audio stops at 1 s; the desk goes to 2 s */
     setP(n.mk.gain, dbLin(cp.gain));
@@ -666,6 +793,32 @@ var Engine = (function () {
     else if (cp.par) { setP(n.dry.gain, dbLin(cp.dry)); setP(n.wet.gain, dbLin(cp.wet)); }
     else { setP(n.dry.gain, 0); setP(n.wet.gain, 1); }
     n.delay.delayTime.setTargetAtTime(clamp(c.delay.ms / 1000, 0, 0.99), k.currentTime, 0.02);
+  }
+  /* Insert: an FX unit's output comes back through insRet; a socket has nothing plugged in, so its return is silent. */
+  function insSync(n, c) {
+    var I = c.ins; if (!I || !n.insDry) return;
+    var on = I.on && I.ret !== 'none', fx = /^fxu/.test(I.ret);
+    setP(n.insDry.gain, on ? 0 : 1); setP(n.insSend.gain, I.on && /^fxu/.test(I.send) ? 1 : 0); setP(n.insRet.gain, on && fx ? 1 : 0);
+  }
+  var KEYF = { off: 'allpass', hpf: 'highpass', bpf: 'bandpass', lpf: 'lowpass' };
+  function keyWire(n, inName, want, tapName) {
+    var cur = n[inName + 'From'];
+    if (cur === want) return;
+    var oldT = cur && nodeOf(cur), newT = want && nodeOf(want);
+    if (oldT && oldT[tapName]) { try { oldT[tapName].disconnect(n[inName]); } catch (e) {} }
+    if (newT && newT[tapName]) newT[tapName].connect(n[inName]);
+    n[inName + 'From'] = want;
+  }
+  /* Side chains: self keyed, or keyed from another channel, through an Off/HPF/BPF/LPF filter. */
+  function keySync(id, n, c) {
+    if (n.keyIn && c.gate) {
+      keyWire(n, 'keyIn', c.gate.sc === 'self' ? id : c.gate.sc, 'scTap');
+      if (n.keyBq.type !== KEYF[c.gate.scf]) n.keyBq.type = KEYF[c.gate.scf]; setP(n.keyBq.frequency, c.gate.scfreq); n.keyBq.Q.value = c.gate.scf === 'bpf' ? 2 : 0.707;
+    }
+    if (n.ckIn && c.comp) {
+      keyWire(n, 'ckIn', c.comp.sc === 'self' ? id : c.comp.sc, 'ckTap');
+      if (n.ckBq.type !== KEYF[c.comp.scf]) n.ckBq.type = KEYF[c.comp.scf]; setP(n.ckBq.frequency, c.comp.scfreq); n.ckBq.Q.value = c.comp.scf === 'bpf' ? 2 : 0.707;
+    }
   }
   function paflActive() { return Object.keys(M.ch).some(function (id) { return M.ch[id].pafl; }) || dcaPafl(); }
   function dcaPafl() { return range(1, DCAN).some(function (d) { return C('dca' + d).pafl; }); }
@@ -694,11 +847,28 @@ var Engine = (function () {
       setP(fb.mute.gain, effMuted(F) ? 0 : 1); setP(fb.fader.gain, dbLin(F.fader));
       setP(fb.pfl.gain, F.pafl && !M.pafl.outAfl ? 1 : 0); setP(fb.afl.gain, F.pafl && M.pafl.outAfl ? 1 : 0);
     }
-    M.fx.forEach(function (fu, i) { fxSync(E.fxu[i], fu); });
+    for (var x = 1; x <= MTX; x++) {
+      var mb = E.bus['mtx' + x], Y = C('mtx' + x);
+      applyProc(mb, Y); insSync(mb, Y); keySync('mtx' + x, mb, Y);
+      setP(mb.mute.gain, effMuted(Y) ? 0 : 1); setP(mb.fader.gain, dbLin(Y.fader + dcaOffset(Y)));
+      setP(mb.pfl.gain, Y.pafl && !M.pafl.outAfl ? 1 : 0); setP(mb.afl.gain, Y.pafl && M.pafl.outAfl ? 1 : 0);
+    }
+    MIXDEST.forEach(function (sid) {
+      var ms = C(sid).msends; insSync(E.bus[sid], C(sid)); keySync(sid, E.bus[sid], C(sid));
+      for (var y = 1; y <= MTX; y++) { var q = ms['mtx' + y]; setP(E.msend[sid]['mtx' + y].gain, q.on ? dbLin(q.lvl) : 0); }
+      var talk = M.tb.on && M.tb.to[sid];
+      setP(E.tbTo[sid].gain, talk ? 1 : 0);
+      setP(E.sgTo[sid].gain, M.sg.to[sid] && !talk ? 1 : 0);   /* talkback has priority over the signal generator */
+    });
+    setP(E.tbPre.gain, dbLin(M.tb.gain - 30 + M.tb.trim)); setP(E.tbHp.frequency, M.tb.hpf ? M.tb.hpff : 10); setP(E.tbOut.gain, M.tb.on ? 1 : 0);
+    Object.keys(E.sgSel).forEach(function (k) { setP(E.sgSel[k].gain, M.sg.type === k ? 1 : 0); });
+    setP(E.sgOsc.frequency, M.sg.f); setP(E.sgBp.frequency, M.sg.f); setP(E.sgLvl.gain, M.sg.mute ? 0 : dbLin(M.sg.lvl));
+    if (!M.amm.on) AUDIBLE.forEach(function (id) { setP(E.n[id].amm.gain, 1); AMMG[id] = 0; });
+    M.fx.forEach(function (fu, i) { fxSync(E.fxu[i], fu, i); });
     SRCS.forEach(function (id) {
       var n = E.n[id], c = C(id);
       setP(n.pre.gain, dbLin(c.kind === 'in' ? c.gain - 30 + (c.pad ? -20 : 0) + c.trim : c.trim)); setP(n.pol.gain, c.pol ? -1 : 1);
-      applyProc(n, c);
+      applyProc(n, c); insSync(n, c); keySync(id, n, c);
       setP(n.mute.gain, effMuted(c) ? 0 : 1);
       setP(n.fader.gain, dbLin(c.fader + dcaOffset(c)));
       n.pan.pan.value = c.pan / 100;
@@ -762,6 +932,7 @@ var Engine = (function () {
     var mn = MEL[bar][s]; if (mn > 0) voice(t, mn, out('ip9'), 'ah', 0.35, SPB * (s === 8 || s === 12 ? 3.5 : 1.8));
     if (s === 0) voice(t, CHORDS[bar][1] + 12, out('ip10'), 'oo', 0.25, SPB * 14);
     noise(t, 0.08, out('ip11'), 'bandpass', 5200, 1.2, s % 4 === 2 ? 0.18 : 0.09, 0.04);
+    if (M.tb.on && s % 4 !== 3) voice(t, 48 + (st * 5) % 7, E.tbIn, (st >> 1) % 2 ? 'ah' : 'oo', 0.3, SPB * 0.8);   /* talkback "speech" */
   }
   function schedule() {
     var ctx = A();
@@ -769,17 +940,80 @@ var Engine = (function () {
   }
 
   /* -------- gate (control-rate), meters and gain reduction */
+  var gbuf = new Float32Array(512), tickN = 0;
+  function keyDb(an, rms) {
+    an.getFloatTimeDomainData(gbuf);
+    var pk = 0, sq = 0; for (var i = 0; i < gbuf.length; i++) { var a = Math.abs(gbuf[i]); if (a > pk) pk = a; sq += gbuf[i] * gbuf[i]; }
+    return linDb(rms ? Math.sqrt(sq / gbuf.length) * 1.414 : pk);
+  }
+  /* Control-rate compressor, used when the compressor is keyed from another channel or through a side-chain filter. */
+  function kcTick(n, cp, now) {
+    var db = keyDb(n.ckAn, cp.rms), over = db - cp.thr, k = cp.soft ? 12 : 0, r = 1 - 1 / clamp(cp.ratio, 1, 20), gr;
+    if (k && Math.abs(over) < k / 2) gr = r * Math.pow(over + k / 2, 2) / (2 * k); else gr = over > 0 ? over * r : 0;
+    var attack = gr > (n.kgr || 0); n.kgr = gr;
+    n.kc.gain.setTargetAtTime(dbLin(-gr) || 0.0001, now, (attack ? Math.max(cp.att, 0.03) : Math.max(cp.rel, 50)) / 3000);
+  }
+  /* Feedback simulation and the Feedback Assistant's detectors (every 48 ms). */
+  function fbTick(dt) {
+    var changed = false, soft = false;
+    MIXDEST.forEach(function (mid) {
+      var c = C(mid), G = c.geq, R = E.fb[mid];
+      R.forEach(function (r, k) {
+        var f = roomOf(mid)[k][0], lg = M.fbSim ? loopGain(mid, f, k) : -120;
+        if (lg > 0) r.a = Math.min(dbLin(-18), Math.max(r.a, 0.0005) * dbLin(0.5 + lg * 0.35));
+        else r.a = r.a * dbLin(-2 + Math.max(lg, -20) * 0.4);
+        if (r.a < 0.0002) r.a = 0;
+        r.g.gain.setTargetAtTime(r.a, A().currentTime, 0.03);
+        /* Detection: a filter goes on once the ring has lasted the response time. */
+        if (G.mode === 'fba' && G.on && G.fba.det && r.a > dbLin(-46)) {
+          r.t += dt;
+          var need = G.fba.auto === 'fixed' ? 0.25 : 1.6 - G.fba.resp / 100 * 1.4;
+          if (r.t >= need) { r.t = 0; changed = fbaAdd(c, f) || changed; }
+        } else r.t = 0;
+      });
+      /* Live filters recover: they shallow over time and free themselves at 0 dB. */
+      if (G.mode === 'fba' && G.fba.rec > 0) {
+        var before = G.fba.filters.length;
+        G.fba.filters.forEach(function (x) { if (x.mode === 'live') x.cut -= dt * G.fba.rec / 100 * 1.5; });
+        G.fba.filters = G.fba.filters.filter(function (x) { return x.mode !== 'live' || x.cut > 0; });
+        if (G.fba.filters.length !== before) changed = true; else if (G.fba.filters.some(function (x) { return x.mode === 'live'; })) soft = true;
+      }
+    });
+    var t = performance.now();
+    if (changed || (soft && t - (E.fbEmit || 0) > 500)) { E.fbEmit = t; emit(); }
+  }
+  /* AMM gain sharing (every 48 ms): each channel's share of the total, weighted by priority and fader. */
+  function ammTick() {
+    if (!M.amm.on) return;
+    var w = {}, sum = 0, ids = [];
+    AUDIBLE.forEach(function (id) {
+      var a = M.amm.ch[id], n = E.n[id], c = C(id); if (!a || !a.on) return;
+      var lvl = dbLin(keyDb(n.anAmm, true) + a.pri) * (effMuted(c) ? 0 : dbLin(c.fader));
+      n.ammE = (n.ammE || 0) * 0.6 + lvl * 0.4; w[id] = n.ammE; sum += n.ammE; ids.push(id);
+    });
+    AUDIBLE.forEach(function (id) {
+      var n = E.n[id];
+      if (w[id] == null) { n.amm.gain.setTargetAtTime(1, A().currentTime, 0.02); AMMG[id] = 0; return; }
+      var g = sum > 1e-6 ? w[id] / sum : 1 / ids.length; g = Math.max(g, dbLin(-30));
+      n.amm.gain.setTargetAtTime(g, A().currentTime, 0.02); AMMG[id] = linDb(g);
+    });
+  }
   function gateTick() {
-    var buf = new Float32Array(512);
+    var buf = gbuf, now = A().currentTime;
     AUDIBLE.forEach(function (id) {
       var c = C(id), n = E.n[id], g = c.gate, st = n.gs || (n.gs = { open: true, held: 0 });
       if (!g.on) { st.open = true; return; }
-      n.gateAn.getFloatTimeDomainData(buf);
-      var pk = 0; for (var i = 0; i < buf.length; i++) { var a = Math.abs(buf[i]); if (a > pk) pk = a; }
-      var db = linDb(pk), now = A().currentTime;
+      var db = keyDb(n.gateAn, false);
+      if (g.type === 'exp') {   /* expander: below threshold, reduce in proportion to the ratio */
+        var red = db >= g.thr ? 0 : Math.max(-60, (db - g.thr) * (g.ratio - 1)), opening = red > (st.red == null ? 0 : st.red);
+        n.gate.gain.setTargetAtTime(dbLin(red) || 0.001, now, (opening ? Math.max(g.att, 0.1) : Math.max(g.rel, 5)) / 3000);
+        st.red = red; st.open = red > -1; return;
+      }
       if (db >= g.thr) { if (!st.open) n.gate.gain.setTargetAtTime(1, now, Math.max(g.att, 0.1) / 3000); st.open = true; st.held = now; }
       else if (st.open && now - st.held > g.hold / 1000) { st.open = false; n.gate.gain.setTargetAtTime(dbLin(-g.depth) || 0.0001, now, Math.max(g.rel, 5) / 3000); }
     });
+    E.comps.forEach(function (x) { var c = C(x[0]); if (c && x[1].keyed) kcTick(x[1], c.comp, now); });
+    if (++tickN % 6 === 0) { fbTick(0.048); ammTick(); }
   }
   var tbuf = new Float32Array(2048);
   function peakOf(an) { an.getFloatTimeDomainData(tbuf); var pk = 0, n = an.fftSize; for (var i = 0; i < n; i++) { var a = Math.abs(tbuf[i]); if (a > pk) pk = a; } return linDb(pk); }
@@ -792,11 +1026,13 @@ var Engine = (function () {
       o.gr = gr || 0; o.gate = gate;
     }
     var tap = { 'Post Preamp': 'anPre', 'Post PEQ': 'anEq', 'Post Compressor': 'anComp', 'Post Delay': 'an' }[M.meter.inSrc] || 'an', pre = M.meter.mixSrc === 'Pre Fader';
-    AUDIBLE.forEach(function (id) { var n = E.n[id]; put(id, peakOf(n[tap]), n.comp ? (C(id).comp.on ? n.comp.reduction : 0) : 0, n.gs ? n.gs.open : true); });
+    function grOf(n, c) { return c.comp.on ? (n.keyed ? -(n.kgr || 0) : n.comp.reduction) : 0; }
+    AUDIBLE.forEach(function (id) { var n = E.n[id]; put(id, peakOf(n[tap]), grOf(n, C(id)), n.gs ? n.gs.open : true); });
     for (var r = 1; r <= FXR; r++) put('fxr' + r, peakOf(E.n['fxr' + r].an));
-    for (var m = 1; m <= MIXES; m++) { var b = E.bus['mx' + m]; put('mx' + m, peakOf(pre ? b.an : b.outAn), C('mx' + m).comp.on ? b.comp.reduction : 0); }
+    for (var m = 1; m <= MIXES; m++) { var b = E.bus['mx' + m]; put('mx' + m, peakOf(pre ? b.an : b.outAn), grOf(b, C('mx' + m))); }
+    for (var x = 1; x <= MTX; x++) { var xb = E.bus['mtx' + x]; put('mtx' + x, peakOf(pre ? xb.an : xb.outAn), grOf(xb, C('mtx' + x))); }
     for (var f = 1; f <= FXN; f++) put('fx' + f, peakOf(E.bus['fx' + f].outAn));
-    put('lr', peakOf(pre ? E.bus.lr.an : E.bus.lr.outAn), C('lr').comp.on ? E.bus.lr.comp.reduction : 0);
+    put('lr', peakOf(pre ? E.bus.lr.an : E.bus.lr.outAn), grOf(E.bus.lr, C('lr')));
     put('mon', peakOf(E.monAn)); put('monL', peakOf(E.monL)); put('monR', peakOf(E.monR));
     meterSubs.forEach(function (fn) { fn(); });
   }
@@ -826,7 +1062,9 @@ var Engine = (function () {
     sync: function () { if (E.on) sync(); },
     rta: function (id) { var n = E.n[id] || E.bus[id]; if (!E.on || !n || !n.an) return null; var d = new Float32Array(n.an.frequencyBinCount); n.an.getFloatFrequencyData(d); return d; },
     sampleRate: function () { return E.ctx ? E.ctx.sampleRate : 48000; },
-    audible: function (id) { return AUDIBLE.indexOf(id) >= 0; }
+    audible: function (id) { return AUDIBLE.indexOf(id) >= 0; },
+    /* The loudest ring on a mix right now, for the FBA screen: { db, f } or null. */
+    ring: function (mid) { var R = E.fb && E.fb[mid]; if (!E.on || !R) return null; var best = null; R.forEach(function (r, k) { if (r.a > 0 && (!best || r.a > best.a)) best = { a: r.a, f: roomOf(mid)[k][0] }; }); return best ? { db: linDb(best.a), f: best.f } : null; }
   };
 })();
 
@@ -848,7 +1086,7 @@ function selectCh(id) {
   if (isSource(c) && M.routeTab === 'settings') M.routeTab = 'mix';
   emit(c.name + ' selected.');
 }
-function procOf(c) { var o = {}; ['hpf', 'gate', 'peq', 'comp', 'delay', 'tube'].forEach(function (k) { if (c[k]) o[k] = clone(c[k]); }); return o; }
+function procOf(c) { var o = {}; ['hpf', 'gate', 'peq', 'comp', 'delay', 'tube', 'geq'].forEach(function (k) { if (c[k]) o[k] = clone(c[k]); }); return o; }
 function pasteTo(id) {
   var c = C(id); if (!M.clip || (M.clip.kind !== 'proc' && M.clip.kind !== 'mixproc' && M.clip.kind !== 'block')) return emit('Nothing to paste yet: hold COPY first.');
   var n = 0;
@@ -857,6 +1095,7 @@ function pasteTo(id) {
 }
 function resetProc(id, block) {
   var c = C(id), d = procDefault(c.kind === 'in' ? 'in' : c.kind, 99);
+  if (!block && c.ins) insFree(id);
   (block ? [block] : Object.keys(d)).forEach(function (k) { if (c[k] && d[k]) c[k] = clone(d[k]); });
   if (c.kind === 'in' && (!block || block === 'hpf')) c.hpf.on = false;
   emit('Reset ' + (block ? blockName(block) : 'all processing') + ' on ' + c.name + '.');
@@ -997,7 +1236,7 @@ function Strip(p) {
   var c = C(id), view = stripView(id), on = M.sel === id;
   var sub = [c.short, c.socket || mixLabel(id), c.kind === 'in' ? 'Ch ' + c.short.slice(2) : c.kind][M.view % 3];
   var alert = effMuted(c) && !c.mute ? (dcaMuted(c) ? 'DCA MUTE' : 'MG MUTE') : '';
-  var lvlId = Engine.audible(id) || C(id).kind === 'mix' || id === 'lr' || C(id).kind === 'fxs' || C(id).kind === 'fxr' ? id : null;
+  var lvlId = Engine.audible(id) || isMixLike(C(id)) || C(id).kind === 'fxr' ? id : null;
   var meterDb = lvlId ? clamp(lv(id).db, -60, 6) : -60;
   return h('li', { className: 'qs-strip' + (on ? ' is-sel' : '') },
     h('div', { className: 'qs-scrib' }, h('span', { className: 't' }, c.name), h('span', { className: 's' + (alert ? ' alert' : '') }, alert || sub),
@@ -1034,6 +1273,7 @@ function MasterStrip() {
 }
 function Strips() {
   useModel(); useMeters();
+  if (M.flip && C(M.flip) && C(M.flip).geq && C(M.flip).geq.mode === 'geq') return FlipStrips();
   var ids = LAYERS[M.layer];
   if (M.spill) { var mem = Object.keys(M.ch).filter(function (k) { return (C(k).dca || []).indexOf(M.spill) >= 0; }); ids = mem.slice(0, 15); while (ids.length < 15) ids.push(null); ids.push('dca' + M.spill); }
   var allMix = M.chAll && M.sel && isSource(C(M.sel));
@@ -1094,11 +1334,12 @@ var TABS_FXR = [['eq', 'PEQ'], ['fxunit', 'FX unit']], TABS_FXS = [['fxunit', 'F
 function unitOf(c) { var n = +c.id.replace(/\D/g, ''); if (c.kind === 'fxs') { var k = M.fx.map(function (u) { return u.src; }).indexOf(c.id); return k >= 0 ? k : n - 1; } return n - 1; }
 function tabState(c, k) {
   if (k === 'source') return c.kind === 'in' ? c.gain + ' dB' + (c.ph48 ? ' \u00B7 48V' : '') : 'Trim ' + sgn(c.trim);
-  if (k === 'gate') return c.gate.on ? 'In' : 'Out';
+  if (k === 'gate') return c.gate.on ? (c.gate.type === 'exp' ? 'Expander in' : 'In') : 'Out';
   if (k === 'eq') return (c.hpf ? 'HPF ' + (c.hpf.on ? 'in' : 'out') + ' \u00B7 ' : '') + 'PEQ ' + (c.peq.on ? 'in' : 'out');
   if (k === 'comp') return c.comp.on ? 'In' : 'Out';
   if (k === 'delay') return msTxt(c.delay.ms);
-  if (k === 'insert' || k === 'geq') return 'Phase 3';
+  if (k === 'insert') return c.ins.send === 'none' && c.ins.ret === 'none' ? 'None' : c.ins.on ? 'In' : 'Out';
+  if (k === 'geq') return (c.geq.mode === 'fba' ? 'FBA ' : 'GEQ ') + (c.geq.on ? 'in' : 'out');
   if (k === 'fxunit') { var u = M.fx[unitOf(c)]; return FXTYPES[u.type].short; }
   return '';
 }
@@ -1118,7 +1359,7 @@ function ProcScreen() {
           h('span', null, mod && blk ? M.mod.charAt(0).toUpperCase() + M.mod.slice(1) + ' ' + t[1] : t[1]), h('span', { className: 'st' + (/^In|in$/.test(st) || / in /.test(st) ? ' in' : '') }, st));
       })),
       h(Key, { small: true, arm: mod, onClick: function () { if (M.mod === 'copy') return selectCh(c.id); if (M.mod === 'paste') { M.mod = null; return pasteTo(c.id); } if (M.mod === 'reset') { M.mod = null; return resetProc(c.id); } setMod('copy'); }, aria: mod ? M.mod + ' all processing' : 'Copy all processing of ' + c.name }, mod ? (M.mod.charAt(0).toUpperCase() + M.mod.slice(1) + ' processing') : 'Copy processing')),
-    h('div', { className: 'qs-split' }, h('div', { className: 'qs-body', role: 'tabpanel', 'aria-label': M.procTab }, ProcBody(c)), h(TouchRotary)));
+    h('div', { className: 'qs-split' }, h('div', { className: 'qs-body', role: 'tabpanel', 'aria-label': M.lib.open ? 'Library' : M.procTab }, M.lib.open ? h(LibraryPanel) : ProcBody(c)), h(TouchRotary)));
 }
 function ProcBody(c) {
   var id = c.id, t = M.procTab;
@@ -1148,18 +1389,7 @@ function ProcBody(c) {
           h(ParamBtn, { d: P(id, 'tube.fine', 'Fine adj.', 0, 100, 1, function (v) { return v + '%'; }) }),
           h(ParamBtn, { d: P(id, 'tube.level', 'Level', -18, 18, 0.5, function (v) { return sgn(v) + ' dB'; }, false, 0) })) : h('p', { className: 'qs-hint' }, 'Reacts to input level, so set the preamp first. Mode names here are illustrative.'))];
   }
-  if (t === 'gate') {
-    var g = c.gate;
-    return [h('div', { key: 'r', className: 'qs-params' },
-      h(Toggle, { on: g.on, onClick: function () { inKey('gate'); }, aria: 'Gate in' }, g.on ? 'Gate In' : 'Gate Out'),
-      h(ParamBtn, { d: P(id, 'gate.thr', 'Threshold', -72, 18, 1, function (v) { return sgn(v, 0) + ' dB'; }) }),
-      h(ParamBtn, { d: P(id, 'gate.depth', 'Depth', 0, 60, 1, function (v) { return v + ' dB'; }) }),
-      h(ParamBtn, { d: P(id, 'gate.att', 'Attack', 0.05, 300, 0, msTxt, true) }),
-      h(ParamBtn, { d: P(id, 'gate.hold', 'Hold', 10, 5000, 0, msTxt, true) }),
-      h(ParamBtn, { d: P(id, 'gate.rel', 'Release', 10, 1000, 0, msTxt, true) })),
-      h(GateState, { key: 's', id: id }),
-      h('p', { key: 'n', className: 'qs-hint' }, 'Side chain: self keyed. Keying from another channel, side-chain filters and the Expander arrive with the channel Library in Phase 3.')];
-  }
+  if (t === 'gate') return GateBody(c);
   if (t === 'eq') return [h(EqGraph, { key: 'g', c: c }), h(EqParams, { key: 'p', c: c })];
   if (t === 'comp') {
     var cp = c.comp;
@@ -1177,7 +1407,8 @@ function ProcBody(c) {
         cp.par ? h(ParamBtn, { d: P(id, 'comp.dry', 'Dry', -60, 0, 0.5, dbTxt) }) : null,
         cp.par ? h(ParamBtn, { d: P(id, 'comp.wet', 'Wet', -60, 0, 0.5, dbTxt) }) : null),
       h(CompView, { key: 'v', c: c }),
-      h('p', { key: 'n', className: 'qs-hint' }, 'Release above 1 s plays as 1 s here (a browser limit). DEEP compressor models, ducker mode and side-chain keying with filters arrive with the channel Library in Phase 3.')];
+      h(SideChain, { key: 'sc', c: c, block: 'comp' }),
+      h('p', { key: 'n', className: 'qs-hint' }, 'Release above 1 s plays as 1 s here (a browser limit). With another key source or a key filter, this simulator runs the compressor at control rate (every 8 ms), so its fastest attacks are slower than on the desk. DEEP compressor models are paid add-ons and are not simulated.')];
   }
   if (t === 'delay') {
     var temp = M.temp, cms = 331.3 * Math.sqrt(1 + temp / 273.15), ms = c.delay.ms, m = cms * ms / 1000;
@@ -1188,15 +1419,15 @@ function ProcBody(c) {
       h(ParamBtn, { d: { id: '__temp', path: 'temp', name: 'Temperature', min: -20, max: 40, step: 1, fmt: function (v) { return v + ' \u00B0C (' + Math.round(v * 9 / 5 + 32) + ' \u00B0F)'; } } })),
       h('p', { key: 'n', className: 'qs-hint' }, 'The desk runs at 96,000 samples a second, so 1 ms is 96 samples. Distances use the speed of sound at the temperature set here (' + cms.toFixed(1) + ' m/s); temperature runs from \u221220 to +40 \u00B0C as in the manual.')];
   }
-  if (t === 'insert') return h('p', { className: 'qs-hint' }, 'Insert send and return (to a socket or an FX unit), with operating level Digital, Analogue (+4 dBu) or \u221210 dBV, arrive in Phase 3 (the FX units themselves are on the FX screen).');
-  if (t === 'geq') return h('p', { className: 'qs-hint' }, 'Each mix can use the Feedback Assistant (16 filters, Fixed or Live) or a GEQ (\u00B112 dB). Both arrive in Phase 3 with the assistants.');
+  if (t === 'insert') return InsertBody(c);
+  if (t === 'geq') return GeqBody(c);
   return null;
 }
 /* The temperature setting is global; give it a fake channel so the rotary can edit it. */
 Object.defineProperty(M.ch, '__temp', { enumerable: false, get: function () { return M; } });
 
 function GateState(p) { useMeters(); var c = C(p.id), st = lv(p.id); var open = !c.gate.on || st.gate !== false;
-  return h('p', { className: 'qs-hint', role: 'status' }, !Engine.audible(p.id) ? 'No signal on this channel.' : c.gate.on ? (open ? '\u25CF Gate open' : '\u25CB Gate closed (' + c.gate.depth + ' dB down)') : 'Gate out: signal passes.'); }
+  return h('p', { className: 'qs-hint', role: 'status' }, !Engine.audible(p.id) ? 'No signal on this channel.' : c.gate.on && c.gate.type === 'exp' ? (open ? '\u25CF Above the threshold: no expansion' : '\u25CB Below the threshold: expanding') : c.gate.on ? (open ? '\u25CF Gate open' : '\u25CB Gate closed (' + c.gate.depth + ' dB down)') : 'Gate out: signal passes.'); }
 function CompView(p) {
   useMeters();
   var c = p.c, cp = c.comp, gr = Engine.on ? Math.abs(lv(c.id).gr || 0) : 0, W = 180, H = 150;
@@ -1268,6 +1499,7 @@ function EqParams(p) {
     h(Toggle, { on: c.peq.rta, onClick: function () { c.peq.rta = !c.peq.rta; emit('RTA ' + (c.peq.rta ? 'on' : 'off') + '.'); }, aria: 'Real-time analyser' }, 'RTA'));
 }
 function TouchRotary() {
+  if (M.param && getPath(C(M.param.id), M.param.path) == null) M.param = null;
   var d = M.param, v = d ? getPath(C(d.id), d.path) : null;
   return h('div', { className: 'qs-rot', 'aria-label': 'Touchscreen rotary' },
     h(Rot, { big: true, label: d ? d.name : 'Rotary', aria: d ? 'Touchscreen rotary: ' + d.name : 'Touchscreen rotary: select a value on screen first', value: d ? v : null, min: d ? d.min : 0, max: d ? d.max : 1, step: d ? d.step : 1, log: d && d.log, fmt: d ? d.fmt : null, def: d ? d.def : null,
@@ -1294,6 +1526,7 @@ function autoSet(c) {
 function RouteScreen() {
   var c = C(M.sel);
   var tabs = c.kind === 'dca' ? [['members', 'Members']] : isSource(c) ? [['dout', 'Direct Out'], ['lr', 'Main LR'], ['mix', 'Mix 1\u201312'], ['fx', 'FX 1\u20134'], ['dcamg', 'DCA/MG']] : [['settings', 'Settings'], ['dcamg', 'DCA/MG']];
+  if (c.kind === 'lr' || c.kind === 'mix') tabs = [['settings', 'Settings'], ['mtxs', 'Matrix sends'], ['dcamg', 'DCA/MG']];
   if (c.kind === 'mtx') tabs = [['settings', 'Settings'], ['mtxsrc', 'Sources']];
   if (!tabs.some(function (t) { return t[0] === M.routeTab; })) M.routeTab = tabs[0][0];
   return h('div', { className: 'qs-body' },
@@ -1368,16 +1601,413 @@ function RouteBody(c) {
       c.kind === 'mix' ? h('p', { key: 'n', className: 'qs-hint' }, 'Post-fade send level = send level to the mix + the channel\u2019s level to Main LR (manual). Pairing mixes 1\u20136 into stereo, and Aux/Group mode for all 12, live in SETUP > Config on the desk; the shortcut is here. ' + (c.type === 'aux' ? 'The source point is shown but every pre-fade send is taken after delay in this simulator.' : '')) : null,
       c.kind === 'fxs' ? h('p', { key: 'f', className: 'qs-hint' }, 'FX sends 1\u20134 feed FX units 1\u20134 by default. Change what feeds a unit on the FX screen, Back panel.') : null];
   }
-  if (t === 'mtxsrc') return h('p', { className: 'qs-hint' }, 'Matrices are a mix of mixes, fed from Main LR, groups and auxes. Their send screen arrives in Phase 3.');
+  if (t === 'mtxsrc') return [h('p', { key: 'h', className: 'qs-hint' }, c.name + ' is a mix of mixes: Main LR, groups and auxes feed it. Here sends are taken after each source\u2019s fader (illustrative). Pairing matrices into stereo is in SETUP > Config (Phase 3b).'),
+    h(MtxTable, { key: 't', first: 'Source', row: 'src', pairs: MIXDEST.map(function (m) { return [m, id]; }) })];
+  if (t === 'mtxs') return [h('p', { key: 'h', className: 'qs-hint' }, 'Sends from ' + c.name + ' to the 4 matrices. Main LR feeds Matrix 1 (Stream) at 0 dB as a starting point.'),
+    h(MtxTable, { key: 't', first: 'Matrix', row: 'dest', pairs: range(1, MTX).map(function (n) { return [id, 'mtx' + n]; }) })];
   return null;
+}
+
+/* ------------------------------------------------------------------ Phase 3a: insert, FBA/GEQ, side chains, libraries, matrices, AMM, talkback, signal generator */
+/* Global settings get stand-in channels, so ParamBtn and the touchscreen rotary can edit them. */
+['__tb', '__sg', '__amm'].forEach(function (k) {
+  Object.defineProperty(M.ch, k, { enumerable: false, get: function () { return k === '__tb' ? M.tb : k === '__sg' ? M.sg : M.amm.ch; } });
+});
+function dbS(v) { return v == null ? '\u2014' : sgn(v) + ' dB'; }
+var KEYSRC = range(1, 12).map(function (n) { return 'ip' + n; });   /* inputs with sound in this simulator */
+
+/* Insert */
+var FXU = range(1, FXR).map(function (n) { return 'fxu' + n; });
+function unitName(v) { return v === 'none' ? 'Unassigned' : v === 'sock' ? 'Output socket' : 'FX unit ' + v.slice(3) + ' (' + FXTYPES[M.fx[+v.slice(3) - 1].type].short + ')'; }
+function insFree(id) { M.fx.forEach(function (u) { if (u.src === 'ins:' + id) u.src = 'none'; }); }
+function insSet(c, part, v) {
+  var I = c.ins, old = I[part];
+  if (/^fxu/.test(v)) {   /* an FX unit is a matched pair: send and return follow each other */
+    var k = +v.slice(3) - 1, prev = M.fx[k].src, took = '';
+    if (prev.indexOf('ins:') === 0 && prev !== 'ins:' + c.id) { var o = C(prev.slice(4)); if (o) { o.ins.send = o.ins.ret = 'none'; o.ins.on = false; took = ' It was taken from ' + o.name + '.'; } }
+    else if (prev !== 'none' && prev.indexOf('ins:') !== 0) took = ' It no longer takes ' + C(prev).name + '.';
+    insFree(c.id); I.send = I.ret = v; M.fx[k].src = 'ins:' + c.id;
+    return emit('FX unit ' + (k + 1) + ' inserted on ' + c.name + '.' + took + ' Its FX return channel goes quiet while the unit is inserted.');
+  }
+  I[part] = v;
+  if (/^fxu/.test(old)) { var other = part === 'send' ? 'ret' : 'send'; if (I[other] === old) I[other] = 'none'; insFree(c.id); }
+  emit('Insert ' + (part === 'send' ? 'send' : 'return') + ' on ' + c.name + ': ' + unitName(v) + '.');
+}
+function insUnassign(c) { insFree(c.id); c.ins.send = c.ins.ret = 'none'; c.ins.on = false; emit('Insert unassigned on ' + c.name + '.'); }
+function insStatus(c) {
+  var I = c.ins;
+  if (I.send === 'none' && I.ret === 'none') return '\u25CB Nothing assigned: the signal passes straight through.';
+  if (!I.on) return '\u25CB Insert Out: the signal passes straight through' + (/^fxu/.test(I.send) ? ', and ' + unitName(I.send) + ' still hears it.' : '.');
+  if (/^fxu/.test(I.ret)) return '\u25CF Insert In: the signal goes through ' + unitName(I.ret) + ' and comes back from it.';
+  if (I.ret === 'sock') return '\u25B2 Insert In with an empty socket return: the channel is silent.';
+  return '\u25CF Insert In, but no return is assigned: the signal passes straight through.';
+}
+function InsertBody(c) {
+  var I = c.ins, fxr = /^fxu/.test(I.ret) || /^fxu/.test(I.send);
+  var opts = [['none', 'Unassigned']].concat(FXU.map(function (u) { return [u, unitName(u)]; }), [['sock', 'Output socket']]);
+  function sel(part, label) {
+    return h('label', { key: part, className: 'qs-sel' }, h('span', null, label),
+      h('select', { value: I[part], disabled: M.locked, onChange: function (e) { insSet(c, part, e.target.value); } },
+        opts.map(function (o) { return h('option', { key: o[0], value: o[0] }, o[1]); })));
+  }
+  return [
+    h('p', { key: 'h', className: 'qs-hint' }, 'The insert point on ' + c.name + ' sits ' + (isSource(c) ? 'after the gate and before the EQ' : 'before the FBA/GEQ') + '. Send it to one of the FX units, or to a socket for an outboard processor.'),
+    h('div', { key: 'r', className: 'qs-params' },
+      h(Toggle, { on: I.on, onClick: function () { I.on = !I.on; emit('Insert ' + (I.on ? 'in' : 'out') + ' on ' + c.name + '.'); }, aria: 'Insert in' }, I.on ? 'Insert In' : 'Insert Out'),
+      sel('send', 'Send'), sel('ret', 'Return'),
+      h(Key, { disabled: fxr, onClick: function () { var L = ['Digital', 'Analogue (+4 dBu)', '\u221210 dBV']; I.level = L[(L.indexOf(I.level) + 1) % 3]; emit('Insert operating level: ' + I.level + '.'); }, aria: 'Operating level: ' + I.level + (fxr ? '. Not used with an FX unit' : '. Press to change') }, 'Level: ' + I.level),
+      h(Key, { onClick: function () { insUnassign(c); } }, 'Unassign')),
+    h('p', { key: 's', className: 'qs-hint' }, insStatus(c)),
+    h('p', { key: 'n', className: 'qs-hint' }, 'Choosing an FX unit sets the send and the return together, and the operating level does not apply. A socket return is silent in this simulator because nothing is plugged in, so with the insert In the channel goes quiet, as it would on a desk with an empty return.')];
+}
+
+/* FBA/GEQ */
+function geqSwitch(c, mode) {
+  c.geq = geqDefault(mode); if (M.flip === c.id && mode !== 'geq') M.flip = null;
+  emit(mode === 'geq' ? 'Recalled a flat constant-Q GEQ on ' + c.name + '.' : 'Recalled FBA Reset on ' + c.name + ': 16 empty filters, detection off.');
+}
+function rtaPts(id) {
+  var d = Engine.rta(id); if (!d) return null;
+  var sr = Engine.sampleRate(), bins = d.length, rp = [];
+  for (var k = 1; k < bins; k += Math.max(1, Math.floor(k / 24))) { var fq = k * sr / 2 / bins; if (fq < FLO || fq > FHI) continue; rp.push(fx(fq).toFixed(1) + ',' + clamp(EQH - (d[k] + 100) / 80 * EQH, 0, EQH).toFixed(1)); }
+  return rp.join(' ');
+}
+function GeqGraph(p) {
+  useModel(); useMeters();
+  var c = p.c, G = c.geq, pts = [];
+  for (var i = 0; i <= 160; i++) { var f = FLO * Math.pow(FHI / FLO, i / 160); pts.push(fx(f).toFixed(1) + ',' + gy(clamp(geqCurve(c, f), -GMAX - 6, GMAX + 6)).toFixed(1)); }
+  var rta = G.rta ? rtaPts(c.id) : null, marks = G.mode === 'fba' ? G.fba.filters : [];
+  var grid = [50, 100, 200, 500, 1000, 2000, 5000, 10000];
+  return h('svg', { className: 'qs-graph', viewBox: '0 0 ' + EQW + ' ' + EQH, role: 'img',
+      'aria-label': (G.mode === 'fba' ? 'Feedback Assistant curve for ' + c.name + ': ' + (marks.length ? marks.length + ' notch filters' : 'no filters yet') : 'GEQ curve for ' + c.name) + (G.on ? '' : ', block out') },
+    grid.map(function (g) { return h('g', { key: g }, h('line', { className: 'grid', x1: fx(g), y1: 0, x2: fx(g), y2: EQH }), h('text', { className: 'lbl', x: fx(g) + 3, y: 12 }, g >= 1000 ? g / 1000 + 'k' : g)); }),
+    [12, 6, -6, -12].map(function (g) { return h('g', { key: g }, h('line', { className: 'grid', x1: 0, y1: gy(g), x2: EQW, y2: gy(g) }), h('text', { className: 'lbl', x: 3, y: gy(g) - 3 }, (g > 0 ? '+' : '') + g)); }),
+    h('line', { className: 'zero', x1: 0, y1: gy(0), x2: EQW, y2: gy(0) }),
+    rta ? h('polyline', { className: 'rta', points: rta }) : null,
+    h('polyline', { className: 'curve' + (G.on ? '' : ' off'), points: pts.join(' ') }),
+    marks.map(function (x, k) { return h('text', { key: k, className: 'ptl', x: fx(x.f) - 5, y: EQH - 6 }, x.mode === 'fixed' ? '\u25A0' : '\u25B3'); }));
+}
+function fbaDetectors() { return Object.keys(M.ch).filter(function (k) { var G = M.ch[k].geq; return G && G.mode === 'fba' && G.fba.det; }).length; }
+function RingState(p) {
+  useMeters(); var r = Engine.ring(p.id);
+  return h('p', { className: 'qs-hint' }, !M.fbSim ? '\u25CB Room simulation off: nothing will ring.' : !Engine.on ? 'Turn the sound on to hear the room.' : r ? '\u25B2 Ringing near ' + hz(r.f) + ' (' + f1(r.db) + ' dBFS).' : '\u25CF No ringing on this mix.');
+}
+function GeqBody(c) {
+  var G = c.geq, id = c.id, F = G.fba;
+  var head = h('div', { key: 'm', className: 'qs-params' },
+    h(Toggle, { on: G.on, onClick: function () { G.on = !G.on; emit((G.mode === 'fba' ? 'Feedback Assistant ' : 'GEQ ') + (G.on ? 'in.' : 'out.')); }, aria: (G.mode === 'fba' ? 'FBA' : 'GEQ') + ' in' }, (G.mode === 'fba' ? 'FBA ' : 'GEQ ') + (G.on ? 'In' : 'Out')),
+    h(Toggle, { on: G.rta, onClick: function () { G.rta = !G.rta; emit('RTA ' + (G.rta ? 'on.' : 'off.')); }, aria: 'RTA' }, 'RTA'),
+    h(Key, { onClick: function () { M.lib.open = true; M.lib.scope = 'proc'; M.lib.src = 'factory'; M.lib.sel = 0; emit('Library open: recall GEQ or FBA Reset to change what this block is.'); } }, 'Library\u2026'));
+  if (G.mode === 'geq') return [head, h(GeqGraph, { key: 'g', c: c }),
+    h('div', { key: 'b', className: 'qs-params' }, GEQF.map(function (f, i) { return h(ParamBtn, { key: i, d: P(id, 'geq.g.' + i, hz(f), -12, 12, 0.5, dbS, false, 0) }); })),
+    h('div', { key: 'f', className: 'qs-params' },
+      h(Key, { pressed: M.flip === id, onClick: flipKey }, M.flip === id ? 'Faders show the GEQ' : 'GEQ on the faders'),
+      h(Key, { onClick: function () { G.g = GEQF.map(function () { return 0; }); emit('All 28 bands flat.'); } }, 'Flatten')),
+    h('p', { key: 'n', className: 'qs-hint' }, 'A constant-Q graphic EQ, \u00B112 dB per band. The guide gives the range but not the band count, so 28 third-octave bands are illustrative. GEQ FADER FLIP puts the bands on the faders. To use the Feedback Assistant instead, recall FBA Reset from the Library, or switch in SETUP > FBA/GEQ config.')];
+  var tab = M.fbaTab || 'detect';
+  var tabs = h('div', { key: 't', className: 'qs-params', role: 'group', 'aria-label': 'Feedback Assistant pages' },
+    [['detect', 'Detect'], ['adjust', 'Adjust']].map(function (x) { return h(Key, { key: x[0], pressed: tab === x[0], onClick: function () { M.fbaTab = x[0]; M.param = null; emit(); } }, x[1]); }));
+  if (tab === 'detect') return [head, tabs, h(GeqGraph, { key: 'g', c: c }),
+    h('div', { key: 'd', className: 'qs-params' },
+      h(Toggle, { on: F.det, onClick: function () { if (!F.det && fbaDetectors() >= 8) return emit('Up to 8 detectors can run at once. Turn detection off on another mix first.'); F.det = !F.det; emit('Feedback detection ' + (F.det ? 'on' : 'off') + ' for ' + c.name + '.'); }, aria: 'Feedback detection' }, F.det ? 'Detection On' : 'Detection Off'),
+      h(Key, { onClick: function () { F.auto = F.auto === 'fixed' ? 'live' : 'fixed'; emit('Auto apply: ' + (F.auto === 'fixed' ? 'Fixed. New filters stay put, for ringing out before the show.' : 'Live. New filters recover over time, for use during the show.')); }, aria: 'Auto apply: ' + F.auto + '. Press to change' }, 'Auto apply: ' + (F.auto === 'fixed' ? 'Fixed' : 'Live')),
+      F.auto === 'live' ? h(ParamBtn, { d: P(id, 'geq.fba.resp', 'Live response', 0, 100, 1, pct) }) : null,
+      F.auto === 'live' ? h(ParamBtn, { d: P(id, 'geq.fba.rec', 'Live recovery', 0, 100, 1, function (v) { return v === 0 ? 'Off' : pct(v); }) }) : null),
+    h('div', { key: 's', className: 'qs-params' },
+      h(Toggle, { on: M.fbSim, onClick: function () { M.fbSim = !M.fbSim; emit('Room feedback simulation ' + (M.fbSim ? 'on: raise this mix or the vocal sends until it rings.' : 'off.')); }, aria: 'Room feedback simulation' }, 'Room feedback simulation')),
+    h(RingState, { key: 'r', id: id }),
+    h('p', { key: 'n', className: 'qs-hint' }, 'Room feedback simulation (off by default) imagines a vocal mic in front of this mix\u2019s speaker. With Lead vox or Backing vox loud in the mix and its fader high, a few room resonances start to ring. With detection on, the Feedback Assistant notches each one. Turn the headphones down first: ringing builds fast, although the safety limiter still caps it. The resonances, detection times and notch depths are illustrative.')];
+  var x = F.filters[F.sel];
+  return [head, tabs, h(GeqGraph, { key: 'g', c: c }),
+    h('div', { key: 'b', className: 'qs-fbag', role: 'group', 'aria-label': '16 filters' }, range(0, 15).map(function (i) {
+      var y = F.filters[i], on = !!y && i === F.sel;
+      return h('button', { key: i, type: 'button', className: 'qs-fbf', disabled: M.locked || !y, 'aria-pressed': on,
+          'aria-label': y ? 'Filter ' + (i + 1) + ': ' + hz(y.f) + ', ' + f1(y.cut) + ' dB cut, ' + y.mode + (on ? ', selected' : '') : 'Filter ' + (i + 1) + ': empty',
+          onClick: function () { F.sel = i; M.param = null; emit(); } },
+        h('span', { className: 'n' }, (on ? '\u25B6 ' : '') + (i + 1)),
+        y ? [h('span', { key: 'f' }, hz(y.f)), h('span', { key: 'c' }, '\u2212' + f1(y.cut) + ' dB'), h('span', { key: 'm' }, y.mode === 'fixed' ? '\u25A0 Fixed' : '\u25B3 Live')] : h('span', null, 'Empty'));
+    })),
+    x ? h('div', { key: 'x', className: 'qs-params' },
+      h(ParamBtn, { d: P(id, 'geq.fba.filters.' + F.sel + '.w', 'Width', 0.02, 1, 0.01, function (v) { return v == null ? '\u2014' : v.toFixed(2) + ' oct'; }, true) }),
+      h(ParamBtn, { d: P(id, 'geq.fba.filters.' + F.sel + '.cut', 'Cut', 0, 24, 0.5, function (v) { return v == null ? '\u2014' : '\u2212' + f1(v) + ' dB'; }) }),
+      h(Key, { onClick: function () { x.mode = x.mode === 'fixed' ? 'live' : 'fixed'; emit('Filter ' + (F.sel + 1) + ' is now ' + x.mode + '.'); }, aria: 'Filter type: ' + x.mode + '. Press to change' }, 'Type: ' + (x.mode === 'fixed' ? 'Fixed' : 'Live')),
+      h(Key, { onClick: function () { F.filters.splice(F.sel, 1); F.sel = 0; M.param = null; emit('Filter removed.'); } }, 'Remove')) : h('p', { key: 'x', className: 'qs-hint' }, 'No filters yet. Turn detection on (Detect page) and let the mix ring, or wait until feedback is found.'),
+    h('div', { key: 'a', className: 'qs-params' },
+      h(ParamBtn, { d: P(id, 'geq.fba.allW', 'All filters width', -50, 50, 1, function (v) { return '\u00D7' + Math.pow(2, v / 50).toFixed(2); }, false, 0) }),
+      h(ParamBtn, { d: P(id, 'geq.fba.allCut', 'All filters cut', -12, 12, 0.5, dbS, false, 0) })),
+    h('p', { key: 'n', className: 'qs-hint' }, '\u25A0 Fixed filters stay until removed. \u25B3 Live filters recover (get shallower) over time. A live filter can only replace another live filter when all 16 are used; a fixed one can replace any. Scene recall leaves live filters alone.')];
+}
+
+/* GEQ fader flip */
+function flipKey() {
+  if (M.locked) return;
+  var c = M.sel && C(M.sel), m = M.mod;
+  if (m === 'copy' || m === 'paste' || m === 'reset') {
+    M.mod = null;
+    if (!c || !c.geq) return emit('Select Main LR, a mix or a matrix first, then hold ' + m.toUpperCase() + ' and press GEQ FADER FLIP.');
+    var what = c.geq.mode === 'fba' ? 'Feedback Assistant' : 'GEQ';
+    if (m === 'copy') { M.clip = { kind: 'geq', data: clone(c.geq) }; return emit('Copied the ' + what + ' of ' + c.name + '.'); }
+    if (m === 'paste') { if (!M.clip || M.clip.kind !== 'geq') return emit('Nothing to paste: copy an FBA/GEQ first.'); c.geq = clone(M.clip.data); return emit('Pasted the FBA/GEQ onto ' + c.name + '.'); }
+    c.geq = geqDefault(c.geq.mode); return emit('Reset the ' + what + ' on ' + c.name + '.');
+  }
+  if (M.flip) { M.flip = null; return emit('GEQ fader flip off: the strips are back on the layer.'); }
+  if (!c || !c.geq) return emit('Select Main LR, a mix or a matrix first, then GEQ FADER FLIP.');
+  if (c.geq.mode !== 'geq') return emit(c.name + ' uses the Feedback Assistant, which has no faders. Recall a GEQ from the Library first.');
+  M.flip = c.id; M.flipPage = 0; M.chAll = false; M.spill = null;
+  emit('GEQ fader flip: the strips show ' + c.name + '\u2019s GEQ, 16 bands at a time. The two page keys change bands.');
+}
+function FlipStrip(p) {
+  var c = C(M.flip), i = p.i;
+  if (i >= GEQF.length) return h('li', { className: 'qs-strip is-empty' }, h('div', { className: 'qs-scrib' }, h('span', { className: 't' }, '\u2014'), h('span', { className: 's' }, 'No band')));
+  var g = c.geq.g[i];
+  return h('li', { className: 'qs-strip' },
+    h('div', { className: 'qs-scrib' }, h('span', { className: 't' }, hz(GEQF[i])), h('span', { className: 's' }, 'GEQ ' + (i + 1)), h('span', { className: 's cue' }, sgn(g) + ' dB')),
+    h(S.Fader, { label: c.name + ' GEQ ' + hz(GEQF[i]), value: g, min: -12, max: 12, onChange: function (v) {
+      if (M.locked) return;
+      if (M.mod === 'reset') { M.mod = null; c.geq.g[i] = 0; return emit('Band ' + hz(GEQF[i]) + ' reset to 0 dB.'); }
+      c.geq.g[i] = clamp(Math.round(v * 2) / 2, -12, 12); emit(); } }));
+}
+function FlipStrips() {
+  var c = C(M.flip), base = M.flipPage * 16;
+  return h('div', { className: 'qs-bottom' },
+    h('div', { className: 'qs-layers', role: 'group', 'aria-label': 'GEQ band pages' },
+      h('h3', null, 'GEQ'),
+      [0, 1].map(function (pg) { return h(Key, { key: pg, pressed: M.flipPage === pg, onClick: function () { M.flipPage = pg; emit('Bands ' + (pg * 16 + 1) + '\u2013' + Math.min(GEQF.length, pg * 16 + 16) + '.'); } }, pg ? 'Bands 17\u201328' : 'Bands 1\u201316'); }),
+      h(Key, { arm: true, onClick: flipKey }, 'End flip')),
+    h('ul', { className: 'qs-strips', 'aria-label': c.name + ' GEQ bands on the faders' }, range(0, 15).map(function (k) { return h(FlipStrip, { key: base + k, i: base + k }); })),
+    h(MasterStrip));
+}
+
+/* Side chain, shared by the gate and the compressor */
+function SideChain(p) {
+  var c = p.c, b = c[p.block], id = c.id, FN = { off: 'Off', hpf: 'HPF', bpf: 'BPF', lpf: 'LPF' };
+  var opts = [['self', 'Self keyed']].concat(KEYSRC.filter(function (k) { return k !== id; }).map(function (k) { return [k, C(k).short + ' ' + C(k).name]; }));
+  return h('div', { className: 'qs-blk' }, h('div', { className: 'qs-blk-h' }, h('h3', null, 'Side chain')),
+    h('div', { className: 'qs-params' },
+      h('label', { className: 'qs-sel' }, h('span', null, 'Key source'),
+        h('select', { value: b.sc, disabled: M.locked, onChange: function (e) { b.sc = e.target.value; emit((p.block === 'gate' ? 'Gate' : 'Compressor') + ' on ' + c.name + (b.sc === 'self' ? ' is self keyed.' : ' is keyed from ' + C(b.sc).name + '.')); } },
+          opts.map(function (o) { return h('option', { key: o[0], value: o[0] }, o[1]); }))),
+      h(Key, { onClick: function () { var L = ['off', 'hpf', 'bpf', 'lpf']; b.scf = L[(L.indexOf(b.scf) + 1) % 4]; emit('Key filter: ' + FN[b.scf] + '.'); }, aria: 'Key filter: ' + FN[b.scf] + '. Press to change' }, 'Filter: ' + FN[b.scf]),
+      b.scf !== 'off' ? h(ParamBtn, { d: P(id, p.block + '.scfreq', 'Key filter freq', 20, 20000, 0, hz, true) }) : null),
+    h('p', { className: 'qs-hint' }, 'Only inputs 1\u201312 carry sound in this simulator, so they are the key sources offered.'));
+}
+function GateBody(c) {
+  var g = c.gate, id = c.id, ex = g.type === 'exp';
+  return [h('div', { key: 'r', className: 'qs-params' },
+      h(Toggle, { on: g.on, onClick: function () { inKey('gate'); }, aria: (ex ? 'Expander' : 'Gate') + ' in' }, (ex ? 'Expander ' : 'Gate ') + (g.on ? 'In' : 'Out')),
+      h(Key, { onClick: function () { g.type = ex ? 'gate' : 'exp'; emit(ex ? 'Gate.' : 'Expander: below the threshold the level falls by the ratio.'); }, aria: 'Type: ' + (ex ? 'Expander' : 'Gate') + '. Press to change' }, ex ? 'Type: Expander' : 'Type: Gate'),
+      h(ParamBtn, { d: P(id, 'gate.thr', 'Threshold', -72, 18, 1, function (v) { return sgn(v, 0) + ' dB'; }) }),
+      ex ? h(ParamBtn, { d: P(id, 'gate.ratio', 'Ratio', 1, 10, 0.1, function (v) { return '1:' + v.toFixed(1); }, true) }) : h(ParamBtn, { d: P(id, 'gate.depth', 'Depth', 0, 60, 1, function (v) { return v + ' dB'; }) }),
+      h(ParamBtn, { d: P(id, 'gate.att', 'Attack', 0.05, 300, 0, msTxt, true) }),
+      ex ? null : h(ParamBtn, { d: P(id, 'gate.hold', 'Hold', 10, 5000, 0, msTxt, true) }),
+      h(ParamBtn, { d: P(id, 'gate.rel', 'Release', 10, 1000, 0, msTxt, true) })),
+    h(GateState, { key: 's', id: id }),
+    h(SideChain, { key: 'sc', c: c, block: 'gate' }),
+    h('p', { key: 'n', className: 'qs-hint' }, ex ? 'An expander turns quiet signal down gradually, by the ratio, instead of shutting it like a gate. On the desk it is recalled from the Gate Library; the Type key here is a shortcut.' : 'A key filter makes the gate listen to part of the spectrum. For example, a kick gate keyed through an LPF ignores cymbal spill.')];
+}
+
+/* Libraries: Factory and User, Channel or Processing (one block). Factory presets other than GEQ and FBA Reset are illustrative. */
+function peqOf(b) { return { on: true, rta: false, bands: b.map(function (x) { return { type: x[0], f: x[1], g: x[2], w: x[3] }; }) }; }
+var LIBNAME = { preamp: 'Preamp', gate: 'Gate', peq: 'PEQ', comp: 'Compressor', geq: 'FBA/GEQ' };
+var LIBF = {
+  preamp: [['Standard preamp', { tube: { added: false, on: false, mode: 'Warm', fine: 50, level: 0 } }], ['Tube Stage (DEEP)', { tube: { added: true, on: true, mode: 'Warm', fine: 50, level: 0 } }]],
+  gate: [['Gate', Object.assign(gateDefault(), { on: true })], ['Expander', Object.assign(gateDefault(), { on: true, type: 'exp', thr: -45, ratio: 2 })]],
+  peq: [['Flat', peqDefault()],
+    ['Vocal presence', peqOf([['shelf', 120, -2, 1], ['bell', 350, -2, 1], ['bell', 3200, 3, 1], ['shelf', 10000, 2, 1]])],
+    ['Kick punch', peqOf([['shelf', 60, 3, 1], ['bell', 380, -5, 1.5], ['bell', 3500, 4, 1], ['shelf', 9000, -2, 1]])],
+    ['Acoustic guitar', peqOf([['shelf', 100, -3, 1], ['bell', 220, -2, 1], ['bell', 2500, 2, 1], ['shelf', 9000, 3, 1]])]],
+  comp: [['Standard compressor', Object.assign(compDefault(), { on: true })], ['Smooth vocal', Object.assign(compDefault(), { on: true, thr: -18, ratio: 3, att: 10, rel: 150, gain: 3 })]],
+  geq: [['GEQ', 'geq'], ['FBA Reset', 'fba']] };
+function chanKind(c) { return c.kind === 'in' || c.kind === 'st' ? 'in' : c.kind === 'mix' || c.kind === 'lr' || c.kind === 'mtx' ? 'mix' : null; }
+function libBlock(c) { var b = { source: c.kind === 'in' ? 'preamp' : null, gate: 'gate', eq: 'peq', comp: 'comp', geq: 'geq' }[M.procTab]; return b && (b === 'preamp' || c[b]) ? b : null; }
+var CHKEYS = { in: ['trim', 'hpf', 'gate', 'peq', 'comp'], mix: ['geq', 'peq', 'comp'] };
+function libItems(c) {
+  var L = M.lib;
+  if (L.scope === 'chan') {
+    var k = chanKind(c); if (!k) return [];
+    return L.src === 'factory' ? [{ name: k === 'in' ? 'Default input channel' : 'Default mix channel', scope: 'chan', kind: k, data: procDefault(k === 'in' ? 'in' : 'mix', 99), factory: true }]
+      : M.userLib.filter(function (x) { return x.scope === 'chan' && x.kind === k; });
+  }
+  var b = libBlock(c); if (!b) return [];
+  return L.src === 'factory' ? LIBF[b].map(function (x) { return { name: x[0], scope: 'proc', block: b, data: x[1], factory: true }; })
+    : M.userLib.filter(function (x) { return x.scope === 'proc' && x.block === b; });
+}
+function libSnap(c, scope) {
+  if (scope === 'proc') { var b = libBlock(c); if (b === 'preamp') return { gain: c.gain, pad: c.pad, pol: c.pol, tube: clone(c.tube) }; return clone(c[b]); }
+  var o = {}; CHKEYS[chanKind(c)].concat(['gain', 'pad', 'tube', 'name']).forEach(function (k) { if (c[k] !== undefined) o[k] = clone(c[k]); }); return o;
+}
+function libRecall(c, it) {
+  if (it.scope === 'proc') {
+    if (it.block === 'geq' && typeof it.data === 'string') return geqSwitch(c, it.data);
+    if (it.block === 'preamp') Object.keys(it.data).forEach(function (k) { if (c[k] !== undefined) c[k] = clone(it.data[k]); });
+    else c[it.block] = clone(it.data);
+    return emit('Recalled ' + it.name + ' into the ' + LIBNAME[it.block] + ' of ' + c.name + '.');
+  }
+  var keys = CHKEYS[it.kind].slice();
+  if (it.kind === 'in' && M.lib.preamp) keys = keys.concat(['gain', 'pad', 'tube']);
+  if (M.lib.name) keys.push('name');
+  keys.forEach(function (k) { if (it.data[k] !== undefined && c[k] !== undefined) c[k] = k === 'hpf' && c.kind !== 'in' ? c[k] : clone(it.data[k]); });
+  emit('Recalled channel ' + it.name + ' onto ' + c.name + ' (' + keys.join(', ') + ').');
+}
+function libKey() {
+  var c = M.sel && C(M.sel);
+  if (!c || !hasProc(c)) return emit('Select an input, a mix, Main LR or a matrix first: LIBRARY opens its channel and processing libraries.');
+  M.screen = 'proc'; M.lib.open = !M.lib.open; M.lib.sel = 0; M.param = null;
+  emit(M.lib.open ? 'Library open for ' + c.name + '.' : 'Library closed.');
+}
+function LibraryPanel() {
+  useModel();
+  var c = C(M.sel), L = M.lib, b = libBlock(c), items = libItems(c);
+  L.sel = clamp(L.sel, 0, Math.max(0, items.length - 1));
+  var it = items[L.sel], user = L.src === 'user';
+  function store() {
+    if (M.userLib.length >= 128) return emit('The user library is full (128 items). Delete one first.');
+    var x = { name: c.name + ' ' + (L.scope === 'chan' ? 'channel' : LIBNAME[b]), scope: L.scope, kind: chanKind(c), block: L.scope === 'proc' ? b : null, data: libSnap(c, L.scope) };
+    M.userLib.push(x); L.src = 'user'; L.sel = libItems(c).indexOf(x); emit('Stored ' + x.name + ' in the user library.');
+  }
+  var ok = L.scope === 'chan' ? !!chanKind(c) : !!b;
+  return h('div', { className: 'qs-body' },
+    h('div', { className: 'qs-params' },
+      h(Key, { pressed: L.scope === 'chan', onClick: function () { L.scope = 'chan'; L.sel = 0; emit('Channel library: the whole channel\u2019s processing.'); } }, 'Channel'),
+      h(Key, { pressed: L.scope === 'proc', onClick: function () { L.scope = 'proc'; L.sel = 0; emit('Processing library: ' + (b ? LIBNAME[b] : 'pick a block tab first') + '.'); } }, 'Processing: ' + (b ? LIBNAME[b] : 'none')),
+      h(Key, { pressed: !user, onClick: function () { L.src = 'factory'; L.sel = 0; emit('Factory items.'); } }, 'Factory'),
+      h(Key, { pressed: user, onClick: function () { L.src = 'user'; L.sel = 0; emit('User items.'); } }, 'User'),
+      h(Key, { onClick: function () { L.open = false; emit('Library closed.'); } }, 'Close library')),
+    ok ? h(ListBox, { label: (user ? 'User ' : 'Factory ') + (L.scope === 'chan' ? 'channel' : LIBNAME[b]) + ' library for ' + c.name, empty: 'No user items here yet. Press Store New to keep ' + c.name + '\u2019s settings.',
+      items: items.map(function (x, k) { return { num: pad3(k + 1), text: x.name, tag: x.factory ? 'Factory' : 'User', sel: k === L.sel }; }), onSelect: function (k) { L.sel = k; emit(); } })
+      : h('p', { className: 'qs-hint' }, L.scope === 'chan' ? 'FX returns have no channel library here.' : 'This block has no library. Pick the Source, Gate, EQ, Comp or FBA/GEQ tab above.'),
+    h('div', { className: 'qs-params' },
+      h(Key, { disabled: !it, onClick: function () { libRecall(c, it); } }, 'Recall'),
+      h(Key, { disabled: !ok, onClick: store }, 'Store New'),
+      user && it ? confirmOp('lib-ow', 'Overwrite', function () { it.data = libSnap(c, it.scope); emit('Overwrote ' + it.name + '.'); }) : null,
+      user && it ? confirmOp('lib-del', 'Delete', function () { M.userLib.splice(M.userLib.indexOf(it), 1); L.sel = 0; emit('Deleted ' + it.name + '.'); }) : null),
+    L.scope === 'chan' ? h('div', { className: 'qs-params', role: 'group', 'aria-label': 'Recall options' },
+      chanKind(c) === 'in' ? h(Toggle, { on: L.preamp, onClick: function () { L.preamp = !L.preamp; emit('Recall ' + (L.preamp ? 'includes' : 'leaves out') + ' the preamp.'); } }, 'Include preamp') : null,
+      h(Toggle, { on: L.name, onClick: function () { L.name = !L.name; emit('Recall ' + (L.name ? 'includes' : 'leaves out') + ' the name.'); } }, 'Include name')) : null,
+    user && it ? h(Rename, { label: 'Item name', value: it.name, onSave: function (v) { it.name = v; emit('Renamed to ' + v + '.'); } }) : null,
+    h('p', { className: 'qs-hint' }, L.scope === 'chan' ? (chanKind(c) === 'mix' ? 'A mix channel item holds the FBA/GEQ, PEQ and compressor; the name is optional.' : 'An input channel item holds trim, HPF, gate, PEQ and compressor; the preamp and name are optional. Phantom power is never recalled here.')
+      : 'A processing item holds one block. The user library keeps up to 128 items. Factory names other than GEQ, FBA Reset and Tube Stage are illustrative. DEEP compressor models are paid add-ons on the desk and are not simulated.'));
+}
+
+/* Matrix sends */
+function MtxTable(p) {
+  return h('div', { className: 'qs-scroll' }, h('table', { className: 'qs-table' },
+    h('thead', null, h('tr', null, [p.first, 'Assign', 'Level'].map(function (x) { return h('th', { key: x, scope: 'col' }, x); }))),
+    h('tbody', null, p.pairs.map(function (pr) {
+      var src = C(pr[0]), d = C(pr[1]), s = src.msends[pr[1]];
+      return h('tr', { key: pr.join('-') },
+        h('th', { scope: 'row' }, p.row === 'src' ? src.name : d.name),
+        h('td', null, h(Toggle, { on: s.on, onClick: function () { s.on = !s.on; emit(src.name + (s.on ? ' assigned to ' : ' unassigned from ') + d.name + '.'); }, aria: 'Assign ' + src.name + ' to ' + d.name }, s.on ? 'On' : 'Off')),
+        h('td', null, h(ParamBtn, { d: P(src.id, 'msends.' + pr[1] + '.lvl', src.name + ' to ' + d.name, -60, 10, 0.5, dbTxt) })));
+    }))));
+}
+
+/* AMM */
+function AmmGain(p) {
+  useMeters(); var a = M.amm.ch[p.id];
+  return h('span', null, !M.amm.on || !a.on ? 'Off' : KEYSRC.indexOf(p.id) < 0 ? 'No sound' : !Engine.on ? '\u2014' : f1(AMMG[p.id] || 0) + ' dB');
+}
+function AmmPage() {
+  var A0 = M.amm;
+  return [h('div', { key: 'r', className: 'qs-params' },
+      h(Toggle, { on: A0.on, onClick: function () { A0.on = !A0.on; emit('AMM ' + (A0.on ? 'in.' : 'out.')); }, aria: 'AMM in' }, A0.on ? 'AMM In' : 'AMM Out')),
+    h('p', { key: 'h', className: 'qs-hint' }, 'Automatic Mic Mixing shares gain between open speech mics. The mic with the most level gets the most gain, so the total stays close to one open mic. Priority favours a mic, such as a chair\u2019s. Try it: AMM In, with Lead vox and Backing vox on, and watch their gain trade places. The \u221230 dB floor is illustrative.'),
+    h('div', { key: 't', className: 'qs-scroll' }, h('table', { className: 'qs-table' },
+      h('thead', null, h('tr', null, ['Input', 'AMM', 'Priority', 'Gain now'].map(function (x) { return h('th', { key: x, scope: 'col' }, x); }))),
+      h('tbody', null, range(1, 32).map(function (n) {
+        var id = 'ip' + n, c = C(id), a = A0.ch[id];
+        return h('tr', { key: id },
+          h('th', { scope: 'row' }, c.short + ' ' + c.name),
+          h('td', null, h(Toggle, { on: a.on, onClick: function () { a.on = !a.on; emit(c.name + (a.on ? ' joins' : ' leaves') + ' the AMM.'); }, aria: 'AMM on ' + c.name }, a.on ? 'On' : 'Off')),
+          h('td', null, h(ParamBtn, { d: P('__amm', id + '.pri', 'Priority ' + c.name, -10, 10, 0.5, dbS, false, 0) })),
+          h('td', null, h(AmmGain, { id: id })));
+      }))))];
+}
+var UTABS = [['amm', 'AMM'], ['drive', 'Qu Drive'], ['assist', 'Assistants'], ['xfer', 'Data transfer']];
+function UtilityScreen() {
+  useModel();
+  var t = M.utilTab;
+  return h('div', { className: 'qs-body' },
+    h('div', { className: 'qs-tabs', role: 'tablist', 'aria-label': 'Utility' }, UTABS.map(function (x) {
+      return h('button', { key: x[0], type: 'button', role: 'tab', 'aria-selected': t === x[0], className: 'qs-tab one', onClick: function () { M.utilTab = x[0]; M.param = null; emit(); } }, h('span', null, x[1]));
+    })),
+    h('div', { className: 'qs-split' }, h('div', { className: 'qs-body', role: 'tabpanel', 'aria-label': t },
+      t === 'amm' ? AmmPage()
+        : t === 'assist' ? h('p', { className: 'qs-hint' }, 'The Gain Assistant is the Auto Set key on each input\u2019s Source tab. The Feedback Assistant is the FBA/GEQ tab of Main LR and each mix.')
+        : h('p', { className: 'qs-hint' }, (t === 'drive' ? 'Qu Drive stereo and multitrack recording and playback' : 'Data transfer of shows, scenes and libraries') + ' arrive in Phase 3b, simulated (nothing is written to your device).')),
+      h(TouchRotary)));
+}
+
+/* Talkback and signal generator */
+function TalkKey() {
+  useModel();
+  var down = useRef(0), was = useRef(false);
+  function start() { if (M.locked || down.current) return; down.current = Date.now(); was.current = M.tb.on; if (!M.tb.on) { M.tb.on = true; emit('Talkback on: ' + tbList() + '.'); } }
+  function end() {
+    if (!down.current) return; var held = Date.now() - down.current; down.current = 0;
+    var on = M.tb.latch && held < 400 ? !was.current : false;   /* quick press latches; holding talks only while held */
+    if (on !== M.tb.on) { M.tb.on = on; emit(on ? 'Talkback latched on. Press TALK again to stop.' : 'Talkback off.'); }
+  }
+  return h('button', { type: 'button', className: 'qk' + (M.tb.on ? ' is-hot' : ''), 'aria-pressed': M.tb.on, disabled: M.locked,
+      'aria-label': 'TALK' + (M.tb.on ? ', on' : '') + (M.tb.latch ? '. A quick press latches; hold to talk while held' : '. Hold to talk'),
+      onPointerDown: function (e) { if (e.button) return; e.currentTarget.setPointerCapture && e.currentTarget.setPointerCapture(e.pointerId); start(); },
+      onPointerUp: end, onPointerCancel: end,
+      onKeyDown: function (e) { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); start(); } },
+      onKeyUp: function (e) { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); end(); } } },
+    h('span', { className: 'led', 'aria-hidden': 'true' }), 'TALK');
+}
+function tbList() { var L = MIXDEST.filter(function (m) { return M.tb.to[m]; }).map(function (m) { return C(m).name; }); return L.length ? 'talking to ' + L.join(', ') : 'but no mixes are assigned (SETUP > Talkback)'; }
+function DestToggles(p) {
+  return h('div', { className: 'qs-params', role: 'group', 'aria-label': p.label }, MIXDEST.map(function (mid) {
+    var on = !!p.obj[mid];
+    return h(Toggle, { key: mid, small: true, on: on, onClick: function () { p.obj[mid] = !on; emit(p.what + (on ? ' removed from ' : ' sent to ') + C(mid).name + '.'); }, aria: p.what + ' to ' + C(mid).name }, C(mid).name);
+  }));
+}
+var STABS = [['tb', 'Talkback'], ['sg', 'Signal generator'], ['fbacfg', 'FBA/GEQ config'], ['more', 'More']];
+function SetupScreen() {
+  useModel();
+  var t = M.setupTab, T = M.tb, G = M.sg, body;
+  if (t === 'tb') body = [
+    h('div', { key: 'r', className: 'qs-params' }, h(TalkKey),
+      h(ParamBtn, { d: P('__tb', 'gain', 'Talkback gain', 0, 60, 1, function (v) { return v + ' dB'; }) }),
+      h(ParamBtn, { d: P('__tb', 'trim', 'Trim', -24, 24, 0.5, dbS, false, 0) }),
+      h(Toggle, { on: T.hpf, onClick: function () { T.hpf = !T.hpf; emit('Talkback HPF ' + (T.hpf ? 'in.' : 'out.')); }, aria: 'Talkback HPF' }, 'HPF'),
+      T.hpf ? h(ParamBtn, { d: P('__tb', 'hpff', 'HPF frequency', 20, 400, 1, hz, true) }) : null,
+      h(Toggle, { on: T.latch, onClick: function () { T.latch = !T.latch; emit(T.latch ? 'TALK: momentary and latching.' : 'TALK: momentary only.'); }, aria: 'Latching talk' }, T.latch ? 'Momentary + latch' : 'Momentary only')),
+    h('h3', { key: 'h' }, 'Talk to'),
+    h(DestToggles, { key: 'd', obj: T.to, label: 'Talkback assigns', what: 'Talkback' }),
+    h('p', { key: 'n', className: 'qs-hint' }, 'A quick press of TALK latches it on; holding it talks only while held. Talkback has priority over the signal generator, which goes quiet in the same mixes while you talk. The voice here is a synthesised tone pattern, not a recording. Its source socket is patched on the I/O screen (Phase 3b).')];
+  else if (t === 'sg') body = [
+    h('div', { key: 't', className: 'qs-params', role: 'group', 'aria-label': 'Signal type' }, ['Sine', 'White', 'Pink', 'Band-pass'].map(function (x) {
+      return h(Key, { key: x, pressed: G.type === x, onClick: function () { G.type = x; emit('Signal generator: ' + x + (x === 'White' || x === 'Pink' ? ' noise.' : '.')); } }, x); })),
+    h('div', { key: 'r', className: 'qs-params' },
+      h(Toggle, { on: !G.mute, onClick: function () { G.mute = !G.mute; emit(G.mute ? 'Signal generator muted.' : 'Signal generator on at ' + dbTxt(G.lvl) + '.'); }, aria: 'Signal generator on' }, G.mute ? 'Muted' : 'On'),
+      h(ParamBtn, { d: P('__sg', 'lvl', 'Level', -60, 0, 0.5, dbTxt) }),
+      G.type === 'Sine' || G.type === 'Band-pass' ? h(ParamBtn, { d: P('__sg', 'f', G.type === 'Sine' ? 'Frequency' : 'Centre', 20, 20000, 0, hz, true) }) : null),
+    h('h3', { key: 'h' }, 'Send to'),
+    h(DestToggles, { key: 'd', obj: G.to, label: 'Signal generator assigns', what: 'Signal generator' }),
+    h('p', { key: 'n', className: 'qs-hint' }, 'It starts muted and sent nowhere. Pick a mix, turn the headphones down, then switch it on. Pink noise suits checking a speaker and setting a GEQ against the RTA; a sine finds one frequency. It is also offered as an input source on the I/O screen (Phase 3b).')];
+  else if (t === 'fbacfg') body = [
+    h('p', { key: 'h', className: 'qs-hint' }, 'Each of these has one FBA/GEQ block: a GEQ or the Feedback Assistant. Changing it recalls a flat GEQ or FBA Reset. Scene recall leaves this block alone unless you clear it from the Global Filter, which blocks it by default.'),
+    h('div', { key: 't', className: 'qs-scroll' }, h('table', { className: 'qs-table' },
+      h('thead', null, h('tr', null, ['Mix', 'Block', 'Change'].map(function (x) { return h('th', { key: x, scope: 'col' }, x); }))),
+      h('tbody', null, MIXDEST.concat(range(1, MTX).map(function (n) { return 'mtx' + n; })).map(function (mid) {
+        var c = C(mid), fb = c.geq.mode === 'fba';
+        return h('tr', { key: mid }, h('th', { scope: 'row' }, c.name), h('td', null, fb ? 'Feedback Assistant' : 'GEQ'),
+          h('td', null, h(Key, { small: true, onClick: function () { geqSwitch(c, fb ? 'geq' : 'fba'); }, aria: 'Change ' + c.name + ' to ' + (fb ? 'GEQ' : 'Feedback Assistant') }, fb ? 'Use GEQ' : 'Use FBA')));
+      }))))];
+  else body = h('p', { className: 'qs-hint' }, 'Coming in Phase 3b: surface preferences, soft key assignment, strip assign, mixer config (input and matrix stereo pairs), PAFL options, MIDI, network, audio clock, USB streaming mode, users and Shows.');
+  return h('div', { className: 'qs-body' },
+    h('div', { className: 'qs-tabs', role: 'tablist', 'aria-label': 'Setup' }, STABS.map(function (x) {
+      return h('button', { key: x[0], type: 'button', role: 'tab', 'aria-selected': t === x[0], className: 'qs-tab one', onClick: function () { M.setupTab = x[0]; M.param = null; emit(); } }, h('span', null, x[1]));
+    })),
+    h('div', { className: 'qs-split' }, h('div', { className: 'qs-body', role: 'tabpanel', 'aria-label': t }, body), h(TouchRotary)));
 }
 
 /* ------------------------------------------------------------------ screen frame */
 var SCREENS = [['proc', 'PROCESSING'], ['route', 'ROUTING'], ['meters', 'METERS'], ['fx', 'FX'], ['scenes', 'SCENES'], ['setup', 'SETUP'], ['utility', 'UTILITY'], ['io', 'I/O']];
 var LATER = {
-  setup: ['Phase 3', 'Strip assign, mixer config (stereo pairs, Aux/Group, FBA/GEQ), PAFL, talkback, signal generator, soft keys, users, network and clock.'],
-  utility: ['Phase 3', 'Qu Drive stereo and multitrack recording, the Gain and Feedback Assistants, AMM, and data transfer.'],
-  io: ['Phase 3', 'Input and output patching: local, SLink, USB, Dante (Qu-5D only) and the AES3 output.']
+  io: ['Phase 3b', 'Input and output patching: local, SLink, USB, Dante (Qu-5D only) and the AES3 output.']
 };
 function Screen() {
   useModel();
@@ -1387,17 +2017,19 @@ function Screen() {
   else if (M.screen === 'meters') body = h(MetersScreen);
   else if (M.screen === 'fx') body = h(FxScreen);
   else if (M.screen === 'scenes') body = h(ScenesScreen);
+  else if (M.screen === 'setup') body = h(SetupScreen);
+  else if (M.screen === 'utility') body = h(UtilityScreen);
   else if (LATER[M.screen]) body = h('div', { className: 'qs-home' }, h('h2', null, SCREENS.filter(function (s) { return s[0] === M.screen; })[0][1]), h('p', { className: 'qs-hint' }, LATER[M.screen][1]), h('p', { className: 'qs-hint' }, 'Coming in ' + LATER[M.screen][0] + ' of this simulator.'));
   else if (!c) body = h('div', { className: 'qs-home' }, h('p', { className: 'qs-hint' }, 'Home screen. Press a SEL key to open that channel\u2019s ' + (M.screen === 'route' ? 'routing.' : 'processing.')),
     h('div', { className: 'qs-row center' }, h(Key, { onClick: function () { Engine.stop(); } }, 'Shut Down'), h(Key, { onClick: function () { M.locked = true; emit('Surface locked. Use Unlock on the screen.'); } }, 'Lock'), h(Key, { disabled: true }, 'User'), h(Key, { disabled: true }, 'Brightness')),
-    h('p', { className: 'qs-hint' }, 'Firmware shown on the desk\u2019s Home screen; simulator version Phase 2.'));
+    h('p', { className: 'qs-hint' }, 'Firmware shown on the desk\u2019s Home screen; simulator version Phase 3a.'));
   else if (M.screen === 'proc' && (hasProc(c) || c.kind === 'fxs')) body = h(ProcScreen);
   else if (M.screen === 'proc') body = h('div', { className: 'qs-home' }, h('p', { className: 'qs-hint' }, c.name + ' has no processing. Use ROUTING.'));
   else body = h(RouteScreen);
   return h('section', { className: 'qs-screen', 'aria-label': 'Touchscreen' },
     h('div', { className: 'qs-north' },
       h('div', { className: 'chan' }, h('span', { className: 'lab' }, 'Channel'), c ? c.short + ' ' + c.name : '\u2014'),
-      h('div', { className: 'mid' }, h('span', null, h('span', { className: 'lab' }, 'Current scene'), M.scenes.cur != null && M.scenes.list[M.scenes.cur] ? pad3(M.scenes.cur + 1) + ' ' + M.scenes.list[M.scenes.cur].name : 'No Scene'), h('span', null, h('span', { className: 'lab' }, 'Copy/Paste'), M.clip ? 'Clipboard: ' + (M.clip.block ? blockName(M.clip.block) : M.clip.kind === 'sends' ? 'sends' : 'processing') : 'Empty'),
+      h('div', { className: 'mid' }, h('span', null, h('span', { className: 'lab' }, 'Current scene'), M.scenes.cur != null && M.scenes.list[M.scenes.cur] ? pad3(M.scenes.cur + 1) + ' ' + M.scenes.list[M.scenes.cur].name : 'No Scene'), h('span', null, h('span', { className: 'lab' }, 'Copy/Paste'), M.clip ? 'Clipboard: ' + (M.clip.block ? blockName(M.clip.block) : M.clip.kind === 'sends' ? 'sends' : M.clip.kind === 'geq' ? 'FBA/GEQ' : 'processing') : 'Empty'),
         M.mod ? h('span', null, h('span', { className: 'lab' }, 'Armed'), M.mod.toUpperCase()) : null),
       h('div', { className: 'mix' }, h('span', { className: 'lab' }, 'Mix'), C(M.mix).name)),
     body,
@@ -1443,7 +2075,9 @@ function RightSide() {
       fn('copy', 'COPY'), fn('paste', 'PASTE'), fn('reset', 'RESET'), fn('assign', 'ASSIGN'), fn('pre', 'PRE FADE'),
       h(Key, { pressed: M.chAll, onClick: function () { if (!M.sel || !isSource(C(M.sel))) return emit('Select an input or FX return first, then CH TO ALL MIX.'); M.chAll = !M.chAll; emit(M.chAll ? 'The strips show ' + C(M.sel).name + '\u2019s sends to all 12 mixes and 4 FX sends.' : 'Strips back to the layer.'); }, aria: 'Channel to all mix' }, 'CH TO ALL MIX'),
       h(Key, { onClick: function () { M.view++; emit('Strip displays: ' + ['channel number', 'socket', 'type'][M.view % 3] + '.'); } }, 'VIEW'),
-      h(Key, { pressed: M.screen === 'fx' && M.fxLib, onClick: function () { if (M.screen !== 'fx') return emit('On the FX screen, LIBRARY opens the FX Library. The channel and processing libraries arrive in Phase 3.'); M.fxLib = !M.fxLib; M.fxLibType = M.fx[M.fxSel].type; M.fxLibSel = 0; emit(M.fxLib ? 'FX Library open for FX unit ' + (M.fxSel + 1) + '.' : 'FX Library closed.'); } }, 'LIBRARY'),
+      h(Key, { pressed: (M.screen === 'fx' && M.fxLib) || (M.screen === 'proc' && M.lib.open), onClick: function () { if (M.screen !== 'fx') return libKey(); M.fxLib = !M.fxLib; M.fxLibType = M.fx[M.fxSel].type; M.fxLibSel = 0; emit(M.fxLib ? 'FX Library open for FX unit ' + (M.fxSel + 1) + '.' : 'FX Library closed.'); } }, 'LIBRARY'),
+      h(Key, { pressed: !!M.flip, arm: ['copy', 'paste', 'reset'].indexOf(M.mod) >= 0, onClick: flipKey, aria: 'GEQ fader flip' + (M.flip ? ', on' : '') }, 'GEQ FLIP'),
+      h(TalkKey),
       h(Key, { pressed: M.pafl.additive, onClick: function () { M.pafl.additive = !M.pafl.additive; emit('PAFL ' + (M.pafl.additive ? 'additive: several channels at once.' : 'exclusive: one at a time.')); } }, 'PAFL ADD')),
     h('h2', null, 'Soft keys'),
     h('div', { className: 'qs-fn' }, M.softKeys.map(function (g, i) { return h(Key, { key: i, pressed: M.mg[g - 1], led: true, onClick: function () { M.mg[g - 1] = !M.mg[g - 1]; emit(M.mgName[g - 1] + (M.mg[g - 1] ? ' muted.' : ' unmuted.')); }, aria: 'Soft key ' + (i + 1) + ': mute group ' + g }, h('span', { className: 'stack' }, 'Soft ' + (i + 1), h('span', { className: 'sub' }, 'Mute ' + M.mgName[g - 1]))); })));
@@ -1494,13 +2128,13 @@ function FxFront(i) {
 }
 function FxBack(i) {
   var fu = M.fx[i], n = i + 1;
-  var opts = [['none', 'Nothing (unit unused)']].concat(range(1, FXN).map(function (f) { return ['fx' + f, 'FX send ' + f]; }), range(1, MIXES).map(function (m) { return ['mx' + m, 'Mix ' + m + ': ' + C('mx' + m).name]; }));
+  var ins = fu.src.indexOf('ins:') === 0, opts = [['none', 'Nothing (unit unused)']].concat(ins ? [[fu.src, 'Inserted on ' + C(fu.src.slice(4)).name]] : []).concat(range(1, FXN).map(function (f) { return ['fx' + f, 'FX send ' + f]; }), range(1, MIXES).map(function (m) { return ['mx' + m, 'Mix ' + m + ': ' + C('mx' + m).name]; }));
   return [h('h3', { key: 'h' }, 'FX' + n + ' back panel'),
     h('label', { key: 's', className: 'qs-sel' }, h('span', null, 'Input source (Mix \u2192 Return)'),
-      h('select', { value: fu.src, disabled: M.locked, onChange: function (e) { fu.src = e.target.value; emit('FX unit ' + n + ' now takes its input from ' + (fu.src === 'none' ? 'nothing.' : C(fu.src).name + '.')); } },
+      h('select', { value: fu.src, disabled: M.locked, onChange: function (e) { if (ins) { var o = C(fu.src.slice(4)); o.ins.send = o.ins.ret = 'none'; o.ins.on = false; } fu.src = e.target.value; emit('FX unit ' + n + ' now takes its input from ' + (fu.src === 'none' ? 'nothing.' : C(fu.src).name + '.')); } },
         opts.map(function (o) { return h('option', { key: o[0], value: o[0] }, o[1]); }))),
-    h('p', { key: 'r', className: 'qs-hint' }, 'Output: FX return ' + n + ' (' + C('fxr' + n).name + '), a stereo channel with PEQ, pan and sends to every mix. It sits on layer C.'),
-    h('p', { key: 'i', className: 'qs-hint' }, 'Inserting a unit straight into an input or mix channel, and feeding a unit directly from an input, arrive with the Insert block in Phase 3.')];
+    h('p', { key: 'r', className: 'qs-hint' }, ins ? 'Output: back into ' + C(fu.src.slice(4)).name + '\u2019s insert return, so FX return ' + n + ' is quiet.' : 'Output: FX return ' + n + ' (' + C('fxr' + n).name + '), a stereo channel with PEQ, pan and sends to every mix. It sits on layer C.'),
+    h('p', { key: 'i', className: 'qs-hint' }, 'To insert a unit into an input or a mix, use that channel\u2019s Insert tab on the Processing screen.')];
 }
 function FxLibrary() {
   var t = M.fxLibType, fu = M.fx[M.fxSel];
@@ -1588,14 +2222,14 @@ function MetersScreen() {
 }
 
 /* ------------------------------------------------------------------ screen: scenes */
-/* Recall filters: categories and names follow the guide. "live: false" items recall nothing until Phase 3. */
+/* Recall filters: categories and names follow the guide. Items marked 0 recall nothing until Phase 3b. */
 var FILT = [
-  ['in', 'Inputs', 'if', [['name', 'Name/Colour'], ['patch', 'Patch'], ['preamp', 'Preamp'], ['fader', 'Fader'], ['pan', 'Pan/Balance'], ['mute', 'Mute'], ['amm', 'AMM', 0], ['ins', 'Processing/Insert', 0], ['eq', 'Processing/EQ'], ['dyn', 'Processing/Dynamics'], ['other', 'Processing/Other']]],
+  ['in', 'Inputs', 'if', [['name', 'Name/Colour'], ['patch', 'Patch'], ['preamp', 'Preamp'], ['fader', 'Fader'], ['pan', 'Pan/Balance'], ['mute', 'Mute'], ['amm', 'AMM'], ['ins', 'Processing/Insert'], ['eq', 'Processing/EQ'], ['dyn', 'Processing/Dynamics'], ['other', 'Processing/Other']]],
   ['fx', 'FX', 'if', [['name', 'Name/Colour'], ['patch', 'Patch'], ['params', 'Parameters'], ['fader', 'Fader'], ['bal', 'Return Balance'], ['mute', 'Mute'], ['sends', 'Sends to FX']]],
-  ['grp', 'Group', 'mix', [['name', 'Name/Colour'], ['fader', 'Fader'], ['pan', 'Pan/Balance'], ['mute', 'Mute'], ['assign', 'Assigns to Group'], ['ins', 'Processing/Insert', 0], ['peq', 'Processing/PEQ'], ['geq', 'Processing/FBA/GEQ', 0], ['dyn', 'Processing/Dynamics'], ['other', 'Processing/Other']]],
-  ['aux', 'Aux', 'mix', [['name', 'Name/Colour'], ['fader', 'Fader'], ['mute', 'Mute'], ['sends', 'Sends to Aux'], ['ins', 'Processing/Insert', 0], ['peq', 'Processing/PEQ'], ['geq', 'Processing/FBA/GEQ', 0], ['dyn', 'Processing/Dynamics'], ['other', 'Processing/Other']]],
-  ['main', 'Main', 'mix', [['name', 'Name/Colour'], ['fader', 'Fader'], ['mute', 'Mute'], ['ins', 'Processing/Insert', 0], ['eq', 'Processing/EQ'], ['geq', 'Processing/FBA/GEQ', 0], ['dyn', 'Processing/Dynamics'], ['other', 'Processing/Other']]],
-  ['mtx', 'Matrix', 'mix', [['name', 'Name/Colour'], ['fader', 'Fader'], ['mute', 'Mute'], ['sends', 'Sends to Matrix', 0], ['ins', 'Processing/Insert', 0], ['peq', 'Processing/PEQ'], ['geq', 'Processing/FBA/GEQ', 0], ['dyn', 'Processing/Dynamics'], ['other', 'Processing/Other']]],
+  ['grp', 'Group', 'mix', [['name', 'Name/Colour'], ['fader', 'Fader'], ['pan', 'Pan/Balance'], ['mute', 'Mute'], ['assign', 'Assigns to Group'], ['ins', 'Processing/Insert'], ['peq', 'Processing/PEQ'], ['geq', 'Processing/FBA/GEQ'], ['dyn', 'Processing/Dynamics'], ['other', 'Processing/Other']]],
+  ['aux', 'Aux', 'mix', [['name', 'Name/Colour'], ['fader', 'Fader'], ['mute', 'Mute'], ['sends', 'Sends to Aux'], ['ins', 'Processing/Insert'], ['peq', 'Processing/PEQ'], ['geq', 'Processing/FBA/GEQ'], ['dyn', 'Processing/Dynamics'], ['other', 'Processing/Other']]],
+  ['main', 'Main', 'mix', [['name', 'Name/Colour'], ['fader', 'Fader'], ['mute', 'Mute'], ['ins', 'Processing/Insert'], ['eq', 'Processing/EQ'], ['geq', 'Processing/FBA/GEQ'], ['dyn', 'Processing/Dynamics'], ['other', 'Processing/Other']]],
+  ['mtx', 'Matrix', 'mix', [['name', 'Name/Colour'], ['fader', 'Fader'], ['mute', 'Mute'], ['sends', 'Sends to Matrix'], ['ins', 'Processing/Insert'], ['peq', 'Processing/PEQ'], ['geq', 'Processing/FBA/GEQ'], ['dyn', 'Processing/Dynamics'], ['other', 'Processing/Other']]],
   ['dca', 'DCA/Mute Group', 'other', [['dname', 'DCA Name/Colour'], ['dfader', 'DCA Fader'], ['dmute', 'DCA Mute'], ['dassign', 'DCA Assign'], ['mmute', 'Mute Group Mute'], ['massign', 'Mute Group Assign']]],
   ['out', 'Output Sockets', 'other', [['local', 'Local Patch', 0], ['slink', 'SLink Patch', 0], ['usb', 'USB Patch', 0], ['me', 'ME Patch', 0], ['dante', 'Dante Patch (Qu-5D)', 0]]],
   ['cfg', 'Mixer Config', 'other', [['instereo', 'Input Stereo', 0], ['mixstereo', 'Mix Stereo']]],
@@ -1604,6 +2238,15 @@ var FLABEL = {}; FILT.forEach(function (c) { c[3].forEach(function (x) { FLABEL[
 function scRef() { return M.scenes; }
 function sceneName(i) { var s = M.scenes.list[i]; return pad3(i + 1) + ' ' + (s ? s.name : '(empty)'); }
 function cueTxt(n) { return n.toFixed(2); }
+/* Scene recall restores stored fixed FBA filters and leaves the live ones that are there now. */
+function geqRecall(cur, st) {
+  if (!st.geq) return;
+  var g = clone(st.geq), live = cur.geq.fba.filters.filter(function (x) { return x.mode === 'live'; });
+  g.fba.filters = g.fba.filters.filter(function (x) { return x.mode !== 'live'; }).concat(live).slice(0, 16);
+  if (M.flip === cur.id && g.mode !== 'geq') M.flip = null;
+  cur.geq = g;
+}
+function insRecall(cur, st) { if (!st.ins) return; insFree(cur.id); cur.ins = clone(st.ins); }
 function recallScene(i) {
   var S0 = M.scenes, s = S0.list[i];
   if (!s) return emit('Scene ' + pad3(i + 1) + ' is empty.');
@@ -1621,7 +2264,7 @@ function recallScene(i) {
     if (k === 'in' || k === 'st') {
       if (!B('in.name')) cp(cur, st, ['name']); if (!B('in.patch')) cp(cur, st, ['socket']); if (!B('in.preamp')) cp(cur, st, ['gain', 'pad', 'ph48', 'pol']);
       if (!B('in.fader')) cp(cur, st, ['fader', 'lrOn']); if (!B('in.pan')) cp(cur, st, ['pan']); if (!B('in.mute')) cp(cur, st, ['mute']);
-      if (!B('in.eq')) cp(cur, st, ['hpf', 'peq']); if (!B('in.dyn')) cp(cur, st, ['gate', 'comp']); if (!B('in.other')) cp(cur, st, ['trim', 'tube', 'image', 'width', 'delay']);
+      if (!B('in.eq')) cp(cur, st, ['hpf', 'peq']); if (!B('in.ins')) insRecall(cur, st); if (k === 'in' && !B('in.amm') && D.amm && D.amm.ch[id]) M.amm.ch[id] = clone(D.amm.ch[id]); if (!B('in.dyn')) cp(cur, st, ['gate', 'comp']); if (!B('in.other')) cp(cur, st, ['trim', 'tube', 'image', 'width', 'delay']);
       sends(cur, st);
     } else if (k === 'fxr') {
       if (!B('fx.name')) cp(cur, st, ['name']); if (!B('fx.fader')) cp(cur, st, ['fader', 'lrOn']); if (!B('fx.bal')) cp(cur, st, ['pan']); if (!B('fx.mute')) cp(cur, st, ['mute']); if (!B('fx.params')) cp(cur, st, ['peq']);
@@ -1632,16 +2275,17 @@ function recallScene(i) {
       if (!B('cfg.mixstereo')) cp(cur, st, ['stereo', 'type']);
       var g = cur.type === 'grp' ? 'grp' : 'aux';
       if (!B(g + '.name')) cp(cur, st, ['name']); if (!B(g + '.fader')) cp(cur, st, g === 'aux' ? ['fader', 'bal'] : ['fader']); if (g === 'grp' && !B('grp.pan')) cp(cur, st, ['bal']);
-      if (!B(g + '.mute')) cp(cur, st, ['mute']); if (!B(g + '.peq')) cp(cur, st, ['peq']); if (!B(g + '.dyn')) cp(cur, st, ['comp']); if (!B(g + '.other')) cp(cur, st, ['delay']);
+      if (!B(g + '.mute')) cp(cur, st, ['mute']); if (!B(g + '.peq')) cp(cur, st, ['peq']); if (!B(g + '.ins')) insRecall(cur, st); if (!B(g + '.geq')) geqRecall(cur, st); if (!B('mtx.sends')) cp(cur, st, ['msends']); if (!B(g + '.dyn')) cp(cur, st, ['comp']); if (!B(g + '.other')) cp(cur, st, ['delay']);
       if (g === 'aux' && !B('aux.sends')) cp(cur, st, ['source']);
     } else if (k === 'lr' || k === 'mtx') {
       var m = k === 'lr' ? 'main' : 'mtx';
       if (!B(m + '.name')) cp(cur, st, ['name']); if (!B(m + '.fader')) cp(cur, st, k === 'lr' ? ['fader', 'bal'] : ['fader']); if (!B(m + '.mute')) cp(cur, st, ['mute']);
-      if (!B(m + (k === 'lr' ? '.eq' : '.peq'))) cp(cur, st, ['peq']); if (!B(m + '.dyn')) cp(cur, st, ['comp']); if (!B(m + '.other')) cp(cur, st, ['delay']);
+      if (!B(m + (k === 'lr' ? '.eq' : '.peq'))) cp(cur, st, ['peq']); if (!B(m + '.ins')) insRecall(cur, st); if (!B(m + '.geq')) geqRecall(cur, st); if (k === 'lr' && !B('mtx.sends')) cp(cur, st, ['msends']); if (!B(m + '.dyn')) cp(cur, st, ['comp']); if (!B(m + '.other')) cp(cur, st, ['delay']);
     } else if (k === 'dca') {
       if (!B('dca.dname')) cp(cur, st, ['name']); if (!B('dca.dfader')) cp(cur, st, ['fader']); if (!B('dca.dmute')) cp(cur, st, ['mute']);
     }
   });
+  if (!B('in.amm') && D.amm) M.amm.on = D.amm.on;
   if (!B('dca.mmute')) M.mg = clone(D.mg); if (!B('dca.massign')) M.mgName = clone(D.mgName); if (!B('ctl.soft')) M.softKeys = clone(D.softKeys);
   D.fx.forEach(function (u, k) { if (S0.safes['fxr' + (k + 1)]) return; var fu = M.fx[k]; if (!B('fx.params')) { fu.type = u.type; fu.preset = u.preset; fu.p = clone(u.p); } if (!B('fx.patch')) fu.src = u.src; });
   S0.cur = i;
@@ -1695,7 +2339,7 @@ function Rename(p) {
   var st = useState(p.value); var v = st[0];
   useEffect(function () { st[1](p.value); }, [p.value]);
   return h('form', { className: 'qs-params', onSubmit: function (e) { e.preventDefault(); p.onSave(v.trim() || p.value); } },
-    h('label', { className: 'qs-sel' }, h('span', null, 'Scene name'), h('input', { type: 'text', value: v, maxLength: 24, disabled: M.locked, onChange: function (e) { st[1](e.target.value); } })),
+    h('label', { className: 'qs-sel' }, h('span', null, p.label || 'Scene name'), h('input', { type: 'text', value: v, maxLength: 24, disabled: M.locked, onChange: function (e) { st[1](e.target.value); } })),
     h('button', { type: 'submit', className: 'qk', disabled: M.locked }, 'Rename'));
 }
 function FilterEditor(p) {
@@ -1804,7 +2448,7 @@ function App() {
   return h('div', { className: 'qs' },
     h('header', { className: 'qs-head' },
       h('div', null,
-        h('h1', null, 'Qu-5 simulator \u00B7 Phase 2'),
+        h('h1', null, 'Qu-5 simulator \u00B7 Phase 3a'),
         h('p', { className: 'qs-note' }, 'An unofficial training simulator in the Signal Path style, matched to the Qu-5 from its user guide and datasheet. Not made or endorsed by Allen & Heath. Sound is made in your browser: a short band plays into inputs 1\u201311, and the processing you set here really changes it.')),
       h('div', { className: 'qs-audio' },
         h(S.Button, { variant: Engine.on ? 'quiet' : 'primary', onClick: function () { if (Engine.on) Engine.stop(); else Engine.start(); } }, Engine.on ? 'Stop sound' : 'Start sound'),
