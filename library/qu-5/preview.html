@@ -2619,7 +2619,7 @@ function NetForm() {
   useModel();
   var N = M.net, st = useState(null), D = st[0] || { ip: N.ip, mask: N.mask, gw: N.gw, name: N.name, dhcp: N.dhcp, bridge: N.bridge }, err = useState('');
   function set(k, v) { var x = Object.assign({}, D); x[k] = v; st[1](x); }
-  function field(k, label) { return h('label', { key: k, className: 'qs-sel' }, h('span', null, label), h('input', { type: 'text', inputMode: k === 'name' ? 'text' : 'decimal', value: D[k], maxLength: k === 'name' ? 16 : 15, disabled: M.locked || (k !== 'name' && D.dhcp), 'aria-invalid': k !== 'name' && !D.dhcp && !IPV4.test(D[k]) ? 'true' : undefined, onChange: function (e) { set(k, e.target.value); } })); }
+  function field(k, label) { return h('label', { key: k, className: 'qs-sel' }, h('span', null, label), h('input', { type: 'text', inputMode: k === 'name' ? 'text' : 'decimal', value: D[k], maxLength: k === 'name' ? 16 : 15, disabled: M.locked || (k !== 'name' && D.dhcp), 'aria-invalid': k !== 'name' && !D.dhcp && !IPV4.test(D[k]) ? 'true' : undefined, 'aria-describedby': err[0] ? 'qs-net-err' : undefined, onChange: function (e) { set(k, e.target.value); } })); }
   var dirty = !!st[0];
   return h('form', { className: 'qs-body', onSubmit: function (e) {
       e.preventDefault();
@@ -2631,7 +2631,7 @@ function NetForm() {
       M.model === 'Qu-5D' ? h(Toggle, { on: D.bridge, onClick: function () { set('bridge', !D.bridge); }, aria: 'Control Network Bridge' }, 'Control Network Bridge') : null),
     h('p', { className: 'qs-hint' }, D.dhcp ? 'Address: 169.254.20.15 * (illustrative). The asterisk means no DHCP server answered, so the desk picked its own address.' : 'Static address: used only when you know the network you are joining.'),
     h('div', { className: 'qs-params' }, field('ip', 'IP address'), field('mask', 'Subnet mask'), field('gw', 'Gateway'), field('name', 'Unit name')),
-    err[0] ? h('p', { className: 'qs-hint', role: 'alert' }, '\u25B2 ' + err[0]) : null,
+    err[0] ? h('p', { id: 'qs-net-err', className: 'qs-hint', role: 'alert' }, '\u25B2 ' + err[0]) : null,
     h('div', { className: 'qs-params' },
       h('button', { type: 'submit', className: 'qk', disabled: M.locked || !dirty }, 'Apply'),
       h('button', { type: 'button', className: 'qk', disabled: M.locked || !dirty, onClick: function () { st[1](null); err[1](''); emit('Network changes cancelled.'); } }, 'Cancel')),
