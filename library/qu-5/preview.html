@@ -3357,7 +3357,7 @@ function Status() { useModel(); var m = M.msg || 'Ready. Select a channel, or pr
    Progress lives in memory only and is gone when you leave the page. Accepted ranges are starting points. */
 var EQSOP = 'https://davidpetry-cloud.github.io/live-sound-eq-sop/';
 var GAINWIN = 2500;   /* how long the kick must stay in the window, in ms */
-var L = { open: false, min: false, id: null, mode: 'learn', step: 0, hint: 0, done: {}, results: null, say: '', hist: [], histGain: null, told: false, focus: null };
+var L = { open: false, min: false, id: null, mode: 'learn', step: 0, hint: 0, done: {}, results: null, say: '', hist: [], histGain: null, told: false, seen: {}, base: null, focus: null };
 var lessonSubs = new Set();
 function lemit(say) { if (say != null) L.say = say; lessonSubs.forEach(function (f) { f(); }); }
 function useLessons() { var s = useState(0); useEffect(function () { var f = function () { s[1](function (x) { return x + 1; }); }; lessonSubs.add(f); return function () { lessonSubs.delete(f); }; }, []); }
@@ -3384,6 +3384,28 @@ function paflStep(id, on, why) { var n = C(id).name; return { t: on ? 'Press PAF
   c: on ? n + ' PAFL is on' : n + ' PAFL is off', ok: function () { return on ? C(id).pafl : !C(id).pafl; },
   hints: [why || (on ? 'PAFL lets you listen to one channel without changing what the audience hears.' : 'Leaving PAFL on is easy to forget; the main meter follows PAFL while it is on.'), 'PAFL is the key just under SEL on the ' + n + ' strip.'],
   go: id.indexOf('mx') === 0 ? null : onLayerA, show: function () { return byName(new RegExp('^PAFL ' + n + '$')); } }; }
+
+/* Phase 4b helpers. */
+function rungOut() { var G = C('mx1').geq; return G.mode === 'fba' ? G.fba.filters.filter(function (x) { return x.mode === 'fixed'; }).length : 0; }
+var DRUMS = ['ip1', 'ip2', 'ip3', 'ip4'];
+function inMg1(id) { return (C(id).mg || []).indexOf(1) >= 0; }
+function drumsInMg1() { return DRUMS.every(inMg1); }
+function mgStep(ids, t) {
+  function next() { return ids.filter(function (id) { return !inMg1(id); })[0] || ids[0]; }
+  return { t: t, c: ids.map(function (id) { return C(id).name; }).join(', ') + ' in MG1', ok: function () { return ids.every(inMg1); },
+    miss: function () { return ids.filter(function (id) { return !inMg1(id); }).map(function (id) { return C(id).name; }).join(', ') + ' not in MG1 yet.'; },
+    hints: ['Mute groups are set per channel: select the channel, then turn the group on in its routing.', 'With the channel selected, press ROUTING under the screen, touch DCA/MG and turn on MG1. Select the next drum and do the same.'],
+    go: function () { onLayerA(); if (M.sel === next()) { M.screen = 'route'; M.routeTab = 'dcamg'; } },
+    show: function () { var n = next(); return M.sel === n ? byName(/^Assign to MG1$/) : byName(new RegExp('^SEL ' + C(n).name + '(,|$)')); } };
+}
+/* Finds a visible form control by its <label> text, never inside the lesson panel. */
+function labelled(re) {
+  var ls = document.querySelectorAll('label');
+  for (var i = 0; i < ls.length; i++) { var c = ls[i].control || ls[i].querySelector('select, input'); if (c && re.test(ls[i].textContent.trim()) && c.getClientRects().length && !c.closest('.qs-lessons')) return c; }
+  return null;
+}
+function freshScenes() { var b = L.base || []; return M.scenes.list.map(function (x, k) { return x && !b[k] ? k : -1; }).filter(function (k) { return k >= 0; }); }
+function emptySlot() { var S0 = M.scenes; if (S0.list[S0.sel]) { var f = S0.list.indexOf(null); if (f >= 0) S0.sel = f; } }
 
 var LESSONS = [
   { id: 'gain', n: 1, title: 'First sound and gain', mins: 5, level: 'Beginner', watch: 'ip1',
@@ -3474,14 +3496,119 @@ var LESSONS = [
         hints: ['Leaving the faders on a wedge mix is a common slip: the next fader you move changes the singer\u2019s wedge.', 'LR is the first mix key on the right of the desk.'],
         show: function () { return byName(/^Main LR(,|$)/); } }],
     goals: [2, 3, 4, 5, 7],
-    recap: ['A wedge mix starts with the performer\u2019s own voice, then adds only what helps them.', 'Pre-fade sends keep the wedge steady when the main mix changes.', 'Always put the faders back on LR when you finish, so the next move goes where you expect.'] }
+    recap: ['A wedge mix starts with the performer\u2019s own voice, then adds only what helps them.', 'Pre-fade sends keep the wedge steady when the main mix changes.', 'Always put the faders back on LR when you finish, so the next move goes where you expect.'] },
+  { id: 'ringout', n: 4, title: 'Ring out a wedge', mins: 8, level: 'Intermediate', watch: null,
+    why: 'Feedback is a loop: the wedge speaker reaches the vocal mic, the mic feeds the wedge, and one frequency builds into a howl. Ringing out before the show finds the frequencies that loop first and notches them, so the singer gets more level before trouble starts.',
+    setup: 'Starting it puts the Feedback Assistant on Wedge 1 with no filters, turns detection and the room simulation off, sends the Lead vox to Wedge 1 at 0 dB pre-fade, and sets the Wedge 1 master to 0 dB. Hearing note: the simulated feedback is capped and limited, but it is a sharp tone. Turn your listening level down before you begin; Mute phones is always at the top of the page.',
+    prep: function () {
+      var w = C('mx1'); w.geq = geqDefault('fba'); if (M.flip === 'mx1') M.flip = null; w.fader = 0; w.mute = false; w.pafl = false; M.fbSim = false;
+      var s = sendTo('ip9', 'mx1'); s.on = true; s.pre = true; s.lvl = 0; sendTo('ip10', 'mx1').lvl = -60; C('ip9').mute = false; M.mix = 'lr'; M.fbaTab = 'detect'; },
+    goal: 'Ring out Wedge 1: with detection on (Fixed) and the room simulation on, raise the Wedge 1 master until the Feedback Assistant has notched at least two rings. Then turn detection and the room simulation off, take PAFL off Wedge 1 and put the faders back on LR.',
+    steps: [START,
+      { t: 'Press the Wedge 1 mix key, so the master strip on the right shows Wedge 1.', c: 'Faders on Wedge 1', ok: function () { return M.mix === 'mx1'; },
+        hints: ['A mix key puts that mix on the master strip, and turns the channel faders into sends to it.', 'The mix keys are on the right of the desk. Wedge 1 is Mix 1, the second key in the first row.'],
+        show: function () { return byName(/^Wedge 1(,|$)/); } },
+      { t: 'Press SEL on the Wedge 1 master strip, so the screen works on Wedge 1.', c: 'Wedge 1 selected', ok: function () { return M.sel === 'mx1'; },
+        hints: ['The Feedback Assistant lives in the mix\u2019s own processing, so the mix has to be selected.', 'The master strip is at the far right of the fader strips; its SEL key is above the fader.'],
+        show: function () { return byName(/^SEL Wedge 1(,|$)/); } },
+      paflStep('mx1', true, 'You can only hear a wedge ring if you listen to the wedge. Turn your listening level down first.'),
+      { t: 'On the PROCESSING screen, touch FBA/GEQ to open Wedge 1\u2019s Feedback Assistant.', c: 'FBA/GEQ open on Wedge 1', ok: function () { return M.sel === 'mx1' && M.screen === 'proc' && M.procTab === 'geq'; },
+        hints: ['Each mix has an FBA/GEQ block between its insert and its PEQ. The lesson set it to the Feedback Assistant.', 'FBA/GEQ is one of the block buttons at the top of the PROCESSING screen.'],
+        go: function () { M.screen = 'proc'; }, show: function () { return byName(/^FBA\/GEQ/); } },
+      { t: 'On the Detect page, turn Feedback detection on, with Auto apply set to Fixed.', c: 'Detection on, Fixed', ok: function () { var F = C('mx1').geq.fba; return F.det && F.auto === 'fixed'; },
+        miss: function () { var F = C('mx1').geq.fba; return F.det ? 'Auto apply is ' + F.auto + '.' : 'detection is off.'; },
+        hints: ['Fixed filters stay where they land, which is what you want when ringing out before the show. Live filters fade back during the show.', 'Feedback detection is the first button on the Detect page; Auto apply is next to it.'],
+        go: function () { M.screen = 'proc'; M.procTab = 'geq'; M.fbaTab = 'detect'; }, show: function () { return byName(/^Feedback detection$/); } },
+      { t: 'Check your listening level is low, then turn the Room feedback simulation on.', c: 'Room simulation on', ok: function () { return M.fbSim; },
+        hints: ['The simulation imagines the Lead vox mic in front of the wedge. Nothing rings until you push the level.', 'Room feedback simulation is on the Detect page, under the detection buttons.'],
+        go: function () { M.screen = 'proc'; M.procTab = 'geq'; M.fbaTab = 'detect'; }, show: function () { return byName(/^Room feedback simulation$/); } },
+      { t: 'Slowly raise the Wedge 1 master fader. When it rings, stop and let the Feedback Assistant notch it, then keep going until two rings are notched.', c: 'At least two Fixed filters on Wedge 1',
+        ok: function () { return rungOut() >= 2; }, miss: function () { return 'Wedge 1 has ' + rungOut() + ' Fixed filter' + (rungOut() === 1 ? '' : 's') + '.'; },
+        hear: 'a short ring that dies away as the notch goes in.', see: '\u25B2 Ringing near \u2026 on the Detect page, then a \u25A0 mark on the graph.',
+        hints: ['Small steps: a dB or two at a time, waiting a moment after each. In this room the first ring comes a few dB above 0 dB.', 'The Wedge 1 master fader is on the master strip at the far right. Arrow keys move it 0.5 dB; Shift with an arrow, or Page Up, moves 3 dB.'],
+        show: function () { return byName(/^Wedge 1 master fader$/); } },
+      { t: 'Turn Feedback detection off, so it can\u2019t add filters during the show.', c: 'Detection off with the filters kept', ok: function () { return !C('mx1').geq.fba.det && rungOut() >= 2; },
+        hints: ['Fixed filters stay after detection is off. Leaving detection on risks a filter landing on a note the band plays.', 'Feedback detection is the first button on the Detect page.'],
+        go: function () { M.screen = 'proc'; M.procTab = 'geq'; M.fbaTab = 'detect'; }, show: function () { return byName(/^Feedback detection$/); } },
+      { t: 'Turn the Room feedback simulation off.', c: 'Room simulation off', ok: function () { return !M.fbSim && rungOut() >= 2; },
+        hints: ['On a real stage the room is always there; here you switch it off so the rest of the simulator stays quiet.', 'It is on the Detect page, under the detection buttons.'],
+        go: function () { M.screen = 'proc'; M.procTab = 'geq'; M.fbaTab = 'detect'; }, show: function () { return byName(/^Room feedback simulation$/); } },
+      paflStep('mx1', false),
+      { t: 'Press LR so the faders go back to the main mix.', c: 'Faders back on Main LR', ok: function () { return M.mix === 'lr' && rungOut() >= 2; },
+        hints: ['Leaving the faders on a wedge mix is a common slip: the next fader you move changes the singer\u2019s wedge.', 'LR is the first mix key on the right of the desk.'],
+        show: function () { return byName(/^Main LR(,|$)/); } }],
+    goals: [7, 8, 9, 10, 11],
+    recap: ['Ringing out finds the frequencies where the wedge and the mic loop first, and notches them narrowly.', 'Fixed filters stay put for the show; turning detection off afterwards stops new filters landing on the music.', 'A few notches buy a few dB. If it still rings, move the wedge or the mic before reaching for more filters.'] },
+
+  { id: 'patch', n: 5, title: 'Fix a patch, then mute the drums', mins: 7, level: 'Intermediate', watch: null,
+    why: 'A silent channel is often a patching problem, not a broken mic: the channel is listening to the wrong socket. And a mute group lets one key silence a whole section, such as the drums between songs.',
+    setup: 'Starting it patches the Backing vox channel to Local 14, where nothing is plugged in, so the channel goes silent. It also empties mute group 1 (MG1) and unmutes it. Soft key 1 switches MG1.',
+    prep: function () {
+      patchIn('ip10', 'Local 14', true); var b = C('ip10'); b.mute = false; b.pafl = false;
+      Object.keys(M.ch).forEach(function (id) { var c = M.ch[id]; if (c.mg) c.mg = c.mg.filter(function (n) { return n !== 1; }); });
+      M.mg[0] = false; M.softKeys[0] = { type: 'mg', sub: null, val: 1 }; L.seen = {}; },
+    track: function () { if (M.mg[0] && drumsInMg1()) L.seen.mg1 = true; },
+    goal: 'Patch the Backing vox back to Local 10. Put the Kick, Snare, Hi-hat and Toms in MG1. Then use soft key 1 to mute the drums, and again to bring them back.',
+    steps: [START,
+      selStep('ip10', 'strip 10'),
+      paflStep('ip10', true, 'Listen first: PAFL tells you whether a channel is getting any signal at all.'),
+      { t: 'On the PROCESSING screen, touch Source and set the source socket to Local 10.', c: 'Backing vox on Local 10', ok: function () { return C('ip10').socket === 'Local 10'; },
+        miss: function () { return 'the Backing vox takes ' + sockShort(C('ip10').socket) + '.'; },
+        hear: 'the backing vocal comes back in the headphones.',
+        hints: ['The meter and PAFL showed nothing, so check the patch before the mic or the cable. The Source block shows which socket the channel takes.', 'With the Backing vox selected, touch Source at the top of the PROCESSING screen; the Source socket menu is the first control.'],
+        go: function () { M.screen = 'proc'; M.procTab = 'source'; }, show: function () { return labelled(/^Source socket/); } },
+      paflStep('ip10', false),
+      mgStep(['ip1'], 'Put the Kick in MG1: with the Kick selected, open ROUTING, then DCA/MG, and turn on MG1.'),
+      mgStep(['ip2', 'ip3', 'ip4'], 'Do the same for the Snare, Hi-hat and Toms: select each one and turn on MG1.'),
+      { t: 'Press soft key 1 (MG1) to mute the drums.', c: 'MG1 mutes the drums', ok: function () { return M.mg[0] && drumsInMg1(); },
+        hear: 'the drums drop out while everything else plays on.', see: 'soft key 1 lit red, and a red edge on each drum strip\u2019s MUTE key.',
+        hints: ['A mute group mutes its members without touching their own MUTE keys, so each channel comes back just as it was.', 'Soft key 1 is the first of the 8 soft keys on the right of the desk.'],
+        show: function () { return byName(/^Soft key 1:/); } },
+      { t: 'Press soft key 1 again to bring the drums back.', c: 'MG1 used, and the drums back on', ok: function () { return !!L.seen.mg1 && !M.mg[0]; },
+        hints: ['Unmuting the group returns each drum to its own mute state.', 'Soft key 1 is the first soft key on the right of the desk.'],
+        show: function () { return byName(/^Soft key 1:/); } }],
+    goals: [3, 6, 8],
+    recap: ['When a channel is silent, listen and look at its meter first, then check the patch before the mic or the cable.', 'A mute group silences a set of channels from one key, without changing their own MUTE keys.', 'Soft keys can do many jobs; here soft key 1 switches MG1.'] },
+
+  { id: 'scenes', n: 6, title: 'Scenes for a two-song set', mins: 8, level: 'Intermediate', watch: null,
+    why: 'A scene stores the whole mix, so one press of Go changes everything that differs between songs. Safes keep chosen channels, like the engineer\u2019s talkback, out of every recall.',
+    setup: 'Starting it selects the first empty scene slot, takes the Safe off the Talkback channel (input 12) and unmutes the Keys. Scenes you have already stored are kept.',
+    prep: function () {
+      var S0 = M.scenes; L.base = S0.list.map(function (x) { return !!x; }); var f = S0.list.indexOf(null); if (f >= 0) S0.sel = f;
+      S0.mode = 'all'; S0.tab = 'manager'; S0.filtFor = null; S0.pending = null; delete S0.safes.ip12; C('ip7').mute = false; },
+    goal: 'Store the current mix as a new scene for song 1. Mute the Keys and store song 2 in another new slot. Make the Talkback channel safe. Then recall song 1 and check the Keys come back.',
+    steps: [
+      { t: 'Open the SCENES screen.', c: 'SCENES screen open', ok: function () { return M.screen === 'scenes'; },
+        hints: ['Scenes live on their own screen, with pages for the Scene Manager, the cue list, filters and safes.', 'SCENES is one of the screen keys under the touch screen.'],
+        show: function () { return byName(/^SCENES$/); } },
+      { t: 'In the Scene Manager, with an empty slot selected, press Store New. This is song 1.', c: 'Song 1 stored in a new slot', ok: function () { return freshScenes().length >= 1; },
+        hints: ['Store New only appears on an empty slot; on a used slot the key is Overwrite. The lesson selected the first empty slot for you.', 'Store New is under the scene list in the Scene Manager.'],
+        go: function () { M.screen = 'scenes'; M.scenes.tab = 'manager'; emptySlot(); }, show: function () { return byName(/^Store New$/); } },
+      { t: 'Song 2 has no keys: press MUTE on the Keys.', c: 'Keys muted for song 2', ok: function () { return C('ip7').mute || freshScenes().length >= 2; },
+        hints: ['Make the change first, then store it. A scene saves the desk as it is at that moment.', 'The Keys are strip 7 on layer A.'],
+        go: onLayerA, show: function () { return byName(/^MUTE Keys/); } },
+      { t: 'Select the next empty slot and press Store New again. This is song 2.', c: 'Song 2 stored with the Keys muted',
+        ok: function () { var f = freshScenes(); return f.length >= 2 && M.scenes.list[f[1]].data.ch.ip7.mute; },
+        miss: function () { var f = freshScenes(); return f.length < 2 ? 'only ' + f.length + ' new scene' + (f.length === 1 ? '' : 's') + ' stored.' : 'song 2 was stored with the Keys on.'; },
+        hints: ['Store song 2 in its own slot, so song 1 stays as it was.', 'Select the next empty slot (\u2014) in the scene list, then press Store New.'],
+        go: function () { M.screen = 'scenes'; M.scenes.tab = 'manager'; emptySlot(); }, show: function () { return byName(/^Store New$/); } },
+      { t: 'Make the Talkback channel safe: on the Safes page, turn on Safe for Talkback.', c: 'Talkback is safe', ok: function () { return !!M.scenes.safes.ip12; },
+        hints: ['A safe channel is left alone by every recall, so the engineer can always talk to the band.', 'Safes is the last page tab on the SCENES screen; Talkback is input 12 on the Inputs page.'],
+        go: function () { M.screen = 'scenes'; M.scenes.tab = 'safes'; M.scenes.safeTab = 'in'; }, show: function () { return byName(/^Safe Talkback$/); } },
+      { t: 'Recall song 1: in the Scene Manager, select it and press Go.', c: 'Song 1 recalled: Keys back on', ok: function () { var f = freshScenes(); return f.length >= 1 && M.scenes.cur === f[0] && !C('ip7').mute; },
+        hear: 'the Keys come back, because song 1 was stored with them on.',
+        hints: ['Go recalls the selected scene. With Auto Increment on, the selection then moves to the next scene, ready for the next song.', 'Go is under the scene list in the Scene Manager.'],
+        go: function () { var f = freshScenes(); M.screen = 'scenes'; M.scenes.tab = 'manager'; if (f.length) M.scenes.sel = f[0]; }, show: function () { return byName(/^Go$/); } }],
+    goals: [1, 3, 4, 5],
+    recap: ['A scene stores the whole mix, so one press of Go changes everything that differs between songs.', 'Safe channels are left alone by every recall; use it for anything that must not change mid-show, like the talkback.', 'Recall filters, per scene or global, keep chosen items such as the soft keys out of recalls.'] }
 ];
 
 function curLesson() { for (var i = 0; i < LESSONS.length; i++) if (LESSONS[i].id === L.id) return LESSONS[i]; return null; }
 function markDone(les, how) { var d = L.done[les.id] || (L.done[les.id] = {}); d[how] = true; }
 /* Ticks every step that is now true, in order, and says what comes next. Runs after every desk change and meter tick. */
 function lessonCheck() {
-  var les = curLesson(); if (!les || L.mode !== 'learn' || L.step >= les.steps.length) return;
+  var les = curLesson(); if (les && les.track) les.track();
+  if (!les || L.mode !== 'learn' || L.step >= les.steps.length) return;
   var from = L.step;
   while (L.step < les.steps.length && les.steps[L.step].ok()) { L.step++; L.hint = 0; }
   if (L.step === from) return;
@@ -3501,7 +3628,7 @@ subs.add(lessonCheck); meterSubs.add(lessonMeter);
 
 function startLesson(id, mode) {
   L.id = id; var les = curLesson(); les.prep();
-  L.mode = mode; L.step = 0; L.hint = 0; L.results = null; L.hist = []; L.histGain = null; L.min = false; L.focus = 'title';
+  L.seen = {}; L.mode = mode; L.step = 0; L.hint = 0; L.results = null; L.hist = []; L.histGain = null; L.min = false; L.focus = 'title';
   emit(les.title + ' is set up. ' + les.setup);
   lemit(mode === 'learn' ? 'Learn: ' + les.title + '. Step ' + (L.step + 1) + ' of ' + les.steps.length + ': ' + les.steps[L.step].t : 'Challenge: ' + les.goal);
 }
@@ -3554,7 +3681,7 @@ function LessonPicker() {
           h(Key, { onClick: function () { startLesson(x.id, 'learn'); }, aria: 'Learn: ' + x.title, always: true }, 'Learn'),
           h(Key, { onClick: function () { startLesson(x.id, 'challenge'); }, aria: 'Challenge: ' + x.title, always: true }, 'Challenge')));
     })),
-    h('p', { className: 'qs-hint' }, 'Coming in Phase 4b: ringing out a wedge, patching with a soft key, and scenes for a show.'));
+    h('p', { className: 'qs-hint' }, 'Lessons 1\u20133 are for your first session on the desk; lessons 4\u20136 build on them.'));
 }
 function LessonLearn(p) {
   var les = p.les, n = les.steps.length, done = L.step >= n, st = les.steps[L.step];
@@ -3625,7 +3752,7 @@ function App() {
   return h('div', { className: 'qs' + (L.open ? ' has-les' : ''), style: { '--qs-led': M.surf.ledB / 100 } },
     h('header', { className: 'qs-head' },
       h('div', null,
-        h('h1', null, (M.model === 'Qu-5D' ? 'Qu-5D' : 'Qu-5') + ' simulator \u00B7 Phase 4a'),
+        h('h1', null, (M.model === 'Qu-5D' ? 'Qu-5D' : 'Qu-5') + ' simulator \u00B7 Phase 4b'),
         h('p', { className: 'qs-note' }, 'An unofficial training simulator in the Signal Path style, matched to the Qu-5 from its user guide and datasheet. Not made or endorsed by Allen & Heath. Sound is made in your browser: a short band plays into inputs 1\u201311, and the processing you set here really changes it.')),
       h('div', { className: 'qs-audio' },
         h(S.Button, { id: 'qs-les-btn', variant: L.open ? 'primary' : 'quiet', 'aria-expanded': L.open, 'aria-controls': L.open ? 'qs-lessons' : undefined, onClick: toggleLessons }, 'Lessons'),

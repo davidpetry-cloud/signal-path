@@ -1,4 +1,4 @@
-# Qu-5 digital mixer simulator (Library mock-up, Phase 4a)
+# Qu-5 digital mixer simulator (Library mock-up, Phase 4b)
 
 This is a training simulator matched to the Allen & Heath Qu-5 and built from the Signal Path components. It follows the Qu user guide for firmware 1.1 and the Qu-5 / Qu-5D technical datasheet (issue 1). It is unofficial and is not made or endorsed by Allen & Heath. It copies no logo, photo, panel artwork or text from the guide.
 
@@ -77,7 +77,7 @@ Sound starts only when a person presses **Start sound**. A short band, synthesis
 
 The Dante 32 × 32 upgrade, the ME output patch, MIDI strips and remote apps are not part of this simulator.
 
-## What Phase 4a adds: guided lessons
+## What Phase 4 adds: guided lessons
 
 **Lessons** at the top of the page opens a panel at the bottom right of the desk. On a phone it becomes a drawer along the bottom. The lessons teach with the desk itself: each step reads the desk, so it ticks off as soon as you do it.
 
@@ -92,7 +92,9 @@ The lessons:
 2. **Clean up a vocal.** The Lead vox gets the lead vocal starting points from the Live Sound EQ SOP: the HPF in, a low-mid cut near 300–400 Hz, a presence lift near 4–4.5 kHz and a little HF shelf. The lesson links to the SOP.
 3. **Build a wedge mix.** Put the faders on Wedge 1, give the Lead vox a strong send with the Backing vox and Keys under it, make the vocal sends pre-fade, PAFL the wedge and go back to LR.
 
-Phase 4b adds ringing out a wedge with the Feedback Assistant, patching with a soft key, and scenes for a show.
+4. **Ring out a wedge.** Put the Feedback Assistant on Wedge 1 with detection on and Auto apply Fixed, turn the room simulation on, and raise the Wedge 1 master until at least two rings are notched. Then turn detection and the room simulation off and go back to LR. Before anything rings, the setup says to turn your listening level down.
+5. **Fix a patch, then mute the drums.** The setup patches the Backing vox to an empty socket. Find the problem by listening, patch it back to Local 10, put the four drum channels in MG1, and mute and unmute them with soft key 1.
+6. **Scenes for a two-song set.** Store song 1, mute the Keys and store song 2 in a new slot, make the Talkback channel safe, then recall song 1 and hear the Keys come back. Scenes you stored before are kept.
 
 ## Key colours
 
