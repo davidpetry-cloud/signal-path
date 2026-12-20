@@ -1,4 +1,4 @@
-<!-- @dsCard group="Library" height=1500 subtitle="Training simulator matched to the Qu-5 digital mixer: layers, mix keys, processing, routing, FX, meters, scenes, the Feedback Assistant, GEQ, inserts, matrices, patching, setup, users and Qu Drive, with real sound" -->
+<!-- @dsCard group="Library" height=1500 subtitle="Training simulator matched to the Qu-5 digital mixer: layers, mix keys, processing, routing, FX, meters, scenes, the Feedback Assistant, GEQ, inserts, matrices, patching, setup, users and Qu Drive, with real sound and guided lessons" -->
 <!doctype html>
 <html lang="en">
 <head><meta charset="utf-8"><title>Qu-5 simulator — preview</title>
@@ -176,6 +176,41 @@
 
 .qs-foot { color: var(--muted); font: 400 13px/18px var(--font-sans); max-width: 100ch; margin: 0; }
 .qs-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Phase 4a: the lesson panel floats at the bottom right; on a phone it is a drawer along the bottom. */
+.qs.has-les { padding-bottom: 50vh; }
+.qs-lessons { position: fixed; right: var(--space-4); bottom: var(--space-4); z-index: 20; width: min(420px, calc(100vw - 2 * var(--space-4))); max-height: 46vh; overflow: auto; display: grid; gap: var(--space-2); align-content: start; padding: 0 var(--space-4) var(--space-4); border: 2px solid var(--cue); border-radius: var(--radius-md); background: var(--rack); color: var(--ink); }
+.qs-lessons.min { max-height: none; }
+.qs-les-h { position: sticky; top: 0; z-index: 1; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-2); padding: var(--space-2) 0; background: var(--rack); border-bottom: 1px solid var(--hairline); }
+.qs-les-h h2:focus-visible { outline: 2px solid var(--cue); outline-offset: 2px; }
+.qs-les-say { margin: 0; min-height: 20px; font: 500 13px/20px var(--font-mono); color: var(--ink); }
+.qs-les-line { margin: 0; font: 400 14px/20px var(--font-sans); }
+.qs-les-body { display: grid; gap: var(--space-2); }
+.qs-les-list, .qs-les-steps, .qs-les-res, .qs-les-hints { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--space-2); }
+.qs-les-item { display: grid; gap: var(--space-1); padding: var(--space-2); border: 1px solid var(--hairline); border-radius: var(--radius-sm); }
+.qs .qs-les-name { font: 600 15px/20px var(--font-sans); letter-spacing: 0; text-transform: none; color: var(--ink); }
+.qs-les-item p, .qs-les-recap p { margin: 0; }
+.qs-les-why, .qs-les-goal { margin: 0; font: 400 14px/20px var(--font-sans); }
+.qs-les-goal { font-weight: 600; }
+.qs-les-done { margin: 0; font: 600 13px/18px var(--font-sans); color: var(--ink); }
+.qs-les-step, .qs-les-res li { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: var(--space-1); font: 400 14px/20px var(--font-sans); }
+.qs-les-step.todo { color: var(--muted); }
+.qs-les-step.now { font-weight: 600; }
+.qs-les-mark { font: 600 14px/20px var(--font-mono); }
+.qs-les-cue, .qs-les-meter { display: block; margin-top: 2px; font: 400 13px/18px var(--font-sans); color: var(--muted); }
+.qs-les-meter { font: 500 13px/18px var(--font-mono); color: var(--ink); }
+.qs-les-hints li { padding: var(--space-1) var(--space-2); border-left: 3px solid var(--cue); font: 400 14px/20px var(--font-sans); }
+.qs-les-acts { position: sticky; bottom: calc(-1 * var(--space-4)); z-index: 1; padding: var(--space-2) 0 var(--space-4); background: var(--rack); border-top: 1px solid var(--hairline); }
+.qs-les-recap { display: grid; gap: var(--space-1); }
+.qs-les-recap ul { margin: 0; padding-left: 1.2em; font: 400 14px/20px var(--font-sans); }
+.qs-les-link { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); font: 600 14px/20px var(--font-sans); text-underline-offset: 3px; }
+.qs-les-link:focus-visible { outline: 2px solid var(--cue); outline-offset: 2px; }
+.qs-spot { outline: 3px solid var(--cue) !important; outline-offset: 4px !important; animation: qs-spot 0.9s ease-in-out 3; }
+@keyframes qs-spot { 50% { outline-offset: 9px; } }
+@media (prefers-reduced-motion: reduce) { .qs-spot { animation: none; } }
+@media (max-width: 700px) {
+  .qs-lessons { left: 0; right: 0; bottom: 0; width: auto; max-height: 55vh; border-width: 2px 0 0; border-radius: var(--radius-md) var(--radius-md) 0 0; }
+}
 
 @media (max-width: 1280px) {
   .qs-top { grid-template-columns: minmax(0, 1fr) minmax(250px, 300px); }
@@ -1326,7 +1361,8 @@ function Controls() {
   var c = M.sel && C(M.sel), proc = c && hasProc(c), src = c && isSource(c);
   var b = proc ? c.peq.bands[M.band] : null, id = c ? c.id : null;
   function rot(label, path, min, max, step, fmt, log, def) {
-    return h(Rot, { label: label, aria: (c ? c.name + ' ' : '') + label, value: proc && getPath(c, path) != null ? getPath(c, path) : null, min: min, max: max, step: step, fmt: fmt, log: log, def: def,
+    var blk = path.indexOf('hpf') === 0 ? 'HPF ' : path.indexOf('gate') === 0 ? 'Gate ' : path.indexOf('peq') === 0 ? 'PEQ ' + ['LF', 'LM', 'HM', 'HF'][M.band] + ' ' : path.indexOf('comp') === 0 ? 'Compressor ' : '';
+    return h(Rot, { label: label, aria: (c ? c.name + ' ' : '') + blk + label, value: proc && getPath(c, path) != null ? getPath(c, path) : null, min: min, max: max, step: step, fmt: fmt, log: log, def: def,
       onChange: function (v) { setPath(c, path, v); procFollow(path); emit(); } });
   }
   function inK(block, label) { var on = proc && c[block] && c[block].on; return h(Key, { pressed: !!on, led: true, small: true, arm: !!M.mod && ['copy', 'paste', 'reset'].indexOf(M.mod) >= 0, disabled: !proc || !c[block], onClick: function () { inKey(block); }, aria: (label || blockName(block)) + ' IN' + (M.mod ? ', ' + M.mod + ' armed' : '') }, 'IN'); }
@@ -3296,18 +3332,287 @@ function SafesPage() {
 }
 
 function Status() { useModel(); var m = M.msg || 'Ready. Select a channel, or press Start sound.'; return h('p', { className: 'qs-status', role: 'status', 'aria-live': 'polite' }, M.mod ? h('b', null, M.mod.toUpperCase() + ' \u00B7 ') : null, m); }
+/* ------------------------------------------------------------------ Phase 4a: guided lessons
+   Lessons teach with the desk itself: each step's check reads the desk, so a step ticks when you do it.
+   Learn mode gives the steps, hints and "Show me"; Challenge mode gives only the goal and checks your work.
+   Progress lives in memory only and is gone when you leave the page. Accepted ranges are starting points. */
+var EQSOP = 'https://davidpetry-cloud.github.io/live-sound-eq-sop/';
+var GAINWIN = 2500;   /* how long the kick must stay in the window, in ms */
+var L = { open: false, min: false, id: null, mode: 'learn', step: 0, hint: 0, done: {}, results: null, say: '', hist: [], histGain: null, focus: null };
+var lessonSubs = new Set();
+function lemit(say) { if (say != null) L.say = say; lessonSubs.forEach(function (f) { f(); }); }
+function useLessons() { var s = useState(0); useEffect(function () { var f = function () { s[1](function (x) { return x + 1; }); }; lessonSubs.add(f); return function () { lessonSubs.delete(f); }; }, []); }
+function inRange(v, a, b) { return v >= a && v <= b; }
+function dbfs(v) { return v <= -119 ? '\u2212\u221E' : (Math.round(v * 10) / 10).toFixed(1).replace('-', '\u2212'); }
+function sendTo(id, mix) { return C(id).sends[mix]; }
+/* The kick's highest peak over the last 2.5 s at its current gain, or null while that much hasn't been heard yet. */
+function kickWin() { var h0 = L.hist; if (!h0.length || h0[h0.length - 1].t - h0[0].t < GAINWIN - 150) return null; return h0.reduce(function (m, x) { return Math.max(m, x.db); }, -120); }
+var reducedMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+/* Finds a visible control on the desk by its accessible name, never inside the lesson panel. */
+function byName(re) {
+  var els = document.querySelectorAll('button, [role=slider], [role=tab], input, select');
+  for (var i = 0; i < els.length; i++) { var e = els[i], n = (e.getAttribute('aria-label') || e.textContent || '').trim(); if (re.test(n) && e.getClientRects().length && !e.closest('.qs-lessons')) return e; }
+  return null;
+}
+function onLayerA() { M.layer = 0; M.spill = null; M.chAll = false; }
+var START = { t: 'Press Start sound so the band plays.', c: 'Sound is on', ok: function () { return Engine.on; },
+  hints: ['Sound stays off until you start it, so nothing plays by surprise.', 'Start sound is at the top right of the page, next to Mute phones. Headphones start quiet, with a safety limiter.'],
+  show: function () { return byName(/^Start sound$/); } };
+function selStep(id, where) { var n = C(id).name; return { t: 'Select the ' + n + ': press SEL on its strip.', ok: function () { return M.sel === id; },
+  hints: ['SEL chooses the channel that the controls and the screen work on.', 'The ' + n + ' is ' + where + ' on layer A, in the fader strips at the bottom of the desk.'],
+  go: onLayerA, show: function () { return byName(new RegExp('^SEL ' + n + '(,|$)')); } }; }
+function paflStep(id, on, why) { var n = C(id).name; return { t: on ? 'Press PAFL on the ' + n + ' to hear it on its own in the headphones.' : 'Press PAFL on the ' + n + ' again so the headphones go back to the main mix.',
+  c: on ? n + ' PAFL is on' : n + ' PAFL is off', ok: function () { return on ? C(id).pafl : !C(id).pafl; },
+  hints: [why || (on ? 'PAFL lets you listen to one channel without changing what the audience hears.' : 'Leaving PAFL on is easy to forget; the main meter follows PAFL while it is on.'), 'PAFL is the key just under SEL on the ' + n + ' strip.'],
+  go: id.indexOf('mx') === 0 ? null : onLayerA, show: function () { return byName(new RegExp('^PAFL ' + n + '$')); } }; }
+
+var LESSONS = [
+  { id: 'gain', n: 1, title: 'First sound and gain', mins: 5, level: 'Beginner', watch: 'ip1',
+    why: 'Gain is the first setting on every channel. Too low and you add noise when you push the fader later; too high and the signal clips, which no fader can fix.',
+    setup: 'Starting it sets the Kick\u2019s preamp gain to 8 dB, which is too quiet. Nothing else changes.',
+    prep: function () { var c = C('ip1'); c.gain = 8; c.mute = false; c.pafl = false; },
+    goal: 'With sound on, set the Kick\u2019s gain so it peaks between \u221218 and \u22126 dBFS for 2.5 seconds without lighting Pk, and leave PAFL off at the end.',
+    steps: [START, selStep('ip1', 'strip 1'), paflStep('ip1', true),
+      { t: 'Turn up the Kick\u2019s Gain until its peaks sit between \u221218 and \u22126 dBFS, and hold there for 2.5 seconds without lighting Pk.', c: 'Kick peaks between \u221218 and \u22126 dBFS', meter: true,
+        ok: function () { var w = kickWin(); return w != null && inRange(w, -18, -6); },
+        miss: function () { var w = kickWin(); return !Engine.on ? 'sound is off.' : w == null ? 'still listening: keep sound on for 2.5 s after your last gain change, then check again.' : 'it peaks at ' + dbfs(w) + ' dBFS. Aim for \u221218 to \u22126.'; },
+        hear: 'the kick getting louder in the headphones, then staying clean, with no crackle.', see: 'the Kick\u2019s strip meter rising, with Pk staying dark.',
+        hints: ['Peaks around \u221212 dBFS leave room for a harder hit. The readout under this step tells you when you are in the window.', 'The Gain knob is at the top of the Preamp block, on the left of the desk. Arrow keys move it 1 dB at a time; somewhere between 20 and 30 dB lands in the window.'],
+        show: function () { return byName(/^Kick preamp gain$/); } },
+      paflStep('ip1', false)],
+    goals: [0, 3, 4],
+    recap: ['You set the gain by ear and by the meter, before touching the fader.', 'The window you used, \u221218 to \u22126 dBFS, is a starting point. A loud drummer or a busy stage may need more room.', 'The fader is for balance in the mix; gain is for a healthy signal. Keeping the two jobs apart makes every mix easier.'] },
+
+  { id: 'vocal', n: 2, title: 'Clean up a vocal', mins: 8, level: 'Beginner', watch: null, link: true,
+    why: 'A vocal mic picks up rumble, boxy low mids and not quite enough clarity. A few small moves from your EQ SOP fix most of it before you reach for anything else.',
+    setup: 'Starting it switches the Lead vox high-pass filter out and flattens its PEQ. Nothing else changes.',
+    prep: function () { var c = C('ip9'); c.hpf.on = false; c.hpf.f = 100; c.peq = peqDefault(); c.pafl = false; c.mute = false; },
+    goal: 'Clean up the Lead vox with the EQ SOP\u2019s starting points for a lead vocal: the high-pass filter, a low-mid cut, a presence lift and a touch of air. Check my work tells you what is off.',
+    steps: [START, selStep('ip9', 'strip 9'), paflStep('ip9', true, 'Listening on PAFL lets you hear each EQ move clearly.'),
+      { t: 'Switch the high-pass filter IN and set its Freq between 80 and 150 Hz.', c: 'HPF in, between 80 and 150 Hz',
+        ok: function () { var f = C('ip9').hpf; return f.on && inRange(f.f, 80, 150); },
+        miss: function () { var f = C('ip9').hpf; return !f.on ? 'the HPF is out.' : 'it is at ' + Math.round(f.f) + ' Hz. Aim for 80 to 150 Hz.'; },
+        hear: 'less low rumble and thump; the voice sounds a little lighter.', see: 'the HPF IN key lit, and the Freq readout under it.',
+        hints: ['A high-pass filter removes rumble and handling noise below the voice. Your EQ SOP lists the HPF as IN for a lead vocal.', 'Press IN in the HPF block on the left of the desk, then turn its Freq knob; 100 Hz is a good start.'],
+        show: function () { return byName(/^High-pass filter IN/); } },
+      { t: 'Cut the low mids: press LM, set Freq between 250 and 500 Hz and Gain between \u22121.5 and \u22126 dB.', c: 'LM cut of 1.5 to 6 dB between 250 and 500 Hz',
+        ok: function () { var b = C('ip9').peq.bands[1]; return inRange(b.g, -6, -1.5) && inRange(b.f, 250, 500); },
+        miss: function () { var b = C('ip9').peq.bands[1]; return 'LM is ' + sgn(b.g) + ' dB at ' + Math.round(b.f) + ' Hz.'; },
+        hear: 'less of a boxy, cardboard tone.', see: 'the PEQ curve on the screen dipping in the low mids.',
+        hints: ['The SOP starts with a 3 dB cut at 300 Hz for a male voice and 400 Hz for a female voice.', 'Press LM in the PEQ block, then use the Freq and Gain knobs under it: about 300 Hz and \u22123 dB.'],
+        show: function () { return byName(/^LM$/); } },
+      { t: 'Lift the presence: press HM, set Freq between 2.5 and 6 kHz and Gain between +1.5 and +5 dB.', c: 'HM lift of 1.5 to 5 dB between 2.5 and 6 kHz',
+        ok: function () { var b = C('ip9').peq.bands[2]; return inRange(b.g, 1.5, 5) && inRange(b.f, 2500, 6000); },
+        miss: function () { var b = C('ip9').peq.bands[2]; return 'HM is ' + sgn(b.g) + ' dB at ' + hz(b.f) + '.'; },
+        hear: 'the words getting clearer and stepping forward.', see: 'a small bump in the PEQ curve around 4 kHz.',
+        hints: ['The SOP starts with +3 dB at 4 kHz for a male voice and 4.5 kHz for a female voice.', 'Press HM in the PEQ block, then set Freq near 4 kHz and Gain to about +3 dB.'],
+        show: function () { return byName(/^HM$/); } },
+      { t: 'Add a touch of air: press HF and set its Gain between +0.5 and +4 dB.', c: 'HF shelf lift of 0.5 to 4 dB',
+        ok: function () { return inRange(C('ip9').peq.bands[3].g, 0.5, 4); },
+        miss: function () { return 'HF is ' + sgn(C('ip9').peq.bands[3].g) + ' dB.'; },
+        hear: 'a little more sparkle on top, without hiss.', see: 'the right end of the PEQ curve lifting slightly.',
+        hints: ['The SOP adds +2 dB on the HF shelf for a lead vocal.', 'Press HF in the PEQ block, then turn its Gain to about +2 dB.'],
+        show: function () { return byName(/^HF$/); } },
+      paflStep('ip9', false)],
+    goals: [3, 4, 5, 6],
+    recap: ['You worked through the EQ in signal order: the high-pass filter first, then cuts, then small lifts.', 'Cutting before boosting keeps the vocal clean and leaves headroom for the rest of the mix.', 'These are starting points from your EQ SOP. Every voice and mic differs, so let your ears make the final call.'] },
+
+  { id: 'wedge', n: 3, title: 'Build a wedge mix', mins: 8, level: 'Beginner', watch: null,
+    why: 'Singers perform better when they hear themselves. A wedge mix gives them their own balance, without touching what the audience hears.',
+    setup: 'Starting it clears every send to Wedge 1 (Mix 1) and sets the two vocal sends to post-fade. Nothing else changes.',
+    prep: function () {
+      Object.keys(M.ch).forEach(function (id) { var c = M.ch[id]; if (c.sends && c.sends.mx1) c.sends.mx1.lvl = -60; });
+      sendTo('ip9', 'mx1').pre = false; sendTo('ip10', 'mx1').pre = false; sendTo('ip9', 'mx1').on = true; sendTo('ip10', 'mx1').on = true; sendTo('ip7', 'mx1').on = true;
+      var w = C('mx1'); w.pafl = false; w.mute = false; w.fader = 0; M.mix = 'lr'; },
+    goal: 'In Wedge 1, give the Lead vox a strong send (\u221210 to 0 dB), add the Backing vox and the Keys at least 3 dB under it, make both vocal sends pre-fade, then put the faders back on Main LR.',
+    steps: [START,
+      { t: 'Press the Wedge 1 mix key, so the faders show each channel\u2019s send to Wedge 1.', c: 'Faders show Wedge 1 sends', ok: function () { return M.mix === 'mx1'; },
+        hints: ['On the Qu, pressing a mix key turns the faders into sends to that mix. The labels on the strips change to say so.', 'The mix keys are on the right of the desk. Wedge 1 is Mix 1, the second key in the first row.'],
+        show: function () { return byName(/^Wedge 1(,|$)/); } },
+      { t: 'Bring the Lead vox send up to between \u221210 and 0 dB.', c: 'Lead vox send between \u221210 and 0 dB',
+        ok: function () { var s = sendTo('ip9', 'mx1'); return s.on && inRange(s.lvl, -10, 0); },
+        miss: function () { return 'the Lead vox send is at ' + dbTxt(sendTo('ip9', 'mx1').lvl) + '.'; },
+        hear: 'nothing changes for the audience: this only feeds the wedge.', see: 'the Lead vox strip now labelled as a send to Wedge 1.',
+        hints: ['Start a wedge with the singer\u2019s own voice. Most singers want to hear themselves clearly above everything else.', 'The Lead vox is strip 9 on layer A. Its fader now sets the send; arrow keys move it.'],
+        go: onLayerA, show: function () { return byName(/^Lead vox send to Wedge 1$/); } },
+      { t: 'Add the Backing vox, at least 3 dB below the Lead vox.', c: 'Backing vox at least 3 dB under the Lead vox',
+        ok: function () { var a = sendTo('ip9', 'mx1'), b = sendTo('ip10', 'mx1'); return b.on && b.lvl > -40 && b.lvl <= a.lvl - 3; },
+        miss: function () { return 'Backing vox is at ' + dbTxt(sendTo('ip10', 'mx1').lvl) + ', Lead vox at ' + dbTxt(sendTo('ip9', 'mx1').lvl) + '.'; },
+        hints: ['Harmony parts help a singer stay in tune, but they shouldn\u2019t bury the lead.', 'The Backing vox is strip 10 on layer A, next to the Lead vox.'],
+        go: onLayerA, show: function () { return byName(/^Backing vox send to Wedge 1$/); } },
+      { t: 'Add a little Keys for pitch, also at least 3 dB below the Lead vox.', c: 'Keys at least 3 dB under the Lead vox',
+        ok: function () { var a = sendTo('ip9', 'mx1'), k = sendTo('ip7', 'mx1'); return k.on && k.lvl > -40 && k.lvl <= a.lvl - 3; },
+        miss: function () { return 'Keys are at ' + dbTxt(sendTo('ip7', 'mx1').lvl) + '.'; },
+        hints: ['Add only what helps the singer with pitch and timing. An instrument that holds chords works well.', 'The Keys are strip 7 on layer A.'],
+        go: onLayerA, show: function () { return byName(/^Keys send to Wedge 1$/); } },
+      { t: 'Make both vocal sends pre-fade: press PRE FADE, then SEL on the Lead vox; then PRE FADE again and SEL on the Backing vox.', c: 'Both vocal sends pre-fade',
+        ok: function () { return sendTo('ip9', 'mx1').pre && sendTo('ip10', 'mx1').pre; },
+        miss: function () { return ['ip9', 'ip10'].filter(function (id) { return !sendTo(id, 'mx1').pre; }).map(function (id) { return C(id).name; }).join(' and ') + ' still post-fade.'; },
+        hints: ['A pre-fade send ignores the channel fader, so the wedge stays steady when the front-of-house mix moves.', 'PRE FADE is one of the hold keys on the right of the desk. Press it, then press SEL on the channel; the status line confirms the change.'],
+        show: function () { return byName(/^PRE FADE$/); } },
+      paflStep('mx1', true, 'Listening to the wedge mix on PAFL is how you check what the singer hears.'),
+      { t: 'Press LR so the faders go back to the main mix.', c: 'Faders back on Main LR', ok: function () { return M.mix === 'lr'; },
+        hints: ['Leaving the faders on a wedge mix is a common slip: the next fader you move changes the singer\u2019s wedge.', 'LR is the first mix key on the right of the desk.'],
+        show: function () { return byName(/^Main LR(,|$)/); } }],
+    goals: [2, 3, 4, 5, 7],
+    recap: ['A wedge mix starts with the performer\u2019s own voice, then adds only what helps them.', 'Pre-fade sends keep the wedge steady when the main mix changes.', 'Always put the faders back on LR when you finish, so the next move goes where you expect.'] }
+];
+
+function curLesson() { for (var i = 0; i < LESSONS.length; i++) if (LESSONS[i].id === L.id) return LESSONS[i]; return null; }
+function markDone(les, how) { var d = L.done[les.id] || (L.done[les.id] = {}); d[how] = true; }
+/* Ticks every step that is now true, in order, and says what comes next. Runs after every desk change and meter tick. */
+function lessonCheck() {
+  var les = curLesson(); if (!les || L.mode !== 'learn' || L.step >= les.steps.length) return;
+  var from = L.step;
+  while (L.step < les.steps.length && les.steps[L.step].ok()) { L.step++; L.hint = 0; }
+  if (L.step === from) return;
+  if (L.step >= les.steps.length) { markDone(les, 'learn'); lemit('Lesson complete: ' + les.title + '. The recap is in the lesson panel.'); }
+  else lemit((L.step - from > 1 ? 'Steps ' + (from + 1) + ' to ' + L.step : 'Step ' + L.step) + ' done. Now step ' + (L.step + 1) + ': ' + les.steps[L.step].t);
+}
+function lessonMeter() {
+  var les = curLesson(); if (!les || !les.watch) return;
+  var c = C(les.watch), now = performance.now();
+  if (L.histGain !== c.gain || !Engine.on) { L.hist = []; L.histGain = c.gain; }
+  if (Engine.on) { L.hist.push({ t: now, db: lv(les.watch).db }); while (L.hist.length && L.hist[0].t < now - GAINWIN) L.hist.shift(); }
+  lessonCheck();
+}
+subs.add(lessonCheck); meterSubs.add(lessonMeter);
+
+function startLesson(id, mode) {
+  L.id = id; var les = curLesson(); les.prep();
+  L.mode = mode; L.step = 0; L.hint = 0; L.results = null; L.hist = []; L.histGain = null; L.min = false; L.focus = 'title';
+  emit(les.title + ' is set up. ' + les.setup);
+  lemit(mode === 'learn' ? 'Learn: ' + les.title + '. Step ' + (L.step + 1) + ' of ' + les.steps.length + ': ' + les.steps[L.step].t : 'Challenge: ' + les.goal);
+}
+function lessonList() { L.id = null; L.results = null; L.focus = 'title'; lemit('Choose a lesson.'); }
+function toggleLessons() { L.open = !L.open; L.focus = L.open ? 'title' : 'button'; lemit(L.open ? (L.id ? '' : 'Choose a lesson.') : ''); }
+function nextHint() { var les = curLesson(), st = les.steps[L.step]; if (L.hint < st.hints.length) { L.hint++; lemit('Hint ' + L.hint + ': ' + st.hints[L.hint - 1]); } }
+function showMe() {
+  var les = curLesson(), st = les && les.steps[L.step]; if (!st || !st.show) return;
+  if (st.go) { st.go(); emit(); }
+  var narrow = window.innerWidth <= 700; if (narrow && !L.min) { L.min = true; lemit(); }
+  setTimeout(function () {
+    var el = st.show();
+    if (!el) { lemit('That control isn\u2019t on the desk right now. ' + st.hints[st.hints.length - 1]); return; }
+    el.scrollIntoView({ block: 'center', behavior: reducedMotion ? 'auto' : 'smooth' });
+    el.focus({ preventScroll: true }); el.classList.add('qs-spot');
+    var off = function () { el.classList.remove('qs-spot'); el.removeEventListener('blur', off); };
+    el.addEventListener('blur', off); setTimeout(off, 4000);
+    lemit('Showing ' + (el.getAttribute('aria-label') || el.textContent).trim() + '. Focus is on it now.' + (narrow ? ' The lesson panel is minimised; Expand brings it back.' : ''));
+  }, 60);
+}
+function checkWork() {
+  var les = curLesson();
+  L.results = les.goals.map(function (i) { var st = les.steps[i], ok = !!st.ok(); return { t: st.c || st.t, ok: ok, why: ok ? '' : (st.miss ? st.miss() : st.hints[0]) }; });
+  var miss = L.results.filter(function (r) { return !r.ok; }).length;
+  if (!miss) markDone(les, 'challenge');
+  lemit(miss ? miss + ' of ' + L.results.length + ' not there yet. The details are in the lesson panel.' : 'Challenge passed: ' + les.title + '. Nicely done.');
+}
+function showSteps() { L.mode = 'learn'; L.results = null; L.step = 0; L.hint = 0; lessonCheck(); var les = curLesson(); lemit('Showing the steps. ' + (L.step < les.steps.length ? 'Now step ' + (L.step + 1) + ': ' + les.steps[L.step].t : 'Every step is already done.')); }
+
+function LessonMeter(p) {
+  useMeters();
+  var c = C(p.id), w = kickWin(), h0 = L.hist, span = h0.length ? (h0[h0.length - 1].t - h0[0].t) / 1000 : 0;
+  var txt = !Engine.on ? 'Readout: sound is off.'
+    : w == null ? 'Readout: ' + c.name + ' at ' + dbfs(lv(p.id).db) + ' dBFS, listening ' + Math.min(2.5, span).toFixed(1) + ' of 2.5 s at ' + c.gain + ' dB gain.'
+    : 'Readout: ' + c.name + ' peaks at ' + dbfs(w) + ' dBFS' + (inRange(w, -18, -6) ? '. \u2713 In the window.' : w > -6 ? '. \u25B2 Too hot: turn the gain down.' : '. \u25BC Too quiet: turn the gain up.');
+  return h('span', { className: 'qs-les-meter' }, txt);
+}
+function SopLink() { return h('a', { className: 'qs-les-link', href: EQSOP, target: '_blank', rel: 'noopener noreferrer' }, 'Open the Live Sound EQ SOP', h('span', { className: 'qs-sr' }, ' (opens in a new tab)'), ' \u2197'); }
+function LessonPicker() {
+  return h('div', { className: 'qs-les-body' },
+    h('p', { className: 'qs-hint' }, 'Learn the desk by doing. Each lesson sets up the channels it uses, then checks the desk as you work. Learn gives you steps and hints; Challenge gives only the goal. Nothing is saved: progress lasts until you leave the page.'),
+    h('ol', { className: 'qs-les-list' }, LESSONS.map(function (x) {
+      var d = L.done[x.id] || {}, got = [d.learn ? 'Learned' : null, d.challenge ? 'Challenge passed' : null].filter(Boolean);
+      return h('li', { key: x.id, className: 'qs-les-item' },
+        h('h3', { className: 'qs-les-name' }, x.n + '. ' + x.title),
+        h('p', { className: 'qs-hint' }, x.level + ' \u00B7 about ' + x.mins + ' minutes'),
+        got.length ? h('p', { className: 'qs-les-done' }, '\u2713 ' + got.join(' \u00B7 ')) : null,
+        h('p', { className: 'qs-les-why' }, x.why), h('p', { className: 'qs-hint' }, x.setup),
+        h('div', { className: 'qs-row' },
+          h(Key, { onClick: function () { startLesson(x.id, 'learn'); }, aria: 'Learn: ' + x.title, always: true }, 'Learn'),
+          h(Key, { onClick: function () { startLesson(x.id, 'challenge'); }, aria: 'Challenge: ' + x.title, always: true }, 'Challenge')));
+    })),
+    h('p', { className: 'qs-hint' }, 'Coming in Phase 4b: ringing out a wedge, patching with a soft key, and scenes for a show.'));
+}
+function LessonLearn(p) {
+  var les = p.les, n = les.steps.length, done = L.step >= n, st = les.steps[L.step];
+  return h('div', { className: 'qs-les-body' },
+    h('p', { className: 'qs-hint' }, 'Learn \u00B7 ' + (done ? 'complete' : 'step ' + (L.step + 1) + ' of ' + n)),
+    h('ol', { className: 'qs-les-steps' }, les.steps.map(function (s, i) {
+      var state = i < L.step ? 'done' : i === L.step ? 'now' : 'todo';
+      return h('li', { key: i, className: 'qs-les-step ' + state, 'aria-current': state === 'now' ? 'step' : undefined },
+        h('span', { className: 'qs-les-mark', 'aria-hidden': 'true' }, state === 'done' ? '\u2713' : state === 'now' ? '\u25B6' : '\u25CB'),
+        h('span', null, h('span', { className: 'qs-sr' }, state === 'done' ? 'Done: ' : state === 'now' ? 'Now: ' : 'To do: '), s.t,
+          state === 'now' && s.meter ? h(LessonMeter, { id: les.watch }) : null,
+          state === 'now' && s.hear ? h('span', { className: 'qs-les-cue' }, 'Listen for: ' + s.hear) : null,
+          state === 'now' && s.see ? h('span', { className: 'qs-les-cue' }, 'Look for: ' + s.see) : null));
+    })),
+    done ? h('div', { className: 'qs-les-recap' }, h('h3', null, 'What you did'),
+        h('ul', null, les.recap.map(function (r, i) { return h('li', { key: i }, r); })),
+        les.link ? h(SopLink) : null,
+        h('div', { className: 'qs-row qs-les-acts' },
+          h(Key, { onClick: function () { startLesson(les.id, 'challenge'); }, always: true }, 'Try the challenge'),
+          les.n < LESSONS.length ? h(Key, { onClick: function () { startLesson(LESSONS[les.n].id, 'learn'); }, always: true }, 'Next lesson') : null,
+          h(Key, { onClick: lessonList, always: true }, 'All lessons')))
+      : h('div', { className: 'qs-les-body' },
+        L.hint ? h('ul', { className: 'qs-les-hints', 'aria-label': 'Hints' }, st.hints.slice(0, L.hint).map(function (x, i) { return h('li', { key: i }, x); })) : null,
+        h('div', { className: 'qs-row qs-les-acts' },
+          h(Key, { onClick: nextHint, disabled: L.hint >= st.hints.length, always: true }, L.hint >= st.hints.length ? 'No more hints' : 'Hint'),
+          st.show ? h(Key, { onClick: showMe, always: true }, 'Show me') : null,
+          h(Key, { onClick: lessonList, always: true }, 'All lessons'))));
+}
+function LessonChallenge(p) {
+  var les = p.les;
+  return h('div', { className: 'qs-les-body' },
+    h('p', { className: 'qs-hint' }, 'Challenge \u00B7 just the goal, no steps'),
+    h('p', { className: 'qs-les-goal' }, les.goal),
+    les.link ? h(SopLink) : null,
+    L.results ? h('ul', { className: 'qs-les-res', 'aria-label': 'Results' }, L.results.map(function (r, i) {
+      return h('li', { key: i, className: r.ok ? 'ok' : 'no' }, h('span', { className: 'qs-les-mark', 'aria-hidden': 'true' }, r.ok ? '\u2713' : '\u2715'),
+        h('span', null, (r.ok ? 'Yes: ' : 'Not yet: ') + r.t + (r.why ? '. Now ' + r.why : '.')));
+    })) : null,
+    L.results && L.results.every(function (r) { return r.ok; }) ? h('div', { className: 'qs-les-recap' }, h('h3', null, 'Why it matters'), h('ul', null, les.recap.map(function (r, i) { return h('li', { key: i }, r); }))) : null,
+    h('div', { className: 'qs-row qs-les-acts' },
+      h(Key, { onClick: checkWork, always: true }, 'Check my work'),
+      h(Key, { onClick: showSteps, always: true }, 'Show the steps'),
+      h(Key, { onClick: lessonList, always: true }, 'All lessons')));
+}
+function Lessons() {
+  useLessons(); useModel();
+  var titleRef = useRef(null);
+  useEffect(function () {
+    if (L.focus === 'title' && titleRef.current) { titleRef.current.focus(); L.focus = null; }
+    else if (L.focus === 'button') { var b = document.getElementById('qs-les-btn'); if (b) b.focus(); L.focus = null; }
+  });
+  if (!L.open) return null;
+  var les = curLesson(), n = les ? les.steps.length : 0;
+  var line = !les ? 'Choose a lesson.' : L.mode === 'challenge' ? 'Challenge: ' + les.goal : L.step >= n ? 'Lesson complete.' : 'Step ' + (L.step + 1) + ' of ' + n + ': ' + les.steps[L.step].t;
+  return h('aside', { id: 'qs-lessons', className: 'qs-lessons' + (L.min ? ' min' : ''), 'aria-labelledby': 'qs-les-title' },
+    h('div', { className: 'qs-les-h' },
+      h('h2', { id: 'qs-les-title', tabIndex: -1, ref: titleRef }, les ? 'Lesson ' + les.n + ': ' + les.title : 'Lessons'),
+      h('div', { className: 'qs-row' },
+        h('button', { type: 'button', className: 'qk small', 'aria-expanded': !L.min, 'aria-controls': 'qs-les-main', onClick: function () { L.min = !L.min; lemit(L.min ? 'Lesson panel minimised.' : 'Lesson panel expanded.'); } }, L.min ? 'Expand' : 'Minimise'),
+        h(Key, { small: true, always: true, onClick: toggleLessons, aria: 'Close lessons' }, 'Close'))),
+    h('p', { className: 'qs-les-say', role: 'status' }, L.say),
+    L.min ? h('p', { className: 'qs-les-line' }, line)
+      : h('div', { id: 'qs-les-main' }, !les ? h(LessonPicker) : L.mode === 'challenge' ? h(LessonChallenge, { les: les }) : h(LessonLearn, { les: les })));
+}
+
 function App() {
-  useModel();
-  return h('div', { className: 'qs', style: { '--qs-led': M.surf.ledB / 100 } },
+  useModel(); useLessons();
+  return h('div', { className: 'qs' + (L.open ? ' has-les' : ''), style: { '--qs-led': M.surf.ledB / 100 } },
     h('header', { className: 'qs-head' },
       h('div', null,
-        h('h1', null, (M.model === 'Qu-5D' ? 'Qu-5D' : 'Qu-5') + ' simulator \u00B7 Phase 3b'),
+        h('h1', null, (M.model === 'Qu-5D' ? 'Qu-5D' : 'Qu-5') + ' simulator \u00B7 Phase 4a'),
         h('p', { className: 'qs-note' }, 'An unofficial training simulator in the Signal Path style, matched to the Qu-5 from its user guide and datasheet. Not made or endorsed by Allen & Heath. Sound is made in your browser: a short band plays into inputs 1\u201311, and the processing you set here really changes it.')),
       h('div', { className: 'qs-audio' },
+        h(S.Button, { id: 'qs-les-btn', variant: L.open ? 'primary' : 'quiet', 'aria-expanded': L.open, 'aria-controls': L.open ? 'qs-lessons' : undefined, onClick: toggleLessons }, 'Lessons'),
         h(S.Button, { variant: Engine.on ? 'quiet' : 'primary', onClick: function () { if (Engine.on) Engine.stop(); else Engine.start(); } }, Engine.on ? 'Stop sound' : 'Start sound'),
         h(S.ToggleButton, { kind: 'mute', pressed: M.monMute, onPressedChange: function (v) { M.monMute = v; emit(v ? 'Headphones muted.' : 'Headphones on.'); }, 'aria-label': 'Mute headphones' }, 'Mute phones'),
         h(S.Button, { variant: 'quiet', onClick: function () { var on = Engine.on; if (on) Engine.stop(); M = clone(DEFAULT); defineTemps(); emit('Desk reset to the starting mix.'); } }, 'Reset desk'))),
     h(Status),
+    h(Lessons),
     h('a', { className: 'qs-skip', href: '#qs-strips', onClick: function (e) { e.preventDefault(); var t = document.querySelector('.qs-strips'); if (t) { t.setAttribute('tabindex', '-1'); t.focus(); } } }, 'Skip to the fader strips'),
     h('div', { className: 'qs-desk' },
       h('div', { className: 'qs-top' }, h(Controls), h(Screen), h(RightSide)),
