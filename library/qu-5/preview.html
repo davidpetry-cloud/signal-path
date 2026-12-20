@@ -3014,7 +3014,7 @@ function addonsBody() {
       var on = !!M.addons[a.id], u = addonUse(a.id);
       return h('li', { key: a.id },
         h('span', { className: 'nm' }, a.kind + ': ' + a.name),
-        h(Toggle, { on: on, onClick: function () { M.addons[a.id] = !on; emit(a.name + (on ? ' off' + (u ? '. ' + u + ' channel' + (u === 1 ? '' : 's') + ' using it now play' + (u === 1 ? 's' : '') + ' as the standard processing.' : '.') : ' on.')); }, aria: 'Try ' + a.name + ' in the simulator' }, on ? 'On' : 'Off'),
+        h(Toggle, { on: on, onClick: function () { M.addons[a.id] = !on; emit(a.name + (on ? ' off' + (u ? '. ' + u + ' channel' + (u === 1 ? '' : 's') + ' using it now play' + (u === 1 ? 's' : '') + ' as the standard processing.' : '.') : ' on.')); }, aria: 'Try it: ' + a.name }, on ? 'Try it: On' : 'Try it: Off'),
         h('span', { className: 'ds' }, a.what + ' On the desk: ' + a.desk + '.' + (u ? ' In use on ' + u + ' channel' + (u === 1 ? '' : 's') + '.' : '')));
     }))];
 }
