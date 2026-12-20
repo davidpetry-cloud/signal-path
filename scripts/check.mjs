@@ -38,6 +38,15 @@ if (tokens) {
       // Studio and Daylight clear 4.5:1; High contrast must be at least that too.
       check(`edge on ${ground} in ${theme} is at least 4.5:1`, r >= 4.5, r.toFixed(2) + ":1");
     }
+    // Desk LED fills: on-led text at 4.5:1 (7:1 in High contrast), and the fill at 3:1 against both grounds.
+    for (const led of ["led-green", "led-yellow", "led-blue", "led-magenta"]) {
+      const need = theme === "high-contrast" ? 7 : 4.5, tr = ratio(byName["on-led"][theme], byName[led][theme]);
+      check(`on-led on ${led} in ${theme} is at least ${need}:1`, tr >= need, tr.toFixed(2) + ":1");
+      for (const ground of ["console", "rack"]) {
+        const r = ratio(byName[led][theme], byName[ground][theme]);
+        check(`${led} against ${ground} in ${theme} is at least 3:1`, r >= 3, r.toFixed(2) + ":1");
+      }
+    }
     for (const t of ["ink", "muted"]) {
       for (const ground of ["console", "rack"]) {
         const r = ratio(byName[t][theme], byName[ground][theme]);

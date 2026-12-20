@@ -94,6 +94,12 @@ The lessons:
 
 Phase 4b adds ringing out a wedge with the Feedback Assistant, patching with a soft key, and scenes for a show.
 
+## Key colours
+
+The keys light the way the Qu user guide describes them: SEL green, PAFL yellow, MUTE and mute groups red, LR, aux and FX mix keys blue, group mix keys magenta. A soft key takes the colour the guide's table gives its function, such as red for a mute group, green for talk and yellow for tap tempo. Unlit keys show that colour on their LED ring.
+
+The colour names come from the guide. The exact shades are Signal Path's own `led-` tokens, checked for contrast in all three themes, not the desk's LEDs. Every lit key also says what it is in its label and its pressed state, so no one relies on colour alone.
+
 ## Which figures are verified
 
 These figures are verified against the user guide or the datasheet:
@@ -131,5 +137,5 @@ These are illustrative, because neither document states them, or the browser can
 
 - Do: keep every state readable as text or shape as well as colour. Keys use `aria-pressed` and an LED shape; peaks read "Pk" with an arrow and "PEAK".
 - Do: when the desk's firmware changes, check the figures above against the new guide and update `verified` in `entry.json`.
-- Don't: add the maker's logo, panel colours or screenshots, or present the illustrative ranges as the desk's own.
+- Don't: add the maker's logo, panel artwork or screenshots, or present the illustrative ranges as the desk's own.
 - Don't: start sound without a user action, or remove the safety limiter.
