@@ -1,4 +1,4 @@
-# Qu-5 digital mixer simulator (Library mock-up, Phase 4b)
+# Qu-5 digital mixer simulator (Library mock-up, Phase 5a)
 
 This is a training simulator matched to the Allen & Heath Qu-5 and built from the Signal Path components. It follows the Qu user guide for firmware 1.1 and the Qu-5 / Qu-5D technical datasheet (issue 1). It is unofficial and is not made or endorsed by Allen & Heath. It copies no logo, photo, panel artwork or text from the guide.
 
@@ -96,6 +96,33 @@ The lessons:
 5. **Fix a patch, then mute the drums.** The setup patches the Backing vox to an empty socket. Find the problem by listening, patch it back to Local 10, put the four drum channels in MG1, and mute and unmute them with soft key 1.
 6. **Scenes for a two-song set.** Store song 1, mute the Keys and store song 2 in a new slot, make the Talkback channel safe, then recall song 1 and hear the Keys come back. Scenes you stored before are kept.
 
+## What Phase 5a adds: add-ons
+
+On the desk, Allen & Heath sells optional add-ons. You buy each one for a single desk and switch it on with a 16-character key under UTILITY > General > Add-Ons. The extra compressor and GEQ models are then recalled from the Factory library. This simulator follows that layout. It doesn't imitate buying or key entry: each add-on has an on/off switch that only tries it here, and all of them start on. **Stock desk (all off)** shows the desk as it ships.
+
+The simulator uses generic names. The desk names below come from Allen & Heath's Qu add-ons page, to show which add-on each one stands in for. They are Allen & Heath's product names, and this simulator is not endorsed by them.
+
+| In the simulator | Stands in for (on the desk) | Where |
+|---|---|---|
+| Valve preamp stage | Tube Stage Preamp | Input Source tab (+ Tube Stage) |
+| FET limiter, vintage and modern | Peak Limiter 76 | Comp library |
+| VCA RMS compressor, tight | 16T Compressor Limiter | Comp library |
+| VCA RMS compressor, classic | 16VU Compressor Limiter | Comp library |
+| Transistor array compressor | Mighty Compressor | Comp library |
+| Optical compressor | Opto Compressor | Comp library |
+| Optical levelling amp with valve | OptTronik Compressor | Comp library |
+| Bus compressor | Bus Compressor | Comp library |
+| Proportional-Q GEQ | Proportional Q GEQ | FBA/GEQ library (mixes and Main LR) |
+| Hybrid GEQ | Hybrid GEQ | FBA/GEQ library |
+| Low-interaction GEQ | DiGi GEQ | FBA/GEQ library |
+
+- The Comp tab names the model in use and has **Change model…**, which opens the Factory library.
+  - The FET limiters step their ratio (4, 8, 12, 20:1 and All buttons), attack and release.
+  - The bus compressor steps its ratio (2, 4, 10:1), attack and release, and has an Auto release.
+  - The optical models have Threshold, Gain and a Compress/Limit mode, with a release that follows the music.
+- If you switch off an add-on that a channel is using, that channel plays as the standard processing, and the screen says so. The library tags the item "Add-on off" and won't recall it.
+- Phase 5b will add the FX add-ons and the Dante 32x32 upgrade.
+
 ## Key colours
 
 The keys light the way the Qu user guide describes them: SEL green, PAFL yellow, MUTE and mute groups red, LR, aux and FX mix keys blue, group mix keys magenta. A soft key takes the colour the guide's table gives its function, such as red for a mute group, green for talk and yellow for tap tempo. Unlit keys show that colour on their LED ring.
@@ -133,6 +160,7 @@ These are illustrative, because neither document states them, or the browser can
 - Phase 3b: how many SLink channels are offered (32); the default input patch (Ip1–16 on Local 1–16, Ip17–32 on USB 17–32) and the default output patch; the factory permission presets; the PFL trim and monitor delay ranges; the address the desk takes when DHCP finds no server; the drive and SD sizes, the file names and the three sample recordings; how much brightness changes; and the firmware details.
 - Phase 3b, simplified: Users show what a user may do but don't lock the screens, and no real password is ever asked for. Playback from the drive is silent, and only Local 1–11, talkback and the signal generator carry sound when patched. A matrix stereo pair changes labels only.
 - Phase 4a: every accepted range in the lessons is a starting point, not a rule: the −18 to −6 dBFS gain window and its 2.5 seconds, the 80–150 Hz HPF, the tolerances around the EQ SOP's figures (cut 1.5–6 dB at 250–500 Hz, lift 1.5–5 dB at 2.5–6 kHz, HF 0.5–4 dB), the −10 to 0 dB lead send and the 3 dB gap under it. The EQ figures themselves are David Petry's, from the Live Sound EQ SOP.
+- Phase 5a: how every add-on model sounds is illustrative, built from the add-on descriptions and general engineering practice, not measured from the desk: the ratio, attack and release steps, the saturation amounts, the classic VCA's low-mid lift, the optical and Auto release timing, and the GEQ models' Q curves. The Tube Stage keeps its 3 modes; the desk add-on has 6 valve preamp types.
 - A compressor keyed from another channel, or through a key filter, runs at control rate (every 8 ms) in the browser, so its fastest attacks are slower than on the desk. Only inputs 1–12 carry sound, so only they are offered as key sources.
 
 ## Do and Don't
