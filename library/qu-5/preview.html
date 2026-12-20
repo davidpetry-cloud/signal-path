@@ -48,6 +48,7 @@
 .qk.c-red[aria-pressed="true"] { background: var(--clip); border-color: var(--clip); color: var(--on-signal); }
 .qk.c-green[aria-pressed="true"] .led, .qk.c-yellow[aria-pressed="true"] .led, .qk.c-blue[aria-pressed="true"] .led, .qk.c-magenta[aria-pressed="true"] .led { background: var(--on-led); border-color: var(--on-led); }
 .qk.c-red[aria-pressed="true"] .led { background: var(--on-signal); border-color: var(--on-signal); }
+.qk[class*=" c-"][aria-pressed="true"] .sub { opacity: 1; }
 .qk.is-arm, .qk.is-arm[aria-pressed="true"] { background: var(--signal); border-color: var(--signal); color: var(--on-signal); }
 .qk.is-arm .led { background: var(--on-signal); border-color: var(--on-signal); }
 .qk.is-hot { border-color: var(--clip); box-shadow: inset 0 -4px 0 var(--clip); }
