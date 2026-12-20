@@ -1,4 +1,4 @@
-# Qu-5 digital mixer simulator (Library mock-up, Phase 5a)
+# Qu-5 digital mixer simulator (Library mock-up, Phase 5b)
 
 This is a training simulator matched to the Allen & Heath Qu-5 and built from the Signal Path components. It follows the Qu user guide for firmware 1.1 and the Qu-5 / Qu-5D technical datasheet (issue 1). It is unofficial and is not made or endorsed by Allen & Heath. It copies no logo, photo, panel artwork or text from the guide.
 
@@ -96,7 +96,7 @@ The lessons:
 5. **Fix a patch, then mute the drums.** The setup patches the Backing vox to an empty socket. Find the problem by listening, patch it back to Local 10, put the four drum channels in MG1, and mute and unmute them with soft key 1.
 6. **Scenes for a two-song set.** Store song 1, mute the Keys and store song 2 in a new slot, make the Talkback channel safe, then recall song 1 and hear the Keys come back. Scenes you stored before are kept.
 
-## What Phase 5a adds: add-ons
+## What Phase 5 adds: add-ons
 
 On the desk, Allen & Heath sells optional add-ons. You buy each one for a single desk and switch it on with a 16-character key under UTILITY > General > Add-Ons. The extra compressor and GEQ models are then recalled from the Factory library. This simulator follows that layout. It doesn't imitate buying or key entry: each add-on has an on/off switch that only tries it here, and all of them start on. **Stock desk (all off)** shows the desk as it ships.
 
@@ -115,13 +115,22 @@ The simulator uses generic names. The desk names below come from Allen & Heath's
 | Proportional-Q GEQ | Proportional Q GEQ | FBA/GEQ library (mixes and Main LR) |
 | Hybrid GEQ | Hybrid GEQ | FBA/GEQ library |
 | Low-interaction GEQ | DiGi GEQ | FBA/GEQ library |
+| 3-band multiband compressor | MultiBD3 Multiband Compressor | FX library (insert it) |
+| 4-band multiband compressor | MultiBD4 Multiband Compressor | FX library (insert it) |
+| 4-band dynamic EQ | DynEQ4 Dynamic EQ | FX library (insert it) |
+| De-esser | De-Esser | FX library (insert it) |
+| Analogue-style delay (BBD) | Bucket Brigade Delay | FX library |
+| Tape echo | Echo Tape Delay | FX library |
+| Subharmonic synth | Hypabass Subharmonic Synthesiser | FX library |
+| Dante 32×32 upgrade | Dante 32x32 Upgrade | I/O screen, Qu-5D only |
 
 - The Comp tab names the model in use and has **Change model…**, which opens the Factory library.
   - The FET limiters step their ratio (4, 8, 12, 20:1 and All buttons), attack and release.
   - The bus compressor steps its ratio (2, 4, 10:1), attack and release, and has an Auto release.
   - The optical models have Threshold, Gain and a Compress/Limit mode, with a release that follows the music.
 - If you switch off an add-on that a channel is using, that channel plays as the standard processing, and the screen says so. The library tags the item "Add-on off" and won't recall it.
-- Phase 5b will add the FX add-ons and the Dante 32x32 upgrade.
+- **FX add-ons (Phase 5b)** are FX unit types, recalled from the FX library. The dynamics ones (multiband, dynamic EQ, de-esser) and the subharmonic synth are meant to be inserted on a channel from its Insert tab, and the dynamics ones show their live gain reduction. If one of these add-ons is switched off, an inserted unit passes its signal straight through and a send-fed unit goes silent.
+- **Dante 32×32 upgrade (Phase 5b):** on the Qu-5D it doubles the Dante patch lists, the quick patch and the Dante outputs from 16 to 32. Without it, a channel left on Dante 17–32 is listed as needing the upgrade. Dante carries no sound in this simulator.
 
 ## Key colours
 
@@ -161,6 +170,7 @@ These are illustrative, because neither document states them, or the browser can
 - Phase 3b, simplified: Users show what a user may do but don't lock the screens, and no real password is ever asked for. Playback from the drive is silent, and only Local 1–11, talkback and the signal generator carry sound when patched. A matrix stereo pair changes labels only.
 - Phase 4a: every accepted range in the lessons is a starting point, not a rule: the −18 to −6 dBFS gain window and its 2.5 seconds, the 80–150 Hz HPF, the tolerances around the EQ SOP's figures (cut 1.5–6 dB at 250–500 Hz, lift 1.5–5 dB at 2.5–6 kHz, HF 0.5–4 dB), the −10 to 0 dB lead send and the 3 dB gap under it. The EQ figures themselves are David Petry's, from the Live Sound EQ SOP.
 - Phase 5a: how every add-on model sounds is illustrative, built from the add-on descriptions and general engineering practice, not measured from the desk: the ratio, attack and release steps, the saturation amounts, the classic VCA's low-mid lift, the optical and Auto release timing, and the GEQ models' Q curves. The Tube Stage keeps its 3 modes; the desk add-on has 6 valve preamp types.
+- Phase 5b: the FX add-ons are simple Web Audio sketches of each kind of effect, not the desk's algorithms. Their controls, ranges and preset names are the simulator's own. The multiband crossovers are not phase-matched. The dynamic EQ, the de-esser and the subharmonic synth's pitch tracking run at control rate (every 15–25 ms), so they react more slowly than the desk.
 - A compressor keyed from another channel, or through a key filter, runs at control rate (every 8 ms) in the browser, so its fastest attacks are slower than on the desk. Only inputs 1–12 carry sound, so only they are offered as key sources.
 
 ## Do and Don't
