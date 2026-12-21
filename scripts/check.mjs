@@ -47,6 +47,15 @@ if (tokens) {
         check(`${led} against ${ground} in ${theme} is at least 3:1`, r >= 3, r.toFixed(2) + ":1");
       }
     }
+    // Hardware panel tokens: legends and lit LEDs readable on the navy panel, every knob skirt and the focus ring at 3:1.
+    if (byName.panel) {
+      const need = theme === "high-contrast" ? 7 : 4.5;
+      for (const [fg, bg, min] of [["on-panel", "panel", need], ["panel-muted", "panel", 4.5], ["on-display", "panel-display", 4.5], ["cap-skirt", "panel", 3], ["panel-focus", "panel", 3],
+        ["panel-led-green", "panel", 3], ["panel-led-yellow", "panel", 3], ["panel-led-red", "panel", 3], ["panel-led-blue", "panel", 3]]) {
+        const r = ratio(byName[fg][theme], byName[bg][theme]);
+        check(`${fg} on ${bg} in ${theme} is at least ${min}:1`, r >= min, r.toFixed(2) + ":1");
+      }
+    }
     for (const t of ["ink", "muted"]) {
       for (const ground of ["console", "rack"]) {
         const r = ratio(byName[t][theme], byName[ground][theme]);
