@@ -1,0 +1,489 @@
+<!-- @dsCard group="Library" height=1900 subtitle="Matched to the MixWizard WZ4 16:2 front panel: navy panel, colour-coded caps, 16 mono strips, the FX unit and the master section" -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>MixWizard WZ4 16:2 — preview</title>
+<style>
+.wz { max-width: 1880px; margin: 0 auto; padding: var(--space-4); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+.wz h1 { font: 800 28px/34px var(--font-sans); letter-spacing: -0.01em; margin: 0; }
+.wz-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: var(--space-4); }
+.wz-note { color: var(--muted); font: 400 14px/20px var(--font-sans); max-width: 80ch; margin: var(--space-1) 0 0; }
+.wz-acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.wz-read { margin: 0; min-height: 22px; font: 500 14px/20px var(--font-mono); color: var(--ink); }
+.wz-read b { font-weight: 600; }
+.wz-say { margin: 0; min-height: 22px; font: 400 14px/20px var(--font-sans); color: var(--muted); }
+.wz-skip { justify-self: start; display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); font: 600 14px/20px var(--font-sans); text-underline-offset: 3px; }
+.wz-skip:focus-visible { outline: 2px solid var(--cue); outline-offset: 2px; }
+.wz-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.wz-foot { color: var(--muted); font: 400 13px/18px var(--font-sans); max-width: 100ch; margin: 0; }
+
+/* The desk keeps its real navy panel in Studio and Daylight; High contrast makes it black. It scrolls sideways in its own box. */
+.wz-scroll { position: relative; overflow-x: auto; max-width: 100%; border: 1px solid var(--edge); border-radius: var(--radius-md); }
+.wz-scroll:focus-visible { outline: 2px solid var(--cue); outline-offset: 2px; }
+.wz-desk { display: flex; width: max-content; background: var(--panel); color: var(--on-panel); font-family: var(--font-sans); padding: 12px 8px 0; }
+.wz-desk :focus-visible { outline: 3px solid var(--panel-focus); outline-offset: 2px; }
+.wz-strip { position: relative; width: 76px; display: flex; flex-direction: column; align-items: center; border-right: 1px solid var(--panel-line); }
+.wz-strip:first-child { border-left: 1px solid var(--panel-line); }
+.wz-row { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; }
+.r-sw { height: 50px; } .r-k { height: 78px; } .r-kl { height: 94px; justify-content: flex-start; }
+.wz-lg { position: relative; width: 76px; height: 80px; display: grid; place-items: center; }
+.wz-lgs { position: absolute; inset: 0; width: 76px; height: 80px; overflow: visible; pointer-events: none; }
+.wz-lgs text { fill: var(--panel-muted); font: 600 8.5px/1 var(--font-sans); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; } .r-mute { height: 54px; } .r-pfl { height: 58px; }
+.wz-div { width: 100%; height: 0; border-top: 1px solid var(--panel-line); margin: 4px 0; }
+.wz-lab { font: 700 11px/13px var(--font-sans); letter-spacing: .02em; color: var(--on-panel); text-align: center; white-space: nowrap; }
+.wz-scale { display: flex; justify-content: space-between; width: 56px; font: 500 10px/12px var(--font-sans); color: var(--panel-muted); }
+
+/* A rotary: a light skirt (3:1 on the panel) round a colour-coded cap, with a white pointer edged in black. */
+.wz-knob { width: 48px; height: 48px; touch-action: none; cursor: ns-resize; border-radius: 50%; }
+.wz-knob.big { width: 72px; height: 72px; }
+.wz-knob.sm { width: 44px; height: 44px; }
+.wz-knob svg { display: block; width: 100%; height: 100%; }
+.wz-skirt { fill: var(--cap-skirt); }
+.wz-tick { stroke: var(--panel-slot); }
+.wz-cap { stroke: var(--panel-slot); }
+.c-red .wz-cap { fill: var(--cap-red); } .c-pale .wz-cap { fill: var(--cap-pale-blue); } .c-green .wz-cap { fill: var(--cap-green); }
+.c-grey .wz-cap { fill: var(--cap-grey); } .c-blue .wz-cap { fill: var(--cap-blue); } .c-yellow .wz-cap { fill: var(--cap-yellow); }
+.c-brown .wz-cap { fill: var(--cap-brown); }
+.wz-ptr-o { stroke: var(--panel-slot); } .wz-ptr { stroke: var(--on-panel); }
+
+/* Switches: square keys with their legend beside, like the panel. A pressed key sits down and shows a bar. */
+.wz-sw { display: flex; align-items: center; gap: 6px; background: none; border: 0; padding: 0; color: var(--on-panel); font: 700 11px/13px var(--font-sans); cursor: pointer; min-height: 44px; min-width: 44px; justify-content: center; }
+.wz-key { position: relative; width: 26px; height: 22px; border: 2px solid var(--cap-skirt); border-radius: 3px; background: var(--cap-grey); box-sizing: border-box; }
+.wz-key.k-red { background: var(--cap-red); } .wz-key.k-white { background: var(--cap-white); }
+.wz-sw[aria-pressed="true"] .wz-key { transform: translateY(2px); border-width: 3px; }
+.wz-sw[aria-pressed="true"] .wz-key::after { content: ""; position: absolute; left: 3px; right: 3px; bottom: 2px; height: 4px; background: var(--panel-slot); border-radius: 1px; }
+.wz-sw.wide .wz-key { width: 44px; }
+.wz-sw.stack { flex-direction: column; gap: 3px; }
+.wz-key .wz-led { position: absolute; left: 4px; top: 4px; width: 8px; height: 10px; border-radius: 2px; }
+.wz-sw[aria-pressed="true"] .wz-key .wz-led { top: 3px; }
+.wz-sw.recess .wz-key { width: 18px; height: 18px; border-radius: 50%; background: var(--panel-slot); }
+.wz-sw.recess[aria-pressed="true"] .wz-key::after { left: 4px; right: 4px; top: 4px; bottom: 4px; height: auto; border-radius: 50%; background: var(--cap-skirt); }
+
+/* LEDs. The state is always in text too. */
+.wz-led { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--panel-led-off); box-shadow: 0 0 0 1px var(--panel-slot); flex: none; }
+.wz-led.on.l-red { background: var(--panel-led-red); } .wz-led.on.l-green { background: var(--panel-led-green); }
+.wz-led.on.l-yellow { background: var(--panel-led-yellow); } .wz-led.on.l-blue { background: var(--panel-led-blue); }
+.wz-led.half.l-red { background: var(--panel-led-red); opacity: .55; }
+.wz-leds { display: grid; grid-template-columns: auto auto; gap: 3px 6px; align-items: center; font: 700 10px/12px var(--font-sans); }
+
+/* 100 mm faders: a dark slot, a scale on the left and a 44 px cap. */
+.wz-fad { position: relative; width: 60px; height: 300px; touch-action: none; cursor: ns-resize; margin-top: 6px; }
+.wz-fad .slot { position: absolute; left: 38px; top: 6px; bottom: 6px; width: 6px; background: var(--panel-slot); border-radius: 3px; }
+.wz-fad .mk { position: absolute; left: 0; width: 34px; display: flex; justify-content: space-between; align-items: center; font: 500 10px/10px var(--font-sans); color: var(--panel-muted); }
+.wz-fad .mk::after { content: ""; width: 10px; border-top: 1px solid var(--panel-muted); }
+.wz-fad .cap { position: absolute; left: 25px; width: 32px; height: 44px; margin-top: -22px; border: 2px solid var(--cap-skirt); border-radius: 3px; box-sizing: border-box; background: var(--cap-white); }
+.wz-fad .cap::after { content: ""; position: absolute; left: 0; right: 0; top: 19px; height: 3px; background: var(--panel-slot); }
+.wz-fad.f-yellow .cap { background: var(--cap-yellow); }
+.wz-fad.f-black .cap { background: var(--cap-black); } .wz-fad.f-black .cap::after { background: var(--on-panel); }
+.wz-num { width: 100%; margin-top: 8px; background: var(--panel-slot); color: var(--on-panel); text-align: right; font: 800 18px/30px var(--font-sans); padding: 0 8px; box-sizing: border-box; }
+.wz-name { width: 100%; text-align: center; font: 500 11px/24px var(--font-sans); color: var(--on-panel); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Windows High Contrast and other forced-colour modes: keep LEDs, meter ladders and the pressed-key bar painted,
+   and mark pressed keys with the system highlight so state never depends on the panel's colours. */
+@media (forced-colors: active) {
+  .wz-led, .wz-key::after, .wz-knob svg, .wz-lgs, .wz-disp { forced-color-adjust: none; }
+  .wz-sw[aria-pressed="true"] .wz-key { outline: 2px solid Highlight; outline-offset: 1px; }
+  .wz-knob:focus-visible, .wz-sw:focus-visible, .wz-fad:focus-visible { outline: 3px solid Highlight; }
+}
+/* Master section. */
+.wz-master { display: flex; flex-direction: column; border-right: 1px solid var(--panel-line); }
+.wz-mtop { display: flex; gap: 12px; padding: 0 10px; }
+.wz-col { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.wz-fxlist { list-style: none; margin: 0; padding: 4px 0 0; width: 132px; font: 500 11px/13px var(--font-sans); color: var(--on-panel); }
+.wz-fxlist li { position: relative; display: grid; grid-template-columns: 20px 1fr; padding: 1px 14px 1px 4px; border-left: 3px solid transparent; }
+.wz-fxlist li .p { grid-column: 2; color: var(--panel-muted); font-size: 10px; }
+.wz-fxlist li[aria-current="true"] { border-left-color: var(--panel-led-yellow); }
+.wz-fxlist li[aria-current="true"]::after { content: "\25C0"; position: absolute; right: 0; top: 1px; }
+.wz-fxmark { font: 900 22px/26px var(--font-sans); letter-spacing: .06em; padding: 0 6px; border: 2px solid var(--on-panel); border-radius: 3px; align-self: flex-start; margin-bottom: 4px; }
+.wz-disp { display: flex; gap: 4px; padding: 6px 8px; background: var(--panel-display); border-radius: 3px; }
+.wz-disp .seg { fill: var(--on-display); }
+.wz-disp .seg.off { opacity: .14; }
+.wz-hint { font: 400 10px/13px var(--font-sans); color: var(--panel-muted); max-width: 120px; text-align: center; margin: 0; }
+.wz-meters { display: flex; gap: 6px; align-items: flex-start; }
+.wz-ladder { display: flex; flex-direction: column; gap: 3px; padding: 6px 5px; background: var(--panel-slot); border-radius: 8px; }
+.wz-ladder .wz-led { width: 16px; height: 8px; border-radius: 2px; }
+.wz-mscale { display: flex; flex-direction: column; gap: 3px; padding: 6px 0; font: 500 10px/8px var(--font-sans); color: var(--panel-muted); text-align: center; width: 22px; }
+.wz-mscale span { height: 8px; }
+.wz-mfad { display: flex; gap: 6px; padding: 0 10px; margin-top: auto; justify-content: flex-end; }
+.wz-mfad > div { display: flex; flex-direction: column; align-items: center; width: 76px; }
+.wz-bank { display: grid; gap: 0; }
+.wz-bank .wz-sw { justify-content: flex-start; min-height: 44px; }
+.wz-pair { display: flex; gap: 6px; align-items: center; }
+.wz-strip .wz-fad, .wz-mfad .wz-fad { margin-top: auto; }
+.wz-fadwrap { margin-top: auto; display: flex; flex-direction: column; align-items: center; width: 100%; }
+</style></head>
+<body>
+<div id="root"></div>
+<script>
+var S = window.SignalPath, h = React.createElement, useState = React.useState, useEffect = React.useEffect, useRef = React.useRef;
+/* A mock-up matched to the Allen & Heath MixWizard WZ4 16:2 front panel, from the WZ4 16:2 and 12:2 User Guide
+   (AP8665 Issue 2): its layout, legends and colour-coded caps. Unofficial; no logo or panel artwork is copied.
+   No audio: the meters show demo levels, and the controls change them the way the guide describes. */
+var NAMES = ['Kick','Snare','Hat','Tom 1','Tom 2','OH L','OH R','Bass','Gtr 1','Gtr 2','Keys L','Keys R','Vox 1','Vox 2','Vox 3','Talkback'];
+var BASE  = [-6,-7,-14,-10,-10,-16,-16,-9,-11,-11,-13,-13,-7,-7,-8,-18];   /* meter dB at 30 dB of gain, before the fader */
+var PEAKY = [1,1,0,1,1,0,0,0,0,0,0,0,0,0,0,0];
+var PAN   = [0,0,20,-40,40,-90,90,0,-50,50,-70,70,0,-20,20,0];
+var FX = [['Delay','tap, regen'],['DelayLF','tap, LF regen'],['DelayHF','tap, regen'],['PingPong','tap, regen'],['BeatDelay','tap, regen'],['SlapDelay','time'],
+  ['Ambient','size'],['EchoVerb','reverb'],['EchoSpace','size'],['Doubler','thickness'],['Plate','decay'],['PlateDly','predelay'],['PlateEQ','colour'],
+  ['Hall1','size'],['Hall2','size'],['ConcertHall','size'],['Arena','size'],['SmallSpace','size'],['Flanger','intensity'],['Chorus','depth']];
+var BANK = [['a1','AUX 1'],['a2','AUX 2'],['a3','AUX 3'],['a4','AUX 4'],['a5','AUX 5'],['a6','AUX 6'],['st1','ST1 / FX'],['st2','ST2 / USB'],['m','M']];
+var METER = [16, 9, 6, 3, 0, -3, -6, -9, -12, -16, -20, -30];
+/* Frequencies printed round the sweep knobs on the panel (guide, front panel drawing). */
+var HM_LEG = [[500, '500Hz'], [700, '700'], [1000, '1k'], [3000, '3k'], [4000, '4k'], [6000, '6k'], [15000, '15k']];
+var LM_LEG = [[35, '35Hz'], [45, '45'], [70, '70'], [180, '180'], [250, '250'], [400, '400'], [1000, '1k']];
+var reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+var MINUS = '\u2212';
+
+function clamp(x, a, b) { return Math.max(a, Math.min(b, x)); }
+function sgn(x) { return (x > 0 ? '+' : x < 0 ? MINUS : '') + Math.abs(Math.round(x * 10) / 10); }
+function db(x) { return x <= -60 ? 'off' : sgn(x) + ' dB'; }
+function hz(f) { return f >= 1000 ? (Math.round(f / 100) / 10) + ' kHz' : Math.round(f) + ' Hz'; }
+function pow(d) { return d <= -90 ? 0 : Math.pow(10, d / 10); }
+function todb(p) { return p > 0 ? 10 * Math.log(p) / Math.LN10 : -120; }
+/* Piecewise maps between a value and a 0..1 position, from the marks printed on the panel. */
+function marks(pts) {
+  var last = pts[pts.length - 1];
+  return { toN: function (v) { if (v <= pts[0][0]) return pts[0][1]; for (var i = 1; i < pts.length; i++) if (v <= pts[i][0]) { var a = pts[i - 1], b = pts[i]; return a[1] + (v - a[0]) / (b[0] - a[0]) * (b[1] - a[1]); } return last[1]; },
+    fromN: function (n) {
+      n = clamp(n, 0, 1);
+      for (var i = 1; i < pts.length; i++) { var a = pts[i - 1], b = pts[i]; if (n >= Math.min(a[1], b[1]) && n <= Math.max(a[1], b[1])) return a[1] === b[1] ? a[0] : a[0] + (n - a[1]) / (b[1] - a[1]) * (b[0] - a[0]); }
+      return Math.abs(n - pts[0][1]) < Math.abs(n - last[1]) ? pts[0][0] : last[0];
+    } };
+}
+function lin(a, b) { return { toN: function (v) { return (v - a) / (b - a); }, fromN: function (n) { return a + clamp(n, 0, 1) * (b - a); } }; }
+/* A sweep pot with the panel's taper: its printed frequencies sit evenly, 45 degrees apart, and it sweeps smoothly (log) between them. */
+function freqm(vals) {
+  var mm = marks(vals.map(function (v, i) { return [Math.log(v), i / (vals.length - 1)]; }));
+  return { toN: function (v) { return mm.toN(Math.log(v)); }, fromN: function (n) { return Math.exp(mm.fromN(n)); } };
+}
+var HMM = freqm([500, 700, 1000, 3000, 4000, 6000, 15000]), LMM = freqm([35, 45, 70, 180, 250, 400, 1000]);
+function logm(a, b) { return { toN: function (v) { return Math.log(v / a) / Math.log(b / a); }, fromN: function (n) { return a * Math.pow(b / a, clamp(n, 0, 1)); } }; }
+var AUXM = marks([[-60, 0], [-30, .25], [-20, .42], [-10, .62], [0, .83], [6, 1]]);       /* off to +6, 0 dB at 3 o'clock */
+var RETM = marks([[-60, 0], [-30, .25], [-20, .42], [-10, .62], [0, .85], [4, 1]]);       /* aux masters and FX return sends: off to +4 */
+var LEV2 = marks([[-60, 0], [-30, .3], [-20, .5], [-10, .72], [0, 1]]);                    /* ST2 / USB level: off to 0 */
+var ABM  = marks([[-60, 0], [-20, .4], [-10, .6], [0, .8], [10, 1]]);                       /* AB level: off to +10 */
+var FADM = marks([[-60, 1], [-30, .845], [-20, .634], [-10, .448], [-5, .337], [0, .235], [5, .113], [10, 0]]);
+var FADMARKS = [[10, '10'], [5, '5'], [0, '0'], [-5, '5'], [-10, '10'], [-20, '20'], [-30, '30'], [-60, '\u221E']];
+function rdb(v) { return v <= -59.5 ? -60 : Math.round(v); }
+function r1(v) { return Math.round(v * 2) / 2; }
+function rf(v) { return v >= 1000 ? Math.round(v / 50) * 50 : v >= 100 ? Math.round(v / 5) * 5 : Math.round(v); }
+
+/* -------- the desk state, with a tiny subscribe/emit so every part redraws on a change */
+function chDefault(i) {
+  return { name: NAMES[i], p48: i === 5 || i === 6 || i >= 12 && i < 15, pad: false, gain: 30, hpf: i !== 0 && i !== 7, hf: 0, hmF: 2500, hm: 0, lmF: 250, lm: 0, lf: 0, eq: true,
+    aux: [i >= 12 && i < 15 ? -6 : -60, -60, -60, -60, i >= 12 && i < 15 || i === 1 ? -10 : -60, i === 0 || i === 7 ? -6 : -60], pre: true, pan: PAN[i], mute: i === 15, pfl: false, fader: i === 15 ? -60 : -5 };
+}
+function deskDefault() {
+  return { ch: NAMES.map(function (n, i) { return chDefault(i); }),
+    am: [0, 0, 0, 0, 0, 0], ret: [-60, -60, -60, -60], st1: 0, fxMute: false, fx: { cur: 5, eff: { 5: 11, 6: 6 }, par: { 5: 5, 6: 5 }, tap: 500, held: false, showPar: 0 },
+    st2: -10, st2lr: false, mon: {}, abMon: false, ab: 0, mAux6: false, phones: 5, L: 0, R: 0, M: -60 };
+}
+var W = deskDefault();
+var subs = new Set(), say = { t: '' }, read = { t: 'Touch or focus a control to read its setting here.' };
+function emit(msg) { if (msg != null) say.t = msg; subs.forEach(function (f) { f(); }); }
+function useDesk() { var s = useState(0); useEffect(function () { var f = function () { s[1](function (x) { return x + 1; }); }; subs.add(f); return function () { subs.delete(f); }; }, []); }
+function readout(t) { read.t = t; }
+
+/* -------- demo levels and the console's own metering, as the guide describes it */
+var dyn = NAMES.map(function () { return -4; }), seed = 7;
+function rnd() { seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }
+var demo = { on: !reduced };
+function tickDemo() { dyn = dyn.map(function (v, i) { if (PEAKY[i]) return rnd() < 0.18 ? -rnd() * 3 : Math.max(-18, v - 3.5); return v * 0.5 + (-2 - rnd() * 6) * 0.5; }); }
+function eqLift(c) { return c.eq ? Math.max(0, c.hf, c.hm, c.lm, c.lf) * 0.3 : 0; }
+function preLv(c, i) { return BASE[i] + dyn[i] + (c.gain - 30) - (c.pad ? 20 : 0) + eqLift(c); }
+function postLv(c, i) { return c.mute || c.fader <= -60 ? -120 : preLv(c, i) + c.fader; }
+function auxBus(k) {
+  var p = 0;
+  W.ch.forEach(function (c, i) { if (c.mute || c.aux[k] <= -60) return; var pre = k < 2 || (k < 4 && c.pre); var src = pre ? preLv(c, i) : postLv(c, i); p += pow(src + c.aux[k]); });
+  return todb(p);
+}
+function fxOut() {
+  if (W.fxMute) return -120;
+  var p = 0; [5, 6].forEach(function (k) { if (W.fx.eff[k]) p += pow(auxBus(k - 1) - 6); });
+  return p ? todb(p) + W.st1 : -120;
+}
+function levels() {
+  var L = 0, R = 0;
+  W.ch.forEach(function (c, i) { var pl = pow(postLv(c, i)); if (!pl) return; var th = (c.pan + 100) / 200 * Math.PI / 2; L += pl * Math.cos(th) * Math.cos(th); R += pl * Math.sin(th) * Math.sin(th); });
+  var fx = pow(fxOut()); L += fx / 2; R += fx / 2;
+  if (W.st2lr && W.st2 > -60) { var m = pow(-12 + dyn[9] / 2 + W.st2); L += m; R += m; }
+  var aux = [0, 1, 2, 3, 4, 5].map(function (k) {
+    var b = auxBus(k), r = k < 4 && W.ret[k] > -60 ? pow(fxOut() - W.st1 + W.ret[k]) : 0;   /* FX return to aux 1-4 is not affected by ST1 LEV */
+    return todb(pow(b) + r) + W.am[k];
+  });
+  var lr = [W.L <= -60 ? -120 : todb(L) + W.L, W.R <= -60 ? -120 : todb(R) + W.R];
+  var mSrc = W.mAux6 ? todb(pow(auxBus(5))) : todb((pow(lr[0]) + pow(lr[1])) / 2);
+  var mOut = W.M <= -60 ? -120 : mSrc + W.M;
+  return { lr: lr, aux: aux, m: mOut, fx: fxOut(), st2: W.st2 > -60 ? -12 + dyn[9] / 2 + W.st2 : -120 };
+}
+var PFL_ORDER = BANK.map(function (b) { return b[0]; });
+/* What the two console meters show: channel PFL first, then the highest monitor key pressed, else the LR mix. */
+function meterSource(lv) {
+  var pf = W.ch.map(function (c, i) { return c.pfl ? i : -1; }).filter(function (i) { return i >= 0; });
+  if (pf.length) { var p = 0; pf.forEach(function (i) { p += pow(preLv(W.ch[i], i)); }); var d = todb(p); return { l: d, r: d, what: 'PFL: ' + pf.map(function (i) { return W.ch[i].name; }).join(' + ') }; }
+  var top = PFL_ORDER.filter(function (k) { return W.mon[k]; })[0];
+  if (!top) return { l: lv.lr[0], r: lv.lr[1], what: 'LR mix' };
+  if (top[0] === 'a') {
+    var k = +top[1] - 1, pairs = { 0: 1, 2: 3, 4: 5 }, mate = pairs[k];
+    if (mate != null && W.mon['a' + (mate + 1)]) return { l: lv.aux[k], r: lv.aux[mate], what: 'Aux ' + (k + 1) + ' and ' + (mate + 1) + ' as a stereo pair' };
+    return { l: lv.aux[k], r: lv.aux[k], what: 'Aux ' + (k + 1) };
+  }
+  if (top === 'st1') return { l: lv.fx - W.st1, r: lv.fx - W.st1, what: 'ST1 / FX return, effects only' };
+  if (top === 'st2') return { l: lv.st2, r: lv.st2, what: 'ST2 / USB' };
+  return { l: lv.m, r: lv.m, what: 'M output (' + (W.mAux6 ? 'Aux 6' : 'L + R mono') + ')' };
+}
+
+/* -------- parts */
+function polar(a, r) { var t = (a - 90) * Math.PI / 180; return [24 + r * Math.cos(t), 24 + r * Math.sin(t)]; }
+/* A rotary. Arrow keys turn it a little, Page keys a lot, Home/End go to the ends, double-click resets. */
+function Knob(p) {
+  var m = p.map, v = p.value, n = m.toN(v), drag = useRef(null);
+  var text = p.fmt ? p.fmt(v) : String(v);
+  function put(nn) { var x = p.round(m.fromN(nn)); if (x !== v) { p.onChange(x); readout(p.aria + ': ' + (p.fmt ? p.fmt(x) : x)); emit(); } }
+  var ang = -135 + n * 270, ticks = [];
+  var tickAt = p.legends ? p.legends.map(function (x) { return -135 + m.toN(x[0]) * 270; }) : [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(function (i) { return -135 + i * 27; });
+  tickAt.forEach(function (a, i) { var o = polar(a, 23), q = polar(a, 19); ticks.push(h('line', { key: i, className: 'wz-tick', x1: o[0], y1: o[1], x2: q[0], y2: q[1], strokeWidth: p.legends ? 2 : 1.5 })); });
+  var p0 = polar(ang, 4), p1 = polar(ang, 19);
+  /* Printed legends, as on the panel: each sits at the angle the pointer reaches for that value. */
+  var lg = p.legends ? h('svg', { className: 'wz-lgs', viewBox: '0 0 76 80', 'aria-hidden': 'true', focusable: 'false' }, p.legends.map(function (x) {
+    /* Laid out as the panel prints them: labels on the left are set flush against the knob from the left,
+       labels on the right from the right, the top one centred above, and the two end labels centred under their marks. */
+    var a = -135 + m.toN(x[0]) * 270, rad = a * Math.PI / 180, low = Math.abs(a) > 112, side = Math.abs(a) > 20 && !low;
+    var r = side ? 23.5 : 27, anchor = side ? (a < 0 ? 'end' : 'start') : 'middle';
+    var px = low ? 38 + (a < 0 ? -18 : 18) : 38 + r * Math.sin(rad), py = low ? 69 : 40 - r * Math.cos(rad);
+    return h('text', { key: x[1], x: px, y: py, textAnchor: anchor, dominantBaseline: 'central' }, x[1]);
+  })) : null;
+  var knob = h('div', { className: 'wz-knob ' + (p.big ? 'big ' : p.legends ? 'sm ' : '') + 'c-' + p.col, role: 'slider', tabIndex: 0, 'aria-label': p.aria, 'aria-valuemin': p.min, 'aria-valuemax': p.max,
+      'aria-valuenow': Math.round(v * 10) / 10, 'aria-valuetext': text, title: p.aria + ': ' + text,
+      onFocus: function () { readout(p.aria + ': ' + text); emit(); },
+      onKeyDown: function (e) {
+        if (p.onKey && p.onKey(e)) return;
+        var d = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1, PageUp: 8, PageDown: -8 }[e.key];
+        if (e.key === 'Home') { e.preventDefault(); return put(0); }
+        if (e.key === 'End') { e.preventDefault(); return put(1); }
+        if (!d) return; e.preventDefault();
+        var step = p.stepN || 1 / 40, nn = n + d * step;
+        var x = p.round(m.fromN(nn)); if (x === v) nn = n + d * step * 2;   /* never stick on a rounding boundary */
+        put(nn);
+      },
+      onPointerDown: function (e) { drag.current = { y: e.clientY, n: n }; e.currentTarget.setPointerCapture(e.pointerId); e.currentTarget.focus(); e.preventDefault(); },
+      onPointerMove: function (e) { if (drag.current) put(drag.current.n + (drag.current.y - e.clientY) / (e.shiftKey ? 700 : 180)); },
+      onPointerUp: function () { drag.current = null; }, onPointerCancel: function () { drag.current = null; },
+      onDoubleClick: function () { if (p.def != null) put(m.toN(p.def)); } },
+      h('svg', { viewBox: '0 0 48 48', 'aria-hidden': 'true', focusable: 'false' },
+        h('circle', { className: 'wz-skirt', cx: 24, cy: 24, r: 23 }), ticks,
+        h('circle', { className: 'wz-cap', cx: 24, cy: 24, r: 15, strokeWidth: 1 }),
+        h('line', { className: 'wz-ptr-o', x1: p0[0], y1: p0[1], x2: p1[0], y2: p1[1], strokeWidth: 5, strokeLinecap: 'round' }),
+        h('line', { className: 'wz-ptr', x1: p0[0], y1: p0[1], x2: p1[0], y2: p1[1], strokeWidth: 2.5, strokeLinecap: 'round' })));
+  return h('div', { className: 'wz-row ' + (lg ? 'r-kl ' : 'r-k ') + (p.cls || '') },
+    p.label ? h('span', { className: 'wz-lab', 'aria-hidden': 'true' }, p.label) : null,
+    lg ? h('div', { className: 'wz-lg' }, lg, knob) : knob,
+    p.scale && !lg ? h('span', { className: 'wz-scale', 'aria-hidden': 'true' }, h('span', null, p.scale[0]), h('span', null, p.scale[1])) : null);
+}
+function Sw(p) {
+  var led = p.led ? h('span', { className: 'wz-led l-' + p.led + (p.ledOn ? ' on' : ''), 'aria-hidden': 'true' }) : null;
+  return h('button', { type: 'button', className: 'wz-sw' + (p.wide ? ' wide' : '') + (p.recess ? ' recess' : '') + (p.stack ? ' stack' : ''), 'aria-pressed': !!p.pressed, 'aria-label': p.aria,
+      onClick: function () { p.onChange(!p.pressed); } },
+    p.wide ? null : led,
+    h('span', { className: 'wz-key' + (p.col ? ' k-' + p.col : ''), 'aria-hidden': 'true' }, p.wide ? led : null),
+    p.label ? h('span', { 'aria-hidden': 'true' }, p.label) : null);
+}
+function Led(p) { return h('span', { className: 'wz-led l-' + p.col + (p.on === 'half' ? ' half' : p.on ? ' on' : ''), 'aria-hidden': 'true' }); }
+/* A 100 mm fader on the panel's own scale. Up/Down 1 dB, Page 5 dB, Home +10, End off. */
+function Fader(p) {
+  var v = p.value, n = FADM.toN(v), ref = useRef(null), drag = useRef(false), H = 300, pad = 14;
+  function setY(y) { var r = ref.current.getBoundingClientRect(); var nn = (y - r.top - pad) / (H - 2 * pad); put(rdb(FADM.fromN(nn))); }
+  function put(x) { x = clamp(x, -60, 10); if (x !== v) { p.onChange(x); readout(p.aria + ': ' + db(x)); emit(); } }
+  return h('div', { className: 'wz-fad f-' + (p.cap || 'white'), ref: ref, role: 'slider', tabIndex: 0, 'aria-orientation': 'vertical', 'aria-label': p.aria,
+      'aria-valuemin': -60, 'aria-valuemax': 10, 'aria-valuenow': v, 'aria-valuetext': db(v), title: p.aria + ': ' + db(v),
+      onFocus: function () { readout(p.aria + ': ' + db(v)); emit(); },
+      onKeyDown: function (e) {
+        var k = e.key, x = null;
+        if (k === 'ArrowUp' || k === 'ArrowRight') x = v <= -60 ? -40 : v + 1;
+        else if (k === 'ArrowDown' || k === 'ArrowLeft') x = v <= -40 ? -60 : v - 1;
+        else if (k === 'PageUp') x = v <= -60 ? -30 : v + 5; else if (k === 'PageDown') x = v <= -30 ? -60 : v - 5;
+        else if (k === 'Home') x = 10; else if (k === 'End') x = -60;
+        if (x == null) return; e.preventDefault(); put(x);
+      },
+      onPointerDown: function (e) { drag.current = true; e.currentTarget.setPointerCapture(e.pointerId); e.currentTarget.focus(); e.preventDefault(); setY(e.clientY); },
+      onPointerMove: function (e) { if (drag.current) setY(e.clientY); },
+      onPointerUp: function () { drag.current = false; }, onPointerCancel: function () { drag.current = false; } },
+    h('span', { className: 'slot', 'aria-hidden': 'true' }),
+    FADMARKS.map(function (mk) { return h('span', { key: mk[0], className: 'mk', 'aria-hidden': 'true', style: { top: (pad + FADM.toN(mk[0]) * (H - 2 * pad) - 5) + 'px' } }, mk[1]); }),
+    h('span', { className: 'cap', 'aria-hidden': 'true', style: { top: (pad + n * (H - 2 * pad)) + 'px' } }));
+}
+/* Seven-segment digits for the FX display. */
+var SEG = { '0': 'abcdef', '1': 'bc', '2': 'abdeg', '3': 'abcdg', '4': 'bcfg', '5': 'acdfg', '6': 'acdefg', '7': 'abc', '8': 'abcdefg', '9': 'abcdfg', '-': 'g', 'P': 'abefg', 'L': 'def', ' ': '' };
+var SEGP = { a: '5,1 19,1 15,6 9,6', b: '20,2 20,19 16,17 16,7', c: '20,21 20,38 16,33 16,23', d: '5,39 19,39 15,34 9,34', e: '4,21 8,23 8,33 4,38', f: '4,2 8,7 8,17 4,19', g: '5,20 9,17.5 15,17.5 19,20 15,22.5 9,22.5' };
+function Digit(p) {
+  var on = SEG[p.ch] || '';
+  return h('svg', { width: 24, height: 40, viewBox: '0 0 24 40', 'aria-hidden': 'true', focusable: 'false' },
+    Object.keys(SEGP).map(function (s) { return h('polygon', { key: s, className: 'seg' + (on.indexOf(s) >= 0 ? '' : ' off'), points: SEGP[s] }); }),
+    h('circle', { className: 'seg' + (p.dp ? '' : ' off'), cx: 22, cy: 37, r: 1.8 }));
+}
+
+/* -------- a mono channel strip, top to bottom as on the panel */
+function Strip(p) {
+  var i = p.i, c = W.ch[i], nm = 'Ch ' + (i + 1) + ' ' + c.name;
+  function set(k, v, msg) { c[k] = v; emit(msg); }
+  function swc(k, label, aria, col, on, off) { return h('div', { className: 'wz-row r-sw' }, h(Sw, { label: label, aria: nm + ' ' + aria, pressed: c[k], col: col, onChange: function (v) { set(k, v, nm + ': ' + (v ? on : off) + '.'); } })); }
+  function kn(k, label, aria, col, map, round, fmt, def, scale, step, legends) {
+    return h(Knob, { label: label, aria: nm + ' ' + aria, col: col, map: map, round: round, fmt: fmt, def: def, scale: scale, stepN: step, legends: legends, value: c[k], min: map.fromN(0), max: map.fromN(1), onChange: function (v) { c[k] = v; } });
+  }
+  function aux(k) {
+    var col = k < 2 ? 'grey' : k < 4 ? 'blue' : 'yellow', mode = k < 2 ? 'pre-fade' : k < 4 ? (c.pre ? 'pre-fade' : 'post-fade') : 'post-fade';
+    return h(Knob, { key: 'a' + k, label: 'AUX ' + (k + 1), aria: nm + ' aux ' + (k + 1) + ' send, ' + mode + (k >= 4 ? ', feeds the effects' : ''), col: col, map: AUXM, round: rdb, fmt: db, def: -60, scale: ['\u221E', '+6'],
+      value: c.aux[k], min: -60, max: 6, onChange: function (v) { c.aux[k] = v; } });
+  }
+  var pre = preLv(c, i), sig = pre >= -12, pk = pre >= 16;
+  var gTxt = function (g) { return (c.pad ? sgn(g - 20) : sgn(g)) + ' dB ' + (c.pad ? '(line)' : '(mic)'); };
+  return h('li', { className: 'wz-strip' },
+    h('span', { className: 'wz-sr' }, 'Channel ' + (i + 1) + ', ' + c.name),
+    swc('p48', '+48V', '48 volt phantom power', 'red', '48 V phantom power on', '48 V phantom power off'),
+    swc('pad', 'PAD', 'pad, line input', null, 'line input and 20 dB pad', 'mic input'),
+    h(Knob, { label: 'GAIN', aria: nm + ' gain', col: 'red', map: lin(10, 60), round: Math.round, fmt: gTxt, def: 30, scale: c.pad ? [MINUS + '10', '40'] : ['10', '60'], value: c.gain, min: 10, max: 60, stepN: 1 / 50, onChange: function (v) { c.gain = v; } }),
+    swc('hpf', 'HPF', 'high-pass filter, 80 Hz', null, 'high-pass filter in, 80 Hz at 12 dB per octave', 'high-pass filter out'),
+    kn('hf', 'HF', 'HF shelf gain, 12 kHz', 'pale', lin(-15, 15), r1, function (v) { return sgn(v) + ' dB'; }, 0, [MINUS + '15', '+15'], 1 / 60),
+    kn('hmF', 'HM', 'HM frequency', 'green', HMM, rf, hz, 2500, ['500', '15k'], 1 / 60, HM_LEG),
+    kn('hm', '', 'HM gain', 'pale', lin(-15, 15), r1, function (v) { return sgn(v) + ' dB'; }, 0, [MINUS + '15', '+15'], 1 / 60),
+    kn('lmF', 'LM', 'LM frequency', 'green', LMM, rf, hz, 250, ['35', '1k'], 1 / 60, LM_LEG),
+    kn('lm', '', 'LM gain', 'pale', lin(-15, 15), r1, function (v) { return sgn(v) + ' dB'; }, 0, [MINUS + '15', '+15'], 1 / 60),
+    kn('lf', 'LF', 'LF shelf gain, 80 Hz', 'pale', lin(-15, 15), r1, function (v) { return sgn(v) + ' dB'; }, 0, [MINUS + '15', '+15'], 1 / 60),
+    swc('eq', 'EQ IN', 'EQ in', 'white', 'EQ in', 'EQ out, flat'),
+    h('div', { className: 'wz-div', 'aria-hidden': 'true' }),
+    aux(0), aux(1), aux(2), aux(3),
+    h('div', { className: 'wz-row r-sw' }, h(Sw, { label: 'PRE', aria: nm + ' aux 3 and 4 pre-fade', pressed: c.pre, onChange: function (v) { set('pre', v, nm + ': aux 3 and 4 ' + (v ? 'pre-fade' : 'post-fade') + '.'); } })),
+    aux(4), aux(5),
+    h('div', { className: 'wz-div', 'aria-hidden': 'true' }),
+    h(Knob, { label: 'PAN', aria: nm + ' pan', col: 'brown', map: lin(-100, 100), round: Math.round, def: 0, scale: ['L', 'R'], stepN: 1 / 40,
+      fmt: function (v) { return v === 0 ? 'centre' : (v < 0 ? 'left ' : 'right ') + Math.abs(v); }, value: c.pan, min: -100, max: 100, onChange: function (v) { c.pan = v; } }),
+    h('div', { className: 'wz-row r-mute' }, h(Sw, { wide: true, stack: true, label: 'MUTE', aria: nm + ' mute', pressed: c.mute, led: 'red', ledOn: c.mute, onChange: function (v) { set('mute', v, nm + (v ? ' muted.' : ' unmuted.')); } })),
+    h('div', { className: 'wz-row r-pfl' },
+      h('div', { className: 'wz-pair' },
+        h('div', { className: 'wz-leds', role: 'meter', 'aria-label': nm + ' signal', 'aria-valuemin': -30, 'aria-valuemax': 21, 'aria-valuenow': Math.round(clamp(pre, -30, 21)),
+            'aria-valuetext': (pk ? 'Peak: within 5 dB of clipping' : sig ? 'Signal present' : 'No signal') + (c.pfl ? ', PFL on' : '') },
+          h(Led, { col: 'red', on: pk ? true : c.pfl ? 'half' : false }), h('span', { 'aria-hidden': 'true' }, 'PK'), h(Led, { col: 'green', on: sig }), h('span', { 'aria-hidden': 'true' }, 'SIG')),
+        h(Sw, { stack: true, label: 'PFL', aria: nm + ' PFL', pressed: c.pfl, onChange: function (v) { set('pfl', v, v ? nm + ' to PFL: the main meters now show it before the fader.' : 'PFL off on ' + nm + '.'); } }))),
+    h('div', { className: 'wz-fadwrap' },
+      h(Fader, { aria: nm + ' fader', value: c.fader, onChange: function (v) { c.fader = v; } }),
+      h('div', { className: 'wz-num', 'aria-hidden': 'true' }, i + 1),
+      h('div', { className: 'wz-name', 'aria-hidden': 'true' }, c.name)));
+}
+
+/* -------- the master section */
+function Ladder(p) {
+  var v = p.level;
+  return h('div', { className: 'wz-ladder', role: 'meter', 'aria-label': p.aria, 'aria-valuemin': -30, 'aria-valuemax': 16, 'aria-valuenow': Math.round(clamp(v, -30, 16)),
+      'aria-valuetext': (v < -30 ? 'below ' + MINUS + '30' : sgn(Math.round(v))) + ' dB' + (v >= 16 ? ', top LED lit: reduce the level' : '') },
+    METER.map(function (t, k) { return h(Led, { key: k, col: t >= 16 ? 'red' : t > 0 ? 'yellow' : 'green', on: v >= t }); }));
+}
+function FxSection() {
+  var fx = W.fx, cur = fx.cur, eff = fx.eff[cur], drag = useRef(null), blink = useState(true);
+  var isTap = eff >= 1 && eff <= 5, showPar = fx.showPar > Date.now();
+  useEffect(function () {
+    if (!isTap || reduced || !demo.on) { blink[1](true); return; }
+    var id = setInterval(function () { blink[1](function (x) { return !x; }); }, fx.tap / 2);
+    return function () { clearInterval(id); };
+  }, [isTap, fx.tap, demo.on]);
+  var txt = showPar ? 'P' + fx.par[cur] : eff ? (eff < 10 ? ' ' + eff : String(eff)) : '--';
+  function name(e) { return e ? e + ' ' + FX[e - 1][0] + ', parameter: ' + FX[e - 1][1] : 'off'; }
+  function turn(d) {
+    if (fx.held) { fx.par[cur] = clamp(fx.par[cur] + d, 0, 9); fx.showPar = Date.now() + 1800; readout('Aux ' + cur + ' effect parameter: P' + fx.par[cur]); emit(); setTimeout(emit, 1900); return; }
+    fx.eff[cur] = (fx.eff[cur] + d + 21) % 21; readout('Aux ' + cur + ' effect: ' + name(fx.eff[cur])); emit();
+  }
+  function press() { fx.cur = cur === 5 ? 6 : 5; emit('The wheel now sets the Aux ' + fx.cur + ' effect: ' + name(fx.eff[fx.cur]) + '.'); }
+  var tapT = useRef(0);
+  return h('div', { className: 'wz-col' },
+    h('div', { className: 'wz-disp', role: 'img', 'aria-label': 'FX display: ' + (showPar ? 'parameter ' + fx.par[cur] : eff ? 'effect ' + eff : 'off') + (isTap ? ', tap tempo ' + fx.tap + ' ms' : '') },
+      h(Digit, { ch: txt[0] }), h(Digit, { ch: txt[1], dp: isTap && blink[0] })),
+    h('div', { className: 'wz-leds' }, h(Led, { col: 'yellow', on: cur === 5 }), h('span', null, 'AUX5'), h(Led, { col: 'yellow', on: cur === 6 }), h('span', null, 'AUX6')),
+    h('div', { className: 'wz-row r-k', style: { height: '100px' } },
+      h('div', { className: 'wz-knob big c-grey', role: 'slider', tabIndex: 0, 'aria-label': 'FX wheel, Aux ' + cur + ' effect', 'aria-valuemin': 0, 'aria-valuemax': 20, 'aria-valuenow': eff,
+          'aria-valuetext': name(eff), 'aria-roledescription': 'wheel', 'aria-describedby': 'wz-fxhint', title: 'FX wheel: ' + name(eff),
+          onKeyDown: function (e) {
+            var d = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1 }[e.key];
+            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); return press(); }
+            if (!d) return; e.preventDefault();
+            if (e.shiftKey) { fx.held = true; turn(d); fx.held = false; } else turn(d);
+          },
+          onPointerDown: function (e) { drag.current = { y: e.clientY, moved: 0 }; e.currentTarget.setPointerCapture(e.pointerId); e.currentTarget.focus(); e.preventDefault(); },
+          onPointerMove: function (e) { var g = drag.current; if (!g) return; var steps = Math.trunc((g.y - e.clientY) / 18); if (steps) { g.y -= steps * 18; g.moved += 1; turn(steps > 0 ? 1 : -1); } },
+          onPointerUp: function () { var g = drag.current; drag.current = null; if (g && !g.moved) press(); }, onPointerCancel: function () { drag.current = null; } },
+        h('svg', { viewBox: '0 0 48 48', 'aria-hidden': 'true', focusable: 'false' },
+          h('circle', { className: 'wz-skirt', cx: 24, cy: 24, r: 23 }), h('circle', { className: 'wz-cap', cx: 24, cy: 24, r: 17, strokeWidth: 1 }),
+          h('circle', { className: 'wz-tick', cx: 24, cy: 24, r: 11, fill: 'none', strokeWidth: 1 })))),
+    h('p', { className: 'wz-hint', id: 'wz-fxhint' }, 'Turn: choose the effect. Press (Enter): switch Aux 5 / Aux 6. Hold TAP and turn (Shift + arrows): edit the parameter.'),
+    h('button', { type: 'button', className: 'wz-sw', 'aria-label': 'TAP tempo, hold to edit the effect parameter',
+        onPointerDown: function () { fx.held = true; }, onPointerUp: function () { fx.held = false; }, onPointerLeave: function () { fx.held = false; },
+        onClick: function () { var now = Date.now(), d = now - tapT.current; tapT.current = now; if (d > 100 && d < 2000) { fx.tap = d; emit('Tap tempo ' + d + ' ms, ' + Math.round(60000 / d) + ' BPM.'); } else emit('Tap again to set the tempo.'); } },
+      h('span', { className: 'wz-key', 'aria-hidden': 'true' }), h('span', { 'aria-hidden': 'true' }, 'TAP')));
+}
+function Master(p) {
+  var lv = p.lv, ms = meterSource(lv), anyPfl = W.ch.some(function (c) { return c.pfl; });
+  function mk(k, label, aria, col, map, def, scale, max) { return h(Knob, { key: k, label: label, aria: aria, col: col, map: map, round: rdb, fmt: db, def: def, scale: scale, value: W[k], min: -60, max: max, onChange: function (v) { W[k] = v; } }); }
+  return h('section', { className: 'wz-master', id: 'wz-master', 'aria-labelledby': 'wz-master-h', tabIndex: -1 },
+    h('h2', { className: 'wz-sr', id: 'wz-master-h' }, 'Master section'),
+    h('div', { className: 'wz-mtop' },
+      h('div', { className: 'wz-col' },
+        h('span', { className: 'wz-fxmark', 'aria-hidden': 'true' }, 'FX'),
+        h('ol', { className: 'wz-fxlist', 'aria-label': 'Effects printed on the panel' },
+          h('li', { 'aria-current': W.fx.eff[W.fx.cur] === 0 ? 'true' : undefined }, h('span', { className: 'n' }, '--'), h('span', null, 'Off'), h('span', { className: 'p' }, 'aux send')),
+          FX.map(function (f, k) { return h('li', { key: k, 'aria-current': W.fx.eff[W.fx.cur] === k + 1 ? 'true' : undefined }, h('span', { className: 'n' }, k + 1), h('span', null, f[0]), h('span', { className: 'p' }, '[' + f[1] + ']')); }))),
+      h('div', { className: 'wz-col' },
+        [0, 1, 2, 3].map(function (k) { return h(Knob, { key: k, label: 'AUX ' + (k + 1), aria: 'FX return to aux ' + (k + 1), col: k < 2 ? 'grey' : 'blue', map: RETM, round: rdb, fmt: db, def: -60, scale: ['\u221E', '+4'], value: W.ret[k], min: -60, max: 4, onChange: function (v) { W.ret[k] = v; } }); }),
+        h(FxSection),
+        mk('st1', 'ST1 / FX LEV', 'ST1 / FX return level to LR', 'red', AUXM, 0, ['\u221E', '+6'], 6),
+        h('div', { className: 'wz-row r-mute' }, h(Sw, { wide: true, label: 'FX MUTE', aria: 'FX mute', pressed: W.fxMute, led: 'red', ledOn: W.fxMute, onChange: function (v) { W.fxMute = v; emit(v ? 'Effects return muted: off in LR and aux 1 to 4.' : 'Effects return on.'); } })),
+        h('div', { className: 'wz-div', 'aria-hidden': 'true' }),
+        [0, 1, 2, 3, 4, 5].map(function (k) { return h(Knob, { key: 'am' + k, label: 'AUX ' + (k + 1), aria: 'Aux ' + (k + 1) + ' master', col: k < 2 ? 'grey' : k < 4 ? 'blue' : 'yellow', map: RETM, round: rdb, fmt: db, def: 0, scale: ['\u221E', '+4'], value: W.am[k], min: -60, max: 4, onChange: function (v) { W.am[k] = v; } }); })),
+      h('div', { className: 'wz-col' },
+        mk('st2', 'ST2 / USB LEV', 'ST2 / USB return level', 'red', LEV2, -10, ['\u221E', '0'], 0),
+        h('div', { className: 'wz-row r-sw' }, h(Sw, { label: 'TO LR', aria: 'ST2 / USB to LR', pressed: W.st2lr, led: 'green', ledOn: W.st2lr, onChange: function (v) { W.st2lr = v; emit(v ? 'ST2 / USB routed to LR: the green LED warns it is in the house mix.' : 'ST2 / USB off LR.'); } })),
+        h('div', { className: 'wz-meters' },
+          h(Ladder, { level: ms.l, aria: 'Main meter left, showing ' + ms.what }),
+          h('div', { className: 'wz-mscale', 'aria-hidden': 'true' }, METER.map(function (t) { return h('span', { key: t }, t > 0 ? '+' + t : t === 0 ? '0' : MINUS + Math.abs(t)); })),
+          h(Ladder, { level: ms.r, aria: 'Main meter right, showing ' + ms.what })),
+        h('p', { className: 'wz-hint' }, 'Meters show: ' + ms.what),
+        h('div', { className: 'wz-leds' }, h(Led, { col: 'blue', on: true }), h('span', null, 'POWER'), h(Led, { col: 'red', on: anyPfl }), h('span', null, anyPfl ? 'PFL ON' : 'PFL')),
+        mk('phones', 'PHONES', 'Headphones level', 'red', lin(0, 10), 5, ['0', '10'], 10),
+        h('div', { className: 'wz-bank', role: 'group', 'aria-label': 'Monitor source: the highest key pressed wins; PFL overrides' },
+          BANK.map(function (b) { return h(Sw, { key: b[0], label: b[1], aria: 'Monitor ' + b[1], pressed: !!W.mon[b[0]], onChange: function (v) { W.mon[b[0]] = v; emit('Monitor ' + b[1] + (v ? ' on.' : ' off.') + ' Meters show: ' + meterSource(levels()).what + '.'); } }); })),
+        h('div', { className: 'wz-row r-sw' }, h(Sw, { recess: true, label: W.abMon ? 'AB: MONITOR' : 'AB: ALT LR', aria: 'AB output follows the monitor', pressed: W.abMon, onChange: function (v) { W.abMon = v; emit('AB output: ' + (v ? 'monitor source, for local speakers.' : 'LR mix, post-fader.')); } })),
+        mk('ab', 'AB', 'AB output level', 'red', ABM, 0, ['\u221E', '+10'], 10),
+        h('div', { className: 'wz-row r-sw' }, h(Sw, { recess: true, label: W.mAux6 ? 'M: AUX6' : 'M: L+R', aria: 'M output is the Aux 6 mix', pressed: W.mAux6, onChange: function (v) { W.mAux6 = v; emit('M output: ' + (v ? 'Aux 6 mix, for aux-fed subs or a mono fill.' : 'L + R mono sum.')); } })))),
+    h('div', { className: 'wz-mfad' },
+      [['L', 'L fader', 'yellow'], ['R', 'R fader', 'yellow'], ['M', 'M fader', 'black']].map(function (f) {
+        return h('div', { key: f[0] }, h(Fader, { aria: f[1], cap: f[2], value: W[f[0]], onChange: function (v) { W[f[0]] = v; } }),
+          h('div', { className: 'wz-num', 'aria-hidden': 'true' }, f[0]), h('div', { className: 'wz-name', 'aria-hidden': 'true' }, f[0] === 'M' ? (W.mAux6 ? 'Aux 6' : 'Mono') : 'Main'));
+      })));
+}
+
+function App() {
+  useDesk();
+  useEffect(function () {
+    if (!demo.on) return;
+    var id = setInterval(function () { tickDemo(); emit(); }, 110);
+    return function () { clearInterval(id); };
+  }, [demo.on]);
+  var lv = levels();
+  return h('div', { className: 'wz' },
+    h('header', { className: 'wz-head' },
+      h('div', null,
+        h('h1', null, 'MixWizard WZ4 16:2'),
+        h('p', { className: 'wz-note' }, 'An unofficial mock-up matched to the front panel of the Allen & Heath MixWizard WZ4 16:2, from its user guide (AP8665 Issue 2): the layout, the legends and the colour-coded caps. Not made or endorsed by Allen & Heath; no logo or panel artwork is copied. No audio plays: the meters show demo levels, and the controls change them the way the guide describes.')),
+      h('div', { className: 'wz-acts' },
+        h(S.Button, { variant: 'quiet', onClick: function () { demo.on = !demo.on; emit(demo.on ? 'Demo levels moving.' : 'Demo levels paused.'); } }, demo.on ? 'Pause demo levels' : 'Resume demo levels'),
+        h(S.Button, { variant: 'quiet', onClick: function () { W = deskDefault(); readout('Desk reset.'); emit('Desk reset to the starting mix.'); } }, 'Reset desk'))),
+    h('p', { className: 'wz-read' }, h('b', null, 'Readout: '), read.t),
+    h('p', { className: 'wz-say', role: 'status' }, say.t),
+    h('a', { className: 'wz-skip', href: '#wz-master', onClick: function (e) { e.preventDefault(); var t = document.getElementById('wz-master'); t.focus(); t.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } }, 'Skip the channel strips: go to the master section'),
+    h('div', { className: 'wz-scroll', role: 'region', 'aria-label': 'MixWizard WZ4 16:2 desk. Scrolls sideways.', tabIndex: 0 },
+      h('div', { className: 'wz-desk' },
+        h('h2', { className: 'wz-sr' }, 'Channel strips 1 to 16'),
+        h('ul', { 'aria-label': 'Channel strips 1 to 16', style: { display: 'flex', listStyle: 'none', margin: 0, padding: 0 } }, NAMES.map(function (n, i) { return h(Strip, { key: i, i: i }); })),
+        h(Master, { lv: lv }))),
+    h('p', { className: 'wz-foot' }, 'From the guide: gain +10 to +60 dB (mic) or ' + MINUS + '10 to +40 dB with PAD (line); HPF 80 Hz at 12 dB per octave; HF shelf 12 kHz, HM 500 Hz to 15 kHz, LM 35 Hz to 1 kHz, LF shelf 80 Hz, all \u00B115 dB, Q 1.8 on the mids; aux sends off to +6 dB, aux 1\u20132 pre-fade, 3\u20134 set by PRE, 5\u20136 post-fade and feeding the two effects; SIG at ' + MINUS + '12 and PK at +16, 5 dB before clipping; master meters ' + MINUS + '30 to +16; LR and M faders +10 dB above 0. Not simulated: the inserts, the direct outputs, the internal jumper options, the lamp, the footswitch and the effects crossfeed.'));
+}
+ReactDOM.createRoot(document.getElementById('root')).render(h(App));
+</script>
+</body>
+</html>

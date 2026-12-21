@@ -1,0 +1,11 @@
+{
+  "title": "MixWizard WZ4 16:2",
+  "summary": "The front panel of the WZ4 16:2 as it looks: navy panel, colour-coded caps, 16 mono strips, the 20-effect FX unit and the master section. The controls drive demo meters the way the guide describes.",
+  "kind": "Console",
+  "tags": ["live sound", "mixing", "analogue", "effects"],
+  "basedOn": { "product": "Allen & Heath MixWizard WZ4 16:2", "maker": "Allen & Heath" },
+  "source": "MixWizard WZ4 16:2 and 12:2 User Guide (publication AP8665, Issue 2): front panel drawing, control descriptions and specifications",
+  "verified": "2026-12-21",
+  "status": "draft",
+  "added": "2026-12-21"
+}
