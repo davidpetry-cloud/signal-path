@@ -77,6 +77,13 @@
 .wz-num { width: 100%; margin-top: 8px; background: var(--panel-slot); color: var(--on-panel); text-align: right; font: 800 18px/30px var(--font-sans); padding: 0 8px; box-sizing: border-box; }
 .wz-name { width: 100%; text-align: center; font: 500 11px/24px var(--font-sans); color: var(--on-panel); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
+/* Windows High Contrast and other forced-colour modes: keep LEDs, meter ladders and the pressed-key bar painted,
+   and mark pressed keys with the system highlight so state never depends on the panel's colours. */
+@media (forced-colors: active) {
+  .wz-led, .wz-key::after, .wz-knob svg, .wz-lgs, .wz-disp { forced-color-adjust: none; }
+  .wz-sw[aria-pressed="true"] .wz-key { outline: 2px solid Highlight; outline-offset: 1px; }
+  .wz-knob:focus-visible, .wz-sw:focus-visible, .wz-fad:focus-visible { outline: 3px solid Highlight; }
+}
 /* Master section. */
 .wz-master { display: flex; flex-direction: column; border-right: 1px solid var(--panel-line); }
 .wz-mtop { display: flex; gap: 12px; padding: 0 10px; }
@@ -413,7 +420,8 @@ function FxSection() {
 function Master(p) {
   var lv = p.lv, ms = meterSource(lv), anyPfl = W.ch.some(function (c) { return c.pfl; });
   function mk(k, label, aria, col, map, def, scale, max) { return h(Knob, { key: k, label: label, aria: aria, col: col, map: map, round: rdb, fmt: db, def: def, scale: scale, value: W[k], min: -60, max: max, onChange: function (v) { W[k] = v; } }); }
-  return h('section', { className: 'wz-master', id: 'wz-master', 'aria-label': 'Master section', tabIndex: -1 },
+  return h('section', { className: 'wz-master', id: 'wz-master', 'aria-labelledby': 'wz-master-h', tabIndex: -1 },
+    h('h2', { className: 'wz-sr', id: 'wz-master-h' }, 'Master section'),
     h('div', { className: 'wz-mtop' },
       h('div', { className: 'wz-col' },
         h('span', { className: 'wz-fxmark', 'aria-hidden': 'true' }, 'FX'),
@@ -470,6 +478,7 @@ function App() {
     h('a', { className: 'wz-skip', href: '#wz-master', onClick: function (e) { e.preventDefault(); var t = document.getElementById('wz-master'); t.focus(); t.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } }, 'Skip the channel strips: go to the master section'),
     h('div', { className: 'wz-scroll', role: 'region', 'aria-label': 'MixWizard WZ4 16:2 desk. Scrolls sideways.', tabIndex: 0 },
       h('div', { className: 'wz-desk' },
+        h('h2', { className: 'wz-sr' }, 'Channel strips 1 to 16'),
         h('ul', { 'aria-label': 'Channel strips 1 to 16', style: { display: 'flex', listStyle: 'none', margin: 0, padding: 0 } }, NAMES.map(function (n, i) { return h(Strip, { key: i, i: i }); })),
         h(Master, { lv: lv }))),
     h('p', { className: 'wz-foot' }, 'From the guide: gain +10 to +60 dB (mic) or ' + MINUS + '10 to +40 dB with PAD (line); HPF 80 Hz at 12 dB per octave; HF shelf 12 kHz, HM 500 Hz to 15 kHz, LM 35 Hz to 1 kHz, LF shelf 80 Hz, all \u00B115 dB, Q 1.8 on the mids; aux sends off to +6 dB, aux 1\u20132 pre-fade, 3\u20134 set by PRE, 5\u20136 post-fade and feeding the two effects; SIG at ' + MINUS + '12 and PK at +16, 5 dB before clipping; master meters ' + MINUS + '30 to +16; LR and M faders +10 dB above 0. Not simulated: the inserts, the direct outputs, the internal jumper options, the lamp, the footswitch and the effects crossfeed.'));
