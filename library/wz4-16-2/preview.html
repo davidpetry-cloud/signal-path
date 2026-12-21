@@ -24,7 +24,7 @@
 .wz-strip { position: relative; width: 76px; display: flex; flex-direction: column; align-items: center; border-right: 1px solid var(--panel-line); }
 .wz-strip:first-child { border-left: 1px solid var(--panel-line); }
 .wz-row { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; }
-.r-sw { height: 50px; } .r-k { height: 78px; } .r-kl { height: 94px; justify-content: flex-start; }
+.r-sw { height: 50px; } .r-k { height: 78px; } .r-k:has(.c-pale) { height: 84px; } .wz-knob.c-pale { margin-top: 7px; } .r-kl { height: 94px; justify-content: flex-start; }
 .wz-lg { position: relative; width: 76px; height: 80px; display: grid; place-items: center; }
 .wz-lgs { position: absolute; inset: 0; width: 76px; height: 80px; overflow: visible; pointer-events: none; }
 .wz-lgs text { fill: var(--panel-muted); font: 600 8.5px/1 var(--font-sans); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; } .r-mute { height: 54px; } .r-pfl { height: 58px; }
@@ -36,9 +36,9 @@
 .wz-knob { width: 48px; height: 48px; touch-action: none; cursor: ns-resize; border-radius: 50%; }
 .wz-knob.big { width: 72px; height: 72px; }
 .wz-knob.sm { width: 44px; height: 44px; }
-.wz-knob svg { display: block; width: 100%; height: 100%; }
+.wz-knob svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .wz-skirt { fill: var(--cap-skirt); }
-.wz-tick { stroke: var(--panel-slot); }
+.wz-tick { stroke: var(--panel-slot); } .wz-tri { fill: var(--panel-muted); }
 .wz-cap { stroke: var(--panel-slot); }
 .c-red .wz-cap { fill: var(--cap-red); } .c-pale .wz-cap { fill: var(--cap-pale-blue); } .c-green .wz-cap { fill: var(--cap-green); }
 .c-grey .wz-cap { fill: var(--cap-grey); } .c-blue .wz-cap { fill: var(--cap-blue); } .c-yellow .wz-cap { fill: var(--cap-yellow); }
@@ -241,7 +241,11 @@ function Knob(p) {
   function put(nn) { var x = p.round(m.fromN(nn)); if (x !== v) { p.onChange(x); readout(p.aria + ': ' + (p.fmt ? p.fmt(x) : x)); emit(); } }
   var ang = -135 + n * 270, ticks = [];
   var tickAt = p.legends ? p.legends.map(function (x) { return -135 + m.toN(x[0]) * 270; }) : [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(function (i) { return -135 + i * 27; });
-  tickAt.forEach(function (a, i) { var o = polar(a, 23), q = polar(a, 19); ticks.push(h('line', { key: i, className: 'wz-tick', x1: o[0], y1: o[1], x2: q[0], y2: q[1], strokeWidth: p.legends ? 2 : 1.5 })); });
+  /* EQ gain knobs carry the panel's three triangles: both ends (cut and boost limits) and the centre detent at 0 dB. */
+  var tri = p.col === 'pale' ? [-135, 0, 135] : [];
+  tri.forEach(function (a) { var t = polar(a, 24.5), l = polar(a - 7, 29.5), r = polar(a + 7, 29.5);   /* just outside the skirt, pointing in */
+    ticks.push(h('polygon', { key: 't' + a, className: 'wz-tri', points: t.join(',') + ' ' + l.join(',') + ' ' + r.join(',') })); });
+  tickAt.forEach(function (a, i) { if (tri.indexOf(a) >= 0) return; var o = polar(a, 23), q = polar(a, 19); ticks.push(h('line', { key: i, className: 'wz-tick', x1: o[0], y1: o[1], x2: q[0], y2: q[1], strokeWidth: p.legends ? 2 : 1.5 })); });
   var p0 = polar(ang, 4), p1 = polar(ang, 19);
   /* Printed legends, as on the panel: each sits at the angle the pointer reaches for that value. */
   var lg = p.legends ? h('svg', { className: 'wz-lgs', viewBox: '0 0 76 80', 'aria-hidden': 'true', focusable: 'false' }, p.legends.map(function (x) {
