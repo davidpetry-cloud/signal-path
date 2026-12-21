@@ -1702,7 +1702,8 @@ function defineTemps() {
 defineTemps();
 
 function GateState(p) { useMeters(); var c = C(p.id), st = lv(p.id); var open = !c.gate.on || st.gate !== false;
-  return h('p', { className: 'qs-hint', role: 'status' }, !Engine.audible(p.id) ? 'No signal on this channel.' : c.gate.on && c.gate.type === 'exp' ? (open ? '\u25CF Above the threshold: no expansion' : '\u25CB Below the threshold: expanding') : c.gate.on ? (open ? '\u25CF Gate open' : '\u25CB Gate closed (' + c.gate.depth + ' dB down)') : 'Gate out: signal passes.'); }
+  /* Plain text, not a live region: it follows the meters and can change many times a second with drums. */
+  return h('p', { className: 'qs-hint' }, !Engine.audible(p.id) ? 'No signal on this channel.' : c.gate.on && c.gate.type === 'exp' ? (open ? '\u25CF Above the threshold: no expansion' : '\u25CB Below the threshold: expanding') : c.gate.on ? (open ? '\u25CF Gate open' : '\u25CB Gate closed (' + c.gate.depth + ' dB down)') : 'Gate out: signal passes.'); }
 function CompView(p) {
   useMeters();
   var c = p.c, cp = c.comp, gr = Engine.on ? Math.abs(lv(c.id).gr || 0) : 0, W = 180, H = 150;
