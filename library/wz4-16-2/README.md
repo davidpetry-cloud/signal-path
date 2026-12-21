@@ -16,6 +16,7 @@ The older [WZ3 16:2 desk concept](../wz3-16-2/) stays as it is, because the Live
   - brown: pan.
 
   Every cap sits in a light skirt (`cap-skirt`, 5.7:1 on the panel) and has a text label, so colour is never the only cue.
+- **Knob markings:** the sweep knobs carry the printed frequencies (HM 500Hz to 15k, LM 35Hz to 1k), each at the angle its pointer reaches, with a tick at each. The EQ gain knobs carry the panel's three triangles: the cut and boost limits and the 0 dB centre.
 - **Faders:** 100 mm on the panel's own scale (10 to ∞). Caps are white on the channels, yellow on L and R, and black on M.
 - **LEDs and meters:** PK and SIG per channel, 12-segment master meters from −30 to +16, POWER, PFL, MUTE, FX MUTE and TO LR. Each one's state is also in text.
 
