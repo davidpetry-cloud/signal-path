@@ -24,7 +24,10 @@
 .wz-strip { position: relative; width: 76px; display: flex; flex-direction: column; align-items: center; border-right: 1px solid var(--panel-line); }
 .wz-strip:first-child { border-left: 1px solid var(--panel-line); }
 .wz-row { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; }
-.r-sw { height: 50px; } .r-k { height: 78px; } .r-mute { height: 54px; } .r-pfl { height: 58px; }
+.r-sw { height: 50px; } .r-k { height: 78px; } .r-kl { height: 94px; justify-content: flex-start; }
+.wz-lg { position: relative; width: 76px; height: 80px; display: grid; place-items: center; }
+.wz-lgs { position: absolute; inset: 0; width: 76px; height: 80px; overflow: visible; pointer-events: none; }
+.wz-lgs text { fill: var(--panel-muted); font: 600 8.5px/1 var(--font-sans); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; } .r-mute { height: 54px; } .r-pfl { height: 58px; }
 .wz-div { width: 100%; height: 0; border-top: 1px solid var(--panel-line); margin: 4px 0; }
 .wz-lab { font: 700 11px/13px var(--font-sans); letter-spacing: .02em; color: var(--on-panel); text-align: center; white-space: nowrap; }
 .wz-scale { display: flex; justify-content: space-between; width: 56px; font: 500 10px/12px var(--font-sans); color: var(--panel-muted); }
@@ -32,6 +35,7 @@
 /* A rotary: a light skirt (3:1 on the panel) round a colour-coded cap, with a white pointer edged in black. */
 .wz-knob { width: 48px; height: 48px; touch-action: none; cursor: ns-resize; border-radius: 50%; }
 .wz-knob.big { width: 72px; height: 72px; }
+.wz-knob.sm { width: 44px; height: 44px; }
 .wz-knob svg { display: block; width: 100%; height: 100%; }
 .wz-skirt { fill: var(--cap-skirt); }
 .wz-tick { stroke: var(--panel-slot); }
@@ -116,6 +120,9 @@ var FX = [['Delay','tap, regen'],['DelayLF','tap, LF regen'],['DelayHF','tap, re
   ['Hall1','size'],['Hall2','size'],['ConcertHall','size'],['Arena','size'],['SmallSpace','size'],['Flanger','intensity'],['Chorus','depth']];
 var BANK = [['a1','AUX 1'],['a2','AUX 2'],['a3','AUX 3'],['a4','AUX 4'],['a5','AUX 5'],['a6','AUX 6'],['st1','ST1 / FX'],['st2','ST2 / USB'],['m','M']];
 var METER = [16, 9, 6, 3, 0, -3, -6, -9, -12, -16, -20, -30];
+/* Frequencies printed round the sweep knobs on the panel (guide, front panel drawing). */
+var HM_LEG = [[500, '500Hz'], [700, '700'], [1000, '1k'], [3000, '3k'], [4000, '4k'], [6000, '6k'], [15000, '15k']];
+var LM_LEG = [[35, '35Hz'], [45, '45'], [70, '70'], [180, '180'], [250, '250'], [400, '400'], [1000, '1k']];
 var reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 var MINUS = '\u2212';
 
@@ -136,6 +143,12 @@ function marks(pts) {
     } };
 }
 function lin(a, b) { return { toN: function (v) { return (v - a) / (b - a); }, fromN: function (n) { return a + clamp(n, 0, 1) * (b - a); } }; }
+/* A sweep pot with the panel's taper: its printed frequencies sit evenly, 45 degrees apart, and it sweeps smoothly (log) between them. */
+function freqm(vals) {
+  var mm = marks(vals.map(function (v, i) { return [Math.log(v), i / (vals.length - 1)]; }));
+  return { toN: function (v) { return mm.toN(Math.log(v)); }, fromN: function (n) { return Math.exp(mm.fromN(n)); } };
+}
+var HMM = freqm([500, 700, 1000, 3000, 4000, 6000, 15000]), LMM = freqm([35, 45, 70, 180, 250, 400, 1000]);
 function logm(a, b) { return { toN: function (v) { return Math.log(v / a) / Math.log(b / a); }, fromN: function (n) { return a * Math.pow(b / a, clamp(n, 0, 1)); } }; }
 var AUXM = marks([[-60, 0], [-30, .25], [-20, .42], [-10, .62], [0, .83], [6, 1]]);       /* off to +6, 0 dB at 3 o'clock */
 var RETM = marks([[-60, 0], [-30, .25], [-20, .42], [-10, .62], [0, .85], [4, 1]]);       /* aux masters and FX return sends: off to +4 */
@@ -220,11 +233,19 @@ function Knob(p) {
   var text = p.fmt ? p.fmt(v) : String(v);
   function put(nn) { var x = p.round(m.fromN(nn)); if (x !== v) { p.onChange(x); readout(p.aria + ': ' + (p.fmt ? p.fmt(x) : x)); emit(); } }
   var ang = -135 + n * 270, ticks = [];
-  for (var i = 0; i <= 10; i++) { var a = -135 + i * 27, o = polar(a, 23), q = polar(a, 20); ticks.push(h('line', { key: i, className: 'wz-tick', x1: o[0], y1: o[1], x2: q[0], y2: q[1], strokeWidth: 1.5 })); }
+  var tickAt = p.legends ? p.legends.map(function (x) { return -135 + m.toN(x[0]) * 270; }) : [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(function (i) { return -135 + i * 27; });
+  tickAt.forEach(function (a, i) { var o = polar(a, 23), q = polar(a, 19); ticks.push(h('line', { key: i, className: 'wz-tick', x1: o[0], y1: o[1], x2: q[0], y2: q[1], strokeWidth: p.legends ? 2 : 1.5 })); });
   var p0 = polar(ang, 4), p1 = polar(ang, 19);
-  return h('div', { className: 'wz-row r-k ' + (p.cls || '') },
-    p.label ? h('span', { className: 'wz-lab', 'aria-hidden': 'true' }, p.label) : null,
-    h('div', { className: 'wz-knob ' + (p.big ? 'big ' : '') + 'c-' + p.col, role: 'slider', tabIndex: 0, 'aria-label': p.aria, 'aria-valuemin': p.min, 'aria-valuemax': p.max,
+  /* Printed legends, as on the panel: each sits at the angle the pointer reaches for that value. */
+  var lg = p.legends ? h('svg', { className: 'wz-lgs', viewBox: '0 0 76 80', 'aria-hidden': 'true', focusable: 'false' }, p.legends.map(function (x) {
+    /* Laid out as the panel prints them: labels on the left are set flush against the knob from the left,
+       labels on the right from the right, the top one centred above, and the two end labels centred under their marks. */
+    var a = -135 + m.toN(x[0]) * 270, rad = a * Math.PI / 180, low = Math.abs(a) > 112, side = Math.abs(a) > 20 && !low;
+    var r = side ? 23.5 : 27, anchor = side ? (a < 0 ? 'end' : 'start') : 'middle';
+    var px = low ? 38 + (a < 0 ? -18 : 18) : 38 + r * Math.sin(rad), py = low ? 69 : 40 - r * Math.cos(rad);
+    return h('text', { key: x[1], x: px, y: py, textAnchor: anchor, dominantBaseline: 'central' }, x[1]);
+  })) : null;
+  var knob = h('div', { className: 'wz-knob ' + (p.big ? 'big ' : p.legends ? 'sm ' : '') + 'c-' + p.col, role: 'slider', tabIndex: 0, 'aria-label': p.aria, 'aria-valuemin': p.min, 'aria-valuemax': p.max,
       'aria-valuenow': Math.round(v * 10) / 10, 'aria-valuetext': text, title: p.aria + ': ' + text,
       onFocus: function () { readout(p.aria + ': ' + text); emit(); },
       onKeyDown: function (e) {
@@ -245,8 +266,11 @@ function Knob(p) {
         h('circle', { className: 'wz-skirt', cx: 24, cy: 24, r: 23 }), ticks,
         h('circle', { className: 'wz-cap', cx: 24, cy: 24, r: 15, strokeWidth: 1 }),
         h('line', { className: 'wz-ptr-o', x1: p0[0], y1: p0[1], x2: p1[0], y2: p1[1], strokeWidth: 5, strokeLinecap: 'round' }),
-        h('line', { className: 'wz-ptr', x1: p0[0], y1: p0[1], x2: p1[0], y2: p1[1], strokeWidth: 2.5, strokeLinecap: 'round' }))),
-    p.scale ? h('span', { className: 'wz-scale', 'aria-hidden': 'true' }, h('span', null, p.scale[0]), h('span', null, p.scale[1])) : null);
+        h('line', { className: 'wz-ptr', x1: p0[0], y1: p0[1], x2: p1[0], y2: p1[1], strokeWidth: 2.5, strokeLinecap: 'round' })));
+  return h('div', { className: 'wz-row ' + (lg ? 'r-kl ' : 'r-k ') + (p.cls || '') },
+    p.label ? h('span', { className: 'wz-lab', 'aria-hidden': 'true' }, p.label) : null,
+    lg ? h('div', { className: 'wz-lg' }, lg, knob) : knob,
+    p.scale && !lg ? h('span', { className: 'wz-scale', 'aria-hidden': 'true' }, h('span', null, p.scale[0]), h('span', null, p.scale[1])) : null);
 }
 function Sw(p) {
   var led = p.led ? h('span', { className: 'wz-led l-' + p.led + (p.ledOn ? ' on' : ''), 'aria-hidden': 'true' }) : null;
@@ -295,8 +319,8 @@ function Strip(p) {
   var i = p.i, c = W.ch[i], nm = 'Ch ' + (i + 1) + ' ' + c.name;
   function set(k, v, msg) { c[k] = v; emit(msg); }
   function swc(k, label, aria, col, on, off) { return h('div', { className: 'wz-row r-sw' }, h(Sw, { label: label, aria: nm + ' ' + aria, pressed: c[k], col: col, onChange: function (v) { set(k, v, nm + ': ' + (v ? on : off) + '.'); } })); }
-  function kn(k, label, aria, col, map, round, fmt, def, scale, step) {
-    return h(Knob, { label: label, aria: nm + ' ' + aria, col: col, map: map, round: round, fmt: fmt, def: def, scale: scale, stepN: step, value: c[k], min: map.fromN(0), max: map.fromN(1), onChange: function (v) { c[k] = v; } });
+  function kn(k, label, aria, col, map, round, fmt, def, scale, step, legends) {
+    return h(Knob, { label: label, aria: nm + ' ' + aria, col: col, map: map, round: round, fmt: fmt, def: def, scale: scale, stepN: step, legends: legends, value: c[k], min: map.fromN(0), max: map.fromN(1), onChange: function (v) { c[k] = v; } });
   }
   function aux(k) {
     var col = k < 2 ? 'grey' : k < 4 ? 'blue' : 'yellow', mode = k < 2 ? 'pre-fade' : k < 4 ? (c.pre ? 'pre-fade' : 'post-fade') : 'post-fade';
@@ -312,9 +336,9 @@ function Strip(p) {
     h(Knob, { label: 'GAIN', aria: nm + ' gain', col: 'red', map: lin(10, 60), round: Math.round, fmt: gTxt, def: 30, scale: c.pad ? [MINUS + '10', '40'] : ['10', '60'], value: c.gain, min: 10, max: 60, stepN: 1 / 50, onChange: function (v) { c.gain = v; } }),
     swc('hpf', 'HPF', 'high-pass filter, 80 Hz', null, 'high-pass filter in, 80 Hz at 12 dB per octave', 'high-pass filter out'),
     kn('hf', 'HF', 'HF shelf gain, 12 kHz', 'pale', lin(-15, 15), r1, function (v) { return sgn(v) + ' dB'; }, 0, [MINUS + '15', '+15'], 1 / 60),
-    kn('hmF', 'HM', 'HM frequency', 'green', logm(500, 15000), rf, hz, 2500, ['500', '15k'], 1 / 60),
+    kn('hmF', 'HM', 'HM frequency', 'green', HMM, rf, hz, 2500, ['500', '15k'], 1 / 60, HM_LEG),
     kn('hm', '', 'HM gain', 'pale', lin(-15, 15), r1, function (v) { return sgn(v) + ' dB'; }, 0, [MINUS + '15', '+15'], 1 / 60),
-    kn('lmF', 'LM', 'LM frequency', 'green', logm(35, 1000), rf, hz, 250, ['35', '1k'], 1 / 60),
+    kn('lmF', 'LM', 'LM frequency', 'green', LMM, rf, hz, 250, ['35', '1k'], 1 / 60, LM_LEG),
     kn('lm', '', 'LM gain', 'pale', lin(-15, 15), r1, function (v) { return sgn(v) + ' dB'; }, 0, [MINUS + '15', '+15'], 1 / 60),
     kn('lf', 'LF', 'LF shelf gain, 80 Hz', 'pale', lin(-15, 15), r1, function (v) { return sgn(v) + ' dB'; }, 0, [MINUS + '15', '+15'], 1 / 60),
     swc('eq', 'EQ IN', 'EQ in', 'white', 'EQ in', 'EQ out, flat'),

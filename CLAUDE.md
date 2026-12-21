@@ -16,6 +16,10 @@ live sound: tokens, components with previews, a Library of mock-ups in
 - Store every mock-up in `library/` with an `entry.json` naming its source,
   verification date and status; mock-ups of real products say they are
   unofficial. Start from `library/_template/`.
+- Mock-ups of real desks print the panel's legends as the manual draws
+  them: the frequencies round every sweep knob (for example HM 500Hz to
+  15k, LM 35Hz to 1k), each at the angle its pointer reaches, with a tick at
+  each printed value, and the scale marks on gain, aux and fader controls.
 - `node scripts/check.mjs` is the repository's check (also run by the
   Checks workflow on every pull request). Add a check when you add a promise
   the system makes, so it can't silently disappear.
