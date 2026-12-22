@@ -1,6 +1,6 @@
 {
-  "title": "Qu-5 digital mixer simulator (Phase 6)",
-  "summary": "A playable training desk: 16 + 1 faders on 4 layers, mix keys, sends on faders, the Processing, Routing, FX, Meters, Scenes, I/O, Setup and Utility screens, inserts, the GEQ and Feedback Assistant, side chains, libraries, matrices, AMM, talkback, a signal generator, input and output patching, soft keys, users and Qu Drive recording, with guided lessons, a scored gig mode, and a band playing through real processing and effects, and guided lessons that check your work on the desk. Optional add-ons (preamp, compressor and GEQ models, FX add-ons and the Dante 32x32 upgrade) can be tried under generic names.",
+  "title": "Qu-5 digital mixer simulator (Phase 7)",
+  "summary": "A playable training desk: 16 + 1 faders on 4 layers, mix keys, sends on faders, the Processing, Routing, FX, Meters, Scenes, I/O, Setup and Utility screens, inserts, the GEQ and Feedback Assistant, side chains, libraries, matrices, AMM, talkback, a signal generator, input and output patching, soft keys, users and Qu Drive recording, with a band playing through real processing and effects, guided lessons that check your work on the desk, a scored gig mode, saved progress, captions, mono audio, a desk summary and keyboard shortcuts. Optional add-ons (preamp, compressor and GEQ models, FX add-ons and the Dante 32x32 upgrade) can be tried under generic names.",
   "kind": "Console",
   "tags": [
     "live sound",

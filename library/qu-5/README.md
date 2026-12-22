@@ -1,4 +1,4 @@
-# Qu-5 digital mixer simulator (Library mock-up, Phase 6)
+# Qu-5 digital mixer simulator (Library mock-up, Phase 7)
 
 This is a training simulator matched to the Allen & Heath Qu-5 and built from the Signal Path components. It follows the Qu user guide for firmware 1.1 and the Qu-5 / Qu-5D technical datasheet (issue 1). It is unofficial and is not made or endorsed by Allen & Heath. It copies no logo, photo, panel artwork or text from the guide.
 
@@ -203,3 +203,14 @@ These are illustrative, because neither document states them, or the browser can
 - **Reset progress.** In the Lessons picker, behind a two-step confirm ("Yes, clear it" or "Keep it"). It clears the saved copy and the screen together and announces that it did.
 - **Completion page.** A list of every lesson (learned, challenge passed or not done yet) and the best gig score, with today's date. Print gives a clean sheet: only the completion page, as dark text on white whichever theme is on. It says it comes from an unofficial training simulator and is not a qualification.
 - **Tested.** Saving after each completion, restoring after a reload, a worse gig keeping the best, reset (kept and cleared), five kinds of damaged storage, blocked storage, the print view, keyboard reach, and axe WCAG 2.1 AA in the three themes at 1440 and 390 px wide with no overflow and every button at least 44 px tall.
+
+## What Phase 7 adds: sound and access
+
+Open **Sound and access** at the top of the page. These settings change how you use the page, not the desk, so Reset desk and scenes leave them alone. They are kept in this browser only (`signal-path.qu5.access.v1`) and all start off.
+
+- **Captions.** Three fixed lines that stay in view: what you hear (main mix or PAFL, and how loud), warnings, and the selected channel's gate. Warnings are feedback with its rough pitch, peaks above -3 dBFS, and gate chatter. A warning shows at once and stays at least 2.5 seconds; the other lines change at most every 2 seconds, so nothing flickers. The panel keeps the last 8 warnings. Captions are not announced to screen readers, which would talk over the music; the Desk summary has the same facts.
+- **Gate chatter** means the gate reopened within 60 ms of closing, three or more times in two seconds. Measured with the built-in band, playing normally reopens a gate after 100 ms or more, while a threshold at the note's own level with no hold gives bursts of 3 to 20 ms.
+- **Mono audio.** Adds left and right equally into both ears, after the desk's own meters, so the desk does not change.
+- **Desk summary.** The state of the desk in a few sentences: what is playing, warnings, main level, layer, the selected channel and what is muted. Focus moves to it so it can be read at any pace. **Read aloud** appears when the device has its own English voice; voices that need a server are never used.
+- **Keyboard shortcuts.** S sound, 1 to 4 layers, N and B next and previous channel, M mute, P PAFL, D desk summary, C captions, L lessons. Off by default, because single keys can clash with voice control (WCAG 2.1.4). They pause in text boxes and lists, and the locked desk ignores the keys that change it.
+- **Limits.** Loudness words, the feedback pitch words and the chatter rule are this simulator's own, not Allen & Heath's. Text sizes are set in pixels, so use browser zoom for larger text; the layout holds at 400% zoom. The browser's separate font-size setting has no effect.

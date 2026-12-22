@@ -231,6 +231,21 @@
   .qs.cert-open .qs-lessons { position: static; width: auto; max-height: none; overflow: visible; border: 0; background: Canvas; }
   .qs.cert-open .qs-les-h { position: static; border: 0; }
 }
+.qs-acc-g { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: var(--space-2); }
+.qs-access > p { margin: 0; } .qs-acc-g > .qs-blk { align-content: start; }
+.qs-acc-l { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--space-1); font: 400 14px/20px var(--font-sans); }
+.qs-acc-sum { display: grid; gap: var(--space-1); padding: var(--space-1); font: 400 15px/22px var(--font-sans); }
+.qs-acc-sum p { margin: 0; } .qs-acc-sum:focus { outline: 2px solid var(--cue); outline-offset: 2px; }
+.qs-acc-k { margin: 0; display: grid; gap: var(--space-1); font: 400 14px/20px var(--font-sans); }
+.qs-acc-k > div { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: var(--space-2); align-items: center; } .qs-acc-k dd { margin: 0; }
+.qs-acc-k kbd { display: inline-block; min-width: 26px; padding: 2px 4px; box-sizing: border-box; text-align: center; border: 1px solid var(--edge); border-radius: var(--radius-sm); font: 600 14px/20px var(--font-mono); color: var(--ink); }
+/* Captions stay in view while you work further down the desk; scroll padding keeps focused controls out from under them. */
+.qs-cap { position: sticky; top: 0; z-index: 3; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); padding: var(--space-2) var(--space-3, 12px); border: 1px solid var(--edge); border-radius: var(--radius-sm); background: var(--rack); color: var(--ink); }
+.qs-cap-s { margin: 0; min-height: 68px; font: 500 16px/22px var(--font-sans); } .qs-cap-s b { display: block; font: 600 13px/20px var(--font-sans); color: var(--muted); }
+.qs-cap-s.warn { box-shadow: inset 4px 0 0 var(--clip); padding-left: 12px; font-weight: 700; } .qs-cap-s.warn b { color: var(--ink); }
+html:has(.qs-cap) { scroll-padding-top: 130px; }
+@media (max-width: 700px) { .qs-cap { grid-template-columns: minmax(0, 1fr); gap: 2px; } .qs-cap-s { min-height: 40px; font-size: 14px; line-height: 20px; } .qs-cap-s b { display: inline; } .qs-cap-s b::after { content: ": "; } html:has(.qs-cap) { scroll-padding-top: 170px; } }
+@media print { .qs.cert-open .qs-access, .qs.cert-open .qs-cap { display: none !important; } }
 .qs-gig-bar { width: 100%; height: 10px; accent-color: var(--cue); }
 .qs-les-recap { display: grid; gap: var(--space-1); }
 .qs-les-recap ul { margin: 0; padding-left: 1.2em; font: 400 14px/20px var(--font-sans); }
@@ -533,6 +548,18 @@ function dcaMuted(c) { return (c.dca || []).some(function (d) { return C('dca' +
 function mgMuted(c) { return (c.mg || []).some(function (g) { return M.mg[g - 1]; }); }
 function effMuted(c) { return c.mute || dcaMuted(c) || mgMuted(c); }
 
+/* ------------------------------------------------------------------ Phase 7: sound and access settings
+   Listener settings, not desk settings: Reset desk and scenes leave them alone. Kept in this browser only. */
+var AKEY = 'signal-path.qu5.access.v1';
+var ACC = (function () {
+  var o = null, out = { cap: false, mono: false, keys: false };
+  try { o = JSON.parse(window.localStorage.getItem(AKEY)); } catch (e) { return out; }
+  if (o && typeof o === 'object') Object.keys(out).forEach(function (k) { out[k] = o[k] === true; });
+  return out;
+})();
+var accOpen = false, accFocus = null, deskSum = null;
+function setAcc(k, v, msg) { ACC[k] = v; try { window.localStorage.setItem(AKEY, JSON.stringify(ACC)); } catch (e) { /* lasts for this visit */ } if (k === 'mono') Engine.mono(); if (k === 'cap') capTick(true); emit(msg); }
+
 /* ------------------------------------------------------------------ store */
 var subs = new Set(), meterSubs = new Set();
 function emit(msg) { if (msg != null) M.msg = msg; linkSync(); preampShare(); subs.forEach(function (f) { f(); }); Engine.sync(); }
@@ -690,13 +717,19 @@ var Engine = (function () {
     n.fader = mkGain(1); n.mute.connect(n.fader);
     return n;
   }
+  /* Mono listening (an access setting, not a desk control): left and right are summed equally into both ears.
+     It sits after the desk's own meters, so nothing on the desk changes. */
+  function applyMono() {
+    if (!E.mono) return; E.mono.channelInterpretation = 'speakers';
+    if (ACC.mono) { E.mono.channelCount = 1; E.mono.channelCountMode = 'explicit'; } else { E.mono.channelCount = 2; E.mono.channelCountMode = 'max'; }
+  }
   function build() {
     var ctx = A();
     /* Monitor (headphones/PAFL) and the main mix, with a safety limiter before the speakers. */
     E.mon = mkGain(1); E.phones = mkGain(dbLin(M.phones)); E.safe = ctx.createDynamicsCompressor();
     E.safe.threshold.value = -6; E.safe.knee.value = 0; E.safe.ratio.value = 20; E.safe.attack.value = 0.002; E.safe.release.value = 0.2;
     E.monAn = mkAn(1024);
-    E.monDly = ctx.createDelay(1); E.mon.connect(E.monDly); E.monDly.connect(E.phones); E.phones.connect(E.safe); E.safe.connect(ctx.destination); E.mon.connect(E.monAn);
+    E.monDly = ctx.createDelay(1); E.mon.connect(E.monDly); E.mono = mkGain(1); applyMono(); E.monDly.connect(E.mono); E.mono.connect(E.phones); E.phones.connect(E.safe); E.safe.connect(ctx.destination); E.mon.connect(E.monAn);
     E.split = ctx.createChannelSplitter(2); E.monL = mkAn(1024); E.monR = mkAn(1024); E.mon.connect(E.split); E.split.connect(E.monL, 0); E.split.connect(E.monR, 1);
     /* Main LR */
     var lr = chain('lr', false); lr.bal = ctx.createStereoPanner(); lr.fader.connect(lr.bal);
@@ -1257,8 +1290,10 @@ var Engine = (function () {
         n.gate.gain.setTargetAtTime(dbLin(red) || 0.001, now, (opening ? Math.max(g.att, 0.1) : Math.max(g.rel, 5)) / 3000);
         st.red = red; st.open = red > -1; return;
       }
+      /* Chatter: the gate reopens within 60 ms of closing. The captions report three or more in two seconds. */
+      if (db >= g.thr && !st.open && now - (st.shut || -9) < 0.06) { st.chat = (st.chat || []).filter(function (t) { return now - t < 2; }); st.chat.push(now); }
       if (db >= g.thr) { if (!st.open) n.gate.gain.setTargetAtTime(1, now, Math.max(g.att, 0.1) / 3000); st.open = true; st.held = now; }
-      else if (st.open && now - st.held > g.hold / 1000) { st.open = false; n.gate.gain.setTargetAtTime(dbLin(-g.depth) || 0.0001, now, Math.max(g.rel, 5) / 3000); }
+      else if (st.open && now - st.held > g.hold / 1000) { st.open = false; st.shut = now; n.gate.gain.setTargetAtTime(dbLin(-g.depth) || 0.0001, now, Math.max(g.rel, 5) / 3000); }
     });
     E.comps.forEach(function (x) { var c = C(x[0]); if (c && x[1].keyed) kcTick(x[1], c.comp, now); });
     if (++tickN % 6 === 0) { fbTick(0.048); ammTick(); }
@@ -1319,6 +1354,8 @@ var Engine = (function () {
     sampleRate: function () { return E.ctx ? E.ctx.sampleRate : 48000; },
     fxGr: function (i) { return E.on ? fxGr(i) : null; },
     audible: function (id) { return AUDIBLE.indexOf(id) >= 0; },
+    mono: applyMono,
+    chatter: function (id) { var st = E.n && E.n[id] && E.n[id].gs; if (!E.on || !st || !st.chat || !C(id).gate.on) return false; var now = E.ctx.currentTime; return st.chat.filter(function (t) { return now - t < 2; }).length >= 3; },
     /* The loudest ring on a mix right now, for the FBA screen: { db, f } or null. */
     ring: function (mid) { var R = E.fb && E.fb[mid]; if (!E.on || !R) return null; var best = null; R.forEach(function (r, k) { if (r.a > 0 && (!best || r.a > best.a)) best = { a: r.a, f: roomOf(mid)[k][0] }; }); return best ? { db: linDb(best.a), f: best.f } : null; }
   };
@@ -4087,7 +4124,7 @@ function GigIntro() {
   var best = (L.done.gig || {}).best;
   return h('div', { className: 'qs-les-body' },
     h('p', { className: 'qs-les-why' }, 'A short virtual show. The band plays, and ' + GIGN + ' problems come up one at a time, picked from ' + GIGPROBS.length + '. Find each one and fix it before the song moves on. Every problem is something a real engineer meets.'),
-    h('p', { className: 'qs-hint' }, 'Starting a gig puts the desk back to the starting mix. Sound must be on, because you need to hear the problems; if it stops, the gig pauses. Your best score is saved on this device only.'),
+    h('p', { className: 'qs-hint' }, 'Starting a gig puts the desk back to the starting mix. Sound must be on. Every problem comes with a stage report in words, and Captions (under Sound and access) describe what you would hear; if it stops, the gig pauses. Your best score is saved on this device only.'),
     h('p', { className: 'qs-les-goal', id: 'qs-gig-pace-h' }, 'Choose a pace'),
     h('div', { className: 'qs-row', role: 'group', 'aria-labelledby': 'qs-gig-pace-h' }, Object.keys(PACES).map(function (k) {
       return h(Key, { key: k, pressed: G.pace === k, always: true, onClick: function () { G.pace = k; lemit(PACES[k].name + ' pace. ' + PACES[k].note); } }, PACES[k].name); })),
@@ -4256,19 +4293,167 @@ function Lessons() {
       : h('div', { id: 'qs-les-main' }, L.cert ? h(Cert) : L.gig ? h(GigPanel) : !les ? h(LessonPicker) : L.mode === 'challenge' ? h(LessonChallenge, { les: les }) : h(LessonLearn, { les: les })));
 }
 
+/* ------------------------------------------------------------------ Phase 7: captions, desk summary, shortcuts */
+/* Captions say in words what the ears would tell you. Three fixed slots, so the page never jumps, and each line stays
+   up for at least two seconds, so nothing flickers. They follow the sound itself, read from the engine and meters. */
+var CAP = { play: null, alert: null, gate: null }, capSeen = {}, capLast = 0, capLog = [], capHeld = {}, gateHist = { id: null, open: 0, shut: 0 };
+var AUDIO_IN = range(1, 11).map(function (n) { return 'ip' + n; });
+function loud(db) { return db < -36 ? 'quiet' : db < -15 ? 'medium' : 'loud'; }
+function capPlay() {
+  if (!Engine.on) return 'Sound is off.';
+  if (M.monMute) return 'Phones muted: you hear nothing.';
+  if (M.phones <= -60) return 'Phones turned down: you hear nothing.';
+  var on = Object.keys(M.ch).filter(function (k) { return M.ch[k].pafl; }).map(function (k) { return C(k).name; }), db = lv('mon').db;
+  var what = on.length ? on.slice(0, 3).join(', ') + (on.length > 3 ? ' and ' + (on.length - 3) + ' more' : '') + ' (PAFL)' : 'Main mix';
+  return db < -55 ? what + ': silence.' : what + ': playing, ' + loud(db + M.phones) + '.';
+}
+function capAlerts() {
+  var out = [];
+  MIXDEST.forEach(function (m) { var r = Engine.ring(m); if (r && r.db > -50) out.push({ k: 'ring ' + m, t: 'Feedback on ' + C(m).name + ': ' + (r.f < 500 ? 'low howl' : r.f < 2000 ? 'mid-range ring' : 'high squeal') + ' near ' + hz(r.f) + '.' }); });
+  AUDIO_IN.forEach(function (id) { if (Engine.chatter(id)) out.push({ k: 'chat ' + id, t: 'Gate chattering on ' + C(id).name + ': the sound is cutting in and out.' }); });
+  var pk = AUDIO_IN.concat(['lr']).filter(peaking);
+  if (pk.length) out.push({ k: 'peak', t: 'Peaking, may distort: ' + pk.map(function (id) { return C(id).name; }).join(', ') + '.' });
+  return out;
+}
+function capGate(now) {
+  var c = M.sel && C(M.sel);
+  if (!c || !c.gate || !Engine.audible(M.sel)) return 'Select a channel to follow its gate.';
+  if (!c.gate.on) return c.name + ': gate out, everything passes.';
+  var ex = c.gate.type === 'exp', w = ex ? 'expander' : 'gate';
+  if (gateHist.id !== M.sel) gateHist = { id: M.sel, open: 0, shut: 0 };
+  if (lv(M.sel).gate !== false) gateHist.open = now; else gateHist.shut = now;
+  var o = now - gateHist.open < 1500, x = now - gateHist.shut < 1500;
+  return c.name + ': ' + w + (o && x ? ' opening and closing with the sound.' : x ? (ex ? ' turning quiet sound down.' : ' closed, sound held back.') : ' open, sound passes.');
+}
+function capSet(slot, t, now) { var s = CAP[slot]; if (s && s.t === t) return false; if (s && now - s.at < 2000) return false; CAP[slot] = { t: t, at: now }; return true; }
+function capTick(force) {
+  var now = performance.now(); if (!ACC.cap || (force !== true && now - capLast < 200)) return; capLast = now;
+  if (force === true) CAP = { play: null, alert: null, gate: null };
+  var ch = false, al = Engine.on ? capAlerts() : [], fresh = false;
+  /* A warning shows at once and stays at least 2.5 s after it was last true, so a short one can still be read. */
+  if (!Engine.on || force === true) capHeld = {};
+  al.forEach(function (a) { if (!capHeld[a.k]) fresh = true; capHeld[a.k] = { t: a.t, at: now }; });
+  Object.keys(capHeld).forEach(function (k) { if (now - capHeld[k].at > 2500) delete capHeld[k]; });
+  if (fresh) CAP.alert = null;
+  al.forEach(function (a) { if (!capSeen[a.k] || now - capSeen[a.k] > 5000) { capLog.unshift({ t: a.t, at: new Date().toLocaleTimeString() }); capLog.length = Math.min(capLog.length, 8); ch = true; } capSeen[a.k] = now; });
+  ch = capSet('play', capPlay(), now) || ch;
+  ch = capSet('alert', Object.keys(capHeld).map(function (k) { return capHeld[k].t; }).join(' ') || 'No warnings.', now) || ch;
+  ch = capSet('gate', Engine.on ? capGate(now) : 'Sound is off.', now) || ch;
+  if (CAP.alert) CAP.alert.warn = CAP.alert.t !== 'No warnings.';
+  if (ch) capSubs.forEach(function (f) { f(); });
+}
+var capSubs = new Set();
+function useCaps() { var s = useState(0); useEffect(function () { var f = function () { s[1](function (x) { return x + 1; }); }; capSubs.add(f); return function () { capSubs.delete(f); }; }, []); }
+meterSubs.add(function () { capTick(); });
+function Captions() {
+  useModel(); useCaps();
+  if (!ACC.cap) return null;
+  function slot(k, label, warn) { return h('p', { className: 'qs-cap-s' + (warn ? ' warn' : '') }, h('b', null, (warn ? '\u25B2 ' : '') + label), h('span', null, CAP[k] ? CAP[k].t : '')); }
+  /* Not a live region: a screen reader would talk over the music. The same facts are in the Desk summary. */
+  return h('div', { className: 'qs-cap', role: 'group', 'aria-label': 'Captions' }, slot('play', 'You hear'), slot('alert', 'Warnings', CAP.alert && CAP.alert.warn), slot('gate', 'Gate'));
+}
+
+/* The desk in a few sentences, most useful first. */
+function names(ids) { return ids.map(function (k) { return C(k).name; }).join(', '); }
+function deskSummary() {
+  var out = [], c = M.sel && C(M.sel), all = Object.keys(M.ch), al = Engine.on ? capAlerts() : [];
+  out.push(capPlay() + (Engine.on ? ' Phones at ' + dbTxt(M.phones) + (ACC.mono ? ', in mono.' : '.') : ''));
+  out.push(!Engine.on ? 'Warnings need sound on.' : al.length ? al.map(function (a) { return a.t; }).join(' ') : 'No feedback, peaks or gate chatter right now.');
+  out.push('Main LR is at ' + dbTxt(C('lr').fader) + (effMuted(C('lr')) ? ' and muted.' : '.') + ' Layer ' + LAYER_NAMES[M.layer] + '. The faders show ' + (M.mix === 'lr' ? 'the main mix.' : 'sends to ' + mixLabel(M.mix) + '.'));
+  if (c) {
+    var b = [];
+    if (c.kind === 'in' && c.gain != null) b.push('gain ' + c.gain + ' dB');
+    if (c.fader != null) b.push('fader ' + dbTxt(c.fader));
+    if (c.hpf) b.push(c.hpf.on ? 'high-pass filter at ' + hz(c.hpf.f) : 'high-pass filter out');
+    if (c.gate) b.push((c.gate.type === 'exp' ? 'expander ' : 'gate ') + (c.gate.on ? 'in' : 'out'));
+    if (c.peq) b.push('EQ ' + (c.peq.on ? 'in' : 'out'));
+    if (c.comp) b.push('compressor ' + (c.comp.on ? 'in' : 'out'));
+    out.push('Selected: ' + c.name + (c.mute ? ', muted' : effMuted(c) ? ', muted by a ' + (dcaMuted(c) ? 'DCA' : 'mute group') : '') + '. ' + b.join(', ') + '.');
+  } else out.push('No channel is selected.');
+  var mu = all.filter(function (k) { return C(k).kind !== 'dca' && effMuted(C(k)); });
+  out.push(mu.length ? 'Muted: ' + names(mu.slice(0, 12)) + (mu.length > 12 ? ' and ' + (mu.length - 12) + ' more' : '') + '.' : 'Nothing is muted.');
+  if (M.mod) out.push(M.mod.toUpperCase() + ' is armed.');
+  return out;
+}
+function openSummary() { deskSum = deskSummary(); accOpen = true; accFocus = 'sum'; emit(); }
+/* Read aloud uses only voices stored on this device, so the text never leaves it. */
+var talking = false;
+function localVoice() { if (!window.speechSynthesis) return null; var v = window.speechSynthesis.getVoices().filter(function (x) { return x.localService; }); return v.filter(function (x) { return /^en/i.test(x.lang); })[0] || null; }
+function readAloud() {
+  var v = localVoice(), sy = window.speechSynthesis; if (!v || !deskSum) return;
+  if (talking) { talking = false; sy.cancel(); return emit('Reading stopped.'); }
+  var u = new SpeechSynthesisUtterance(deskSum.join(' ').replace(/\u2212\u221E dB/g, 'fully down').replace(/\u2212/g, 'minus ')); u.voice = v; u.lang = v.lang;
+  u.onend = u.onerror = function () { talking = false; emit(); }; talking = true; sy.cancel(); sy.speak(u); emit();
+}
+if (window.speechSynthesis && window.speechSynthesis.addEventListener) window.speechSynthesis.addEventListener('voiceschanged', function () { if (accOpen) emit(); });
+
+/* Keyboard shortcuts: single keys, so they are off until someone turns them on (WCAG 2.1.4). */
+function stepSel(d) {
+  if (M.mod) return emit(M.mod.toUpperCase() + ' is armed: finish it or press it again to cancel.');
+  var ids = M.layers[M.layer].filter(Boolean), i = ids.indexOf(M.sel); selectCh(ids[i < 0 ? (d > 0 ? 0 : ids.length - 1) : (i + d + ids.length) % ids.length]);
+}
+function needSel(f) { return function () { if (M.locked) return emit('The desk is locked.'); if (!M.sel) return emit('Select a channel first: press N.'); f(M.sel); }; }
+var KEYS = [
+  ['S', 'Start or stop sound', function () { if (Engine.on) Engine.stop(); else Engine.start(); }],
+  ['1', 'Layer A', 0], ['2', 'Layer B', 1], ['3', 'Layer C', 2], ['4', 'Layer D', 3],
+  ['N', 'Select the next channel', function () { stepSel(1); }],
+  ['B', 'Select the channel before', function () { stepSel(-1); }],
+  ['M', 'Mute or unmute the selected channel', needSel(function (id) { var c = C(id); c.mute = !c.mute; emit(c.name + (c.mute ? ' muted.' : ' unmuted.')); })],
+  ['P', 'Listen to the selected channel (PAFL)', needSel(function (id) { pafl(id); })],
+  ['D', 'Desk summary', openSummary],
+  ['C', 'Captions on or off', function () { setAcc('cap', !ACC.cap, ACC.cap ? 'Captions off.' : 'Captions on.'); }],
+  ['L', 'Open or close Lessons', function () { toggleLessons(); }]
+];
+document.addEventListener('keydown', function (e) {
+  if (!ACC.keys || e.defaultPrevented || e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+  var t = e.target; if (t && t.closest && t.closest('input:not([type=range]):not([type=checkbox]), select, textarea, [contenteditable], [role=listbox]')) return;
+  var k = KEYS.filter(function (x) { return x[0] === e.key.toUpperCase(); })[0]; if (!k) return;
+  e.preventDefault();
+  if (typeof k[2] === 'number') { if (M.locked) return emit('The desk is locked.'); M.layer = k[2]; M.spill = null; return emit('Layer ' + LAYER_NAMES[k[2]] + '.'); }
+  k[2]();
+});
+function toggleAccess() { accOpen = !accOpen; if (!accOpen && talking) { talking = false; window.speechSynthesis.cancel(); } emit(); }
+function Access() {
+  useModel(); useCaps(); var ref = useRef(null);
+  useEffect(function () { if (accFocus === 'sum' && ref.current) { accFocus = null; ref.current.focus(); } });
+  if (!accOpen) return null;
+  function sw(k, label, on, off) { return h(Key, { pressed: ACC[k], led: true, always: true, onClick: function () { setAcc(k, !ACC[k], ACC[k] ? off : on); } }, label); }
+  return h('section', { id: 'qs-access', className: 'qs-panel qs-access', 'aria-labelledby': 'qs-acc-t' },
+    h('h2', { id: 'qs-acc-t' }, 'Sound and access'),
+    h('p', { className: 'qs-hint' }, 'These change how you use the page, not the desk. They are kept on this device only.'),
+    h('div', { className: 'qs-acc-g' },
+      h('div', { className: 'qs-blk' }, h('h3', null, 'Hearing'),
+        h('div', { className: 'qs-row' }, sw('cap', 'Captions', 'Captions on.', 'Captions off.'), sw('mono', 'Mono audio', 'Mono audio on: both ears hear everything.', 'Mono audio off: stereo.')),
+        h('p', { className: 'qs-hint' }, 'Captions describe what you would hear: what is playing, feedback, peaks and gates. Mono audio puts left and right together in both ears.'),
+        h('h3', null, 'Recent warnings'),
+        capLog.length ? h('ul', { className: 'qs-acc-l' }, capLog.map(function (x, i) { return h('li', { key: x.at + i + x.t }, x.at + ' \u00B7 ' + x.t); })) : h('p', { className: 'qs-hint' }, ACC.cap ? 'None yet.' : 'Turn captions on to keep a list here.')),
+      h('div', { className: 'qs-blk' }, h('h3', null, 'Desk summary'),
+        h('div', { className: 'qs-row' }, h(Key, { always: true, onClick: openSummary }, deskSum ? 'Update summary' : 'Describe the desk'),
+          deskSum && localVoice() ? h(Key, { always: true, onClick: readAloud }, talking ? 'Stop reading' : 'Read aloud') : null),
+        deskSum ? h('div', { ref: ref, tabIndex: -1, className: 'qs-acc-sum', role: 'group', 'aria-label': 'Desk summary' }, deskSum.map(function (x, i) { return h('p', { key: i }, x); })) : h('p', { className: 'qs-hint' }, 'The state of the desk in a few plain sentences.')),
+      h('div', { className: 'qs-blk' }, h('h3', null, 'Keyboard shortcuts'),
+        h('div', { className: 'qs-row' }, sw('keys', 'Shortcuts', 'Keyboard shortcuts on.', 'Keyboard shortcuts off.')),
+        h('p', { className: 'qs-hint' }, 'Off by default, because single keys can get in the way of voice control. They pause while you type in a box or use a list.'),
+        h('dl', { className: 'qs-acc-k' }, KEYS.map(function (k) { return h('div', { key: k[0] }, h('dt', null, h('kbd', null, k[0])), h('dd', null, k[1])); })),
+        h('p', { className: 'qs-hint' }, 'Always on: Tab moves between controls. On a knob or fader, arrow keys step and Home and End go to the ends.'))));
+}
+
 function App() {
   useModel(); useLessons();
   return h('div', { className: 'qs' + (L.open ? ' has-les' : '') + (L.open && L.cert ? ' cert-open' : ''), style: { '--qs-led': M.surf.ledB / 100 } },
     h('header', { className: 'qs-head' },
       h('div', null,
-        h('h1', null, (M.model === 'Qu-5D' ? 'Qu-5D' : 'Qu-5') + ' simulator \u00B7 Phase 6'),
+        h('h1', null, (M.model === 'Qu-5D' ? 'Qu-5D' : 'Qu-5') + ' simulator \u00B7 Phase 7'),
         h('p', { className: 'qs-note' }, 'An unofficial training simulator in the Signal Path style, matched to the Qu-5 from its user guide and datasheet. Not made or endorsed by Allen & Heath. Sound is made in your browser: a short band plays into inputs 1\u201311, and the processing you set here really changes it.')),
       h('div', { className: 'qs-audio' },
         h(S.Button, { id: 'qs-les-btn', variant: L.open ? 'primary' : 'quiet', 'aria-expanded': L.open, 'aria-controls': L.open ? 'qs-lessons' : undefined, onClick: toggleLessons }, 'Lessons'),
+        h(S.Button, { variant: accOpen ? 'primary' : 'quiet', 'aria-expanded': accOpen, 'aria-controls': accOpen ? 'qs-access' : undefined, onClick: toggleAccess }, 'Sound and access'),
         h(S.Button, { variant: Engine.on ? 'quiet' : 'primary', onClick: function () { if (Engine.on) Engine.stop(); else Engine.start(); } }, Engine.on ? 'Stop sound' : 'Start sound'),
         h(S.ToggleButton, { kind: 'mute', pressed: M.monMute, onPressedChange: function (v) { M.monMute = v; emit(v ? 'Headphones muted.' : 'Headphones on.'); }, 'aria-label': 'Mute phones (headphones)' }, 'Mute phones'),
         h(S.Button, { variant: 'quiet', onClick: function () { var on = Engine.on; if (on) Engine.stop(); M = clone(DEFAULT); defineTemps(); emit('Desk reset to the starting mix.'); } }, 'Reset desk'))),
     h(Status),
+    h(Access),
+    h(Captions),
     h(Lessons),
     h('a', { className: 'qs-skip', href: '#qs-strips', onClick: function (e) { e.preventDefault(); var t = document.querySelector('.qs-strips'); if (t) { t.setAttribute('tabindex', '-1'); t.focus(); } } }, 'Skip to the fader strips'),
     h('div', { className: 'qs-desk' },
