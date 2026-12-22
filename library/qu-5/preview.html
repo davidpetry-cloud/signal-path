@@ -245,7 +245,10 @@
 .qs-cap-s.warn { box-shadow: inset 4px 0 0 var(--clip); padding-left: 12px; font-weight: 700; } .qs-cap-s.warn b { color: var(--ink); }
 html:has(.qs-cap) { scroll-padding-top: 130px; }
 @media (max-width: 700px) { .qs-cap { grid-template-columns: minmax(0, 1fr); gap: 2px; } .qs-cap-s { min-height: 40px; font-size: 14px; line-height: 20px; } .qs-cap-s b { display: inline; } .qs-cap-s b::after { content: ": "; } html:has(.qs-cap) { scroll-padding-top: 170px; } }
-@media print { .qs.cert-open .qs-access, .qs.cert-open .qs-cap { display: none !important; } }
+@media print { .qs.cert-open .qs-sop, .qs.cert-open .qs-access, .qs.cert-open .qs-cap { display: none !important; } }
+.qs-sop > p { margin: 0; font: 400 14px/20px var(--font-sans); max-width: 90ch; } .qs-sop { padding: var(--space-2) var(--space-4) var(--space-4); } .qs-sop > h2 { padding: 0; }
+.qs-sop-st.warn { box-shadow: inset 4px 0 0 var(--clip); padding-left: 12px; }
+.qs-sop-v { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); font: 500 15px/22px var(--font-mono); }
 .qs-gig-bar { width: 100%; height: 10px; accent-color: var(--cue); }
 .qs-les-recap { display: grid; gap: var(--space-1); }
 .qs-les-recap ul { margin: 0; padding-left: 1.2em; font: 400 14px/20px var(--font-sans); }
@@ -3976,7 +3979,7 @@ subs.add(lessonCheck); meterSubs.add(lessonMeter);
 subs.add(function () { gigAdvance(0); });
 
 function startLesson(id, mode) {
-  L.gig = false; L.cert = false; L.id = id; var les = curLesson(); les.prep();
+  SOP = null; L.gig = false; L.cert = false; L.id = id; var les = curLesson(); les.prep();
   L.seen = {}; L.mode = mode; L.step = 0; L.hint = 0; L.results = null; L.hist = []; L.histGain = null; L.min = false; L.focus = 'title';
   emit(les.title + ' is set up. ' + les.setup);
   lemit(mode === 'learn' ? 'Learn: ' + les.title + '. Step ' + (L.step + 1) + ' of ' + les.steps.length + ': ' + les.steps[L.step].t : 'Challenge: ' + les.goal);
@@ -4074,7 +4077,7 @@ function gigProb(id) { return GIGPROBS.filter(function (p) { return p.id === id;
 function gigShuffle(a) { var r = a.slice(); for (var i = r.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = r[i]; r[i] = r[j]; r[j] = t; } return r; }
 function gigPace() { return PACES[G.pace]; }
 function gigStart() {
-  L.gig = true; L.cert = false; L.id = null; L.results = null;
+  SOP = null; L.gig = true; L.cert = false; L.id = null; L.results = null;
   var on = Engine.on; M = clone(DEFAULT); defineTemps(); L.base = null;
   G.list = gigShuffle(GIGPROBS).slice(0, GIGN).map(function (p) { return { prob: p, state: 'waiting', t0: 0, pts: 0, secs: 0, hint: false }; });
   G.phase = 'play'; G.paused = false; G.clock = 0; G.wait = 0; G.last = 0; G.cur = -1; G.total = 0; G.rating = '';
@@ -4438,6 +4441,90 @@ function Access() {
         h('p', { className: 'qs-hint' }, 'Always on: Tab moves between controls. On a knob or fader, arrow keys step and Home and End go to the ends.'))));
 }
 
+/* ------------------------------------------------------------------ From the Live Sound EQ SOP
+   A link from the SOP carries one channel after the #: its ID, the high-pass switch and four EQ bands. Only an ID in
+   this list is accepted and names come from here, so no text in an address is ever shown. One bad value refuses the
+   whole link and changes nothing. Entries: name, strip, and how the band's sound relates to the instrument. */
+var SOPCH = (function () {
+  var o = Object.create(null);
+  function add(strip, how, list) { list.forEach(function (x) { o[x[0]] = { name: x[1], strip: strip, how: how }; }); }
+  add('ip1', 'same', [['kick', 'Kick']]);
+  add('ip2', 'same', [['snare', 'Snare']]);
+  add('ip3', 'same', [['hi-hat', 'Hi-hat']]);
+  add('ip3', 'near', [['overheads', 'Overheads']]);
+  add('ip4', 'same', [['tom-rack', 'Tom (rack)'], ['tom-floor', 'Tom (floor)']]);
+  add('ip4', 'near', [['cajon', 'Cajon'], ['congas-percussion', 'Congas and percussion']]);
+  add('ip5', 'same', [['bass-gtr-fingers', 'Bass guitar (fingers)'], ['bass-gtr-pick-slap', 'Bass guitar (pick or slap)']]);
+  add('ip5', 'near', [['synth-bass', 'Synth (bass)'], ['double-bass-mic', 'Double bass (mic)'], ['double-bass-electric', 'Double bass (electric)'], ['upright-bass-pickup', 'Upright bass (pickup)']]);
+  add('ip6', 'same', [['electric-gtr-clean', 'Electric guitar (clean)']]);
+  add('ip6', 'near', [['electric-gtr-high-gain', 'Electric guitar (high gain)'], ['acoustic-gtr-di-pickup', 'Acoustic guitar (DI or pickup)'], ['banjo', 'Banjo']]);
+  add('ip7', 'near', [['piano-acoustic', 'Piano (acoustic)'], ['rhodes-electric-piano', 'Rhodes (electric piano)'], ['hammond-b3-leslie', 'Hammond B3 (Leslie)'], ['synth-lead', 'Synth (lead)'],
+    ['tenor-saxophone', 'Tenor saxophone'], ['alto-saxophone', 'Alto saxophone'], ['trumpet', 'Trumpet'], ['trombone', 'Trombone'], ['flute-mic', 'Flute (mic)']]);
+  add('ip8', 'same', [['synth-pads', 'Synth (pads)']]);
+  add('ip8', 'near', [['violin-mic', 'Violin (mic)'], ['violin-electric', 'Violin (electric)'], ['viola-mic', 'Viola (mic)'], ['viola-electric', 'Viola (electric)'], ['cello-mic', 'Cello (mic)'], ['cello-electric', 'Cello (electric)'], ['fiddle', 'Fiddle']]);
+  add('ip9', 'same', [['lead-vocal-male', 'Lead vocal (male)'], ['lead-vocal-female', 'Lead vocal (female)']]);
+  add('ip9', 'near', [['talkbox-demonstration-record', 'Talkbox (demonstration record)'], ['dj-mic-hype', 'DJ mic (hype)']]);
+  add('ip10', 'same', [['backing-vocal', 'Backing vocal']]);
+  add('usb', 'none', [['house-music-playback-left', 'House music, playback (left)'], ['house-music-playback-right', 'House music, playback (right)'], ['house-music-playback-legacy-rig', 'House music, playback (legacy rig)'], ['dj-rig-stage-l', 'DJ rig (stage left)'], ['dj-rig-stage-r', 'DJ rig (stage right)']]);
+  return o;
+})();
+/* The status line comes from a fixed list too. Anyone can write a link, so it reports what the link says and never
+   states as fact that a person signed off the numbers: the SOP holds that record. */
+var SOPST = { attested: ['Marked as signed off', 'That is what the link says. The SOP holds the record, so if the numbers differ, trust the SOP. Always check by ear.'], proposed: ['Not verified', 'Test it at soundcheck before you rely on it.'],
+  expired: ['Lapsed', 'Re-check it in a room before you use it.'], rejected: ['Turned down', 'Don\u2019t work from these values.'] };
+/* Fixed parts of the SOP's console (WZ3 16:2): high-pass 80 Hz at 12 dB/octave, shelves at 80 Hz and 12 kHz, bells Q 1.8 (0.79 octave). */
+var WZ3 = { hpf: 80, slope: 12, lf: 80, hf: 12000, w: 0.79 };
+var SOP = null;
+function sopParse(hash) {
+  if (hash.indexOf('#sop=') !== 0) return null;
+  var bad = { bad: true }, q = Object.create(null); if (hash.length > 200) return bad;
+  hash.slice(1).split('&').forEach(function (kv) { var i = kv.indexOf('='); if (i > 0 && !(kv.slice(0, i) in q)) q[kv.slice(0, i)] = kv.slice(i + 1); });
+  function num(k, lo, hi) { var t = q[k]; if (!/^-?\d{1,5}(\.\d{1,2})?$/.test(t || '')) return NaN; var v = +t; return v >= lo && v <= hi ? v : NaN; }
+  var ch = SOPCH[q.sop], st = Object.prototype.hasOwnProperty.call(SOPST, q.st) ? q.st : null;
+  var v = { lf: num('lf', -15, 15), lmf: num('lmf', 35, 1000), lm: num('lm', -15, 15), hmf: num('hmf', 500, 15000), hm: num('hm', -15, 15), hf: num('hf', -15, 15) };
+  if (!ch || !st || (q.hpf !== 'in' && q.hpf !== 'out') || Object.keys(v).some(function (k) { return isNaN(v[k]); })) return bad;
+  v.hpf = q.hpf === 'in'; return { slug: q.sop, ch: ch, v: v, st: st };
+}
+function sopApply(x) {
+  var c = C(x.ch.strip), v = x.v;
+  c.hpf.on = v.hpf; c.hpf.f = WZ3.hpf; c.hpf.slope = WZ3.slope;
+  c.peq.on = true; c.peq.bands = [{ type: 'shelf', f: WZ3.lf, g: v.lf, w: 1 }, { type: 'bell', f: v.lmf, g: v.lm, w: WZ3.w }, { type: 'bell', f: v.hmf, g: v.hm, w: WZ3.w }, { type: 'shelf', f: WZ3.hf, g: v.hf, w: 1 }];
+  c.gate.on = false; c.comp.on = false;
+  M.mix = 'lr'; M.spill = null; M.chAll = false; M.flip = null; M.mod = null; M.param = null; M.layer = x.ch.strip === 'usb' ? 2 : 0; M.sel = x.ch.strip; M.screen = 'proc'; M.procTab = 'eq';
+}
+function sopLoad() {
+  var x = window.location && sopParse(window.location.hash); if (!x) return;
+  if (!x.bad && (M.locked || L.id || (L.gig && G.phase === 'play'))) { emit('A lesson, a gig or the desk lock is on, so the SOP link was not loaded.'); return; }
+  SOP = x; if (x.bad) return emit('That SOP link could not be read, so nothing on the desk was changed.');
+  sopApply(x); emit(x.ch.name + ' loaded from the Live Sound EQ SOP onto the ' + C(x.ch.strip).name + ' strip.');
+}
+function sopClose() { SOP = null; try { window.history.replaceState(null, '', window.location.pathname + window.location.search); } catch (e) { /* the address keeps the link */ } emit('SOP note closed. The settings stay on the strip.'); var t = document.querySelector('.qs-head h1'); if (t) { t.setAttribute('tabindex', '-1'); t.focus(); } }
+window.addEventListener('hashchange', sopLoad);
+function FromSop() {
+  useModel(); if (!SOP) return null;
+  if (SOP.bad) return h('section', { className: 'qs-panel qs-sop', 'aria-labelledby': 'qs-sop-t' }, h('h2', { id: 'qs-sop-t' }, 'That SOP link could not be read'),
+    h('p', null, 'Nothing on the desk was changed. Go back to the Live Sound EQ SOP and press the button on the channel again.'),
+    h('div', { className: 'qs-row' }, h('a', { className: 'qs-les-link', href: EQSOP }, 'Open the Live Sound EQ SOP'), h(Key, { always: true, onClick: sopClose, aria: 'Close, SOP note' }, 'Close')));
+  var x = SOP, v = x.v, c = C(x.ch.strip), st = SOPST[x.st], on = c.peq.on || c.hpf.on;
+  function band(n, f, g) { return h('li', { key: n }, h('b', null, n), ' ', g === 0 ? 'flat' : sgn(g) + ' dB at ' + hz(f)); }
+  return h('section', { className: 'qs-panel qs-sop', 'aria-labelledby': 'qs-sop-t' },
+    h('h2', { id: 'qs-sop-t' }, x.ch.name + ', from the Live Sound EQ SOP'),
+    h('p', { className: 'qs-sop-st' + (x.st === 'attested' ? '' : ' warn') }, h('b', null, (x.st === 'attested' ? '\u2713 ' : '\u25B2 ') + st[0] + '. '), st[1]),
+    h('ul', { className: 'qs-sop-v', 'aria-label': 'Starting point' }, h('li', { key: 'h' }, h('b', null, 'HPF'), ' ', v.hpf ? 'in, 80 Hz' : 'out'), band('LF', WZ3.lf, v.lf), band('LM', v.lmf, v.lm), band('HM', v.hmf, v.hm), band('HF', WZ3.hf, v.hf)),
+    h('p', null, x.ch.how === 'same' ? 'It is on the ' + c.name + ' strip, which plays that instrument.'
+      : x.ch.how === 'near' ? 'It is on the ' + c.name + ' strip. The simulator\u2019s band has no closer sound, so you hear what the EQ does, not how it suits this instrument.'
+      : 'It is on the ' + c.name + ' strip, which is silent here: the simulator has no playback track. You can still see and change the curve.'),
+    h('p', { className: 'qs-hint' }, 'The SOP is written for a MixWizard WZ3. The frequencies and gains carry over, but the shape of the shelves differs a little between desks. The gate and compressor are out, because the SOP gives no settings for them.'),
+    h('div', { className: 'qs-row' },
+      x.ch.how === 'none' ? null : h(Key, { pressed: c.pafl, led: true, col: 'yellow', onClick: function () { pafl(x.ch.strip); } }, 'Hear it alone'),
+      h(Key, { pressed: !on, led: true, onClick: function () { if (on) { x.was = [c.peq.on, c.hpf.on]; c.peq.on = false; c.hpf.on = false; } else { var w = x.was || [true, v.hpf]; c.peq.on = w[0]; c.hpf.on = w[1]; } emit(on ? 'EQ and high-pass out: this is the plain sound.' : 'EQ back in.'); } }, 'Hear it without the EQ'),
+      h(Key, { onClick: function () { sopApply(x); x.was = null; emit('Back to the SOP starting point.'); } }, 'Back to the starting point'),
+      h('a', { className: 'qs-les-link', href: EQSOP + 'strip.html#' + x.slug }, 'See it on the SOP\u2019s strip'),
+      h(Key, { always: true, onClick: sopClose, aria: 'Close, SOP note' }, 'Close')),
+    x.ch.how !== 'none' && !Engine.on ? h('p', { className: 'qs-hint' }, 'Sound is off. Press Start sound at the top of the page to hear it.') : null);
+}
+sopLoad();
+
 function App() {
   useModel(); useLessons();
   return h('div', { className: 'qs' + (L.open ? ' has-les' : '') + (L.open && L.cert ? ' cert-open' : ''), style: { '--qs-led': M.surf.ledB / 100 } },
@@ -4450,8 +4537,9 @@ function App() {
         h(S.Button, { variant: accOpen ? 'primary' : 'quiet', 'aria-expanded': accOpen, 'aria-controls': accOpen ? 'qs-access' : undefined, onClick: toggleAccess }, 'Sound and access'),
         h(S.Button, { variant: Engine.on ? 'quiet' : 'primary', onClick: function () { if (Engine.on) Engine.stop(); else Engine.start(); } }, Engine.on ? 'Stop sound' : 'Start sound'),
         h(S.ToggleButton, { kind: 'mute', pressed: M.monMute, onPressedChange: function (v) { M.monMute = v; emit(v ? 'Headphones muted.' : 'Headphones on.'); }, 'aria-label': 'Mute phones (headphones)' }, 'Mute phones'),
-        h(S.Button, { variant: 'quiet', onClick: function () { var on = Engine.on; if (on) Engine.stop(); M = clone(DEFAULT); defineTemps(); emit('Desk reset to the starting mix.'); } }, 'Reset desk'))),
+        h(S.Button, { variant: 'quiet', onClick: function () { var on = Engine.on; if (on) Engine.stop(); SOP = null; M = clone(DEFAULT); defineTemps(); emit('Desk reset to the starting mix.'); } }, 'Reset desk'))),
     h(Status),
+    h(FromSop),
     h(Access),
     h(Captions),
     h(Lessons),

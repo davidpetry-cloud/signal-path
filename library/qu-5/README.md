@@ -214,3 +214,14 @@ Open **Sound and access** at the top of the page. These settings change how you 
 - **Desk summary.** The state of the desk in a few sentences: what is playing, warnings, main level, layer, the selected channel and what is muted. Focus moves to it so it can be read at any pace. **Read aloud** appears when the device has its own English voice; voices that need a server are never used.
 - **Keyboard shortcuts.** S sound, 1 to 4 layers, N and B next and previous channel, M mute, P PAFL, D desk summary, C captions, L lessons. Off by default, because single keys can clash with voice control (WCAG 2.1.4). They pause in text boxes and lists, and the locked desk ignores the keys that change it.
 - **Limits.** Loudness words, the feedback pitch words and the chatter rule are this simulator's own, not Allen & Heath's. Text sizes are set in pixels, so use browser zoom for larger text; the layout holds at 400% zoom. The browser's separate font-size setting has no effect.
+
+## From the Live Sound EQ SOP
+
+Each channel in the [Live Sound EQ SOP](https://davidpetry-cloud.github.io/live-sound-eq-sop/) can open here with its starting point loaded.
+
+- **What the link carries.** After the `#`, which browsers never send to a server: `sop` (channel ID), `st` (attested, proposed, expired or rejected), `hpf` (in or out), `lf`, `lm`, `hm`, `hf` (gains, -15 to 15 dB), `lmf` (35 to 1000 Hz) and `hmf` (500 to 15000 Hz).
+- **What is accepted.** The ID and status must be in fixed lists in the page, and every number must be in range. One bad value refuses the whole link and the desk is not changed. Names come from the page's own list, so text in an address is never shown.
+- **What it does not prove.** Anyone can write a link, so the page reports the status as what the link says and points to the SOP for the record. It never says a person signed off the numbers.
+- **What it sets.** On one strip: the high-pass filter at 80 Hz, 12 dB per octave; shelves at 80 Hz and 12 kHz; bells 0.79 octave wide (the WZ3's Q of 1.8). The gate and compressor go out, because the SOP has no settings for them. Nothing plays until Start sound is pressed.
+- **What you hear.** Where the band plays the instrument, the settings go on that strip. Otherwise the nearest sound stands in and the page says so. Playback and DJ rig channels go to the USB strip, which is silent here.
+- **New SOP channels** need an entry in `SOPCH`; until then their link is refused.
