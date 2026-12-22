@@ -224,4 +224,4 @@ Each channel in the [Live Sound EQ SOP](https://davidpetry-cloud.github.io/live-
 - **What it does not prove.** Anyone can write a link, so the page reports the status as what the link says and points to the SOP for the record. It never says a person signed off the numbers.
 - **What it sets.** On one strip: the high-pass filter at 80 Hz, 12 dB per octave; shelves at 80 Hz and 12 kHz; bells 0.79 octave wide (the WZ3's Q of 1.8). The gate and compressor go out, because the SOP has no settings for them. Nothing plays until Start sound is pressed.
 - **What you hear.** Where the band plays the instrument, the settings go on that strip. Otherwise the nearest sound stands in and the page says so. Playback and DJ rig channels go to the USB strip, which is silent here.
-- **New SOP channels** need an entry in `SOPCH`; until then their link is refused.
+- **New SOP channels** need an entry in `SOPCH` here and on the MixWizard WZ4 page; until then their link is refused.

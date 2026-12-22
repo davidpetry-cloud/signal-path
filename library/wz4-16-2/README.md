@@ -29,6 +29,15 @@ The older [WZ3 16:2 desk concept](../wz3-16-2/) stays as it is, because the Live
 - **Private:** a recording is read on the device. Nothing is stored or sent.
 - The filters are a model with the guide's frequencies, slopes and Q, not a measurement of the desk. `node scripts/check.mjs` holds the page to these promises.
 
+## From the Live Sound EQ SOP
+Each channel in the [Live Sound EQ SOP](https://davidpetry-cloud.github.io/live-sound-eq-sop/) can open here with its starting point on a strip.
+- **What it sets.** HPF, HF, HM, LM, LF and EQ IN on one strip, and that strip's starting point. Nothing plays until Play is pressed.
+- **Which strip.** The one with that instrument, or a stand-in when this mix has none. The page says which.
+- **Why the numbers carry over.** The SOP is written for the WZ3. By the two user guides, the WZ4 has the same HPF, shelf frequencies, sweep ranges, gain range and Q.
+- **What is accepted.** The same link format and rules as the [Qu-5 page](../qu-5/README.md#from-the-live-sound-eq-sop): the ID and status must be in fixed lists, every number must be in range, and one bad value refuses the whole link. Text from an address is never shown.
+- **What it does not prove.** Anyone can write a link, so the page reports the status as what the link says. The SOP holds the record.
+- **New SOP channels** need an entry in `SOPCH` here and on the Qu-5 page. `node scripts/check.mjs` fails if the two lists differ.
+
 ## What works
 - **Channel strip, top to bottom:** +48V, PAD (line), GAIN (+10 to +60 dB, or −10 to +40 with the pad), HPF, HF, HM, LM, LF, EQ IN, aux 1–6 with PRE on 3–4, PAN, MUTE, PK/SIG, PFL and the fader.
 - **Metering:**

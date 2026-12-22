@@ -126,6 +126,12 @@ html:has(.wz-hear) { scroll-padding-top: 112px; }
 .wz-set .tick input { width: 22px; height: 22px; margin: 0; accent-color: var(--signal); }
 .wz-out { width: 100%; height: 12px; box-sizing: border-box; border: 1px solid var(--edge); border-radius: 6px; overflow: hidden; background: var(--console); }
 .wz-out span { display: block; height: 100%; background: var(--signal); transform-origin: left; transform: scaleX(0); }
+/* The note above the desk when a channel has come from the Live Sound EQ SOP. */
+.wz-sop { box-sizing: border-box; padding: var(--space-4); background: var(--rack); border: 1px solid var(--edge); border-left: 4px solid var(--signal); border-radius: var(--radius-md); display: grid; gap: var(--space-2); justify-items: start; }
+.wz-sop p { margin: 0; max-width: 80ch; font: 400 15px/22px var(--font-sans); }
+.wz-sop ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px var(--space-4); font: 400 15px/22px var(--font-mono); }
+.wz-sop a.go { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); font: 600 15px/20px var(--font-sans); text-underline-offset: 3px; }
+.wz-sop a.go:focus-visible { outline: 2px solid var(--cue); outline-offset: 2px; }
 /* The strip you are hearing: a bright frame round it. The bar names it in words. */
 .wz-strip.hear::after { content: ""; position: absolute; inset: 0; border: 2px solid var(--panel-led-yellow); pointer-events: none; }
 @media (max-width: 899px) {
@@ -139,7 +145,7 @@ html:has(.wz-hear) { scroll-padding-top: 112px; }
 }
 /* A short window (a phone on its side, or a page zoomed far in) needs the room more than the bar does. */
 @media (max-height: 520px) { .wz-hear { position: static; } html:has(.wz-hear) { scroll-padding-top: 12px; } }
-@media print { .wz-hear, .wz-set { display: none; } }
+@media print { .wz-hear, .wz-set, .wz-sop { display: none; } }
 
 /* Master section. */
 .wz-master { display: flex; flex-direction: column; border-right: 1px solid var(--panel-line); }
@@ -767,6 +773,83 @@ function Master(p) {
       })));
 }
 
+/* -------- from the Live Sound EQ SOP
+   A link from the SOP carries one channel after the #, which browsers never send to a server: its ID, its status, the
+   HPF switch and four EQ bands. Only an ID in this list is accepted and names come from here, so no text in an address
+   is ever shown. One bad value refuses the whole link and changes nothing. A link never starts sound. */
+/* sop link: start (scripts/check.mjs runs this part) */
+/* Strip number from 0, whether this mix has that instrument ('same') or only a stand-in ('near'), and [ID, name]. */
+var SOPCH = (function () {
+  var o = Object.create(null);
+  function add(i, how, list) { list.forEach(function (x) { o[x[0]] = { name: x[1], i: i, how: how }; }); }
+  add(0, 'same', [['kick', 'Kick']]);
+  add(1, 'same', [['snare', 'Snare']]);
+  add(2, 'same', [['hi-hat', 'Hi-hat']]);
+  add(3, 'same', [['tom-rack', 'Tom (rack)']]);
+  add(3, 'near', [['cajon', 'Cajon'], ['congas-percussion', 'Congas and percussion']]);
+  add(4, 'same', [['tom-floor', 'Tom (floor)']]);
+  add(5, 'same', [['overheads', 'Overheads']]);
+  add(7, 'same', [['bass-gtr-fingers', 'Bass guitar (fingers)'], ['bass-gtr-pick-slap', 'Bass guitar (pick or slap)']]);
+  add(7, 'near', [['synth-bass', 'Synth (bass)'], ['double-bass-mic', 'Double bass (mic)'], ['double-bass-electric', 'Double bass (electric)'], ['upright-bass-pickup', 'Upright bass (pickup)']]);
+  add(8, 'same', [['electric-gtr-clean', 'Electric guitar (clean)']]);
+  add(8, 'near', [['acoustic-gtr-di-pickup', 'Acoustic guitar (DI or pickup)'], ['banjo', 'Banjo'], ['violin-mic', 'Violin (mic)'], ['violin-electric', 'Violin (electric)'], ['viola-mic', 'Viola (mic)'], ['viola-electric', 'Viola (electric)'], ['cello-mic', 'Cello (mic)'], ['cello-electric', 'Cello (electric)'], ['fiddle', 'Fiddle']]);
+  add(9, 'same', [['electric-gtr-high-gain', 'Electric guitar (high gain)']]);
+  add(10, 'same', [['piano-acoustic', 'Piano (acoustic)'], ['rhodes-electric-piano', 'Rhodes (electric piano)'], ['hammond-b3-leslie', 'Hammond B3 (Leslie)'], ['synth-pads', 'Synth (pads)'], ['synth-lead', 'Synth (lead)']]);
+  add(10, 'near', [['house-music-playback-left', 'House music, playback (left)'], ['house-music-playback-legacy-rig', 'House music, playback (legacy rig)'], ['dj-rig-stage-l', 'DJ rig (stage left)']]);
+  add(11, 'near', [['house-music-playback-right', 'House music, playback (right)'], ['dj-rig-stage-r', 'DJ rig (stage right)']]);
+  add(12, 'same', [['lead-vocal-male', 'Lead vocal (male)'], ['lead-vocal-female', 'Lead vocal (female)']]);
+  add(13, 'same', [['backing-vocal', 'Backing vocal']]);
+  add(14, 'near', [['tenor-saxophone', 'Tenor saxophone'], ['alto-saxophone', 'Alto saxophone'], ['trumpet', 'Trumpet'], ['trombone', 'Trombone'], ['flute-mic', 'Flute (mic)'], ['talkbox-demonstration-record', 'Talkbox (demonstration record)']]);
+  add(15, 'near', [['dj-mic-hype', 'DJ mic (hype)']]);
+  return o;
+})();
+/* Anyone can write a link, so the status reports what the link says and points to the SOP, which holds the record. */
+var SOPST = { attested: ['Marked as signed off', 'That is what the link says. The SOP holds the record, so if the numbers differ, trust the SOP. Always check by ear.'], proposed: ['Not verified', 'Test it at soundcheck before you rely on it.'],
+  expired: ['Lapsed', 'Re-check it in a room before you use it.'], rejected: ['Turned down', 'Don\u2019t work from these values.'] };
+/* null: not an SOP link. { bad: true }: refused. Otherwise the channel, its status and its EQ. */
+function sopParse(hash) {
+  if (hash.indexOf('#sop=') !== 0) return null;
+  var bad = { bad: true }, q = Object.create(null); if (hash.length > 200) return bad;
+  hash.slice(1).split('&').forEach(function (kv) { var i = kv.indexOf('='); if (i > 0 && !(kv.slice(0, i) in q)) q[kv.slice(0, i)] = kv.slice(i + 1); });
+  function num(k, lo, hi) { var t = q[k]; if (!/^-?\d{1,5}(\.\d{1,2})?$/.test(t || '')) return NaN; var v = +t; return v >= lo && v <= hi ? v : NaN; }
+  var ch = SOPCH[q.sop], st = Object.prototype.hasOwnProperty.call(SOPST, q.st) ? q.st : null;
+  var v = { hf: num('hf', -15, 15), hmF: num('hmf', 500, 15000), hm: num('hm', -15, 15), lmF: num('lmf', 35, 1000), lm: num('lm', -15, 15), lf: num('lf', -15, 15) };
+  if (!ch || !st || (q.hpf !== 'in' && q.hpf !== 'out') || Object.keys(v).some(function (k) { return isNaN(v[k]); })) return bad;
+  v.hpf = q.hpf === 'in'; v.eq = true; return { slug: q.sop, ch: ch, v: v, st: st };
+}
+/* sop link: end */
+var EQSOP = 'https://davidpetry-cloud.github.io/live-sound-eq-sop/', SOP = null;
+function sopApply(x) { Object.assign(W.ch[x.ch.i], x.v); HR.starts[x.ch.i] = eqOf(W.ch[x.ch.i]); HR.ch = x.ch.i; HR.path = 'mine'; }
+function sopLoad() {
+  var x = sopParse(window.location.hash); if (!x) return;
+  SOP = x; if (x.bad) return emit('That SOP link could not be read, so nothing on the desk was changed.');
+  sopApply(x); emit(x.ch.name + ' loaded from the Live Sound EQ SOP onto ' + chName(x.ch.i) + '.');
+}
+/* The address is cleared too, so a reload doesn't bring a closed note back. */
+function sopDrop() { SOP = null; if (window.location.hash.indexOf('#sop=') === 0) try { window.history.replaceState(null, '', window.location.pathname + window.location.search); } catch (e) { /* the address keeps the link */ } }
+function sopClose() { sopDrop(); emit('SOP note closed. The settings stay on the strip.'); var t = document.getElementById('wz-hear-t'); if (t) t.focus(); }
+window.addEventListener('hashchange', sopLoad);
+function FromSop() {
+  var x = SOP;
+  React.useEffect(function () { if (x && !x.bad) showStrip(x.ch.i); }, [x]);
+  if (!x) return null;
+  if (x.bad) return h('section', { className: 'wz-sop', 'aria-labelledby': 'wz-sop-t' }, h('h2', { className: 'wz-h', id: 'wz-sop-t' }, 'That SOP link could not be read'),
+    h('p', null, 'Nothing on the desk was changed. Go back to the Live Sound EQ SOP and press the button on the channel again.'),
+    h('div', { className: 'wz-acts' }, h('a', { className: 'go', href: EQSOP }, 'Open the Live Sound EQ SOP'), h(S.Button, { variant: 'quiet', onClick: sopClose }, 'Close note')));
+  var v = x.v, st = SOPST[x.st], i = x.ch.i, moved = eqKey(heard(W.ch[i])) !== eqKey(heard(v)) || eqKey(heard(HR.starts[i])) !== eqKey(heard(v));
+  function band(n, f, g) { return h('li', { key: n }, h('b', null, n), ' ', g === 0 ? 'flat' : sgn(g) + ' dB at ' + hz(f)); }
+  return h('section', { className: 'wz-sop', 'aria-labelledby': 'wz-sop-t' },
+    h('h2', { className: 'wz-h', id: 'wz-sop-t' }, x.ch.name + ', from the Live Sound EQ SOP'),
+    h('p', null, h('b', null, (x.st === 'attested' ? '\u2713 ' : '\u25B2 ') + st[0] + '. '), st[1]),
+    h('ul', { 'aria-label': 'Starting point from the SOP' }, h('li', null, h('b', null, 'HPF'), ' ', v.hpf ? 'in, 80 Hz' : 'out'), band('HF', 12000, v.hf), band('HM', v.hmF, v.hm), band('LM', v.lmF, v.lm), band('LF', 80, v.lf)),
+    h('p', null, 'It is on ' + chName(i) + (x.ch.how === 'same' ? '' : ', a stand-in, because this mix has no strip for it') + ', and it is that strip\u2019s starting point. Press Play below, turn the knobs, and compare Your EQ, Starting point and Flat.'),
+    h('p', null, 'The SOP is written for the MixWizard WZ3. By the two user guides, the WZ4\u2019s HPF and EQ have the same frequencies and ranges, so the numbers carry straight over.'),
+    h('div', { className: 'wz-acts' },
+      h(S.Button, { variant: 'quiet', 'aria-disabled': !moved, onClick: function () { if (!moved) return emit('The SOP\u2019s numbers are already on ' + chName(i) + '.'); sopApply(x); showStrip(i); emit('The SOP\u2019s numbers are back on ' + chName(i) + '.'); } }, 'Put the SOP\u2019s numbers back'),
+      h('a', { className: 'go', href: EQSOP + 'strip.html#' + x.slug }, 'See it on the SOP\u2019s strip'),
+      h(S.Button, { variant: 'quiet', onClick: sopClose }, 'Close note')));
+}
+sopLoad();
 function App() {
   useDesk();
   useEffect(function () {
@@ -782,9 +865,10 @@ function App() {
         h('p', { className: 'wz-note' }, 'An unofficial mock-up matched to the front panel of the Allen & Heath MixWizard WZ4 16:2, from its user guide (AP8665 Issue 2): the layout, the legends and the colour-coded caps. Not made or endorsed by Allen & Heath; no logo or panel artwork is copied. The meters show demo levels, and the controls change them the way the guide describes.')),
       h('div', { className: 'wz-acts' },
         h(S.Button, { variant: 'quiet', onClick: function () { demo.on = !demo.on; emit(demo.on ? 'Demo levels moving.' : 'Demo levels paused.'); } }, demo.on ? 'Pause demo levels' : 'Resume demo levels'),
-        h(S.Button, { variant: 'quiet', onClick: function () { W = deskDefault(); HR.starts = W.ch.map(eqOf); readout('Desk reset.'); emit('Desk reset to the starting mix.'); } }, 'Reset desk'))),
+        h(S.Button, { variant: 'quiet', onClick: function () { W = deskDefault(); HR.starts = W.ch.map(eqOf); sopDrop(); readout('Desk reset.'); emit('Desk reset to the starting mix.'); } }, 'Reset desk'))),
+    h(FromSop),
     h('div', null,
-      h('h2', { className: 'wz-h' }, 'Hear the EQ'),
+      h('h2', { className: 'wz-h', id: 'wz-hear-t', tabIndex: -1 }, 'Hear the EQ'),
       h('p', { className: 'wz-note' }, 'Press Play, then turn HPF, HF, HM, LM, LF or EQ IN on any strip: you hear the strip you turn. Gain, faders, mutes, auxes and effects move the meters, not this sound. ', h('b', null, 'Turn your device down first,'), ' and lower still on headphones. It starts quiet, and a hard ceiling stops anything over ' + MINUS + '1 dBFS.')),
     h(HearBar), h(HearMore),
     h('div', null,
