@@ -52,6 +52,10 @@ Each channel in the [Live Sound EQ SOP](https://davidpetry-cloud.github.io/live-
   - Aux masters. The aux 5 and 6 masters don't change what feeds the effects.
   - The AB output mode and level.
   - The M output mode (L + R mono, or the Aux 6 mix for aux-fed subs) and the L, R and M faders.
+- **Touch:**
+  - A swipe scrolls the page or pans the desk, even when it starts on a knob or fader.
+  - Tap a knob, fader or the FX wheel for a bar with − and + buttons, Reset and Done. The chosen control is ringed.
+  - Or hold it for a moment (the ring turns dashed) and drag up or down.
 - **Keyboard:**
   - Every knob and fader is a slider. Arrows move it a little, Page keys a lot, Home and End go to the ends. Double-click resets a knob.
   - On the FX wheel, Enter presses it and Shift + arrows edits the parameter.
