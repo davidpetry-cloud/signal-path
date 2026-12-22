@@ -177,6 +177,26 @@ try {
   check("the WZ4 sound check runs", false, e.message);
 }
 
+// 2f. A link from the Live Sound EQ SOP can only set one strip's EQ, and one bad value refuses all of it. Both desks
+//     know the same channels, so a button that works on one works on the other.
+try {
+  const src = readFileSync("library/wz4-16-2/preview.html", "utf8");
+  const from = src.indexOf("/* sop link: start"), to = src.indexOf("/* sop link: end */");
+  if (from < 0 || to < from) throw new Error("the SOP link part is missing");
+  const m = createContext({});
+  runInContext(src.slice(from, to), m);
+  const good = "#sop=kick&st=attested&hpf=out&lf=3&lmf=350&lm=-4&hmf=3500&hm=3&hf=0", x = m.sopParse(good);
+  check("WZ4: an SOP link loads the channel it names", x.ch.name === "Kick" && x.ch.i === 0 && x.v.hpf === false && x.v.lm === -4 && x.v.lmF === 350);
+  const bad = [["sop=kick", "sop=nope"], ["sop=kick", "sop=__proto__"], ["sop=kick", "sop=constructor"], ["st=attested", "st=toString"], ["hpf=out", "hpf=1"], ["lf=3", "lf=16"], ["lm=-4", "lm=-15.5"], ["lmf=350", "lmf=20"],
+    ["hmf=3500", "hmf=99999"], ["hm=3", "hm=NaN"], ["hf=0", "hf=1e1"], ["hf=0", "hf="], ["&hf=0", ""], ["hf=0", "hf=<b>"], ["hf=0", "hf=0&x=" + "a".repeat(200)]].filter(([a, b]) => !m.sopParse(good.replace(a, b)).bad);
+  check("WZ4: one bad value refuses the whole SOP link", bad.length === 0 && m.sopParse("#wz-master") === null, bad.map((b) => b[1]).join(", "));
+  const ids = (t) => [...t.slice(t.indexOf("var SOPCH"), t.indexOf("var SOPST")).matchAll(/\['([a-z0-9-]+)', '([^']+)'\]/g)].map((r) => r[1] + "=" + r[2]).sort();
+  const a = ids(src), b = ids(readFileSync("library/qu-5/preview.html", "utf8"));
+  check("both desks know the same SOP channels, each once", a.length > 40 && a.join() === b.join() && new Set(a).size === a.length, `${a.length} and ${b.length}`);
+} catch (e) {
+  check("the SOP link check runs", false, e.message);
+}
+
 // 3. Licences travel with the code and the fonts.
 for (const f of [
   "LICENSE", "LICENSES/PolyForm-Noncommercial-1.0.0.txt", "LICENSES/CC-BY-NC-4.0.txt",
