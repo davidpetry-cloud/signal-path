@@ -4,6 +4,7 @@ import { readFileSync, readdirSync, existsSync, statSync, mkdtempSync, rmSync } 
 import { tmpdir } from "node:os";
 import { execFileSync } from "node:child_process";
 import { join } from "node:path";
+import { checkSimulator } from "./label-in-name.mjs";
 
 let failed = 0;
 const check = (name, ok, detail = "") => {
@@ -119,6 +120,35 @@ for (const d of libDirs) {
     }
   }
   check("no component that follows the meters is a live region", metered > 0 && noisy.length === 0, noisy.join(", ") || "no metered components found");
+}
+
+// 2d. The Qu-5 simulator: every control's accessible name contains the text printed on it (WCAG 2.5.3),
+//     and dimmed small text stays readable on the fills it sits on.
+try {
+  const q = checkSimulator("library/qu-5/preview.html");
+  check("the Qu-5 label check opened every screen and pressed its controls", q.views > 200 && q.controls > 1500 && q.pressed > 500, `${q.views} views, ${q.controls} controls, ${q.pressed} pressed`);
+  check("every Qu-5 control's name contains its visible text", q.wrong.length === 0, `${q.wrong.length} wrong: ${q.wrong.slice(0, 3).join("; ")}`);
+  check("every Qu-5 lesson's \"Show me\" finds its control", q.lost.length === 0, q.lost.slice(0, 3).join("; "));
+} catch (e) {
+  check("the Qu-5 label check runs", false, e.message);
+}
+if (tokens) {
+  const css = readFileSync("library/qu-5/preview.html", "utf8");
+  const val = Object.fromEntries(tokens.color.tokens.map((t) => [t.name, t.value]));
+  const opacity = (sel) => { const at = css.indexOf("\n" + sel + " {"), m = at < 0 ? null : css.slice(at, css.indexOf("}", at)).match(/opacity: ([\d.]+)/); return m ? +m[1] : null; };
+  const hex = (h, i) => parseInt(h.slice(1 + 2 * i, 3 + 2 * i), 16);
+  const mix = (fg, bg, a) => "#" + [0, 1, 2].map((i) => Math.round(hex(fg, i) * a + hex(bg, i) * (1 - a)).toString(16).padStart(2, "0")).join("");
+  const sub = opacity(".qk .sub");
+  for (const theme of ["studio", "daylight", "high-contrast"]) {
+    for (const [what, fg, bg, a] of [
+      ["small text on an armed key", "on-signal", "signal", opacity(".qk.is-arm .sub") ?? sub],
+      ["small text on a pressed key", "on-signal", "cue", sub],
+      ["the text of an empty strip", "muted", "rack", opacity(".qs-strip.is-empty")],
+    ]) {
+      const r = ratio(mix(val[fg][theme], val[bg][theme], a ?? 1), val[bg][theme]);
+      check(`Qu-5: ${what} in ${theme} is at least 4.5:1`, r >= 4.5, r.toFixed(2) + ":1");
+    }
+  }
 }
 
 // 3. Licences travel with the code and the fonts.

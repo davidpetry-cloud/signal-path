@@ -155,7 +155,7 @@
 .qs-strips { position: relative; list-style: none; margin: 0; padding: var(--space-1); display: flex; gap: 4px; overflow-x: auto; border: 1px solid var(--hairline); border-radius: var(--radius-md); background: var(--rack); min-width: 0; }
 .qs-strip { flex: 0 0 96px; display: grid; gap: 4px; justify-items: center; align-content: start; padding: 4px 2px; border: 2px solid var(--hairline); border-radius: var(--radius-sm); background: var(--console); }
 .qs-strip.is-sel { border-color: var(--led-green); }
-.qs-strip.is-empty { opacity: .5; }
+.qs-strip.is-empty { opacity: .8; }
 .qs-scrib { width: 100%; min-height: 48px; padding: 3px 4px; border: 1px solid var(--edge); border-radius: var(--radius-sm); background: var(--rack); display: grid; gap: 1px; text-align: center; overflow: hidden; }
 .qs-scrib .t { font: 700 12px/15px var(--font-sans); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .qs-scrib .s { font: 500 10px/13px var(--font-mono); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -1565,7 +1565,7 @@ function Controls() {
       h('div', { className: 'qs-row center' },
         c && c.kind === 'in' ? h(Rot, { label: 'Gain', aria: c.name + ' preamp gain', value: c.gain, min: 0, max: 60, step: 1, fmt: function (v) { return v + ' dB'; }, onChange: function (v) { c.gain = v; emit(); } })
           : h(Rot, { label: 'Trim', aria: (c ? c.name + ' ' : '') + 'trim', value: src ? c.trim : null, min: -24, max: 24, step: 0.5, fmt: function (v) { return sgn(v) + ' dB'; }, onChange: function (v) { c.trim = v; emit(); } }),
-        h(Key, { pressed: src && c.pol, led: true, small: true, disabled: !src, onClick: function () { c.pol = !c.pol; emit('Polarity ' + (c.pol ? 'inverted' : 'normal') + ' on ' + c.name + '.'); }, aria: 'Polarity invert' }, '\u00D8'))),
+        h(Key, { pressed: src && c.pol, led: true, small: true, disabled: !src, onClick: function () { c.pol = !c.pol; emit('Polarity ' + (c.pol ? 'inverted' : 'normal') + ' on ' + c.name + '.'); }, aria: '\u00D8, polarity invert' }, '\u00D8'))),
     h('div', { className: 'qs-blk' }, h('div', { className: 'qs-blk-h' }, h('h3', null, 'HPF'), inK('hpf', 'High-pass filter')),
       h('div', { className: 'qs-row center' }, rot('Freq', 'hpf.f', 20, 2000, 0, hz, true, 100))),
     h('div', { className: 'qs-blk' }, h('div', { className: 'qs-blk-h' }, h('h3', null, 'Gate'), inK('gate')),
@@ -2014,10 +2014,10 @@ function GeqBody(c) {
     h('div', { key: 'b', className: 'qs-fbag', role: 'group', 'aria-label': '16 filters' }, range(0, 15).map(function (i) {
       var y = F.filters[i], on = !!y && i === F.sel;
       return h('button', { key: i, type: 'button', className: 'qs-fbf', disabled: M.locked || !y, 'aria-pressed': on,
-          'aria-label': y ? 'Filter ' + (i + 1) + ': ' + hz(y.f) + ', ' + f1(y.cut) + ' dB cut, ' + y.mode + (on ? ', selected' : '') : 'Filter ' + (i + 1) + ': empty',
+          'aria-label': 'Filter ' + (i + 1) + ' ' + (y ? hz(y.f) + ' \u2212' + f1(y.cut) + ' dB ' + (y.mode === 'fixed' ? 'Fixed' : 'Live') + ' cut' + (on ? ', selected' : '') : 'Empty'),
           onClick: function () { F.sel = i; M.param = null; emit(); } },
-        h('span', { className: 'n' }, (on ? '\u25B6 ' : '') + (i + 1)),
-        y ? [h('span', { key: 'f' }, hz(y.f)), h('span', { key: 'c' }, '\u2212' + f1(y.cut) + ' dB'), h('span', { key: 'm' }, y.mode === 'fixed' ? '\u25A0 Fixed' : '\u25B3 Live')] : h('span', null, 'Empty'));
+        h('span', { className: 'n' }, (on ? '\u25B6 ' : '') + (i + 1)), ' ',
+        y ? [h('span', { key: 'f' }, hz(y.f)), ' ', h('span', { key: 'c' }, '\u2212' + f1(y.cut) + ' dB'), ' ', h('span', { key: 'm' }, y.mode === 'fixed' ? '\u25A0 Fixed' : '\u25B3 Live')] : h('span', null, 'Empty'));
     })),
     x ? h('div', { key: 'x', className: 'qs-params' },
       h(ParamBtn, { d: P(id, 'geq.fba.filters.' + F.sel + '.w', 'Width', 0.02, 1, 0.01, function (v) { return v == null ? '\u2014' : v.toFixed(2) + ' oct'; }, true) }),
@@ -3215,7 +3215,7 @@ function LedMeter() {
     h('div', { className: 'qs-monlab' },
       h('span', null, any ? '\u25CF PAFL active' : '\u25CB PAFL off'),
       h('span', null, any ? 'Listening: ' + Object.keys(M.ch).filter(function (k) { return M.ch[k].pafl; }).map(function (k) { return C(k).name; }).join(', ') : M.pafl.lrTo ? 'Listening: Main LR' : 'Listening: nothing'),
-      h(Rot, { label: 'Phones', aria: 'Headphone level', value: M.phones, min: -40, max: 0, step: 1, fmt: function (v) { return v + ' dB'; }, def: -12, onChange: function (v) { M.phones = v; emit(); } })));
+      h(Rot, { label: 'Phones', aria: 'Phones, headphone level', value: M.phones, min: -40, max: 0, step: 1, fmt: function (v) { return v + ' dB'; }, def: -12, onChange: function (v) { M.phones = v; emit(); } })));
 }
 function RightSide() {
   useModel();
