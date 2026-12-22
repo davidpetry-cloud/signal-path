@@ -1451,7 +1451,7 @@ function ParamBtn(p) {
   return h('button', { type: 'button', className: 'qp', 'aria-pressed': on, disabled: M.locked,
     'aria-label': d.name + ', ' + d.fmt(v) + (on ? ', on the touchscreen rotary' : '. Select to adjust with the touchscreen rotary'),
     onClick: function () { M.param = on ? null : d; emit(on ? 'Touchscreen rotary released.' : d.name + ' on the touchscreen rotary: turn it, or use the arrow keys on it.'); } },
-    h('span', { className: 'n' }, d.name), h('span', { className: 'v' }, d.fmt(v)));
+    h('span', { className: 'n' }, d.name), ' ', h('span', { className: 'v' }, d.fmt(v)));
 }
 function setParam(d, v) { setPath(C(d.id), d.path, v); emit(); }
 function Toggle(p) {
