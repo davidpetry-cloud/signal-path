@@ -1,6 +1,7 @@
 // Checks that keep Signal Path's promises from silently breaking.
 // Plain Node, no packages: run with `node scripts/check.mjs`.
 import { readFileSync, readdirSync, existsSync, statSync, mkdtempSync, rmSync } from "node:fs";
+import { createContext, runInContext } from "node:vm";
 import { tmpdir } from "node:os";
 import { execFileSync } from "node:child_process";
 import { join } from "node:path";
@@ -149,6 +150,31 @@ if (tokens) {
       check(`Qu-5: ${what} in ${theme} is at least 4.5:1`, r >= 4.5, r.toFixed(2) + ":1");
     }
   }
+}
+
+// 2e. The WZ4's sound keeps its promises: silent until Play, a quiet start, a hard ceiling, matching that only
+//     turns things down, a curve that follows the desk's EQ, and nothing sent anywhere.
+try {
+  const src = readFileSync("library/wz4-16-2/preview.html", "utf8");
+  const from = src.indexOf("/* sound maths: start"), to = src.indexOf("/* sound maths: end */");
+  if (from < 0 || to < from) throw new Error("the sound maths part is missing");
+  const m = createContext({});
+  runInContext(src.slice(from, to), m);
+  const flat = { hpf: false, hf: 0, hmF: 2500, hm: 0, lmF: 250, lm: 0, lf: 0 }, near = (x, y, tol = 0.1) => Math.abs(x - y) <= tol;
+  const curve = m.ceilingCurve(), ceiling = 10 ** (-1 / 20);
+  check("WZ4: nothing it plays goes over −1 dBFS", curve.every((v) => Math.abs(v) <= ceiling + 1e-6) && /vol\.connect\(ceil\); ceil\.connect\(an\); an\.connect\(ctx\.destination\)/.test(src) && src.match(/\.destination\b/g).length === 1);
+  check("WZ4: sound starts at −30 dB and can't be set over −6 dB", m.VOL.start === -30 && m.VOL.max === -6);
+  const g = m.matchGains({ mine: 6, start: -2, flat: 0 });
+  check("WZ4: loudness matching only turns down", g.mine === -8 && g.start === 0 && g.flat === -2);
+  check("WZ4: the curve follows the panel's EQ", near(m.eqDb({ ...flat, hpf: true }, 80), -3.01) && near(m.eqDb({ ...flat, hpf: true }, 20), -24.1, 0.2)
+    && near(m.eqDb({ ...flat, lm: 9 }, 250), 9) && near(m.eqDb({ ...flat, hm: -6 }, 2500), -6) && near(m.eqDb({ ...flat, lf: 10 }, 80), 5) && near(m.eqDb({ ...flat, hf: 10 }, 12000), 5));
+  const strip = { ...flat, hpf: true, hf: 5, hm: 5, lm: 5, lf: 5, eq: false };
+  check("WZ4: EQ IN takes out the four bands and leaves the HPF", near(m.eqDb(m.heard(strip), 1000), 0) && near(m.eqDb(m.heard(strip), 80), -3.01));
+  const makers = src.match(/\baudio\(\)/g).length, engine = src.match(/new AC\(/g).length;
+  check("WZ4: the audio engine is only made by Play or by choosing a recording", makers === 3 && engine === 2 && /function playSound\(\) \{[^]*?if \(!audio\(\)\)/.test(src) && /function chooseFile\(file\) \{[^]*?if \(!audio\(\)\)/.test(src), `${makers} uses`);
+  check("WZ4: a recording never leaves the page", !/\bfetch\(|XMLHttpRequest|WebSocket|sendBeacon|localStorage|sessionStorage|indexedDB|getUserMedia/.test(src));
+} catch (e) {
+  check("the WZ4 sound check runs", false, e.message);
 }
 
 // 3. Licences travel with the code and the fonts.
