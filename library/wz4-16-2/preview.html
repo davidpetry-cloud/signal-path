@@ -35,7 +35,7 @@
 .wz-scale { display: flex; justify-content: space-between; width: 56px; font: 500 10px/12px var(--font-sans); color: var(--panel-muted); }
 
 /* A rotary: a light skirt (3:1 on the panel) round a colour-coded cap, with a white pointer edged in black. */
-.wz-knob { width: 48px; height: 48px; touch-action: none; cursor: ns-resize; border-radius: 50%; }
+.wz-knob { width: 48px; height: 48px; touch-action: manipulation; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; cursor: ns-resize; border-radius: 50%; }
 .wz-knob.big { width: 72px; height: 72px; }
 .wz-knob.sm { width: 44px; height: 44px; }
 .wz-knob svg { display: block; width: 100%; height: 100%; overflow: visible; }
@@ -68,7 +68,7 @@
 .wz-leds { display: grid; grid-template-columns: auto auto; gap: 3px 6px; align-items: center; font: 700 10px/12px var(--font-sans); }
 
 /* 100 mm faders: a dark slot, a scale on the left and a 44 px cap. */
-.wz-fad { position: relative; width: 60px; height: 300px; touch-action: none; cursor: ns-resize; margin-top: 6px; }
+.wz-fad { position: relative; width: 60px; height: 300px; touch-action: manipulation; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; cursor: ns-resize; margin-top: 6px; }
 .wz-fad .slot { position: absolute; left: 38px; top: 6px; bottom: 6px; width: 6px; background: var(--panel-slot); border-radius: 3px; }
 .wz-fad .mk { position: absolute; left: 0; width: 34px; display: flex; justify-content: space-between; align-items: center; font: 500 10px/10px var(--font-sans); color: var(--panel-muted); }
 .wz-fad .mk::after { content: ""; width: 10px; border-top: 1px solid var(--panel-muted); }
@@ -81,6 +81,19 @@
 
 /* Windows High Contrast and other forced-colour modes: keep LEDs, meter ladders and the pressed-key bar painted,
    and mark pressed keys with the system highlight so state never depends on the panel's colours. */
+/* Touch: a swipe scrolls, a hold turns (ringed), a tap opens the adjust bar. */
+.wz-desk .picked { outline: 3px solid var(--panel-focus); outline-offset: 4px; }
+.wz-desk .wz-knob.held, .wz-desk .wz-fad.held { outline: 3px dashed var(--panel-focus); outline-offset: 4px; }
+.wz-adj { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; box-sizing: border-box; display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-2) 12px; padding-bottom: calc(var(--space-2) + env(safe-area-inset-bottom)); background: var(--rack); color: var(--ink); border-top: 2px solid var(--edge); font: 400 16px/1.4 var(--font-sans); }
+.wz-adj:focus-visible { outline: 3px solid var(--cue); outline-offset: -5px; }
+.wz-adj .who { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; margin: 0; font-weight: 700; }
+.wz-adj output { font-variant-numeric: tabular-nums; }
+.wz-adj .btns { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.wz-adj .sp-btn { min-height: 48px; min-width: 56px; }
+.wz-adj .step { flex: 1 1 64px; font-size: 24px; }
+html.wz-adjusting body { padding-bottom: 190px; }
+.wz-touchtip { display: none; }
+@media (pointer: coarse) { .wz-touchtip { display: block; } }
 @media (forced-colors: active) {
   .wz-led, .wz-key::after, .wz-knob svg, .wz-lgs, .wz-disp { forced-color-adjust: none; }
   .wz-sw[aria-pressed="true"] .wz-key { outline: 2px solid Highlight; outline-offset: 1px; }
@@ -546,11 +559,68 @@ function HearMore() {
           h('p', null, note)))));
 }
 function polar(a, r) { var t = (a - 90) * Math.PI / 180; return [24 + r * Math.cos(t), 24 + r * Math.sin(t)]; }
+/* -------- touch: a swipe scrolls, a hold turns, a tap opens the adjust bar -------- */
+var coarse = window.matchMedia ? window.matchMedia('(pointer: coarse)') : { matches: false };
+var ADJ = { id: null };
+function useTouch(o) {   /* o.start() gives the value at the hold; o.move(from, pixelsUp) applies the drag */
+  var ref = useRef(null), g = useRef(null), skip = useRef(false), held = useState(false);
+  function end() { if (g.current) clearTimeout(g.current.timer); g.current = null; held[1](false); }
+  useEffect(function () {
+    var el = ref.current;
+    function block(e) { if (g.current && g.current.armed) e.preventDefault(); }   /* stop the page scrolling once held */
+    el.addEventListener('touchmove', block, { passive: false });
+    return function () { el.removeEventListener('touchmove', block); if (g.current) clearTimeout(g.current.timer); };
+  }, []);
+  return {
+    ref: ref, held: held[0], end: end,
+    down: function (e) {
+      end(); skip.current = false;
+      var t = g.current = { x: e.clientX, y: e.clientY, now: e.clientY, armed: false };
+      t.timer = setTimeout(function () { t.armed = true; skip.current = true; t.y = t.now; t.from = o.start(); held[1](true); if (navigator.vibrate) navigator.vibrate(12); }, 300);
+    },
+    move: function (e) {
+      var t = g.current; if (!t) return; t.now = e.clientY;
+      if (t.armed) o.move(t.from, t.y - e.clientY);
+      else if (Math.abs(e.clientX - t.x) > 10 || Math.abs(e.clientY - t.y) > 10) end();
+    },
+    /* True when this click should open the bar: a tap, or a screen reader's double-tap on a phone. */
+    tapped: function (e) { if (skip.current) { skip.current = false; return false; } var k = e.nativeEvent.pointerType; return k === 'touch' || k === 'pen' || coarse.matches; }
+  };
+}
+function openAdj(id) { ADJ.id = id; emit(); }
+function AdjustBar(p) {
+  var box = useRef(null);
+  useEffect(function () {
+    var bar = box.current, el = p.owner.current, root = document.documentElement;
+    root.classList.add('wz-adjusting');
+    bar.focus({ preventScroll: true });
+    var over = el.getBoundingClientRect().bottom - bar.getBoundingClientRect().top;
+    if (over > -8) window.scrollBy(0, over + 8);
+    return function () { root.classList.remove('wz-adjusting'); };
+  }, []);
+  function done() { var el = p.owner.current; ADJ.id = null; emit(); el.focus({ preventScroll: true }); }
+  function btn(cls, label, text, on) { return h('button', { type: 'button', className: 'sp-btn ' + cls, 'aria-label': label, onClick: on }, text); }
+  return ReactDOM.createPortal(h('div', { className: 'wz-adj', ref: box, tabIndex: -1, role: 'group', 'aria-label': 'Adjust ' + p.name,
+      onKeyDown: function (e) { if (e.key === 'Escape') { e.preventDefault(); done(); } } },
+    h('p', { className: 'who' }, h('span', null, p.name), h('output', { 'aria-live': 'polite' }, p.text)),
+    h('div', { className: 'btns' },
+      btn('step', p.name + ', turn down', MINUS, p.dec), btn('step', p.name + ', turn up', '+', p.inc),
+      p.reset ? btn('', 'Reset ' + p.name + ' to ' + p.resetTo, 'Reset to ' + p.resetTo, p.reset) : null,
+      p.press ? btn('', 'Press the wheel: switch Aux 5 or Aux 6', 'Aux 5 / 6', p.press) : null,
+      btn('sp-btn-primary', 'Done adjusting ' + p.name, 'Done', done))), document.body);
+}
+
 /* A rotary. Arrow keys turn it a little, Page keys a lot, Home/End go to the ends, double-click resets. */
 function Knob(p) {
   var m = p.map, v = p.value, n = m.toN(v), drag = useRef(null);
   var text = p.fmt ? p.fmt(v) : String(v);
   function put(nn) { var x = p.round(m.fromN(nn)); if (x !== v) { p.onChange(x); readout(p.aria + ': ' + (p.fmt ? p.fmt(x) : x)); emit(); } }
+  function nudge(d) {
+    var step = p.stepN || 1 / 40, nn = n + d * step;
+    var x = p.round(m.fromN(nn)); if (x === v) nn = n + d * step * 2;   /* never stick on a rounding boundary */
+    put(nn);
+  }
+  var touch = useTouch({ start: function () { return n; }, move: function (from, up) { put(from + up / 180); } });
   var ang = -135 + n * 270, ticks = [];
   var tickAt = p.legends ? p.legends.map(function (x) { return -135 + m.toN(x[0]) * 270; }) : [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(function (i) { return -135 + i * 27; });
   /* EQ gain knobs carry the panel's three triangles: both ends (cut and boost limits) and the centre detent at 0 dB. */
@@ -568,7 +638,7 @@ function Knob(p) {
     var px = low ? 38 + (a < 0 ? -18 : 18) : 38 + r * Math.sin(rad), py = low ? 69 : 40 - r * Math.cos(rad);
     return h('text', { key: x[1], x: px, y: py, textAnchor: anchor, dominantBaseline: 'central' }, x[1]);
   })) : null;
-  var knob = h('div', { className: 'wz-knob ' + (p.big ? 'big ' : p.legends ? 'sm ' : '') + 'c-' + p.col, role: 'slider', tabIndex: 0, 'aria-label': p.aria, 'aria-valuemin': p.min, 'aria-valuemax': p.max,
+  var knob = h('div', { className: 'wz-knob ' + (p.big ? 'big ' : p.legends ? 'sm ' : '') + 'c-' + p.col + (touch.held ? ' held' : '') + (ADJ.id === p.aria ? ' picked' : ''), role: 'slider', tabIndex: 0, 'aria-label': p.aria, 'aria-valuemin': p.min, 'aria-valuemax': p.max,
       'aria-valuenow': Math.round(v * 10) / 10, 'aria-valuetext': text, title: p.aria + ': ' + text,
       onFocus: function () { readout(p.aria + ': ' + text); emit(); },
       onKeyDown: function (e) {
@@ -576,14 +646,13 @@ function Knob(p) {
         var d = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1, PageUp: 8, PageDown: -8 }[e.key];
         if (e.key === 'Home') { e.preventDefault(); return put(0); }
         if (e.key === 'End') { e.preventDefault(); return put(1); }
-        if (!d) return; e.preventDefault();
-        var step = p.stepN || 1 / 40, nn = n + d * step;
-        var x = p.round(m.fromN(nn)); if (x === v) nn = n + d * step * 2;   /* never stick on a rounding boundary */
-        put(nn);
+        if (!d) return; e.preventDefault(); nudge(d);
       },
-      onPointerDown: function (e) { drag.current = { y: e.clientY, n: n }; e.currentTarget.setPointerCapture(e.pointerId); e.currentTarget.focus(); e.preventDefault(); },
-      onPointerMove: function (e) { if (drag.current) put(drag.current.n + (drag.current.y - e.clientY) / (e.shiftKey ? 700 : 180)); },
-      onPointerUp: function () { drag.current = null; }, onPointerCancel: function () { drag.current = null; },
+      ref: touch.ref,
+      onPointerDown: function (e) { if (e.pointerType !== 'mouse') return touch.down(e); drag.current = { y: e.clientY, n: n }; e.currentTarget.setPointerCapture(e.pointerId); e.currentTarget.focus(); e.preventDefault(); },
+      onPointerMove: function (e) { if (e.pointerType !== 'mouse') return touch.move(e); if (drag.current) put(drag.current.n + (drag.current.y - e.clientY) / (e.shiftKey ? 700 : 180)); },
+      onPointerUp: function () { drag.current = null; touch.end(); }, onPointerCancel: function () { drag.current = null; touch.end(); },
+      onClick: function (e) { if (touch.tapped(e)) openAdj(p.aria); }, onContextMenu: function (e) { if (coarse.matches) e.preventDefault(); },
       onDoubleClick: function () { if (p.def != null) put(m.toN(p.def)); } },
       h('svg', { viewBox: '0 0 48 48', 'aria-hidden': 'true', focusable: 'false' },
         h('circle', { className: 'wz-skirt', cx: 24, cy: 24, r: 23 }), ticks,
@@ -593,6 +662,8 @@ function Knob(p) {
   return h('div', { className: 'wz-row ' + (lg ? 'r-kl ' : 'r-k ') + (p.cls || '') },
     p.label ? h('span', { className: 'wz-lab', 'aria-hidden': 'true' }, p.label) : null,
     lg ? h('div', { className: 'wz-lg' }, lg, knob) : knob,
+    ADJ.id === p.aria ? h(AdjustBar, { name: p.aria, text: text, owner: touch.ref, dec: function () { nudge(-1); }, inc: function () { nudge(1); },
+      reset: p.def != null ? function () { put(m.toN(p.def)); } : null, resetTo: p.def != null ? (p.fmt ? p.fmt(p.def) : String(p.def)) : '' }) : null,
     p.scale && !lg ? h('span', { className: 'wz-scale', 'aria-hidden': 'true' }, h('span', null, p.scale[0]), h('span', null, p.scale[1])) : null);
 }
 function Sw(p) {
@@ -606,10 +677,12 @@ function Sw(p) {
 function Led(p) { return h('span', { className: 'wz-led l-' + p.col + (p.on === 'half' ? ' half' : p.on ? ' on' : ''), 'aria-hidden': 'true' }); }
 /* A 100 mm fader on the panel's own scale. Up/Down 1 dB, Page 5 dB, Home +10, End off. */
 function Fader(p) {
-  var v = p.value, n = FADM.toN(v), ref = useRef(null), drag = useRef(false), H = 300, pad = 14;
+  var v = p.value, n = FADM.toN(v), drag = useRef(false), H = 300, pad = 14;
+  var touch = useTouch({ start: function () { return n; }, move: function (from, up) { put(rdb(FADM.fromN(from - up / (H - 2 * pad)))); } }), ref = touch.ref;
+  function step(d) { put(d > 0 ? (v <= -60 ? -40 : v + 1) : (v <= -40 ? -60 : v - 1)); }
   function setY(y) { var r = ref.current.getBoundingClientRect(); var nn = (y - r.top - pad) / (H - 2 * pad); put(rdb(FADM.fromN(nn))); }
   function put(x) { x = clamp(x, -60, 10); if (x !== v) { p.onChange(x); readout(p.aria + ': ' + db(x)); emit(); } }
-  return h('div', { className: 'wz-fad f-' + (p.cap || 'white'), ref: ref, role: 'slider', tabIndex: 0, 'aria-orientation': 'vertical', 'aria-label': p.aria,
+  return h('div', { className: 'wz-fad f-' + (p.cap || 'white') + (touch.held ? ' held' : '') + (ADJ.id === p.aria ? ' picked' : ''), ref: ref, role: 'slider', tabIndex: 0, 'aria-orientation': 'vertical', 'aria-label': p.aria,
       'aria-valuemin': -60, 'aria-valuemax': 10, 'aria-valuenow': v, 'aria-valuetext': db(v), title: p.aria + ': ' + db(v),
       onFocus: function () { readout(p.aria + ': ' + db(v)); emit(); },
       onKeyDown: function (e) {
@@ -620,12 +693,14 @@ function Fader(p) {
         else if (k === 'Home') x = 10; else if (k === 'End') x = -60;
         if (x == null) return; e.preventDefault(); put(x);
       },
-      onPointerDown: function (e) { drag.current = true; e.currentTarget.setPointerCapture(e.pointerId); e.currentTarget.focus(); e.preventDefault(); setY(e.clientY); },
-      onPointerMove: function (e) { if (drag.current) setY(e.clientY); },
-      onPointerUp: function () { drag.current = false; }, onPointerCancel: function () { drag.current = false; } },
+      onPointerDown: function (e) { if (e.pointerType !== 'mouse') return touch.down(e); drag.current = true; e.currentTarget.setPointerCapture(e.pointerId); e.currentTarget.focus(); e.preventDefault(); setY(e.clientY); },
+      onPointerMove: function (e) { if (e.pointerType !== 'mouse') return touch.move(e); if (drag.current) setY(e.clientY); },
+      onPointerUp: function () { drag.current = false; touch.end(); }, onPointerCancel: function () { drag.current = false; touch.end(); },
+      onClick: function (e) { if (touch.tapped(e)) openAdj(p.aria); }, onContextMenu: function (e) { if (coarse.matches) e.preventDefault(); } },
     h('span', { className: 'slot', 'aria-hidden': 'true' }),
     FADMARKS.map(function (mk) { return h('span', { key: mk[0], className: 'mk', 'aria-hidden': 'true', style: { top: (pad + FADM.toN(mk[0]) * (H - 2 * pad) - 5) + 'px' } }, mk[1]); }),
-    h('span', { className: 'cap', 'aria-hidden': 'true', style: { top: (pad + n * (H - 2 * pad)) + 'px' } }));
+    h('span', { className: 'cap', 'aria-hidden': 'true', style: { top: (pad + n * (H - 2 * pad)) + 'px' } }),
+    ADJ.id === p.aria ? h(AdjustBar, { name: p.aria, text: db(v), owner: ref, dec: function () { step(-1); }, inc: function () { step(1); }, reset: function () { put(0); }, resetTo: db(0) }) : null);
 }
 /* Seven-segment digits for the FX display. */
 var SEG = { '0': 'abcdef', '1': 'bc', '2': 'abdeg', '3': 'abcdg', '4': 'bcfg', '5': 'acdfg', '6': 'acdefg', '7': 'abc', '8': 'abcdefg', '9': 'abcdfg', '-': 'g', 'P': 'abefg', 'L': 'def', ' ': '' };
@@ -707,13 +782,14 @@ function FxSection() {
     fx.eff[cur] = (fx.eff[cur] + d + 21) % 21; readout('Aux ' + cur + ' effect: ' + name(fx.eff[cur])); emit();
   }
   function press() { fx.cur = cur === 5 ? 6 : 5; emit('The wheel now sets the Aux ' + fx.cur + ' effect: ' + name(fx.eff[fx.cur]) + '.'); }
-  var tapT = useRef(0);
+  var tapT = useRef(0), turned = useRef(0);
+  var touch = useTouch({ start: function () { turned.current = 0; return 0; }, move: function (from, up) { var k = Math.trunc(up / 18) - turned.current; if (k) { turned.current += k; turn(k > 0 ? 1 : -1); } } });
   return h('div', { className: 'wz-col' },
     h('div', { className: 'wz-disp', role: 'img', 'aria-label': 'FX display: ' + (showPar ? 'parameter ' + fx.par[cur] : eff ? 'effect ' + eff : 'off') + (isTap ? ', tap tempo ' + fx.tap + ' ms' : '') },
       h(Digit, { ch: txt[0] }), h(Digit, { ch: txt[1], dp: isTap && blink[0] })),
     h('div', { className: 'wz-leds' }, h(Led, { col: 'yellow', on: cur === 5 }), h('span', null, 'AUX5'), h(Led, { col: 'yellow', on: cur === 6 }), h('span', null, 'AUX6')),
     h('div', { className: 'wz-row r-k', style: { height: '100px' } },
-      h('div', { className: 'wz-knob big c-grey', role: 'slider', tabIndex: 0, 'aria-label': 'FX wheel, Aux ' + cur + ' effect', 'aria-valuemin': 0, 'aria-valuemax': 20, 'aria-valuenow': eff,
+      h('div', { className: 'wz-knob big c-grey' + (touch.held ? ' held' : '') + (ADJ.id === 'fxwheel' ? ' picked' : ''), ref: touch.ref, role: 'slider', tabIndex: 0, 'aria-label': 'FX wheel, Aux ' + cur + ' effect', 'aria-valuemin': 0, 'aria-valuemax': 20, 'aria-valuenow': eff,
           'aria-valuetext': name(eff), 'aria-roledescription': 'wheel', 'aria-describedby': 'wz-fxhint', title: 'FX wheel: ' + name(eff),
           onKeyDown: function (e) {
             var d = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1 }[e.key];
@@ -721,12 +797,14 @@ function FxSection() {
             if (!d) return; e.preventDefault();
             if (e.shiftKey) { fx.held = true; turn(d); fx.held = false; } else turn(d);
           },
-          onPointerDown: function (e) { drag.current = { y: e.clientY, moved: 0 }; e.currentTarget.setPointerCapture(e.pointerId); e.currentTarget.focus(); e.preventDefault(); },
-          onPointerMove: function (e) { var g = drag.current; if (!g) return; var steps = Math.trunc((g.y - e.clientY) / 18); if (steps) { g.y -= steps * 18; g.moved += 1; turn(steps > 0 ? 1 : -1); } },
-          onPointerUp: function () { var g = drag.current; drag.current = null; if (g && !g.moved) press(); }, onPointerCancel: function () { drag.current = null; } },
+          onClick: function (e) { if (touch.tapped(e)) openAdj('fxwheel'); }, onContextMenu: function (e) { if (coarse.matches) e.preventDefault(); },
+          onPointerDown: function (e) { if (e.pointerType !== 'mouse') return touch.down(e); drag.current = { y: e.clientY, moved: 0 }; e.currentTarget.setPointerCapture(e.pointerId); e.currentTarget.focus(); e.preventDefault(); },
+          onPointerMove: function (e) { if (e.pointerType !== 'mouse') return touch.move(e); var g = drag.current; if (!g) return; var steps = Math.trunc((g.y - e.clientY) / 18); if (steps) { g.y -= steps * 18; g.moved += 1; turn(steps > 0 ? 1 : -1); } },
+          onPointerUp: function () { var g = drag.current; drag.current = null; touch.end(); if (g && !g.moved) press(); }, onPointerCancel: function () { drag.current = null; touch.end(); } },
         h('svg', { viewBox: '0 0 48 48', 'aria-hidden': 'true', focusable: 'false' },
           h('circle', { className: 'wz-skirt', cx: 24, cy: 24, r: 23 }), h('circle', { className: 'wz-cap', cx: 24, cy: 24, r: 17, strokeWidth: 1 }),
           h('circle', { className: 'wz-tick', cx: 24, cy: 24, r: 11, fill: 'none', strokeWidth: 1 })))),
+    ADJ.id === 'fxwheel' ? h(AdjustBar, { name: 'FX wheel, Aux ' + cur + ' effect', text: name(eff), owner: touch.ref, dec: function () { turn(-1); }, inc: function () { turn(1); }, press: press }) : null,
     h('p', { className: 'wz-hint', id: 'wz-fxhint' }, 'Turn: choose the effect. Press (Enter): switch Aux 5 / Aux 6. Hold TAP and turn (Shift + arrows): edit the parameter.'),
     h('button', { type: 'button', className: 'wz-sw', 'aria-label': 'TAP tempo, hold to edit the effect parameter',
         onPointerDown: function () { fx.held = true; }, onPointerUp: function () { fx.held = false; }, onPointerLeave: function () { fx.held = false; },
@@ -874,6 +952,7 @@ function App() {
     h('div', null,
       h('p', { className: 'wz-read' }, h('b', null, 'Readout: '), read.t),
       h('p', { className: 'wz-say', role: 'status' }, say.t)),
+    h('p', { className: 'wz-note wz-touchtip' }, h('b', null, 'On touch: '), 'swipe to scroll. Tap a knob or fader for \u2212 and + buttons, or hold it for a moment and then drag up or down.'),
     h('a', { className: 'wz-skip', href: '#wz-master', onClick: function (e) { e.preventDefault(); var t = document.getElementById('wz-master'); t.focus(); t.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } }, 'Skip the channel strips: go to the master section'),
     h('div', { className: 'wz-scroll', role: 'region', 'aria-label': 'MixWizard WZ4 16:2 desk. Scrolls sideways.', tabIndex: 0 },
       h('div', { className: 'wz-desk' },

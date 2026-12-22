@@ -197,6 +197,14 @@ try {
   check("the SOP link check runs", false, e.message);
 }
 
+// 2g. On a phone, a swipe that starts on a WZ4 knob or fader scrolls; it takes a hold or the adjust bar to change it.
+{
+  const src = readFileSync("library/wz4-16-2/preview.html", "utf8");
+  check("WZ4: no control blocks a swipe from scrolling", !/touch-action:\s*none/.test(src));
+  check("WZ4: knobs, faders and the FX wheel wait for a hold on touch", (src.match(/e\.pointerType !== 'mouse'\) return touch\.down\(e\)/g) || []).length === 3);
+  check("WZ4: a tap offers − and + buttons", /className: 'wz-adj'/.test(src) && /turn down/.test(src) && /turn up/.test(src));
+}
+
 // 3. Licences travel with the code and the fonts.
 for (const f of [
   "LICENSE", "LICENSES/PolyForm-Noncommercial-1.0.0.txt", "LICENSES/CC-BY-NC-4.0.txt",
