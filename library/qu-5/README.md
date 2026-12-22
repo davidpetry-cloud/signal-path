@@ -83,7 +83,7 @@ The Dante 32 × 32 upgrade, the ME output patch, MIDI strips and remote apps are
 
 - **Learn** gives the steps one at a time. Each step has up to three hints: a nudge, then where the control is, then **Show me**, which moves focus to the control and outlines it. On a phone, Show me minimises the drawer first so the control isn't covered. Steps you would hear also say what to listen for and what to look for, so the lesson works without sound too.
 - **Challenge** gives only the goal. **Check my work** lists what is right and what isn't yet, and why. **Show the steps** switches to Learn.
-- Starting a lesson sets up only the channels it uses and says what it changed. Progress lives in memory and is gone when you leave the page; Reset desk doesn't clear it.
+- Starting a lesson sets up only the channels it uses and says what it changed. Finished lessons and the best gig score are saved on this device only (see Saved progress below); Reset desk doesn't clear them.
 - Steps and results are announced to screen readers in the panel's status line. In lesson 1, once the gain has held for 2.5 seconds, the line also says whether the Kick is too hot or too quiet, once for each gain setting. Focus moves only when you start a lesson, go back to the list, close the panel or press Show me.
 
 The lessons:
@@ -140,7 +140,7 @@ A timed virtual show, opened from **Lessons > Gig mode**. It is a challenge that
 - **The 7 problems.** The wedge starts ringing (the room simulation is switched on and Wedge 1 is run past the point where it rings); the lead vocal is muted; the kick clips at the preamp; the singer has no send in her wedge; stage rumble on the vocal because the high-pass filter is out; the whole drum kit goes quiet because a mute group is on; the keys are buried at the bottom of the fader travel.
 - **Pace.** Relaxed (90 seconds per problem, the default), Standard (45) or Tour (25). Pause any time, and the panel pauses the clock if you close it.
 - **Scoring.** Up to 20 points a problem, 100 for a clean show: 20 for a fix in the first third of the time, 14 in the second, 8 in the last, 0 if time runs out. One hint per problem costs 4 points. A missed problem is repaired by the crew so the next song starts clean. The rating is Headliner (85 or more), Solid show (60 or more) or Good rehearsal.
-- **Debrief.** Every problem with how fast it was fixed, the idea behind it and the lesson to revisit. The best score lasts until you leave the page; nothing is stored.
+- **Debrief.** Every problem with how fast it was fixed, the idea behind it and the lesson to revisit. The best score is saved on this device only (see Saved progress below).
 - **Checks.** Each fix is judged from the desk's own state (a mute is off, a gain is back in range, the loop gain at every room resonance is under 0 dB), so the result doesn't depend on timing. The ring and the Pk light are also real: with sound on, the wedge rings and the kick lights Pk.
 - **Access.** Everything in the gig panel is text as well as colour; the time left is written out and the progress bar is decoration; announcements go to the same polite status line as the lessons, and the countdown is not announced.
 
@@ -192,3 +192,14 @@ These are illustrative, because neither document states them, or the browser can
 - Do: when the desk's firmware changes, check the figures above against the new guide and update `verified` in `entry.json`.
 - Don't: add the maker's logo, panel artwork or screenshots, or present the illustrative ranges as the desk's own.
 - Don't: start sound without a user action, or remove the safety limiter.
+
+## Saved progress
+
+- **What is kept.** Which lessons you have finished in Learn and Challenge, and your best gig score. Nothing else: no desk settings, scenes or audio.
+- **Where.** In this browser's local storage under one key (`signal-path.qu5.progress.v1`), on this device only. There is no account, no server and nothing is sent anywhere. A different browser or device starts at zero.
+- **Safe to read back.** Stored data is checked field by field when the page loads, so a damaged or hand-edited entry is ignored instead of breaking the page, and a gig best is held between 0 and 100.
+- **If the browser blocks storage** (private windows, some settings), nothing crashes. Progress still counts for the visit, and the picker says it will not be kept.
+- **Two tabs open.** Each save adds to what the other tab saved instead of overwriting it.
+- **Reset progress.** In the Lessons picker, behind a two-step confirm ("Yes, clear it" or "Keep it"). It clears the saved copy and the screen together and announces that it did.
+- **Completion page.** A list of every lesson (learned, challenge passed or not done yet) and the best gig score, with today's date. Print gives a clean sheet: only the completion page, as dark text on white whichever theme is on. It says it comes from an unofficial training simulator and is not a qualification.
+- **Tested.** Saving after each completion, restoring after a reload, a worse gig keeping the best, reset (kept and cleared), five kinds of damaged storage, blocked storage, the print view, keyboard reach, and axe WCAG 2.1 AA in the three themes at 1440 and 390 px wide with no overflow and every button at least 44 px tall.
