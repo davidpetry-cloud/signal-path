@@ -91,6 +91,7 @@
 .wz-adj .btns { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .wz-adj .sp-btn { min-height: 48px; min-width: 56px; }
 .wz-adj .step { flex: 1 1 64px; font-size: 24px; }
+html.wz-adjusting { scroll-padding-bottom: 180px; }
 html.wz-adjusting body { padding-bottom: 190px; }
 .wz-touchtip { display: none; }
 @media (pointer: coarse) { .wz-touchtip { display: block; } }
@@ -605,8 +606,8 @@ function AdjustBar(p) {
     h('p', { className: 'who' }, h('span', null, p.name), h('output', { 'aria-live': 'polite' }, p.text)),
     h('div', { className: 'btns' },
       btn('step', p.name + ', turn down', MINUS, p.dec), btn('step', p.name + ', turn up', '+', p.inc),
-      p.reset ? btn('', 'Reset ' + p.name + ' to ' + p.resetTo, 'Reset to ' + p.resetTo, p.reset) : null,
-      p.press ? btn('', 'Press the wheel: switch Aux 5 or Aux 6', 'Aux 5 / 6', p.press) : null,
+      p.reset ? btn('', 'Reset to ' + p.resetTo + ', ' + p.name, 'Reset to ' + p.resetTo, p.reset) : null,
+      p.press ? btn('', 'Aux 5 / 6, press the wheel', 'Aux 5 / 6', p.press) : null,
       btn('sp-btn-primary', 'Done adjusting ' + p.name, 'Done', done))), document.body);
 }
 
