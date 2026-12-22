@@ -1448,11 +1448,11 @@ function Pk(p) { useMeters(); var on = p.id && peaking(p.id); return h('span', {
 function P(id, path, name, min, max, step, fmt, log, def) { return { id: id, path: path, name: name, min: min, max: max, step: step, fmt: fmt, log: log, def: def }; }
 function paramKey(p) { return p.id + ':' + p.path; }
 function ParamBtn(p) {
-  var d = p.d, c = C(d.id), v = getPath(c, d.path), on = M.param && paramKey(M.param) === paramKey(d);
+  var d = p.d, c = C(d.id), v = getPath(c, d.path), on = !!M.param && paramKey(M.param) === paramKey(d);
   return h('button', { type: 'button', className: 'qp', 'aria-pressed': on, disabled: M.locked,
     'aria-label': d.name + ', ' + d.fmt(v) + (on ? ', on the touchscreen rotary' : '. Select to adjust with the touchscreen rotary'),
     onClick: function () { M.param = on ? null : d; emit(on ? 'Touchscreen rotary released.' : d.name + ' on the touchscreen rotary: turn it, or use the arrow keys on it.'); } },
-    h('span', { className: 'n' }, d.name), h('span', { className: 'v' }, d.fmt(v)));
+    h('span', { className: 'n' }, d.name), ' ', h('span', { className: 'v' }, d.fmt(v)));
 }
 function setParam(d, v) { setPath(C(d.id), d.path, v); emit(); }
 function Toggle(p) {
@@ -1606,7 +1606,7 @@ function ProcScreen() {
             M.procTab = t[0]; M.param = null; emit(); } },
           h('span', null, mod && blk ? M.mod.charAt(0).toUpperCase() + M.mod.slice(1) + ' ' + t[1] : t[1]), h('span', { className: 'st' + (/^In|in$/.test(st) || / in /.test(st) ? ' in' : '') }, st));
       })),
-      h(Key, { small: true, arm: mod, onClick: function () { if (M.mod === 'copy') return selectCh(c.id); if (M.mod === 'paste') { M.mod = null; return pasteTo(c.id); } if (M.mod === 'reset') { M.mod = null; return resetProc(c.id); } setMod('copy'); }, aria: (mod ? M.mod.charAt(0).toUpperCase() + M.mod.slice(1) : 'Copy') + ' processing, every block of ' + c.name }, mod ? (M.mod.charAt(0).toUpperCase() + M.mod.slice(1) + ' processing') : 'Copy processing')),
+      h(Key, { small: true, arm: mod, onClick: function () { if (M.mod === 'copy') return selectCh(c.id); if (M.mod === 'paste') { M.mod = null; return pasteTo(c.id); } if (M.mod === 'reset') { M.mod = null; return resetProc(c.id); } setMod('copy'); }, aria: mod ? M.mod.charAt(0).toUpperCase() + M.mod.slice(1) + ' processing, all blocks' : 'Copy processing, all blocks of ' + c.name }, mod ? (M.mod.charAt(0).toUpperCase() + M.mod.slice(1) + ' processing') : 'Copy processing')),
     h('div', { className: 'qs-split' }, h('div', { className: 'qs-body', role: 'tabpanel', 'aria-label': M.lib.open ? 'Library' : M.procTab }, M.lib.open ? h(LibraryPanel) : ProcBody(c)), h(TouchRotary)));
 }
 function ProcBody(c) {
@@ -1780,7 +1780,7 @@ function EqParams(p) {
 function TouchRotary() {
   if (M.param && getPath(C(M.param.id), M.param.path) == null) M.param = null;
   var d = M.param, v = d ? getPath(C(d.id), d.path) : null;
-  return h('div', { className: 'qs-rot', 'aria-label': 'Touchscreen rotary' },
+  return h('div', { className: 'qs-rot', role: 'group', 'aria-label': 'Touchscreen rotary' },
     h(Rot, { big: true, label: d ? d.name : 'Rotary', aria: d ? 'Touchscreen rotary: ' + d.name : 'Touchscreen rotary: select a value on screen first', value: d ? v : null, min: d ? d.min : 0, max: d ? d.max : 1, step: d ? d.step : 1, log: d && d.log, fmt: d ? d.fmt : null, def: d ? d.def : null,
       onChange: function (x) { setParam(d, x); } }),
     h('p', null, d ? 'Lit: turning it changes ' + d.name + '.' : 'Touch a value on screen, then turn this.'));
