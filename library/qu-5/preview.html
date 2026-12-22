@@ -219,6 +219,7 @@
 .qs-les-meter { font: 500 13px/18px var(--font-mono); color: var(--ink); }
 .qs-les-hints li { padding: var(--space-1) var(--space-2); border-left: 3px solid var(--cue); font: 400 14px/20px var(--font-sans); }
 .qs-les-acts { position: sticky; bottom: calc(-1 * var(--space-4)); z-index: 1; padding: var(--space-2) 0 var(--space-4); background: var(--rack); border-top: 1px solid var(--hairline); }
+.qs-gig-bar { width: 100%; height: 10px; accent-color: var(--cue); }
 .qs-les-recap { display: grid; gap: var(--space-1); }
 .qs-les-recap ul { margin: 0; padding-left: 1.2em; font: 400 14px/20px var(--font-sans); }
 .qs-les-link { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); font: 600 14px/20px var(--font-sans); text-underline-offset: 3px; }
@@ -3622,7 +3623,7 @@ function Status() { useModel(); var m = M.msg || 'Ready. Select a channel, or pr
    Progress lives in memory only and is gone when you leave the page. Accepted ranges are starting points. */
 var EQSOP = 'https://davidpetry-cloud.github.io/live-sound-eq-sop/';
 var GAINWIN = 2500;   /* how long the kick must stay in the window, in ms */
-var L = { open: false, min: false, id: null, mode: 'learn', step: 0, hint: 0, done: {}, results: null, say: '', hist: [], histGain: null, told: false, seen: {}, base: null, focus: null };
+var L = { gig: false, open: false, min: false, id: null, mode: 'learn', step: 0, hint: 0, done: {}, results: null, say: '', hist: [], histGain: null, told: false, seen: {}, base: null, focus: null };
 var lessonSubs = new Set();
 function lemit(say) { if (say != null) L.say = say; lessonSubs.forEach(function (f) { f(); }); }
 function useLessons() { var s = useState(0); useEffect(function () { var f = function () { s[1](function (x) { return x + 1; }); }; lessonSubs.add(f); return function () { lessonSubs.delete(f); }; }, []); }
@@ -3890,15 +3891,16 @@ function lessonMeter() {
   if (w != null && !L.told && !inRange(w, -18, -6)) { L.told = true; lemit(c.name + ' peaks at ' + dbfs(w) + ' dBFS with ' + c.gain + ' dB of gain: ' + (w > -6 ? 'too hot, turn the gain down.' : 'too quiet, turn the gain up.')); }
 }
 subs.add(lessonCheck); meterSubs.add(lessonMeter);
+subs.add(function () { gigAdvance(0); });
 
 function startLesson(id, mode) {
-  L.id = id; var les = curLesson(); les.prep();
+  L.gig = false; L.id = id; var les = curLesson(); les.prep();
   L.seen = {}; L.mode = mode; L.step = 0; L.hint = 0; L.results = null; L.hist = []; L.histGain = null; L.min = false; L.focus = 'title';
   emit(les.title + ' is set up. ' + les.setup);
   lemit(mode === 'learn' ? 'Learn: ' + les.title + '. Step ' + (L.step + 1) + ' of ' + les.steps.length + ': ' + les.steps[L.step].t : 'Challenge: ' + les.goal);
 }
-function lessonList() { L.id = null; L.results = null; L.focus = 'title'; lemit('Choose a lesson.'); }
-function toggleLessons() { L.open = !L.open; L.focus = L.open ? 'title' : 'button'; lemit(L.open ? (L.id ? '' : 'Choose a lesson.') : ''); }
+function lessonList() { L.gig = false; L.id = null; L.results = null; L.focus = 'title'; lemit('Choose a lesson.'); }
+function toggleLessons() { if (L.open && G.phase === 'play' && !G.paused) { G.paused = true; G.last = 0; } L.open = !L.open; L.focus = L.open ? 'title' : 'button'; lemit(L.open ? (L.id ? '' : 'Choose a lesson.') : ''); }
 function nextHint() { var les = curLesson(), st = les.steps[L.step]; if (L.hint < st.hints.length) { L.hint++; lemit('Hint ' + L.hint + ': ' + st.hints[L.hint - 1]); } else lemit('No more hints for this step.' + (st.show ? ' Show me puts focus on the control.' : '')); }
 function showMe() {
   var les = curLesson(), st = les && les.steps[L.step]; if (!st || !st.show) return;
@@ -3923,6 +3925,170 @@ function checkWork() {
 }
 function showSteps() { L.mode = 'learn'; L.results = null; L.step = 0; L.hint = 0; lessonCheck(); var les = curLesson(); lemit('Showing the steps. ' + (L.step < les.steps.length ? 'Now step ' + (L.step + 1) + ': ' + les.steps[L.step].t : 'Every step is already done.')); }
 
+
+/* ------------------------------------------------------------------ Phase 6: gig mode
+   A timed virtual show. Problems are injected one at a time into a clean desk; the engineer finds and fixes each
+   one before the song moves on. Every check reads the desk's state, so it works the same with sound on or off,
+   but the show only runs while sound is on, because hearing the problem is half the job. */
+var PACES = {
+  relaxed: { name: 'Relaxed', win: 90, gap: 10, note: '90 seconds to fix each problem. Pause any time. A good first gig.' },
+  standard: { name: 'Standard', win: 45, gap: 8, note: '45 seconds to fix each problem, as at a busy club.' },
+  tour: { name: 'Tour', win: 25, gap: 5, note: '25 seconds to fix each problem, with no room for hunting.' } };
+var GIGN = 5;
+var G = { phase: 'idle', pace: 'relaxed', paused: false, clock: 0, wait: 0, last: 0, list: [], cur: -1, total: 0, rating: '' };
+var KICK_OK = GAIN0[0];
+function vox1() { return sendTo('ip9', 'mx1'); }
+var GIGPROBS = [
+  { id: 'ring', name: 'The wedge is ringing', lesson: 4,
+    say: 'The singer waves at you: Wedge 1 is starting to howl.',
+    inject: function () { var w = C('mx1'); w.geq = geqDefault('fba'); w.fader = 10; w.mute = false; w.pafl = false; var v = vox1(); v.on = true; v.pre = true; v.lvl = 0; sendTo('ip10', 'mx1').lvl = -60; C('ip9').mute = false; C('ip9').sends.mx1.on = true; M.fbSim = true; M.mix = 'mx1'; },
+    fix: function () { C('mx1').fader = -4; },
+    ok: function () { var w = C('mx1'); return M.fbSim && !effMuted(w) && vox1().on && vox1().lvl >= -20 && roomOf('mx1').every(function (r, k) { return loopGain('mx1', r[0], k) <= -1; }); },
+    hint: 'Feedback needs the loop to be louder than 0 dB. Either turn the Wedge 1 master down, or let the Feedback Assistant notch the ringing frequency. Keep the room simulation on and the singer still in the wedge.',
+    learn: 'Feedback is a loop, so the fix is to bring its gain under 0 dB at the ringing frequency: less level, or a narrow notch.' },
+  { id: 'vocmute', name: 'The lead vocal is silent', lesson: 1,
+    say: 'The singer is mouthing the words and nothing is coming out. The Lead vox looks dark.',
+    inject: function () { C('ip9').mute = true; C('ip9').pafl = false; },
+    fix: function () { C('ip9').mute = false; },
+    ok: function () { return !effMuted(C('ip9')); },
+    hint: 'Check the Lead vox strip on layer A: its MUTE key. A mute group or DCA can also silence it.',
+    learn: 'A silent channel is usually a mute, not a fault. Check MUTE, then mute groups and DCAs, before anything else.' },
+  { id: 'kickclip', name: 'The kick is clipping', lesson: 1,
+    say: 'The kick sounds crunchy and its Pk light keeps flashing.',
+    inject: function () { var c = C('ip1'); c.mute = false; c.pafl = false; c.gain = Math.min(60, KICK_OK + 22); },
+    fix: function () { C('ip1').gain = KICK_OK; },
+    ok: function () { var c = C('ip1'); return !effMuted(c) && c.gain <= KICK_OK + 8 && c.gain >= KICK_OK - 14; },
+    hint: 'Clipping happens at the preamp, so the fader cannot fix it. Turn the Kick\u2019s Gain down until the Pk light stays dark, but not so far that the kick gets weak.',
+    learn: 'Clipping at the preamp is fixed at the preamp: set gain first, balance with the fader after.' },
+  { id: 'nowedge', name: 'The singer cannot hear herself', lesson: 3,
+    say: 'The singer points at her ear: she hears nothing of herself in Wedge 1.',
+    inject: function () { var v = vox1(); v.on = true; v.pre = true; v.lvl = -60; sendTo('ip10', 'mx1').lvl = -60; var w = C('mx1'); w.mute = false; w.fader = 0; w.geq = geqDefault('fba'); w.pafl = false; M.fbSim = false; C('ip9').mute = false; },
+    fix: function () { vox1().lvl = -6; },
+    ok: function () { var v = vox1(); return v.on && v.lvl >= -20 && v.lvl <= 8 && !effMuted(C('mx1')) && !effMuted(C('ip9')); },
+    hint: 'A monitor mix is built from sends. Select the Lead vox and raise its send to Wedge 1, or press the Wedge 1 mix key and use the strip faders as sends.',
+    learn: 'A monitor mix is a set of sends. When a singer hears nothing, look at the send to her mix before the fader.' },
+  { id: 'rumble', name: 'Stage rumble on the vocal', lesson: 2,
+    say: 'There is a low thump under every word from the singer\u2019s mic, from stage noise.',
+    inject: function () { var c = C('ip9'); c.mute = false; c.hpf.on = false; c.hpf.f = 100; },
+    fix: function () { C('ip9').hpf.on = true; C('ip9').hpf.f = 100; },
+    ok: function () { var f = C('ip9').hpf; return f.on && f.f >= 70 && f.f <= 200; },
+    hint: 'Nothing in a voice lives that low. Switch the Lead vox high-pass filter in and set it around 100 Hz.',
+    learn: 'A high-pass filter on a voice removes rumble and handling noise and costs nothing you want.' },
+  { id: 'mgleft', name: 'The drums have vanished', lesson: 5,
+    say: 'The whole drum kit has gone quiet at once, while the faders still show levels.',
+    inject: function () { DRUMS.forEach(function (id) { C(id).mg = [1]; C(id).mute = false; }); M.mg[0] = true; },
+    fix: function () { M.mg[0] = false; },
+    ok: function () { return DRUMS.every(function (id) { return !effMuted(C(id)); }); },
+    hint: 'When several channels go quiet together, think group. A mute group (MG1) is on. Turn it off from its soft key or the DCA/MG screen.',
+    learn: 'When many channels change together, look for a group: a mute group, a DCA, or a scene recall.' },
+  { id: 'keysburied', name: 'The keys are buried', lesson: 3,
+    say: 'The keyboard player is playing but you can barely hear the keys.',
+    inject: function () { var c = C('ip7'); c.mute = false; c.fader = -45; },
+    fix: function () { C('ip7').fader = -10; },
+    ok: function () { var c = C('ip7'); return !effMuted(c) && c.fader >= -20 && c.fader <= 3; },
+    hint: 'Select the Keys on layer A and bring their fader up into the mix, somewhere between about \u221220 and +3 dB.',
+    learn: 'A balance problem is a fader problem. Move the fader before reaching for EQ.' }];
+function gigProb(id) { return GIGPROBS.filter(function (p) { return p.id === id; })[0]; }
+function gigShuffle(a) { var r = a.slice(); for (var i = r.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = r[i]; r[i] = r[j]; r[j] = t; } return r; }
+function gigPace() { return PACES[G.pace]; }
+function gigStart() {
+  L.gig = true; L.id = null; L.results = null;
+  var on = Engine.on; M = clone(DEFAULT); defineTemps(); L.base = null;
+  G.list = gigShuffle(GIGPROBS).slice(0, GIGN).map(function (p) { return { prob: p, state: 'waiting', t0: 0, pts: 0, secs: 0, hint: false }; });
+  G.phase = 'play'; G.paused = false; G.clock = 0; G.wait = 0; G.last = 0; G.cur = -1; G.total = 0; G.rating = '';
+  emit('Gig started on a fresh desk.');
+  lemit('The band is on stage. Song 1 starts. All quiet for now: keep an eye and an ear out.');
+}
+function gigNext() {
+  if (G.cur + 1 >= G.list.length) { gigFinish(); return; }
+  G.cur++; var e = G.list[G.cur]; e.prob.inject(); e.state = 'active'; e.t0 = G.clock; G.wait = 0;
+  emit(); lemit('Song ' + (G.cur + 1) + ' of ' + G.list.length + '. Problem: ' + e.prob.name + '. ' + e.prob.say);
+}
+function gigResolve(e, secs) {
+  var frac = secs / gigPace().win, base = frac <= 1 / 3 ? 20 : frac <= 2 / 3 ? 14 : 8;
+  e.state = 'fixed'; e.secs = Math.round(secs); e.pts = Math.max(0, base - (e.hint ? 4 : 0)); G.total += e.pts; G.wait = 0;
+  if (G.cur + 1 >= G.list.length) gigFinish(); else lemit('Fixed in ' + e.secs + ' seconds: ' + e.prob.name + '. ' + e.pts + ' points. Quiet again.');
+}
+function gigMiss(e) {
+  e.state = 'missed'; e.pts = 0; e.prob.fix(); G.wait = 0; emit();
+  if (G.cur + 1 >= G.list.length) gigFinish(); else lemit('Time\u2019s up: ' + e.prob.name + ' was not fixed. The song ends and the crew sorts it out for the next one.');
+}
+function gigFinish() {
+  G.phase = 'done'; G.paused = false;
+  G.rating = G.total >= 85 ? 'Headliner' : G.total >= 60 ? 'Solid show' : 'Good rehearsal';
+  var d = L.done.gig || (L.done.gig = { best: 0 }); if (G.total > d.best) d.best = G.total;
+  lemit('Gig over. ' + G.total + ' out of ' + (G.list.length * 20) + ': ' + G.rating + '. The debrief is in the panel.');
+}
+function gigAdvance(dt) {
+  if (G.phase !== 'play' || G.paused) return;
+  G.clock += dt; var e = G.list[G.cur];
+  if (e && e.state === 'active') {
+    var secs = (G.clock - e.t0) / 1000;
+    if (e.prob.ok()) gigResolve(e, secs); else if (secs >= gigPace().win) gigMiss(e);
+  } else { G.wait += dt; if (G.wait >= (G.cur < 0 ? gigPace().gap * 1500 : gigPace().gap * 1000)) gigNext(); }
+}
+setInterval(function () {
+  if (G.phase !== 'play' || G.paused) { G.last = 0; return; }
+  if (!Engine.on) { G.paused = true; G.last = 0; lemit('Sound stopped, so the gig is paused. Start sound, then press Resume.'); return; }
+  var now = performance.now(), dt = G.last ? Math.min(1000, now - G.last) : 0; G.last = now; gigAdvance(dt); lemit();
+}, 250);
+function gigPause() { G.paused = !G.paused; G.last = 0; lemit(G.paused ? 'Gig paused. The clock is stopped.' : 'Gig resumed.'); }
+function gigHint() { var e = G.list[G.cur]; if (!e || e.state !== 'active') return; e.hint = true; lemit('Hint (costs 4 points): ' + e.prob.hint); }
+function gigStop() { G.phase = 'idle'; G.paused = false; L.gig = true; lemit('Gig stopped. Nothing was scored.'); }
+function gigMmss(ms) { var t = Math.floor(ms / 1000), m = Math.floor(t / 60), sec = t % 60; return m + ':' + (sec < 10 ? '0' : '') + sec; }
+
+function GigIntro() {
+  var best = (L.done.gig || {}).best;
+  return h('div', { className: 'qs-les-body' },
+    h('p', { className: 'qs-les-why' }, 'A short virtual show. The band plays, and ' + GIGN + ' problems come up one at a time, picked from ' + GIGPROBS.length + '. Find each one and fix it before the song moves on. Every problem is something a real engineer meets.'),
+    h('p', { className: 'qs-hint' }, 'Starting a gig puts the desk back to the starting mix. Sound must be on, because you need to hear the problems; if it stops, the gig pauses. Nothing is saved after you leave the page.'),
+    h('p', { className: 'qs-les-goal', id: 'qs-gig-pace-h' }, 'Choose a pace'),
+    h('div', { className: 'qs-row', role: 'group', 'aria-labelledby': 'qs-gig-pace-h' }, Object.keys(PACES).map(function (k) {
+      return h(Key, { key: k, pressed: G.pace === k, always: true, onClick: function () { G.pace = k; lemit(PACES[k].name + ' pace. ' + PACES[k].note); } }, PACES[k].name); })),
+    h('p', { className: 'qs-hint' }, gigPace().note),
+    best != null ? h('p', { className: 'qs-les-done' }, '\u2713 Best score this visit: ' + best + ' out of ' + (GIGN * 20)) : null,
+    !Engine.on ? h('p', { className: 'qs-hint' }, 'Press Start sound at the top of the page first. Sound starts only when you press it.') : null,
+    h('div', { className: 'qs-row qs-les-acts' },
+      h(Key, { onClick: gigStart, always: true, disabled: !Engine.on }, 'Start the gig'),
+      h(Key, { onClick: lessonList, always: true }, 'All lessons')));
+}
+function GigPlay() {
+  var e = G.list[G.cur], P = gigPace(), active = e && e.state === 'active', secs = active ? (G.clock - e.t0) / 1000 : 0, left = Math.max(0, Math.ceil(P.win - secs));
+  return h('div', { className: 'qs-les-body' },
+    h('p', { className: 'qs-hint' }, 'Gig \u00B7 ' + P.name + ' \u00B7 show time ' + gigMmss(G.clock) + ' \u00B7 ' + G.total + ' points' + (G.paused ? ' \u00B7 paused' : '')),
+    active ? h('div', { className: 'qs-les-item' },
+        h('h3', { className: 'qs-les-name' }, 'Song ' + (G.cur + 1) + ' of ' + G.list.length + ': ' + e.prob.name),
+        h('p', { className: 'qs-les-why' }, e.prob.say),
+        h('p', { className: 'qs-les-meter' }, 'Time left to fix it: ' + left + ' s'),
+        h('progress', { className: 'qs-gig-bar', max: P.win, value: Math.min(P.win, secs), 'aria-hidden': 'true' }),
+        e.hint ? h('ul', { className: 'qs-les-hints', 'aria-label': 'Hint' }, h('li', null, e.prob.hint)) : null)
+      : h('p', { className: 'qs-les-why' }, G.cur < 0 ? 'The band is setting up. Everything sounds fine so far.' : 'Everything sounds fine. The next song is coming.'),
+    h('ol', { className: 'qs-les-res', 'aria-label': 'Problems so far' }, G.list.slice(0, G.cur + (active ? 0 : 1)).map(function (x, i) {
+      return h('li', { key: i, className: x.state === 'fixed' ? 'ok' : 'no' }, h('span', { className: 'qs-les-mark', 'aria-hidden': 'true' }, x.state === 'fixed' ? '\u2713' : '\u2715'),
+        h('span', null, x.prob.name + ': ' + (x.state === 'fixed' ? 'fixed in ' + x.secs + ' s, ' + x.pts + ' points' : 'missed')));
+    })),
+    h('div', { className: 'qs-row qs-les-acts' },
+      active ? h(Key, { onClick: gigHint, always: true, disabled: e.hint }, e.hint ? 'Hint used' : 'Hint (\u22124 points)') : null,
+      h(Key, { onClick: gigPause, always: true }, G.paused ? 'Resume' : 'Pause'),
+      h(Key, { onClick: gigStop, always: true }, 'End gig')));
+}
+function GigDebrief() {
+  var miss = G.list.filter(function (x) { return x.state !== 'fixed'; });
+  return h('div', { className: 'qs-les-body' },
+    h('p', { className: 'qs-les-goal' }, G.rating + ': ' + G.total + ' out of ' + (G.list.length * 20)),
+    h('ol', { className: 'qs-les-res', 'aria-label': 'Debrief' }, G.list.map(function (x, i) {
+      var les = LESSONS[x.prob.lesson - 1];
+      return h('li', { key: i, className: x.state === 'fixed' ? 'ok' : 'no' }, h('span', { className: 'qs-les-mark', 'aria-hidden': 'true' }, x.state === 'fixed' ? '\u2713' : '\u2715'),
+        h('span', null, h('strong', null, x.prob.name + ': '), x.state === 'fixed' ? 'fixed in ' + x.secs + ' s' + (x.hint ? ' with a hint' : '') + ', ' + x.pts + ' points. ' : 'missed, 0 points. ', x.prob.learn, ' Lesson ' + les.n + ': ' + les.title + '.'));
+    })),
+    miss.length ? h('p', { className: 'qs-hint' }, 'Worth another look: ' + miss.map(function (x) { return x.prob.name; }).join(', ') + '. Each links to a lesson above.') : h('p', { className: 'qs-hint' }, 'A clean show. Try Standard or Tour pace next.'),
+    h('div', { className: 'qs-row qs-les-acts' },
+      h(Key, { onClick: function () { G.phase = 'idle'; if (Engine.on) gigStart(); else lemit('Press Start sound, then start the next gig.'); }, always: true }, 'Play again'),
+      h(Key, { onClick: function () { G.phase = 'idle'; lemit('Choose a pace for the next gig.'); }, always: true }, 'Change pace'),
+      h(Key, { onClick: lessonList, always: true }, 'All lessons')));
+}
+function GigPanel() { return G.phase === 'play' ? h(GigPlay) : G.phase === 'done' ? h(GigDebrief) : h(GigIntro); }
+
 function LessonMeter(p) {
   useMeters();
   var c = C(p.id), w = kickWin(), h0 = L.hist, span = h0.length ? (h0[h0.length - 1].t - h0[0].t) / 1000 : 0;
@@ -3946,7 +4112,13 @@ function LessonPicker() {
           h(Key, { onClick: function () { startLesson(x.id, 'learn'); }, aria: 'Learn: ' + x.title, always: true }, 'Learn'),
           h(Key, { onClick: function () { startLesson(x.id, 'challenge'); }, aria: 'Challenge: ' + x.title, always: true }, 'Challenge')));
     })),
-    h('p', { className: 'qs-hint' }, 'Lessons 1\u20133 are for your first session on the desk; lessons 4\u20136 build on them.'));
+    h('p', { className: 'qs-hint' }, 'Lessons 1\u20133 are for your first session on the desk; lessons 4\u20136 build on them.'),
+    h('div', { className: 'qs-les-item' },
+      h('h3', { className: 'qs-les-name' }, 'Gig mode'),
+      h('p', { className: 'qs-hint' }, 'Challenge \u00B7 about 8 minutes'),
+      (L.done.gig ? h('p', { className: 'qs-les-done' }, '\u2713 Best score: ' + L.done.gig.best + ' out of ' + (GIGN * 20)) : null),
+      h('p', { className: 'qs-les-why' }, 'Run a short virtual show where things go wrong, one at a time. Use what the lessons taught you. You are scored and debriefed at the end.'),
+      h('div', { className: 'qs-row' }, h(Key, { onClick: function () { L.gig = true; G.phase = 'idle'; lemit('Gig mode. Choose a pace, then start the gig.'); }, aria: 'Open gig mode', always: true }, 'Open gig mode'))));
 }
 function LessonLearn(p) {
   var les = p.les, n = les.steps.length, done = L.step >= n, st = les.steps[L.step];
@@ -4000,16 +4172,16 @@ function Lessons() {
   });
   if (!L.open) return null;
   var les = curLesson(), n = les ? les.steps.length : 0;
-  var line = !les ? 'Choose a lesson.' : L.mode === 'challenge' ? 'Challenge: ' + les.goal : L.step >= n ? 'Lesson complete.' : 'Step ' + (L.step + 1) + ' of ' + n + ': ' + les.steps[L.step].t;
+  var line = L.gig ? (G.phase === 'play' ? 'Gig in progress.' : G.phase === 'done' ? 'Gig over.' : 'Choose a pace.') : !les ? 'Choose a lesson.' : L.mode === 'challenge' ? 'Challenge: ' + les.goal : L.step >= n ? 'Lesson complete.' : 'Step ' + (L.step + 1) + ' of ' + n + ': ' + les.steps[L.step].t;
   return h('aside', { id: 'qs-lessons', className: 'qs-lessons' + (L.min ? ' min' : ''), 'aria-labelledby': 'qs-les-title' },
     h('div', { className: 'qs-les-h' },
-      h('h2', { id: 'qs-les-title', tabIndex: -1, ref: titleRef }, les ? 'Lesson ' + les.n + ': ' + les.title : 'Lessons'),
+      h('h2', { id: 'qs-les-title', tabIndex: -1, ref: titleRef }, L.gig ? 'Gig mode' : les ? 'Lesson ' + les.n + ': ' + les.title : 'Lessons'),
       h('div', { className: 'qs-row' },
         h('button', { type: 'button', className: 'qk small', 'aria-expanded': !L.min, 'aria-controls': 'qs-les-main', onClick: function () { L.min = !L.min; lemit(L.min ? 'Lesson panel minimised.' : 'Lesson panel expanded.'); } }, L.min ? 'Expand' : 'Minimise'),
         h(Key, { small: true, always: true, onClick: toggleLessons, aria: 'Close lessons' }, 'Close'))),
     h('p', { className: 'qs-les-say', role: 'status' }, L.say),
     L.min ? h('p', { className: 'qs-les-line' }, line)
-      : h('div', { id: 'qs-les-main' }, !les ? h(LessonPicker) : L.mode === 'challenge' ? h(LessonChallenge, { les: les }) : h(LessonLearn, { les: les })));
+      : h('div', { id: 'qs-les-main' }, L.gig ? h(GigPanel) : !les ? h(LessonPicker) : L.mode === 'challenge' ? h(LessonChallenge, { les: les }) : h(LessonLearn, { les: les })));
 }
 
 function App() {
@@ -4017,7 +4189,7 @@ function App() {
   return h('div', { className: 'qs' + (L.open ? ' has-les' : ''), style: { '--qs-led': M.surf.ledB / 100 } },
     h('header', { className: 'qs-head' },
       h('div', null,
-        h('h1', null, (M.model === 'Qu-5D' ? 'Qu-5D' : 'Qu-5') + ' simulator \u00B7 Phase 4b'),
+        h('h1', null, (M.model === 'Qu-5D' ? 'Qu-5D' : 'Qu-5') + ' simulator \u00B7 Phase 6'),
         h('p', { className: 'qs-note' }, 'An unofficial training simulator in the Signal Path style, matched to the Qu-5 from its user guide and datasheet. Not made or endorsed by Allen & Heath. Sound is made in your browser: a short band plays into inputs 1\u201311, and the processing you set here really changes it.')),
       h('div', { className: 'qs-audio' },
         h(S.Button, { id: 'qs-les-btn', variant: L.open ? 'primary' : 'quiet', 'aria-expanded': L.open, 'aria-controls': L.open ? 'qs-lessons' : undefined, onClick: toggleLessons }, 'Lessons'),
