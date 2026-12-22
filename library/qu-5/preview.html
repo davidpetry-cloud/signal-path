@@ -1528,8 +1528,8 @@ function Strips() {
   return h('div', { className: 'qs-bottom' },
     h('div', { className: 'qs-layers', role: 'group', 'aria-label': 'Fader layers' },
       h('h3', null, 'Layer'),
-      M.layers.map(function (L, i) { return h(Key, { key: i, pressed: M.layer === i && !M.spill, hot: layerPeak[i], onClick: function () { M.layer = i; M.spill = null; emit('Layer ' + LAYER_NAMES[i] + (layerPeak[i] ? '. A channel on it was peaking.' : '.')); }, aria: 'Layer ' + LAYER_NAMES[i] + (layerPeak[i] ? ', a channel here is peaking' : '') },
-        h('span', { className: 'stack' }, LAYER_NAMES[i], layerPeak[i] ? h('span', { className: 'sub' }, 'PEAK') : null)); }),
+      M.layers.map(function (L, i) { return h(Key, { key: i, pressed: M.layer === i && !M.spill, hot: layerPeak[i], onClick: function () { M.layer = i; M.spill = null; emit('Layer ' + LAYER_NAMES[i] + (layerPeak[i] ? '. A channel on it was peaking.' : '.')); }, aria: 'Layer ' + LAYER_NAMES[i] + (layerPeak[i] ? ' PEAK, a channel here is peaking' : '') },
+        h('span', { className: 'stack' }, LAYER_NAMES[i], ' ', layerPeak[i] ? h('span', { className: 'sub' }, 'PEAK') : null)); }),
       M.spill ? h(Key, { arm: true, onClick: function () { M.spill = null; emit('Spill ended.'); } }, 'End spill') : null),
     h('ul', { className: 'qs-strips', 'aria-label': allMix ? 'Sends from ' + C(M.sel).name + ' to every mix' : M.spill ? 'DCA ' + M.spill + ' spilled' : 'Layer ' + LAYER_NAMES[M.layer] + ' fader strips' },
       allMix ? ALLMIX.map(function (mid) { return h(AllMixStrip, { key: mid, mid: mid }); }) : ids.map(function (id, i) { return h(Strip, { key: (id || 'x') + i, id: id }); })),
@@ -1761,20 +1761,21 @@ function EqGraph(p) {
         h('text', { className: 'ptl', x: cx - 9, y: cy + 4 }, nm));
     }));
 }
+var BANDTYPES = { shelf: 'Shelf', bell: 'Bell', hpf: 'HPF', lpf: 'LPF' };
 function EqParams(p) {
   var c = p.c, id = c.id, i = M.band, b = c.peq.bands[i], nm = ['LF', 'LM', 'HM', 'HF'][i];
   var types = i === 0 ? ['shelf', 'bell', 'hpf'] : i === 3 ? ['shelf', 'bell', 'lpf'] : null;
   return h('div', { className: 'qs-params' },
-    c.hpf ? h(Toggle, { on: c.hpf.on, onClick: function () { inKey('hpf'); }, aria: 'HPF in' }, c.hpf.on ? 'HPF In' : 'HPF Out') : null,
+    c.hpf ? h(Toggle, { on: c.hpf.on, onClick: function () { inKey('hpf'); }, aria: (c.hpf.on ? 'HPF In' : 'HPF Out') + ', high-pass filter' }, c.hpf.on ? 'HPF In' : 'HPF Out') : null,
     c.hpf ? h(ParamBtn, { d: P(id, 'hpf.f', 'HPF freq', 20, 2000, 0, hz, true) }) : null,
-    c.hpf ? h(Key, { onClick: function () { c.hpf.slope = { 12: 18, 18: 24, 24: 12 }[c.hpf.slope]; emit('HPF slope ' + c.hpf.slope + ' dB per octave.'); }, aria: 'HPF slope' }, c.hpf.slope + ' dB/oct') : null,
-    h(Toggle, { on: c.peq.on, onClick: function () { inKey('peq'); }, aria: 'PEQ in' }, c.peq.on ? 'PEQ In' : 'PEQ Out'),
+    c.hpf ? h(Key, { onClick: function () { c.hpf.slope = { 12: 18, 18: 24, 24: 12 }[c.hpf.slope]; emit('HPF slope ' + c.hpf.slope + ' dB per octave.'); }, aria: c.hpf.slope + ' dB/oct, HPF slope. Press to change' }, c.hpf.slope + ' dB/oct') : null,
+    h(Toggle, { on: c.peq.on, onClick: function () { inKey('peq'); }, aria: (c.peq.on ? 'PEQ In' : 'PEQ Out') + ', parametric EQ' }, c.peq.on ? 'PEQ In' : 'PEQ Out'),
     ['LF', 'LM', 'HM', 'HF'].map(function (n, k) { return h(Key, { key: n, small: true, pressed: i === k, onClick: function () { M.band = k; M.param = null; emit(); } }, n); }),
-    types ? h(Key, { onClick: function () { b.type = types[(types.indexOf(b.type) + 1) % 3]; emit(nm + ' type: ' + b.type + '.'); }, aria: nm + ' type' }, 'Type: ' + { shelf: 'Shelf', bell: 'Bell', hpf: 'HPF', lpf: 'LPF' }[b.type]) : null,
+    types ? h(Key, { onClick: function () { b.type = types[(types.indexOf(b.type) + 1) % 3]; emit(nm + ' type: ' + b.type + '.'); }, aria: 'Type: ' + BANDTYPES[b.type] + ', ' + nm + ' band. Press to change' }, 'Type: ' + BANDTYPES[b.type]) : null,
     h(ParamBtn, { d: P(id, 'peq.bands.' + i + '.f', nm + ' freq', 20, 20000, 0, hz, true) }),
     b.type === 'bell' ? h(ParamBtn, { d: P(id, 'peq.bands.' + i + '.w', nm + ' width', 0.11, 1.5, 0.01, function (v) { return v.toFixed(2) + ' oct'; }) }) : null,
     b.type !== 'hpf' && b.type !== 'lpf' ? h(ParamBtn, { d: P(id, 'peq.bands.' + i + '.g', nm + ' gain', -15, 15, 0.5, function (v) { return sgn(v) + ' dB'; }) }) : null,
-    h(Toggle, { on: c.peq.rta, onClick: function () { c.peq.rta = !c.peq.rta; emit('RTA ' + (c.peq.rta ? 'on' : 'off') + '.'); }, aria: 'Real-time analyser' }, 'RTA'));
+    h(Toggle, { on: c.peq.rta, onClick: function () { c.peq.rta = !c.peq.rta; emit('RTA ' + (c.peq.rta ? 'on' : 'off') + '.'); }, aria: 'RTA, real-time analyser' }, 'RTA'));
 }
 function TouchRotary() {
   if (M.param && getPath(C(M.param.id), M.param.path) == null) M.param = null;
@@ -2678,13 +2679,13 @@ function SoftKeys() {
   useModel();
   return h('div', { className: 'qs-fn', role: 'group', 'aria-label': 'Soft keys' }, M.softKeys.map(function (f, i) {
     var st = softOn(f);
-    return h(PressKey, { key: i, state: st, col: softCol(f), aria: 'Soft key ' + (i + 1) + ': ' + softName(f) + (st ? ', on' : ''),
+    return h(PressKey, { key: i, state: st, col: softCol(f), aria: (i + 1) + ' ' + softShort(f) + ', soft key' + (softName(f) === softShort(f) ? '' : ': ' + softName(f)) + (st ? ', on' : ''),
       onDown: function () {
         if (f.type === 'talk') { if (!M.tb.on) { M.tb.on = true; emit('Talkback on: ' + tbList() + '.'); } return; }
         var m = softAct(f); if (m !== null) emit(m);
       },
       onUp: function (held, was) { if (f.type !== 'talk') return; var on = M.tb.latch && held < 400 ? !was : false; if (on !== M.tb.on) { M.tb.on = on; emit(on ? 'Talkback latched on.' : 'Talkback off.'); } } },
-      h('span', { className: 'stack' }, String(i + 1), h('span', { className: 'sub' }, softShort(f))));
+      h('span', { className: 'stack' }, String(i + 1), ' ', h('span', { className: 'sub' }, softShort(f))));
   }));
 }
 function footPress(side, down) {
@@ -3211,18 +3212,21 @@ function RightSide() {
     h('h2', null, 'Mix select'),
     h('div', { className: 'qs-mixkeys', role: 'group', 'aria-label': 'Mix keys' }, MIXKEYS.map(function (id) {
       var c = C(id), tag = id === 'lr' ? 'Main' : c.kind === 'fxs' ? 'FX' : (c.type === 'grp' ? 'Grp' : 'Aux');
-      return h(Key, { key: id, pressed: M.mix === id, led: true, col: c.type === 'grp' ? 'magenta' : 'blue', disabled: !!c.paired, arm: !!M.mod && ['copy', 'paste', 'reset'].indexOf(M.mod) >= 0, onClick: function () { mixKey(id); }, aria: c.paired ? c.name + ', paired with ' + C(c.paired).name + ' as one stereo mix' : c.name + ', ' + tag + (M.mix === id ? ', selected' : '') },
-        h('span', { className: 'stack' }, id === 'lr' ? 'LR' : c.short.replace('Mix', 'Mix '), h('span', { className: 'sub' }, c.paired ? 'Paired' : tag + (c.stereo ? ' st' : ''))));
+      var top = id === 'lr' ? 'LR' : c.short.replace('Mix', 'Mix '), sub = c.paired ? 'Paired' : tag + (c.stereo ? ' st' : '');
+      /* The accessible name starts with the key's own text (WCAG 2.5.3), then adds the mix's name when it says more. */
+      var own = c.name === top || c.name === 'Main LR' ? '' : ', ' + c.name;
+      return h(Key, { key: id, pressed: M.mix === id, led: true, col: c.type === 'grp' ? 'magenta' : 'blue', disabled: !!c.paired, arm: !!M.mod && ['copy', 'paste', 'reset'].indexOf(M.mod) >= 0, onClick: function () { mixKey(id); }, aria: top + ' ' + sub + (c.paired ? ' with ' + C(c.paired).name + ' as one stereo mix' : own + (c.stereo ? ', stereo' : '') + (M.mix === id ? ', selected' : '')) },
+        h('span', { className: 'stack' }, top, ' ', h('span', { className: 'sub' }, sub)));
     })),
     h('h2', null, 'Monitor'),
     h(LedMeter),
     h('h2', null, 'Keys'),
     h('div', { className: 'qs-fn' },
       fn('copy', 'COPY'), fn('paste', 'PASTE'), fn('reset', 'RESET'), fn('assign', 'ASSIGN'), fn('pre', 'PRE FADE'),
-      h(Key, { pressed: M.chAll, onClick: function () { if (!M.sel || !isSource(C(M.sel))) return emit('Select an input or FX return first, then CH TO ALL MIX.'); M.chAll = !M.chAll; emit(M.chAll ? 'The strips show ' + C(M.sel).name + '\u2019s sends to all 12 mixes and 4 FX sends.' : 'Strips back to the layer.'); }, aria: 'Channel to all mix' }, 'CH TO ALL MIX'),
+      h(Key, { pressed: M.chAll, onClick: function () { if (!M.sel || !isSource(C(M.sel))) return emit('Select an input or FX return first, then CH TO ALL MIX.'); M.chAll = !M.chAll; emit(M.chAll ? 'The strips show ' + C(M.sel).name + '\u2019s sends to all 12 mixes and 4 FX sends.' : 'Strips back to the layer.'); }, aria: 'CH TO ALL MIX, channel to all mixes' }, 'CH TO ALL MIX'),
       h(Key, { onClick: function () { M.view++; emit('Strip displays: ' + ['channel number', 'socket', 'type'][M.view % 3] + '.'); } }, 'VIEW'),
       h(Key, { pressed: (M.screen === 'fx' && M.fxLib) || (M.screen === 'proc' && M.lib.open), onClick: function () { if (M.screen !== 'fx') return libKey(); M.fxLib = !M.fxLib; M.fxLibType = M.fx[M.fxSel].type; M.fxLibSel = 0; emit(M.fxLib ? 'FX Library open for FX unit ' + (M.fxSel + 1) + '.' : 'FX Library closed.'); } }, 'LIBRARY'),
-      h(Key, { pressed: !!M.flip, arm: ['copy', 'paste', 'reset'].indexOf(M.mod) >= 0, onClick: flipKey, aria: 'GEQ fader flip' + (M.flip ? ', on' : '') }, 'GEQ FLIP'),
+      h(Key, { pressed: !!M.flip, arm: ['copy', 'paste', 'reset'].indexOf(M.mod) >= 0, onClick: flipKey, aria: 'GEQ FLIP, graphic EQ on the faders' + (M.flip ? ', on' : '') }, 'GEQ FLIP'),
       h(TalkKey),
       h(Key, { pressed: M.pafl.additive, onClick: function () { M.pafl.additive = !M.pafl.additive; emit('PAFL ' + (M.pafl.additive ? 'additive: several channels at once.' : 'exclusive: one at a time.')); } }, 'PAFL ADD')),
     h('h2', null, 'Soft keys'),
@@ -3735,7 +3739,7 @@ var LESSONS = [
     steps: [START,
       { t: 'Press the Wedge 1 mix key, so the faders show each channel\u2019s send to Wedge 1.', c: 'Faders show Wedge 1 sends', ok: function () { return M.mix === 'mx1'; },
         hints: ['On the Qu, pressing a mix key turns the faders into sends to that mix. The labels on the strips change to say so.', 'The mix keys are on the right of the desk. Wedge 1 is Mix 1, the second key in the first row.'],
-        show: function () { return byName(/^Wedge 1(,|$)/); } },
+        show: function () { return byName(/^Mix 1 (Aux|Grp)/); } },
       { t: 'Bring the Lead vox send up to between \u221210 and 0 dB.', c: 'Lead vox send between \u221210 and 0 dB',
         ok: function () { var s = sendTo('ip9', 'mx1'); return s.on && inRange(s.lvl, -10, 0); },
         miss: function () { return 'the Lead vox send is at ' + dbTxt(sendTo('ip9', 'mx1').lvl) + '.'; },
@@ -3760,7 +3764,7 @@ var LESSONS = [
       paflStep('mx1', true, 'Listening to the wedge mix on PAFL is how you check what the singer hears.'),
       { t: 'Press LR so the faders go back to the main mix.', c: 'Faders back on Main LR', ok: function () { return M.mix === 'lr'; },
         hints: ['Leaving the faders on a wedge mix is a common slip: the next fader you move changes the singer\u2019s wedge.', 'LR is the first mix key on the right of the desk.'],
-        show: function () { return byName(/^Main LR(,|$)/); } }],
+        show: function () { return byName(/^LR Main(,|$)/); } }],
     goals: [2, 3, 4, 5, 7],
     recap: ['A wedge mix starts with the performer\u2019s own voice, then adds only what helps them.', 'Pre-fade sends keep the wedge steady when the main mix changes.', 'Always put the faders back on LR when you finish, so the next move goes where you expect.'] },
   { id: 'ringout', n: 4, title: 'Ring out a wedge', mins: 8, level: 'Intermediate', watch: null,
@@ -3773,7 +3777,7 @@ var LESSONS = [
     steps: [START,
       { t: 'Press the Wedge 1 mix key, so the master strip on the right shows Wedge 1.', c: 'Faders on Wedge 1', ok: function () { return M.mix === 'mx1'; },
         hints: ['A mix key puts that mix on the master strip, and turns the channel faders into sends to it.', 'The mix keys are on the right of the desk. Wedge 1 is Mix 1, the second key in the first row.'],
-        show: function () { return byName(/^Wedge 1(,|$)/); } },
+        show: function () { return byName(/^Mix 1 (Aux|Grp)/); } },
       { t: 'Press SEL on the Wedge 1 master strip, so the screen works on Wedge 1.', c: 'Wedge 1 selected', ok: function () { return M.sel === 'mx1'; },
         hints: ['The Feedback Assistant lives in the mix\u2019s own processing, so the mix has to be selected.', 'The master strip is at the far right of the fader strips; its SEL key is above the fader.'],
         show: function () { return byName(/^SEL Wedge 1(,|$)/); } },
@@ -3802,7 +3806,7 @@ var LESSONS = [
       paflStep('mx1', false),
       { t: 'Press LR so the faders go back to the main mix.', c: 'Faders back on Main LR', ok: function () { return M.mix === 'lr' && rungOut() >= 2; },
         hints: ['Leaving the faders on a wedge mix is a common slip: the next fader you move changes the singer\u2019s wedge.', 'LR is the first mix key on the right of the desk.'],
-        show: function () { return byName(/^Main LR(,|$)/); } }],
+        show: function () { return byName(/^LR Main(,|$)/); } }],
     goals: [7, 8, 9, 10, 11],
     recap: ['Ringing out finds the frequencies where the wedge and the mic loop first, and notches them narrowly.', 'Fixed filters stay put for the show; turning detection off afterwards stops new filters landing on the music.', 'A few notches buy a few dB. If it still rings, move the wedge or the mic before reaching for more filters.'] },
 
@@ -3829,10 +3833,10 @@ var LESSONS = [
       { t: 'Press soft key 1 (MG1) to mute the drums.', c: 'MG1 mutes the drums', ok: function () { return M.mg[0] && drumsInMg1(); },
         hear: 'the drums drop out while everything else plays on.', see: 'soft key 1 lit red, and a red edge on each drum strip\u2019s MUTE key.',
         hints: ['A mute group mutes its members without touching their own MUTE keys, so each channel comes back just as it was.', 'Soft key 1 is the first of the 8 soft keys on the right of the desk.'],
-        show: function () { return byName(/^Soft key 1:/); } },
+        show: function () { return byName(/^1 .*, soft key/); } },
       { t: 'Press soft key 1 again to bring the drums back.', c: 'MG1 used, and the drums back on', ok: function () { return !!L.seen.mg1 && !M.mg[0]; },
         hints: ['Unmuting the group returns each drum to its own mute state.', 'Soft key 1 is the first soft key on the right of the desk.'],
-        show: function () { return byName(/^Soft key 1:/); } }],
+        show: function () { return byName(/^1 .*, soft key/); } }],
     goals: [3, 6, 8],
     recap: ['When a channel is silent, listen and look at its meter first, then check the patch before the mic or the cable.', 'A mute group silences a set of channels from one key, without changing their own MUTE keys.', 'Soft keys can do many jobs; here soft key 1 switches MG1.'] },
 
@@ -4194,7 +4198,7 @@ function App() {
       h('div', { className: 'qs-audio' },
         h(S.Button, { id: 'qs-les-btn', variant: L.open ? 'primary' : 'quiet', 'aria-expanded': L.open, 'aria-controls': L.open ? 'qs-lessons' : undefined, onClick: toggleLessons }, 'Lessons'),
         h(S.Button, { variant: Engine.on ? 'quiet' : 'primary', onClick: function () { if (Engine.on) Engine.stop(); else Engine.start(); } }, Engine.on ? 'Stop sound' : 'Start sound'),
-        h(S.ToggleButton, { kind: 'mute', pressed: M.monMute, onPressedChange: function (v) { M.monMute = v; emit(v ? 'Headphones muted.' : 'Headphones on.'); }, 'aria-label': 'Mute headphones' }, 'Mute phones'),
+        h(S.ToggleButton, { kind: 'mute', pressed: M.monMute, onPressedChange: function (v) { M.monMute = v; emit(v ? 'Headphones muted.' : 'Headphones on.'); }, 'aria-label': 'Mute phones (headphones)' }, 'Mute phones'),
         h(S.Button, { variant: 'quiet', onClick: function () { var on = Engine.on; if (on) Engine.stop(); M = clone(DEFAULT); defineTemps(); emit('Desk reset to the starting mix.'); } }, 'Reset desk'))),
     h(Status),
     h(Lessons),
