@@ -1448,7 +1448,7 @@ function Pk(p) { useMeters(); var on = p.id && peaking(p.id); return h('span', {
 function P(id, path, name, min, max, step, fmt, log, def) { return { id: id, path: path, name: name, min: min, max: max, step: step, fmt: fmt, log: log, def: def }; }
 function paramKey(p) { return p.id + ':' + p.path; }
 function ParamBtn(p) {
-  var d = p.d, c = C(d.id), v = getPath(c, d.path), on = M.param && paramKey(M.param) === paramKey(d);
+  var d = p.d, c = C(d.id), v = getPath(c, d.path), on = !!M.param && paramKey(M.param) === paramKey(d);
   return h('button', { type: 'button', className: 'qp', 'aria-pressed': on, disabled: M.locked,
     'aria-label': d.name + ', ' + d.fmt(v) + (on ? ', on the touchscreen rotary' : '. Select to adjust with the touchscreen rotary'),
     onClick: function () { M.param = on ? null : d; emit(on ? 'Touchscreen rotary released.' : d.name + ' on the touchscreen rotary: turn it, or use the arrow keys on it.'); } },
