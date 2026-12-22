@@ -104,6 +104,23 @@ for (const d of libDirs) {
   check(`library/${d} entry is complete${e.basedOn ? " and says it is unofficial" : ""}`, probs.length === 0, probs.join("; "));
 }
 
+// 2c. Nothing that redraws with the meters is a live region: a screen reader would announce it many times a second.
+{
+  const noisy = [];
+  let metered = 0;
+  for (const d of libDirs) {
+    const src = readFileSync(join("library", d, "preview.html"), "utf8");
+    // Top-level functions start at the left margin, so each part is one component.
+    for (const part of src.split(/^(?=function )/m)) {
+      const name = /^function (\w+)/.exec(part)?.[1];
+      if (!name || name === "useMeters" || !/\buseMeters\(\)/.test(part)) continue;
+      metered++;
+      if (/role:\s*["'](status|alert|log)["']|["']aria-live["']:\s*["'](polite|assertive)["']/.test(part)) noisy.push(`library/${d}: ${name}`);
+    }
+  }
+  check("no component that follows the meters is a live region", metered > 0 && noisy.length === 0, noisy.join(", ") || "no metered components found");
+}
+
 // 3. Licences travel with the code and the fonts.
 for (const f of [
   "LICENSE", "LICENSES/PolyForm-Noncommercial-1.0.0.txt", "LICENSES/CC-BY-NC-4.0.txt",

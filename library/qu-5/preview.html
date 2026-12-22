@@ -50,6 +50,7 @@
 .qk.c-red[aria-pressed="true"] .led { background: var(--on-signal); border-color: var(--on-signal); }
 .qk[class*=" c-"][aria-pressed="true"] .sub { opacity: 1; }
 .qk.is-arm, .qk.is-arm[aria-pressed="true"] { background: var(--signal); border-color: var(--signal); color: var(--on-signal); }
+.qk.is-arm .sub { opacity: 1; }
 .qk.is-arm .led { background: var(--on-signal); border-color: var(--on-signal); }
 .qk.is-hot { border-color: var(--clip); box-shadow: inset 0 -4px 0 var(--clip); }
 .qk.wide { width: 100%; }
@@ -1513,7 +1514,7 @@ function AllMixStrip(p) {
   return h('li', { className: 'qs-strip' },
     h('div', { className: 'qs-scrib' }, h('span', { className: 't' }, dest.name), h('span', { className: 's' }, 'from ' + src.name),
       h('span', { className: 's' + (s.on ? ' cue' : ' alert') }, !s.on ? 'NOT ASSIGNED' : grp ? 'GROUP' : dest.kind === 'mix' ? (s.pre ? 'PRE' : 'POST') : 'POST')),
-    h(Key, { pressed: s.on, led: true, onClick: function () { s.on = !s.on; emit(src.name + (s.on ? ' assigned to ' : ' unassigned from ') + dest.name + '.'); }, aria: 'Assign ' + src.name + ' to ' + dest.name }, 'ON'),
+    h(Key, { pressed: s.on, led: true, onClick: function () { s.on = !s.on; emit(src.name + (s.on ? ' assigned to ' : ' unassigned from ') + dest.name + '.'); }, aria: 'ON, assign ' + src.name + ' to ' + dest.name }, 'ON'),
     h(Key, { pressed: s.pre && dest.kind === 'mix' && !grp, led: true, disabled: dest.kind !== 'mix' || grp, onClick: function () { s.pre = !s.pre; emit(src.name + ' to ' + dest.name + (s.pre ? ' pre-fade.' : ' post-fade.')); }, aria: 'Pre-fade send from ' + src.name + ' to ' + dest.name }, 'PRE'),
     h(S.Fader, { label: 'Send from ' + src.name + ' to ' + dest.name, value: grp ? 0 : s.lvl, onChange: function (v) { if (!grp) { s.lvl = v; emit(); } }, min: -60, max: 10 }));
 }
@@ -1630,11 +1631,11 @@ function ProcBody(c) {
       h('p', { key: 'h', className: 'qs-hint' }, 'Source: ' + (c.kind === 'in' ? sockShort(c.socket) + preampNote(c) : (c.socket || '') + '.')),
       h('div', { key: 'p', className: 'qs-params' },
         c.kind === 'in' ? [
-          h(Key, { key: '48', pressed: c.ph48, led: true, arm: arm, onClick: function () { if (arm || c.ph48) { c.ph48 = !c.ph48; M.armed48 = null; emit('48V ' + (c.ph48 ? 'on' : 'off') + ' on ' + c.name + '.'); } else { M.armed48 = id; emit('48V is press-and-hold on the desk: press again to confirm.'); setTimeout(function () { if (M.armed48 === id) { M.armed48 = null; emit(); } }, 3000); } }, aria: '48 volt phantom power' + (arm ? ', press again to confirm' : '') }, arm ? 'Confirm 48V' : '48V'),
+          h(Key, { key: '48', pressed: c.ph48, led: true, arm: arm, onClick: function () { if (arm || c.ph48) { c.ph48 = !c.ph48; M.armed48 = null; emit('48V ' + (c.ph48 ? 'on' : 'off') + ' on ' + c.name + '.'); } else { M.armed48 = id; emit('48V is press-and-hold on the desk: press again to confirm.'); setTimeout(function () { if (M.armed48 === id) { M.armed48 = null; emit(); } }, 3000); } }, aria: arm ? 'Confirm 48V phantom power, press again to confirm' : '48V phantom power' }, arm ? 'Confirm 48V' : '48V'),
           h(Toggle, { key: 'pad', on: c.pad, onClick: function () { c.pad = !c.pad; emit('Pad ' + (c.pad ? 'in (\u221220 dB).' : 'out.')); }, aria: 'Pad' }, 'Pad'),
           h(ParamBtn, { key: 'g', d: P(id, 'gain', 'Gain', 0, 60, 1, function (v) { return v + ' dB'; }) })] : null,
         h(ParamBtn, { key: 't', d: P(id, 'trim', 'Trim', -24, 24, 0.5, function (v) { return sgn(v) + ' dB'; }, false, 0) }),
-        h(Toggle, { key: 'pol', on: c.pol, onClick: function () { c.pol = !c.pol; emit(); }, aria: 'Polarity' }, 'Pol \u00D8'),
+        h(Toggle, { key: 'pol', on: c.pol, onClick: function () { c.pol = !c.pol; emit(); }, aria: 'Pol \u00D8, polarity invert' }, 'Pol \u00D8'),
         c.kind === 'st' ? h(Key, { key: 'img', onClick: function () { var L = ['L/R', 'R/L', 'L-Pol/R', 'R-Pol/L', 'Mono', 'L/L', 'R/R', 'M/S']; c.image = L[(L.indexOf(c.image) + 1) % L.length]; emit('Stereo image: ' + c.image + '.'); } }, 'Image: ' + c.image) : null,
         c.kind === 'st' ? h(ParamBtn, { key: 'w', d: P(id, 'width', 'Width', 0, 100, 1, function (v) { return v + '%'; }) }) : null),
       c.kind === 'in' ? h('div', { key: 'ga', className: 'qs-params' },
@@ -1680,7 +1681,7 @@ function ProcBody(c) {
         h('span', { className: 'qs-model' }, 'Model: ', h('strong', null, want.name), want !== cm ? ' (add-on off: plays as the standard compressor)' : null),
         h(Key, { onClick: function () { M.lib.open = true; M.lib.scope = 'proc'; M.lib.src = 'factory'; M.lib.sel = 0; emit('Library open: recall a compressor model from the Factory items.'); } }, 'Change model\u2026')),
       h('div', { key: 'r', className: 'qs-params' },
-      h(Toggle, { on: cp.on, onClick: function () { inKey('comp'); }, aria: 'Compressor in' }, cp.on ? 'Comp In' : 'Comp Out'),
+      h(Toggle, { on: cp.on, onClick: function () { inKey('comp'); }, aria: (cp.on ? 'Comp In' : 'Comp Out') + ', compressor' }, cp.on ? 'Comp In' : 'Comp Out'),
       ctl,
       h(ParamBtn, { d: P(id, 'comp.gain', 'Gain', 0, 18, 0.5, function (v) { return sgn(v) + ' dB'; }) })),
       h('div', { key: 'pp', className: 'qs-params' },
@@ -1850,7 +1851,7 @@ function RouteBody(c) {
         var s = c.sends[mid], d = C(mid), grp = d.kind === 'mix' && d.type === 'grp', aux = d.kind === 'mix' && !grp;
         return h('tr', { key: mid },
           h('th', { scope: 'row' }, mixLabel(mid)),
-          h('td', null, h(Toggle, { on: s.on, onClick: function () { s.on = !s.on; emit(c.name + (s.on ? ' assigned to ' : ' unassigned from ') + d.name + '.'); }, aria: 'Assign to ' + d.name }, s.on ? 'On' : 'Off')),
+          h('td', null, h(Toggle, { on: s.on, onClick: function () { s.on = !s.on; emit(c.name + (s.on ? ' assigned to ' : ' unassigned from ') + d.name + '.'); }, aria: 'Assign to ' + d.name + ': ' + (s.on ? 'On' : 'Off') }, s.on ? 'On' : 'Off')),
           h('td', null, aux ? h(Key, { onClick: function () { s.pre = !s.pre; emit(c.name + ' to ' + d.name + (s.pre ? ' pre-fade.' : ' post-fade.')); }, aria: d.name + ' send: ' + (s.pre ? 'pre-fade' : 'post-fade') + '. Press to change' }, s.pre ? 'Pre' : 'Post') : h('span', null, grp ? 'Post (group)' : 'Post')),
           h('td', null, grp ? h('span', null, 'Follows fader') : h(ParamBtn, { d: P(id, 'sends.' + mid + '.lvl', d.name + ' level', -60, 10, 0.5, dbTxt) })),
           h('td', null, d.kind === 'mix' && d.stereo && !grp ? h(ParamBtn, { d: P(id, 'sends.' + mid + '.pan', d.name + ' pan', -100, 100, 1, panTxt, false, 0) }) : h('span', null, grp && d.stereo ? 'Follows pan' : '\u2014')));
@@ -1942,7 +1943,7 @@ function InsertBody(c) {
   return [
     h('p', { key: 'h', className: 'qs-hint' }, 'The insert point on ' + c.name + ' sits ' + (isSource(c) ? 'after the gate and before the EQ' : 'before the FBA/GEQ') + '. Send it to one of the FX units, or to a socket for an outboard processor.'),
     h('div', { key: 'r', className: 'qs-params' },
-      h(Toggle, { on: I.on, onClick: function () { I.on = !I.on; emit('Insert ' + (I.on ? 'in' : 'out') + ' on ' + c.name + '.'); }, aria: 'Insert in' }, I.on ? 'Insert In' : 'Insert Out'),
+      h(Toggle, { on: I.on, onClick: function () { I.on = !I.on; emit('Insert ' + (I.on ? 'in' : 'out') + ' on ' + c.name + '.'); }, aria: (I.on ? 'Insert In' : 'Insert Out') + ' on ' + c.name }, I.on ? 'Insert In' : 'Insert Out'),
       sel('send', 'Send'), sel('ret', 'Return'),
       h(Key, { disabled: fxr, onClick: function () { var L = ['Digital', 'Analogue (+4 dBu)', '\u221210 dBV']; I.level = L[(L.indexOf(I.level) + 1) % 3]; emit('Insert operating level: ' + I.level + '.'); }, aria: 'Operating level: ' + I.level + (fxr ? '. Not used with an FX unit' : '. Press to change') }, 'Level: ' + I.level),
       h(Key, { onClick: function () { insUnassign(c); } }, 'Unassign')),
@@ -1985,7 +1986,7 @@ function RingState(p) {
 function GeqBody(c) {
   var G = c.geq, id = c.id, F = G.fba;
   var head = h('div', { key: 'm', className: 'qs-params' },
-    h(Toggle, { on: G.on, onClick: function () { G.on = !G.on; emit((G.mode === 'fba' ? 'Feedback Assistant ' : 'GEQ ') + (G.on ? 'in.' : 'out.')); }, aria: (G.mode === 'fba' ? 'FBA' : 'GEQ') + ' in' }, (G.mode === 'fba' ? 'FBA ' : 'GEQ ') + (G.on ? 'In' : 'Out')),
+    h(Toggle, { on: G.on, onClick: function () { G.on = !G.on; emit((G.mode === 'fba' ? 'Feedback Assistant ' : 'GEQ ') + (G.on ? 'in.' : 'out.')); }, aria: (G.mode === 'fba' ? 'FBA ' : 'GEQ ') + (G.on ? 'In' : 'Out') + (G.mode === 'fba' ? ', Feedback Assistant' : ', graphic EQ') }, (G.mode === 'fba' ? 'FBA ' : 'GEQ ') + (G.on ? 'In' : 'Out')),
     h(Toggle, { on: G.rta, onClick: function () { G.rta = !G.rta; emit('RTA ' + (G.rta ? 'on.' : 'off.')); }, aria: 'RTA' }, 'RTA'),
     h(Key, { onClick: function () { M.lib.open = true; M.lib.scope = 'proc'; M.lib.src = 'factory'; M.lib.sel = 0; emit('Library open: recall a GEQ model or FBA Reset to change what this block is.'); } }, 'Library\u2026'),
     G.mode === 'geq' ? h('span', { className: 'qs-model' }, 'Model: ', h('strong', null, GEQM[G.type || 'cq'].name), geqType(G) !== (G.type || 'cq') ? ' (add-on off: plays as constant-Q)' : null) : null);
@@ -2000,7 +2001,7 @@ function GeqBody(c) {
     [['detect', 'Detect'], ['adjust', 'Adjust']].map(function (x) { return h(Key, { key: x[0], pressed: tab === x[0], onClick: function () { M.fbaTab = x[0]; M.param = null; emit(); } }, x[1]); }));
   if (tab === 'detect') return [head, tabs, h(GeqGraph, { key: 'g', c: c }),
     h('div', { key: 'd', className: 'qs-params' },
-      h(Toggle, { on: F.det, onClick: function () { if (!F.det && fbaDetectors() >= 8) return emit('Up to 8 detectors can run at once. Turn detection off on another mix first.'); F.det = !F.det; emit('Feedback detection ' + (F.det ? 'on' : 'off') + ' for ' + c.name + '.'); }, aria: 'Feedback detection' }, F.det ? 'Detection On' : 'Detection Off'),
+      h(Toggle, { on: F.det, onClick: function () { if (!F.det && fbaDetectors() >= 8) return emit('Up to 8 detectors can run at once. Turn detection off on another mix first.'); F.det = !F.det; emit('Feedback detection ' + (F.det ? 'on' : 'off') + ' for ' + c.name + '.'); }, aria: (F.det ? 'Detection On' : 'Detection Off') + ', feedback detection' }, F.det ? 'Detection On' : 'Detection Off'),
       h(Key, { onClick: function () { F.auto = F.auto === 'fixed' ? 'live' : 'fixed'; emit('Auto apply: ' + (F.auto === 'fixed' ? 'Fixed. New filters stay put, for ringing out before the show.' : 'Live. New filters recover over time, for use during the show.')); }, aria: 'Auto apply: ' + F.auto + '. Press to change' }, 'Auto apply: ' + (F.auto === 'fixed' ? 'Fixed' : 'Live')),
       F.auto === 'live' ? h(ParamBtn, { d: P(id, 'geq.fba.resp', 'Live response', 0, 100, 1, pct) }) : null,
       F.auto === 'live' ? h(ParamBtn, { d: P(id, 'geq.fba.rec', 'Live recovery', 0, 100, 1, function (v) { return v === 0 ? 'Off' : pct(v); }) }) : null),
@@ -2085,7 +2086,7 @@ function SideChain(p) {
 function GateBody(c) {
   var g = c.gate, id = c.id, ex = g.type === 'exp';
   return [h('div', { key: 'r', className: 'qs-params' },
-      h(Toggle, { on: g.on, onClick: function () { inKey('gate'); }, aria: (ex ? 'Expander' : 'Gate') + ' in' }, (ex ? 'Expander ' : 'Gate ') + (g.on ? 'In' : 'Out')),
+      h(Toggle, { on: g.on, onClick: function () { inKey('gate'); }, aria: (ex ? 'Expander ' : 'Gate ') + (g.on ? 'In' : 'Out') }, (ex ? 'Expander ' : 'Gate ') + (g.on ? 'In' : 'Out')),
       h(Key, { onClick: function () { g.type = ex ? 'gate' : 'exp'; emit(ex ? 'Gate.' : 'Expander: below the threshold the level falls by the ratio.'); }, aria: 'Type: ' + (ex ? 'Expander' : 'Gate') + '. Press to change' }, ex ? 'Type: Expander' : 'Type: Gate'),
       h(ParamBtn, { d: P(id, 'gate.thr', 'Threshold', -72, 18, 1, function (v) { return sgn(v, 0) + ' dB'; }) }),
       ex ? h(ParamBtn, { d: P(id, 'gate.ratio', 'Ratio', 1, 10, 0.1, function (v) { return '1:' + v.toFixed(1); }, true) }) : h(ParamBtn, { d: P(id, 'gate.depth', 'Depth', 0, 60, 1, function (v) { return v + ' dB'; }) }),
@@ -2206,7 +2207,7 @@ function MtxTable(p) {
       var src = C(pr[0]), d = C(pr[1]), s = src.msends[pr[1]];
       return h('tr', { key: pr.join('-') },
         h('th', { scope: 'row' }, p.row === 'src' ? src.name : d.name),
-        h('td', null, h(Toggle, { on: s.on, onClick: function () { s.on = !s.on; emit(src.name + (s.on ? ' assigned to ' : ' unassigned from ') + d.name + '.'); }, aria: 'Assign ' + src.name + ' to ' + d.name }, s.on ? 'On' : 'Off')),
+        h('td', null, h(Toggle, { on: s.on, onClick: function () { s.on = !s.on; emit(src.name + (s.on ? ' assigned to ' : ' unassigned from ') + d.name + '.'); }, aria: 'Assign ' + src.name + ' to ' + d.name + ': ' + (s.on ? 'On' : 'Off') }, s.on ? 'On' : 'Off')),
         h('td', null, h(ParamBtn, { d: P(src.id, 'msends.' + pr[1] + '.lvl', src.name + ' to ' + d.name, -60, 10, 0.5, dbTxt) })));
     }))));
 }
@@ -2219,7 +2220,7 @@ function AmmGain(p) {
 function AmmPage() {
   var A0 = M.amm;
   return [h('div', { key: 'r', className: 'qs-params' },
-      h(Toggle, { on: A0.on, onClick: function () { A0.on = !A0.on; emit('AMM ' + (A0.on ? 'in.' : 'out.')); }, aria: 'AMM in' }, A0.on ? 'AMM In' : 'AMM Out')),
+      h(Toggle, { on: A0.on, onClick: function () { A0.on = !A0.on; emit('AMM ' + (A0.on ? 'in.' : 'out.')); }, aria: (A0.on ? 'AMM In' : 'AMM Out') + ', Automatic Mic Mixing' }, A0.on ? 'AMM In' : 'AMM Out')),
     h('p', { key: 'h', className: 'qs-hint' }, 'Automatic Mic Mixing shares gain between open speech mics. The mic with the most level gets the most gain, so the total stays close to one open mic. Priority favours a mic, such as a chair\u2019s. Try it: AMM In, with Lead vox and Backing vox on, and watch their gain trade places. The \u221230 dB floor is illustrative.'),
     h('div', { key: 't', className: 'qs-scroll' }, h('table', { className: 'qs-table' },
       h('thead', null, h('tr', null, ['Input', 'AMM', 'Priority', 'Gain now'].map(function (x) { return h('th', { key: x, scope: 'col' }, x); }))),
@@ -2227,7 +2228,7 @@ function AmmPage() {
         var id = 'ip' + n, c = C(id), a = A0.ch[id];
         return h('tr', { key: id },
           h('th', { scope: 'row' }, c.short + ' ' + c.name),
-          h('td', null, h(Toggle, { on: a.on, onClick: function () { a.on = !a.on; emit(c.name + (a.on ? ' joins' : ' leaves') + ' the AMM.'); }, aria: 'AMM on ' + c.name }, a.on ? 'On' : 'Off')),
+          h('td', null, h(Toggle, { on: a.on, onClick: function () { a.on = !a.on; emit(c.name + (a.on ? ' joins' : ' leaves') + ' the AMM.'); }, aria: c.name + ' in the AMM: ' + (a.on ? 'On' : 'Off') }, a.on ? 'On' : 'Off')),
           h('td', null, h(ParamBtn, { d: P('__amm', id + '.pri', 'Priority ' + c.name, -10, 10, 0.5, dbS, false, 0) })),
           h('td', null, h(AmmGain, { id: id })));
       }))))];
@@ -2282,7 +2283,7 @@ function SetupScreen() {
       h(ParamBtn, { d: P('__tb', 'trim', 'Trim', -24, 24, 0.5, dbS, false, 0) }),
       h(Toggle, { on: T.hpf, onClick: function () { T.hpf = !T.hpf; emit('Talkback HPF ' + (T.hpf ? 'in.' : 'out.')); }, aria: 'Talkback HPF' }, 'HPF'),
       T.hpf ? h(ParamBtn, { d: P('__tb', 'hpff', 'HPF frequency', 20, 400, 1, hz, true) }) : null,
-      h(Toggle, { on: T.latch, onClick: function () { T.latch = !T.latch; emit(T.latch ? 'TALK: momentary and latching.' : 'TALK: momentary only.'); }, aria: 'Latching talk' }, T.latch ? 'Momentary + latch' : 'Momentary only')),
+      h(Toggle, { on: T.latch, onClick: function () { T.latch = !T.latch; emit(T.latch ? 'TALK: momentary and latching.' : 'TALK: momentary only.'); }, aria: (T.latch ? 'Momentary + latch' : 'Momentary only') + ', TALK key action' }, T.latch ? 'Momentary + latch' : 'Momentary only')),
     h('h3', { key: 'h' }, 'Talk to'),
     h(DestToggles, { key: 'd', obj: T.to, label: 'Talkback assigns', what: 'Talkback' }),
     h('p', { key: 'n', className: 'qs-hint' }, 'A quick press of TALK latches it on; holding it talks only while held. Talkback has priority over the signal generator, which goes quiet in the same mixes while you talk. The voice here is a synthesised tone pattern, not a recording. Its source socket is patched on the I/O screen (Phase 3b).')];
@@ -2290,7 +2291,7 @@ function SetupScreen() {
     h('div', { key: 't', className: 'qs-params', role: 'group', 'aria-label': 'Signal type' }, ['Sine', 'White', 'Pink', 'Band-pass'].map(function (x) {
       return h(Key, { key: x, pressed: G.type === x, onClick: function () { G.type = x; emit('Signal generator: ' + x + (x === 'White' || x === 'Pink' ? ' noise.' : '.')); } }, x); })),
     h('div', { key: 'r', className: 'qs-params' },
-      h(Toggle, { on: !G.mute, onClick: function () { G.mute = !G.mute; emit(G.mute ? 'Signal generator muted.' : 'Signal generator on at ' + dbTxt(G.lvl) + '.'); }, aria: 'Signal generator on' }, G.mute ? 'Muted' : 'On'),
+      h(Toggle, { on: !G.mute, onClick: function () { G.mute = !G.mute; emit(G.mute ? 'Signal generator muted.' : 'Signal generator on at ' + dbTxt(G.lvl) + '.'); }, aria: 'Signal generator: ' + (G.mute ? 'Muted' : 'On') }, G.mute ? 'Muted' : 'On'),
       h(ParamBtn, { d: P('__sg', 'lvl', 'Level', -60, 0, 0.5, dbTxt) }),
       G.type === 'Sine' || G.type === 'Band-pass' ? h(ParamBtn, { d: P('__sg', 'f', G.type === 'Sine' ? 'Frequency' : 'Centre', 20, 20000, 0, hz, true) }) : null),
     h('h3', { key: 'h' }, 'Send to'),
@@ -2303,7 +2304,7 @@ function SetupScreen() {
       h('tbody', null, MIXDEST.concat(range(1, MTX).map(function (n) { return 'mtx' + n; })).map(function (mid) {
         var c = C(mid), fb = c.geq.mode === 'fba';
         return h('tr', { key: mid }, h('th', { scope: 'row' }, c.name), h('td', null, fb ? 'Feedback Assistant' : 'GEQ'),
-          h('td', null, h(Key, { small: true, onClick: function () { geqSwitch(c, fb ? 'geq' : 'fba'); }, aria: 'Change ' + c.name + ' to ' + (fb ? 'GEQ' : 'Feedback Assistant') }, fb ? 'Use GEQ' : 'Use FBA')));
+          h('td', null, h(Key, { small: true, onClick: function () { geqSwitch(c, fb ? 'geq' : 'fba'); }, aria: (fb ? 'Use GEQ' : 'Use FBA, Feedback Assistant,') + ' on ' + c.name }, fb ? 'Use GEQ' : 'Use FBA')));
       }))))];
   else body = SETUP3B[t] ? SETUP3B[t]() : null;
   return h('div', { className: 'qs-body' },
@@ -2739,8 +2740,8 @@ function softBody() {
     h(ApplyBar, { key: 'a', dirty: !!M.footDraft, onApply: function () { M.foot = M.footDraft; M.footDraft = null; emit('Footswitch assignments applied.'); }, onCancel: function () { M.footDraft = null; emit('Footswitch changes cancelled.'); } }),
     h('div', { key: 'p', className: 'qs-params', role: 'group', 'aria-label': 'Try the footswitch' },
       h(Key, { onClick: function () { M.foot.calibrated = true; emit('Calibrated (simulated): on the desk you follow the on-screen steps with the pedal connected.'); } }, M.foot.calibrated ? 'Calibrated' : 'Calibrate'),
-      h(PressKey, { aria: 'Press the tip pedal', onDown: function () { footPress('tip', true); }, onUp: function () { footPress('tip', false); } }, 'Press tip pedal'),
-      h(PressKey, { aria: 'Press the ring pedal', onDown: function () { footPress('ring', true); }, onUp: function () { footPress('ring', false); } }, 'Press ring pedal')),
+      h(PressKey, { aria: 'Press tip pedal', onDown: function () { footPress('tip', true); }, onUp: function () { footPress('tip', false); } }, 'Press tip pedal'),
+      h(PressKey, { aria: 'Press ring pedal', onDown: function () { footPress('ring', true); }, onUp: function () { footPress('ring', false); } }, 'Press ring pedal')),
     h('p', { key: 'n', className: 'qs-hint' }, 'A single (TS) footswitch uses Tip only; a dual (TRS) footswitch adds Ring. Momentary follows the pedal while it is held; Latching and Soft Latch toggle the function on each press. The pedal buttons stand in for a real footswitch.')];
 }
 
@@ -2796,15 +2797,15 @@ function cfgBody() {
   function d() { return cfgDraft(); }
   if (t === 'in') body = h('div', { className: 'qs-params', role: 'group', 'aria-label': 'Input stereo pairs' }, V.inSt.map(function (on, k) {
     var a = 'Ip' + (2 * k + 1), b = 'Ip' + (2 * k + 2);
-    return h(Key, { key: k, small: true, pressed: on, onClick: function () { d().inSt[k] = !on; emit(a + '/' + b + ': ' + (on ? 'mono' : 'stereo') + ' (press Apply).'); }, aria: a + ' and ' + b + ': ' + (on ? 'stereo' : 'mono') }, h('span', { className: 'stack' }, a + '/' + b, h('span', { className: 'sub' }, on ? 'Stereo' : 'Mono')));
+    return h(Key, { key: k, small: true, pressed: on, onClick: function () { d().inSt[k] = !on; emit(a + '/' + b + ': ' + (on ? 'mono' : 'stereo') + ' (press Apply).'); }, aria: a + '/' + b + ' ' + (on ? 'Stereo' : 'Mono') }, h('span', { className: 'stack' }, a + '/' + b, ' ', h('span', { className: 'sub' }, on ? 'Stereo' : 'Mono')));
   }));
   else if (t === 'mix') body = h('div', { className: 'qs-params', role: 'group', 'aria-label': 'Mix stereo' },
-    [1, 3, 5].map(function (n, k) { var on = V.mxPair[k]; return h(Key, { key: 'p' + n, small: true, pressed: on, onClick: function () { d().mxPair[k] = !on; emit('Mix ' + n + '/' + (n + 1) + ': ' + (on ? 'two mono mixes' : 'one stereo mix') + ' (press Apply).'); }, aria: 'Mix ' + n + ' and ' + (n + 1) + ': ' + (on ? 'stereo pair' : 'mono') }, h('span', { className: 'stack' }, 'Mix ' + n + '/' + (n + 1), h('span', { className: 'sub' }, on ? 'Stereo' : 'Mono'))); }),
-    range(7, MIXES).map(function (n) { var on = V.mx[n - 1].stereo; return h(Key, { key: 'm' + n, small: true, pressed: on, onClick: function () { d().mx[n - 1].stereo = !on; emit('Mix ' + n + ': ' + (on ? 'mono' : 'stereo') + ' (press Apply).'); }, aria: 'Mix ' + n + ': ' + (on ? 'stereo' : 'mono') }, h('span', { className: 'stack' }, 'Mix ' + n, h('span', { className: 'sub' }, on ? 'Stereo' : 'Mono'))); }),
-    [1, 3].map(function (n, k) { var on = V.mtxPair[k]; return h(Key, { key: 'x' + n, small: true, pressed: on, onClick: function () { d().mtxPair[k] = !on; emit('Matrix ' + n + '/' + (n + 1) + ': ' + (on ? 'mono' : 'stereo') + ' (press Apply).'); }, aria: 'Matrix ' + n + ' and ' + (n + 1) + ': ' + (on ? 'stereo pair' : 'mono') }, h('span', { className: 'stack' }, 'Mtx ' + n + '/' + (n + 1), h('span', { className: 'sub' }, on ? 'Stereo' : 'Mono'))); }));
+    [1, 3, 5].map(function (n, k) { var on = V.mxPair[k]; return h(Key, { key: 'p' + n, small: true, pressed: on, onClick: function () { d().mxPair[k] = !on; emit('Mix ' + n + '/' + (n + 1) + ': ' + (on ? 'two mono mixes' : 'one stereo mix') + ' (press Apply).'); }, aria: 'Mix ' + n + '/' + (n + 1) + ' ' + (on ? 'Stereo' : 'Mono') }, h('span', { className: 'stack' }, 'Mix ' + n + '/' + (n + 1), ' ', h('span', { className: 'sub' }, on ? 'Stereo' : 'Mono'))); }),
+    range(7, MIXES).map(function (n) { var on = V.mx[n - 1].stereo; return h(Key, { key: 'm' + n, small: true, pressed: on, onClick: function () { d().mx[n - 1].stereo = !on; emit('Mix ' + n + ': ' + (on ? 'mono' : 'stereo') + ' (press Apply).'); }, aria: 'Mix ' + n + ' ' + (on ? 'Stereo' : 'Mono') }, h('span', { className: 'stack' }, 'Mix ' + n, ' ', h('span', { className: 'sub' }, on ? 'Stereo' : 'Mono'))); }),
+    [1, 3].map(function (n, k) { var on = V.mtxPair[k]; return h(Key, { key: 'x' + n, small: true, pressed: on, onClick: function () { d().mtxPair[k] = !on; emit('Matrix ' + n + '/' + (n + 1) + ': ' + (on ? 'mono' : 'stereo') + ' (press Apply).'); }, aria: 'Mtx ' + n + '/' + (n + 1) + ' ' + (on ? 'Stereo' : 'Mono') + ', matrix pair' }, h('span', { className: 'stack' }, 'Mtx ' + n + '/' + (n + 1), ' ', h('span', { className: 'sub' }, on ? 'Stereo' : 'Mono'))); }));
   else body = h('div', { className: 'qs-params', role: 'group', 'aria-label': 'Bus config' },
-    [1, 3, 5].map(function (n) { var g = V.mx[n - 1].type === 'grp'; return h(Key, { key: n, small: true, pressed: g, onClick: function () { var x = d(); x.mx[n - 1].type = x.mx[n].type = g ? 'aux' : 'grp'; emit('Mix ' + n + '/' + (n + 1) + ': ' + (g ? 'aux' : 'group') + ' (press Apply).'); }, aria: 'Mix ' + n + ' and ' + (n + 1) + ': ' + (g ? 'group' : 'aux') }, h('span', { className: 'stack' }, 'Mix ' + n + '/' + (n + 1), h('span', { className: 'sub' }, g ? 'Grp' : 'Aux'))); }),
-    range(7, MIXES).map(function (n) { var g = V.mx[n - 1].type === 'grp'; return h(Key, { key: n, small: true, pressed: g, onClick: function () { d().mx[n - 1].type = g ? 'aux' : 'grp'; emit('Mix ' + n + ': ' + (g ? 'aux' : 'group') + ' (press Apply).'); }, aria: 'Mix ' + n + ': ' + (g ? 'group' : 'aux') }, h('span', { className: 'stack' }, 'Mix ' + n, h('span', { className: 'sub' }, g ? 'Grp' : 'Aux'))); }));
+    [1, 3, 5].map(function (n) { var g = V.mx[n - 1].type === 'grp'; return h(Key, { key: n, small: true, pressed: g, onClick: function () { var x = d(); x.mx[n - 1].type = x.mx[n].type = g ? 'aux' : 'grp'; emit('Mix ' + n + '/' + (n + 1) + ': ' + (g ? 'aux' : 'group') + ' (press Apply).'); }, aria: 'Mix ' + n + '/' + (n + 1) + ' ' + (g ? 'Grp, group' : 'Aux') }, h('span', { className: 'stack' }, 'Mix ' + n + '/' + (n + 1), ' ', h('span', { className: 'sub' }, g ? 'Grp' : 'Aux'))); }),
+    range(7, MIXES).map(function (n) { var g = V.mx[n - 1].type === 'grp'; return h(Key, { key: n, small: true, pressed: g, onClick: function () { d().mx[n - 1].type = g ? 'aux' : 'grp'; emit('Mix ' + n + ': ' + (g ? 'aux' : 'group') + ' (press Apply).'); }, aria: 'Mix ' + n + ' ' + (g ? 'Grp, group' : 'Aux') }, h('span', { className: 'stack' }, 'Mix ' + n, ' ', h('span', { className: 'sub' }, g ? 'Grp' : 'Aux'))); }));
   return [h(SubTabs, { key: 's', label: 'Mixer config', value: t, tabs: [['in', 'Input stereo'], ['mix', 'Mix stereo'], ['bus', 'Bus config']], onChange: function (v) { M.cfgTab = v; } }),
     h('div', { key: 'b' }, body),
     h(ApplyBar, { key: 'a', dirty: !!M.cfgDraft, onApply: cfgApply, onCancel: function () { M.cfgDraft = null; emit('Mixer config changes cancelled.'); } }),
@@ -2842,7 +2843,7 @@ function paflBody() {
       h(ParamBtn, { d: P('__pafl', 'trim', 'PFL trim', -24, 0, 0.5, dbS, false, 0) }),
       h(ParamBtn, { d: P('__pafl', 'delay', 'PAFL delay', 0, 300, 1, msTxt, false, 0) }),
       h(ParamBtn, { d: P('__pafl', 'listen', 'Listen level', -60, 10, 0.5, dbTxt, false, 0) }),
-      h(Toggle, { on: F.faderCtl, onClick: function () { F.faderCtl = !F.faderCtl; emit(F.faderCtl ? 'Listen fader control on: on the desk the mix strip fader sets the Listen level and the LR key lights red.' : 'Listen fader control off.'); }, aria: 'Listen bus fader control' }, 'Listen fader control')),
+      h(Toggle, { on: F.faderCtl, onClick: function () { F.faderCtl = !F.faderCtl; emit(F.faderCtl ? 'Listen fader control on: on the desk the mix strip fader sets the Listen level and the LR key lights red.' : 'Listen fader control off.'); }, aria: 'Listen fader control' }, 'Listen fader control')),
     h('p', { key: 'n', className: 'qs-hint' }, 'PFL trim lowers pre-fade listening only. The delay lines your headphones up with the sound arriving from the PA. The Listen bus carries the PAFL signal to any output socket (I/O > Outputs > Listen) for an engineer\u2019s wedge or IEM. Ranges for trim and delay are illustrative.')];
 }
 
@@ -2866,8 +2867,8 @@ function usersBody() {
   if (t === 'settings') body = [
     h(Rename, { key: 'n', label: 'User name', value: u.name, onSave: function (v) { if (u.admin) return emit('The Admin user keeps its name.'); u.name = v; emit('User renamed ' + v + '.'); } }),
     h('div', { key: 'r', className: 'qs-params' },
-      h(Toggle, { on: u.active, onClick: function () { if (u.admin) return emit('Admin is always active.'); u.active = !u.active; emit(u.name + (u.active ? ' is active and can log in.' : ' is inactive: settings are kept, but it cannot log in.')); }, aria: 'Active' }, u.admin ? 'Always active' : u.active ? 'Active' : 'Inactive'),
-      h(Toggle, { on: u.pw, onClick: function () { u.pw = !u.pw; emit(u.pw ? 'Password marked as set (simulated). The simulator never asks for or stores a real password.' : 'Password removed.'); }, aria: 'Password set' }, u.pw ? 'Password set' : 'No password'),
+      h(Toggle, { on: u.active, onClick: function () { if (u.admin) return emit('Admin is always active.'); u.active = !u.active; emit(u.name + (u.active ? ' is active and can log in.' : ' is inactive: settings are kept, but it cannot log in.')); }, aria: (u.admin ? 'Always active' : u.active ? 'Active' : 'Inactive') + ', ' + u.name }, u.admin ? 'Always active' : u.active ? 'Active' : 'Inactive'),
+      h(Toggle, { on: u.pw, onClick: function () { u.pw = !u.pw; emit(u.pw ? 'Password marked as set (simulated). The simulator never asks for or stores a real password.' : 'Password removed.'); }, aria: (u.pw ? 'Password set' : 'No password') + ' for ' + u.name }, u.pw ? 'Password set' : 'No password'),
       h(ParamBtn, { d: P('__user', 'from', 'Scenes from', 1, 300, 1, function (v) { return pad3(v); }) }),
       h(ParamBtn, { d: P('__user', 'to', 'Scenes to', 1, 300, 1, function (v) { return pad3(v); }) }),
       h(Sel, { label: 'User scene', value: u.scene, options: [[-1, 'None']].concat(M.scenes.list.map(function (s, i) { return s ? [i, sceneName(i)] : null; }).filter(Boolean)), onChange: function (v) { u.scene = +v; emit(u.name + ' loads ' + (u.scene < 0 ? 'no scene' : sceneName(u.scene)) + ' on login.'); } })),
@@ -2888,7 +2889,7 @@ function usersBody() {
       h(Key, { small: true, onClick: function () { PERMS[t].forEach(function (x) { u.perm[t + ':' + x] = true; }); emit('All blocked on this page.'); } }, 'Block all')),
     h('div', { key: 't', className: 'qs-scroll' }, h('table', { className: 'qs-table' }, h('tbody', null, PERMS[t].map(function (x) {
       var key = t + ':' + x, b = !!u.perm[key];
-      return h('tr', { key: x }, h('th', { scope: 'row' }, x), h('td', null, h(Key, { small: true, pressed: b, onClick: function () { if (b) delete u.perm[key]; else u.perm[key] = true; emit(u.name + ': ' + x + ' ' + (b ? 'allowed.' : 'blocked.')); }, aria: x + ' for ' + u.name + ': ' + (b ? 'blocked' : 'allowed') }, b ? 'Block' : 'Allow')));
+      return h('tr', { key: x }, h('th', { scope: 'row' }, x), h('td', null, h(Key, { small: true, pressed: b, onClick: function () { if (b) delete u.perm[key]; else u.perm[key] = true; emit(u.name + ': ' + x + ' ' + (b ? 'allowed.' : 'blocked.')); }, aria: x + ' for ' + u.name + ': ' + (b ? 'Block' : 'Allow') }, b ? 'Block' : 'Allow')));
     }))))];
   return [h(SubTabs, { key: 's', label: 'Users', value: t, tabs: [['settings', 'User settings'], ['setup', 'Setup'], ['params', 'Parameters'], ['control', 'Control']], onChange: function (v) { M.userTab = v; M.permOpen = false; } }),
     h('div', { key: 'g', className: 'qs-users' }, list, h('div', { className: 'qs-body' }, body))];
@@ -2908,7 +2909,7 @@ function NetForm() {
       if (!D.name.trim()) { err[1]('Give the unit a name.'); return; }
       Object.assign(N, D, { name: D.name.trim() }); st[1](null); err[1](''); emit('Network settings applied (simulated: the page makes no network connection).'); } },
     h('div', { className: 'qs-params' },
-      h(Toggle, { on: D.dhcp, onClick: function () { set('dhcp', !D.dhcp); }, aria: 'DHCP' }, D.dhcp ? 'DHCP on' : 'DHCP off'),
+      h(Toggle, { on: D.dhcp, onClick: function () { set('dhcp', !D.dhcp); }, aria: D.dhcp ? 'DHCP on' : 'DHCP off' }, D.dhcp ? 'DHCP on' : 'DHCP off'),
       M.model === 'Qu-5D' ? h(Toggle, { on: D.bridge, onClick: function () { set('bridge', !D.bridge); }, aria: 'Control Network Bridge' }, 'Control Network Bridge') : null),
     h('p', { className: 'qs-hint' }, D.dhcp ? 'Address: 169.254.20.15 * (illustrative). The asterisk means no DHCP server answered, so the desk picked its own address.' : 'Static address: used only when you know the network you are joining.'),
     h('div', { className: 'qs-params' }, field('ip', 'IP address'), field('mask', 'Subnet mask'), field('gw', 'Gateway'), field('name', 'Unit name')),
@@ -3011,7 +3012,7 @@ function Transport(p) {
       onSelect: function (i) { if (mt) { D.mtTrack = i; D.mtPos = 0; } else { D.track = i; D.pos = 0; } emit('Track: ' + L[i].name + '.'); } }),
     h(DriveClock, { kind: mt ? 'mt' : 'st' }),
     h('div', { className: 'qs-params', role: 'group', 'aria-label': 'Transport' },
-      h(Key, { small: true, onClick: function () { run('Previous'); }, aria: 'Previous track' }, '\u23EE Prev'),
+      h(Key, { small: true, onClick: function () { run('Previous'); }, aria: 'Prev, previous track' }, '\u23EE Prev'),
       h(Key, { small: true, pressed: playing, onClick: function () { run('Play/Pause'); }, aria: playing ? 'Pause' : 'Play' }, playing ? '\u23F8 Pause' : '\u25B6 Play'),
       h(Key, { small: true, onClick: function () { run('Stop'); }, aria: 'Stop' }, '\u23F9 Stop'),
       h(Key, { small: true, onClick: function () { run('Next'); }, aria: 'Next track' }, 'Next \u23ED'),
@@ -3099,7 +3100,7 @@ function usbBody() {
   function row(label, on, toggle, status, fmt) {
     return h('div', { className: 'qs-msec' }, h('h3', null, label),
       h('p', { className: 'qs-hint' }, on ? '\u2714 ' + status : '\u2716 Not inserted'),
-      h('div', { className: 'qs-params' }, h(Toggle, { on: on, onClick: toggle, aria: label + ' inserted' }, on ? 'Inserted' : 'Insert'), on ? fmt : null));
+      h('div', { className: 'qs-params' }, h(Toggle, { on: on, onClick: toggle, aria: (on ? 'Inserted' : 'Insert') + ', ' + label }, on ? 'Inserted' : 'Insert'), on ? fmt : null));
   }
   return [
     h('div', { key: 'a' }, row('USB-A drive', U.on, function () { if (U.on && (D.rec || D.play)) return emit('Stop Qu Drive before removing the drive.'); U.on = !U.on; emit(U.on ? 'USB drive inserted (simulated, 32 GB, FAT32).' : 'USB drive removed.'); },
@@ -3133,7 +3134,7 @@ function addonsBody() {
       var offTxt = io ? (u ? ' Dante drops back to 16 in and 16 out.' : '') : u ? ' ' + what + ' using it now ' + (fx ? 'pass inserts through or go silent.' : (u === 1 ? 'plays' : 'play') + ' as the standard processing.') : '';
       return h('li', { key: a.id },
         h('span', { className: 'nm' }, a.kind + ': ' + a.name),
-        h(Toggle, { on: on, onClick: function () { M.addons[a.id] = !on; emit(a.name + (on ? ' off.' + offTxt : ' on.')); }, aria: 'Try it: ' + a.name }, on ? 'Try it: On' : 'Try it: Off'),
+        h(Toggle, { on: on, onClick: function () { M.addons[a.id] = !on; emit(a.name + (on ? ' off.' + offTxt : ' on.')); }, aria: 'Try it: ' + (on ? 'On' : 'Off') + ', ' + a.name }, on ? 'Try it: On' : 'Try it: Off'),
         h('span', { className: 'ds' }, a.what + ' On the desk: ' + a.desk + '.' + (io ? (u ? ' Active: this desk is set to Qu-5D.' : ' Set the desk to Qu-5D in the I/O screen to use it.') : u ? ' In use on ' + what + '.' : '')));
     }))];
 }
@@ -3354,11 +3355,11 @@ function FxScreen() {
     ? [h('h3', { key: 'h' }, 'Return PEQ: ' + ret.name), h(EqGraph, { key: 'g', c: ret }), h(EqParams, { key: 'p', c: ret })] : FxFront(i);
   return h('div', { className: 'qs-body' },
     h('div', { className: 'qs-params', role: 'group', 'aria-label': 'FX units' }, M.fx.map(function (u, k) {
-      return h(Key, { key: k, small: true, pressed: k === i, onClick: function () { M.fxSel = k; M.param = null; if (M.fxPanel === 'peq') M.sel = 'fxr' + (k + 1); emit('FX unit ' + (k + 1) + ': ' + u.preset + ' (' + FXTYPES[u.type].name + ').'); }, aria: 'FX unit ' + (k + 1) + ', ' + FXTYPES[u.type].name + ', ' + u.preset },
-        h('span', { className: 'stack' }, 'FX' + (k + 1), h('span', { className: 'sub' }, FXTYPES[u.type].short)));
+      return h(Key, { key: k, small: true, pressed: k === i, onClick: function () { M.fxSel = k; M.param = null; if (M.fxPanel === 'peq') M.sel = 'fxr' + (k + 1); emit('FX unit ' + (k + 1) + ': ' + u.preset + ' (' + FXTYPES[u.type].name + ').'); }, aria: 'FX' + (k + 1) + ' ' + FXTYPES[u.type].short + ', ' + FXTYPES[u.type].name + ', ' + u.preset },
+        h('span', { className: 'stack' }, 'FX' + (k + 1), ' ', h('span', { className: 'sub' }, FXTYPES[u.type].short)));
     }),
-      h(Key, { small: true, onClick: function () { var ms = tapIn(TAPS.g, function (x) { M.tap = x; }); emit(ms ? 'Global tap: ' + msTxt(ms) + ' (' + bpmTxt(ms) + '). Delays set to Global follow it.' : 'Tap again, in time.'); }, aria: 'Global tap tempo, now ' + msTxt(M.tap) },
-        h('span', { className: 'stack' }, 'Global Tap', h('span', { className: 'sub' }, Math.round(M.tap) + ' ms')))),
+      h(Key, { small: true, onClick: function () { var ms = tapIn(TAPS.g, function (x) { M.tap = x; }); emit(ms ? 'Global tap: ' + msTxt(ms) + ' (' + bpmTxt(ms) + '). Delays set to Global follow it.' : 'Tap again, in time.'); }, aria: 'Global Tap ' + Math.round(M.tap) + ' ms, tap tempo' },
+        h('span', { className: 'stack' }, 'Global Tap', ' ', h('span', { className: 'sub' }, Math.round(M.tap) + ' ms')))),
     h('div', { className: 'qs-params' }, panel('front', 'Front panel'), panel('back', 'Back panel'), panel('peq', 'Return PEQ'),
       h(Key, { small: true, pressed: M.fxLib, onClick: function () { M.fxLib = !M.fxLib; M.fxLibType = M.fx[i].type; M.fxLibSel = 0; emit(M.fxLib ? 'FX Library open.' : 'FX Library closed.'); } }, 'Library')),
     h('div', { className: 'qs-split' }, h('div', { className: 'qs-body' }, body), h(TouchRotary)),
@@ -3540,8 +3541,8 @@ function FilterEditor(p) {
       return h('div', { key: c[0], className: 'qs-msec' }, h('h3', null, c[1]),
         h('div', { className: 'qs-params' }, c[3].map(function (x) {
           var k = c[0] + '.' + x[0], gb = scene && S0.gfilt[k], b = !!tgt[k];
-          return h(Key, { key: k, small: true, pressed: b || !!gb, disabled: !!gb, onClick: function () { if (b) delete tgt[k]; else tgt[k] = true; emit(c[1] + ' ' + x[1] + ': ' + (b ? 'Allow' : 'Block') + '.'); }, aria: c[1] + ' ' + x[1] + ': ' + (gb ? 'blocked by the global filter' : b ? 'Block' : 'Allow') },
-            h('span', { className: 'stack' }, x[1], h('span', { className: 'sub' }, (gb ? 'Global block' : b ? 'Block' : 'Allow') + (x[2] === 0 ? ' \u00B7 not simulated' : ''))));
+          return h(Key, { key: k, small: true, pressed: b || !!gb, disabled: !!gb, onClick: function () { if (b) delete tgt[k]; else tgt[k] = true; emit(c[1] + ' ' + x[1] + ': ' + (b ? 'Allow' : 'Block') + '.'); }, aria: c[1] + ': ' + x[1] + ' ' + (gb ? 'Global block' : b ? 'Block' : 'Allow') + (x[2] === 0 ? ', not simulated' : '') },
+            h('span', { className: 'stack' }, x[1], ' ', h('span', { className: 'sub' }, (gb ? 'Global block' : b ? 'Block' : 'Allow') + (x[2] === 0 ? ' \u00B7 not simulated' : ''))));
         })));
     }),
     h('p', { className: 'qs-hint' }, p.hint));
@@ -3627,7 +3628,7 @@ function SafesPage() {
     mix: ['lr'].concat(range(1, MIXES).map(function (n) { return 'mx' + n; }), range(1, MTX).map(function (n) { return 'mtx' + n; })) };
   return [h('div', { key: 't', className: 'qs-params', role: 'group', 'aria-label': 'Safe pages' }, [['in', 'Inputs'], ['fx', 'FX'], ['mix', 'Mix']].map(function (x) { return h(Key, { key: x[0], small: true, pressed: t === x[0], onClick: function () { S0.safeTab = x[0]; emit(x[1] + ' safes.'); } }, x[1]); })),
     h('div', { key: 'l', className: 'qs-params' }, lists[t].map(function (id) { var on = !!S0.safes[id], c = C(id);
-      return h(Toggle, { key: id, small: true, on: on, onClick: function () { if (on) delete S0.safes[id]; else S0.safes[id] = true; emit(c.name + (on ? ' is no longer safe.' : ' is safe: scene recalls leave it alone.')); }, aria: 'Safe ' + c.name }, h('span', { className: 'stack' }, c.name, h('span', { className: 'sub' }, on ? 'Safe' : '\u2014'))); })),
+      return h(Toggle, { key: id, small: true, on: on, onClick: function () { if (on) delete S0.safes[id]; else S0.safes[id] = true; emit(c.name + (on ? ' is no longer safe.' : ' is safe: scene recalls leave it alone.')); }, aria: c.name + ' Safe' }, h('span', { className: 'stack' }, c.name, ' ', h('span', { className: 'sub' }, on ? 'Safe' : '\u2014'))); })),
     h('p', { key: 'n', className: 'qs-hint' }, 'A safe channel ignores every scene recall, which suits an announcement mic or background music. Talkback (input 12 here) starts safe. An FX return marked safe also keeps its FX unit.')];
 }
 
@@ -3799,7 +3800,7 @@ var LESSONS = [
       { t: 'On the Detect page, turn Feedback detection on, with Auto apply set to Fixed.', c: 'Detection on, Fixed', ok: function () { var F = C('mx1').geq.fba; return F.det && F.auto === 'fixed'; },
         miss: function () { var F = C('mx1').geq.fba; return F.det ? 'Auto apply is ' + F.auto + '.' : 'detection is off.'; },
         hints: ['Fixed filters stay where they land, which is what you want when ringing out before the show. Live filters fade back during the show.', 'Feedback detection is the first button on the Detect page; Auto apply is next to it.'],
-        go: function () { M.screen = 'proc'; M.procTab = 'geq'; M.fbaTab = 'detect'; }, show: function () { return byName(/^Feedback detection$/); } },
+        go: function () { M.screen = 'proc'; M.procTab = 'geq'; M.fbaTab = 'detect'; }, show: function () { return byName(/^Detection (On|Off), feedback detection$/); } },
       { t: 'Check your listening level is low, then turn the Room feedback simulation on.', c: 'Room simulation on', ok: function () { return M.fbSim; },
         hints: ['The simulation imagines the Lead vox mic in front of the wedge. Nothing rings until you push the level.', 'Room feedback simulation is on the Detect page, under the detection buttons.'],
         go: function () { M.screen = 'proc'; M.procTab = 'geq'; M.fbaTab = 'detect'; }, show: function () { return byName(/^Room feedback simulation$/); } },
@@ -3810,7 +3811,7 @@ var LESSONS = [
         show: function () { return byName(/^Wedge 1 master fader$/); } },
       { t: 'Turn Feedback detection off, so it can\u2019t add filters during the show.', c: 'Detection off with the filters kept', ok: function () { return !C('mx1').geq.fba.det && rungOut() >= 2; },
         hints: ['Fixed filters stay after detection is off. Leaving detection on risks a filter landing on a note the band plays.', 'Feedback detection is the first button on the Detect page.'],
-        go: function () { M.screen = 'proc'; M.procTab = 'geq'; M.fbaTab = 'detect'; }, show: function () { return byName(/^Feedback detection$/); } },
+        go: function () { M.screen = 'proc'; M.procTab = 'geq'; M.fbaTab = 'detect'; }, show: function () { return byName(/^Detection (On|Off), feedback detection$/); } },
       { t: 'Turn the Room feedback simulation off.', c: 'Room simulation off', ok: function () { return !M.fbSim && rungOut() >= 2; },
         hints: ['On a real stage the room is always there; here you switch it off so the rest of the simulator stays quiet.', 'It is on the Detect page, under the detection buttons.'],
         go: function () { M.screen = 'proc'; M.procTab = 'geq'; M.fbaTab = 'detect'; }, show: function () { return byName(/^Room feedback simulation$/); } },
@@ -3875,7 +3876,7 @@ var LESSONS = [
         go: function () { M.screen = 'scenes'; M.scenes.tab = 'manager'; emptySlot(); }, show: function () { return byName(/^Store New$/); } },
       { t: 'Make the Talkback channel safe: on the Safes page, turn on Safe for Talkback.', c: 'Talkback is safe', ok: function () { return !!M.scenes.safes.ip12; },
         hints: ['A safe channel is left alone by every recall, so the engineer can always talk to the band.', 'Safes is the last page tab on the SCENES screen; Talkback is input 12 on the Inputs page.'],
-        go: function () { M.screen = 'scenes'; M.scenes.tab = 'safes'; M.scenes.safeTab = 'in'; }, show: function () { return byName(/^Safe Talkback$/); } },
+        go: function () { M.screen = 'scenes'; M.scenes.tab = 'safes'; M.scenes.safeTab = 'in'; }, show: function () { return byName(/^Talkback Safe$/); } },
       { t: 'Recall song 1: in the Scene Manager, select it and press Go.', c: 'Song 1 recalled: Keys back on', ok: function () { var f = freshScenes(); return f.length >= 1 && M.scenes.cur === f[0] && !C('ip7').mute; },
         hear: 'the Keys come back, because song 1 was stored with them on.',
         hints: ['Go recalls the selected scene. With Auto Increment on, the selection then moves to the next scene, ready for the next song.', 'Go is under the scene list in the Scene Manager.'],
