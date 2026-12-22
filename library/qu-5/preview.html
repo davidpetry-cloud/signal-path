@@ -220,7 +220,11 @@
 .qs-les-hints li { padding: var(--space-1) var(--space-2); border-left: 3px solid var(--cue); font: 400 14px/20px var(--font-sans); }
 .qs-les-acts { position: sticky; bottom: calc(-1 * var(--space-4)); z-index: 1; padding: var(--space-2) 0 var(--space-4); background: var(--rack); border-top: 1px solid var(--hairline); }
 @media print {
-  .qs.cert-open { --rack: Canvas; --ink: CanvasText; --muted: CanvasText; --hairline: GrayText; }
+  :root:has(.qs.cert-open) { color-scheme: light !important; background: Canvas !important; }
+  body:has(.qs.cert-open) { background: Canvas !important; color: CanvasText !important; }
+  body:has(.qs.cert-open) > :not(:has(.qs)):not(.qs) { display: none !important; }
+  .qs.cert-open #qs-les-title { outline: none; }
+  .qs.cert-open { color-scheme: light; color: CanvasText; --rack: Canvas; --ink: CanvasText; --muted: CanvasText; --hairline: GrayText; }
   .qs.cert-open .qs-head, .qs.cert-open .qs-desk, .qs.cert-open .qs-foot, .qs.cert-open .qs-skip, .qs.cert-open .qs-status,
   .qs.cert-open .qs-les-say, .qs.cert-open .qs-les-h .qs-row, .qs.cert-open .qs-les-acts { display: none !important; }
   .qs.cert-open .qs-lessons { position: static; width: auto; max-height: none; overflow: visible; border: 0; background: Canvas; }
@@ -3882,9 +3886,10 @@ function markDone(les, how) { var d = L.done[les.id] || (L.done[les.id] = {}); d
    anywhere. What is read back is checked field by field, so a damaged or edited entry can never break the page. */
 var PKEY = 'signal-path.qu5.progress.v1';
 function loadProgress() {
-  var out = {};
+  var out = {}, raw = null;
+  try { raw = window.localStorage.getItem(PKEY); } catch (e) { L.saveFail = true; return out; }
   try {
-    var raw = window.localStorage.getItem(PKEY), o = raw ? JSON.parse(raw) : null;
+    var o = raw ? JSON.parse(raw) : null;
     if (!o || typeof o !== 'object') return out;
     LESSONS.forEach(function (x) { var d = o[x.id]; if (d && typeof d === 'object' && (d.learn === true || d.challenge === true)) out[x.id] = { learn: d.learn === true, challenge: d.challenge === true }; });
     var g = o.gig; if (g && typeof g === 'object' && typeof g.best === 'number' && isFinite(g.best)) out.gig = { best: Math.max(0, Math.min(100, Math.round(g.best))) };
@@ -3892,8 +3897,18 @@ function loadProgress() {
   return out;
 }
 L.done = loadProgress();
-function saveProgress() { try { window.localStorage.setItem(PKEY, JSON.stringify(L.done)); L.saveFail = false; } catch (e) { L.saveFail = true; } }
-function resetProgress() { L.done = {}; L.confirm = false; try { window.localStorage.removeItem(PKEY); } catch (e) { /* nothing to clear */ } lemit('Saved progress cleared on this device.'); }
+function saveProgress() {
+  /* Another tab may have saved since this one loaded, so add its progress instead of overwriting it. */
+  var was = loadProgress();
+  LESSONS.forEach(function (x) { var w = was[x.id], d; if (w) { d = L.done[x.id] || (L.done[x.id] = {}); if (w.learn) d.learn = true; if (w.challenge) d.challenge = true; } });
+  if (was.gig && !(L.done.gig && L.done.gig.best >= was.gig.best)) L.done.gig = { best: was.gig.best };
+  try { window.localStorage.setItem(PKEY, JSON.stringify(L.done)); L.saveFail = false; } catch (e) { L.saveFail = true; }
+}
+function resetProgress() {
+  var ok = true; L.done = {}; L.confirm = false; L.focus = 'prog';
+  try { window.localStorage.removeItem(PKEY); } catch (e) { ok = false; L.saveFail = true; }
+  lemit(ok ? 'Saved progress cleared on this device.' : 'Progress cleared for this visit. This browser blocks saved data.');
+}
 function progressCount() { var n = 0; LESSONS.forEach(function (x) { var d = L.done[x.id]; if (d && (d.learn || d.challenge)) n++; }); return n; }
 function openCert() { L.cert = true; L.gig = false; L.id = null; L.confirm = false; L.focus = 'title'; lemit('Completion page. Press Print to keep a copy.'); }
 /* Ticks every step that is now true, in order, and says what comes next. Runs after every desk change and meter tick. */
@@ -3925,7 +3940,7 @@ function startLesson(id, mode) {
   lemit(mode === 'learn' ? 'Learn: ' + les.title + '. Step ' + (L.step + 1) + ' of ' + les.steps.length + ': ' + les.steps[L.step].t : 'Challenge: ' + les.goal);
 }
 function lessonList() { L.gig = false; L.cert = false; L.confirm = false; L.id = null; L.results = null; L.focus = 'title'; lemit('Choose a lesson.'); }
-function toggleLessons() { if (L.open && G.phase === 'play' && !G.paused) { G.paused = true; G.last = 0; } L.open = !L.open; L.focus = L.open ? 'title' : 'button'; lemit(L.open ? (L.id ? '' : 'Choose a lesson.') : ''); }
+function toggleLessons() { if (L.open && G.phase === 'play' && !G.paused) { G.paused = true; G.last = 0; } L.open = !L.open; L.confirm = false; L.focus = L.open ? 'title' : 'button'; lemit(L.open ? (L.id ? '' : 'Choose a lesson.') : ''); }
 function nextHint() { var les = curLesson(), st = les.steps[L.step]; if (L.hint < st.hints.length) { L.hint++; lemit('Hint ' + L.hint + ': ' + st.hints[L.hint - 1]); } else lemit('No more hints for this step.' + (st.show ? ' Show me puts focus on the control.' : '')); }
 function showMe() {
   var les = curLesson(), st = les && les.steps[L.step]; if (!st || !st.show) return;
@@ -4152,8 +4167,8 @@ function LessonPicker() {
       L.confirm ? h('p', { className: 'qs-les-why' }, 'Clear all saved progress on this device?') : null,
       h('div', { className: 'qs-row' },
         L.confirm
-          ? [h(Key, { key: 'y', onClick: resetProgress, always: true }, 'Yes, clear it'), h(Key, { key: 'n', onClick: function () { L.confirm = false; lemit('Nothing was cleared.'); }, always: true }, 'Keep it')]
-          : [h(Key, { key: 'c', onClick: openCert, always: true }, 'Completion page'), h(Key, { key: 'r', onClick: function () { L.confirm = true; lemit('Clear all saved progress on this device? Choose Yes, clear it or Keep it.'); }, always: true }, 'Reset progress')])));
+          ? [h(Key, { key: 'y', onClick: resetProgress, always: true }, 'Yes, clear it'), h(Key, { key: 'n', onClick: function () { L.confirm = false; L.focus = 'prog'; lemit('Nothing was cleared.'); }, always: true }, 'Keep it')]
+          : [h(Key, { key: 'c', onClick: openCert, always: true }, 'Completion page'), h(Key, { key: 'r', onClick: function () { L.confirm = true; L.focus = 'prog'; lemit('Clear all saved progress on this device? Choose Yes, clear it or Keep it.'); }, always: true }, 'Reset progress')])));
 }
 function Cert() {
   var today = new Date().toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' });
@@ -4219,6 +4234,7 @@ function Lessons() {
   var titleRef = useRef(null);
   useEffect(function () {
     if (L.focus === 'title' && titleRef.current) { titleRef.current.focus(); L.focus = null; }
+    else if (L.focus === 'prog') { var pb = document.querySelector('.qs-prog .qs-row button:last-child'); if (pb) pb.focus(); L.focus = null; }
     else if (L.focus === 'button') { var b = document.getElementById('qs-les-btn'); if (b) b.focus(); L.focus = null; }
   });
   if (!L.open) return null;
