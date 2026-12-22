@@ -1,4 +1,4 @@
-# Qu-5 digital mixer simulator (Library mock-up, Phase 5b)
+# Qu-5 digital mixer simulator (Library mock-up, Phase 6)
 
 This is a training simulator matched to the Allen & Heath Qu-5 and built from the Signal Path components. It follows the Qu user guide for firmware 1.1 and the Qu-5 / Qu-5D technical datasheet (issue 1). It is unofficial and is not made or endorsed by Allen & Heath. It copies no logo, photo, panel artwork or text from the guide.
 
@@ -132,6 +132,18 @@ The simulator uses generic names. The desk names below come from Allen & Heath's
 - **FX add-ons (Phase 5b)** are FX unit types, recalled from the FX library. The dynamics ones (multiband, dynamic EQ, de-esser) and the subharmonic synth are meant to be inserted on a channel from its Insert tab, and the dynamics ones show their live gain reduction. If one of these add-ons is switched off, an inserted unit passes its signal straight through and a send-fed unit goes silent.
 - **Dante 32×32 upgrade (Phase 5b):** on the Qu-5D it doubles the Dante patch lists, the quick patch and the Dante outputs from 16 to 32. Without it, a channel left on Dante 17–32 is listed as needing the upgrade. Dante carries no sound in this simulator.
 
+## What Phase 6 adds: gig mode
+
+A timed virtual show, opened from **Lessons > Gig mode**. It is a challenge that uses everything the lessons teach.
+
+- **How it plays.** Starting a gig puts the desk back to the starting mix, then the band plays and 5 problems come up one at a time, drawn from 7. Each is something a real engineer meets, with a stage report in plain words. You find it, fix it with the real controls and the show moves on. Sound must be on; if it stops, the gig pauses.
+- **The 7 problems.** The wedge starts ringing (the room simulation is switched on and Wedge 1 is run past the point where it rings); the lead vocal is muted; the kick clips at the preamp; the singer has no send in her wedge; stage rumble on the vocal because the high-pass filter is out; the whole drum kit goes quiet because a mute group is on; the keys are buried at the bottom of the fader travel.
+- **Pace.** Relaxed (90 seconds per problem, the default), Standard (45) or Tour (25). Pause any time, and the panel pauses the clock if you close it.
+- **Scoring.** Up to 20 points a problem, 100 for a clean show: 20 for a fix in the first third of the time, 14 in the second, 8 in the last, 0 if time runs out. One hint per problem costs 4 points. A missed problem is repaired by the crew so the next song starts clean. The rating is Headliner (85 or more), Solid show (60 or more) or Good rehearsal.
+- **Debrief.** Every problem with how fast it was fixed, the idea behind it and the lesson to revisit. The best score lasts until you leave the page; nothing is stored.
+- **Checks.** Each fix is judged from the desk's own state (a mute is off, a gain is back in range, the loop gain at every room resonance is under 0 dB), so the result doesn't depend on timing. The ring and the Pk light are also real: with sound on, the wedge rings and the kick lights Pk.
+- **Access.** Everything in the gig panel is text as well as colour; the time left is written out and the progress bar is decoration; announcements go to the same polite status line as the lessons, and the countdown is not announced.
+
 ## Key colours
 
 The keys light the way the Qu user guide describes them: SEL green, PAFL yellow, MUTE and mute groups red, LR, aux and FX mix keys blue, group mix keys magenta. A soft key takes the colour the guide's table gives its function, such as red for a mute group, green for talk and yellow for tap tempo. Unlit keys show that colour on their LED ring.
@@ -170,6 +182,7 @@ These are illustrative, because neither document states them, or the browser can
 - Phase 3b, simplified: Users show what a user may do but don't lock the screens, and no real password is ever asked for. Playback from the drive is silent, and only Local 1–11, talkback and the signal generator carry sound when patched. A matrix stereo pair changes labels only.
 - Phase 4a: every accepted range in the lessons is a starting point, not a rule: the −18 to −6 dBFS gain window and its 2.5 seconds, the 80–150 Hz HPF, the tolerances around the EQ SOP's figures (cut 1.5–6 dB at 250–500 Hz, lift 1.5–5 dB at 2.5–6 kHz, HF 0.5–4 dB), the −10 to 0 dB lead send and the 3 dB gap under it. The EQ figures themselves are David Petry's, from the Live Sound EQ SOP.
 - Phase 5a: how every add-on model sounds is illustrative, built from the add-on descriptions and general engineering practice, not measured from the desk: the ratio, attack and release steps, the saturation amounts, the classic VCA's low-mid lift, the optical and Auto release timing, and the GEQ models' Q curves. The Tube Stage keeps its 3 modes; the desk add-on has 6 valve preamp types.
+- Phase 6: the ranges that count as fixed (the gain within about −14 to +8 dB of the starting kick gain, the keys between −20 and +3 dB, a send between −20 and +8 dB, a high-pass filter of 70 to 200 Hz), the time limits and the point values are teaching choices, not rules from the guide.
 - Phase 5b: the FX add-ons are simple Web Audio sketches of each kind of effect, not the desk's algorithms. Their controls, ranges and preset names are the simulator's own. The multiband crossovers are not phase-matched. The dynamic EQ, the de-esser and the subharmonic synth's pitch tracking run at control rate (every 15–25 ms), so they react more slowly than the desk.
 - A compressor keyed from another channel, or through a key filter, runs at control rate (every 8 ms) in the browser, so its fastest attacks are slower than on the desk. Only inputs 1–12 carry sound, so only they are offered as key sources.
 
