@@ -205,9 +205,9 @@
 .qs-les-line { margin: 0; font: 400 14px/20px var(--font-sans); }
 .qs-les-body { display: grid; gap: var(--space-2); }
 .qs-les-list, .qs-les-steps, .qs-les-res, .qs-les-hints { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--space-2); }
-.qs-les-item { display: grid; gap: var(--space-1); padding: var(--space-2); border: 1px solid var(--hairline); border-radius: var(--radius-sm); }
+.qs-les-item, .qs-prog { display: grid; gap: var(--space-1); padding: var(--space-2); border: 1px solid var(--hairline); border-radius: var(--radius-sm); }
 .qs .qs-les-name { font: 600 15px/20px var(--font-sans); letter-spacing: 0; text-transform: none; color: var(--ink); }
-.qs-les-item p, .qs-les-recap p { margin: 0; }
+.qs-les-item p, .qs-prog p, .qs-les-recap p { margin: 0; }
 .qs-les-why, .qs-les-goal { margin: 0; font: 400 14px/20px var(--font-sans); }
 .qs-les-goal { font-weight: 600; }
 .qs-les-done { margin: 0; font: 600 13px/18px var(--font-sans); color: var(--ink); }
@@ -219,6 +219,13 @@
 .qs-les-meter { font: 500 13px/18px var(--font-mono); color: var(--ink); }
 .qs-les-hints li { padding: var(--space-1) var(--space-2); border-left: 3px solid var(--cue); font: 400 14px/20px var(--font-sans); }
 .qs-les-acts { position: sticky; bottom: calc(-1 * var(--space-4)); z-index: 1; padding: var(--space-2) 0 var(--space-4); background: var(--rack); border-top: 1px solid var(--hairline); }
+@media print {
+  .qs.cert-open { --rack: Canvas; --ink: CanvasText; --muted: CanvasText; --hairline: GrayText; }
+  .qs.cert-open .qs-head, .qs.cert-open .qs-desk, .qs.cert-open .qs-foot, .qs.cert-open .qs-skip, .qs.cert-open .qs-status,
+  .qs.cert-open .qs-les-say, .qs.cert-open .qs-les-h .qs-row, .qs.cert-open .qs-les-acts { display: none !important; }
+  .qs.cert-open .qs-lessons { position: static; width: auto; max-height: none; overflow: visible; border: 0; background: Canvas; }
+  .qs.cert-open .qs-les-h { position: static; border: 0; }
+}
 .qs-gig-bar { width: 100%; height: 10px; accent-color: var(--cue); }
 .qs-les-recap { display: grid; gap: var(--space-1); }
 .qs-les-recap ul { margin: 0; padding-left: 1.2em; font: 400 14px/20px var(--font-sans); }
@@ -3620,10 +3627,10 @@ function Status() { useModel(); var m = M.msg || 'Ready. Select a channel, or pr
 /* ------------------------------------------------------------------ Phase 4a: guided lessons
    Lessons teach with the desk itself: each step's check reads the desk, so a step ticks when you do it.
    Learn mode gives the steps, hints and "Show me"; Challenge mode gives only the goal and checks your work.
-   Progress lives in memory only and is gone when you leave the page. Accepted ranges are starting points. */
+   Progress is saved in this browser only (see loadProgress). Accepted ranges are starting points. */
 var EQSOP = 'https://davidpetry-cloud.github.io/live-sound-eq-sop/';
 var GAINWIN = 2500;   /* how long the kick must stay in the window, in ms */
-var L = { gig: false, open: false, min: false, id: null, mode: 'learn', step: 0, hint: 0, done: {}, results: null, say: '', hist: [], histGain: null, told: false, seen: {}, base: null, focus: null };
+var L = { cert: false, confirm: false, saveFail: false, gig: false, open: false, min: false, id: null, mode: 'learn', step: 0, hint: 0, done: {}, results: null, say: '', hist: [], histGain: null, told: false, seen: {}, base: null, focus: null };
 var lessonSubs = new Set();
 function lemit(say) { if (say != null) L.say = say; lessonSubs.forEach(function (f) { f(); }); }
 function useLessons() { var s = useState(0); useEffect(function () { var f = function () { s[1](function (x) { return x + 1; }); }; lessonSubs.add(f); return function () { lessonSubs.delete(f); }; }, []); }
@@ -3870,7 +3877,25 @@ var LESSONS = [
 ];
 
 function curLesson() { for (var i = 0; i < LESSONS.length; i++) if (LESSONS[i].id === L.id) return LESSONS[i]; return null; }
-function markDone(les, how) { var d = L.done[les.id] || (L.done[les.id] = {}); d[how] = true; }
+function markDone(les, how) { var d = L.done[les.id] || (L.done[les.id] = {}); d[how] = true; saveProgress(); }
+/* Saved progress: finished lessons and the best gig score, kept in this browser only (localStorage). Nothing is sent
+   anywhere. What is read back is checked field by field, so a damaged or edited entry can never break the page. */
+var PKEY = 'signal-path.qu5.progress.v1';
+function loadProgress() {
+  var out = {};
+  try {
+    var raw = window.localStorage.getItem(PKEY), o = raw ? JSON.parse(raw) : null;
+    if (!o || typeof o !== 'object') return out;
+    LESSONS.forEach(function (x) { var d = o[x.id]; if (d && typeof d === 'object' && (d.learn === true || d.challenge === true)) out[x.id] = { learn: d.learn === true, challenge: d.challenge === true }; });
+    var g = o.gig; if (g && typeof g === 'object' && typeof g.best === 'number' && isFinite(g.best)) out.gig = { best: Math.max(0, Math.min(100, Math.round(g.best))) };
+  } catch (e) { return {}; }
+  return out;
+}
+L.done = loadProgress();
+function saveProgress() { try { window.localStorage.setItem(PKEY, JSON.stringify(L.done)); L.saveFail = false; } catch (e) { L.saveFail = true; } }
+function resetProgress() { L.done = {}; L.confirm = false; try { window.localStorage.removeItem(PKEY); } catch (e) { /* nothing to clear */ } lemit('Saved progress cleared on this device.'); }
+function progressCount() { var n = 0; LESSONS.forEach(function (x) { var d = L.done[x.id]; if (d && (d.learn || d.challenge)) n++; }); return n; }
+function openCert() { L.cert = true; L.gig = false; L.id = null; L.confirm = false; L.focus = 'title'; lemit('Completion page. Press Print to keep a copy.'); }
 /* Ticks every step that is now true, in order, and says what comes next. Runs after every desk change and meter tick. */
 function lessonCheck() {
   var les = curLesson(); if (les && les.track) les.track();
@@ -3894,12 +3919,12 @@ subs.add(lessonCheck); meterSubs.add(lessonMeter);
 subs.add(function () { gigAdvance(0); });
 
 function startLesson(id, mode) {
-  L.gig = false; L.id = id; var les = curLesson(); les.prep();
+  L.gig = false; L.cert = false; L.id = id; var les = curLesson(); les.prep();
   L.seen = {}; L.mode = mode; L.step = 0; L.hint = 0; L.results = null; L.hist = []; L.histGain = null; L.min = false; L.focus = 'title';
   emit(les.title + ' is set up. ' + les.setup);
   lemit(mode === 'learn' ? 'Learn: ' + les.title + '. Step ' + (L.step + 1) + ' of ' + les.steps.length + ': ' + les.steps[L.step].t : 'Challenge: ' + les.goal);
 }
-function lessonList() { L.gig = false; L.id = null; L.results = null; L.focus = 'title'; lemit('Choose a lesson.'); }
+function lessonList() { L.gig = false; L.cert = false; L.confirm = false; L.id = null; L.results = null; L.focus = 'title'; lemit('Choose a lesson.'); }
 function toggleLessons() { if (L.open && G.phase === 'play' && !G.paused) { G.paused = true; G.last = 0; } L.open = !L.open; L.focus = L.open ? 'title' : 'button'; lemit(L.open ? (L.id ? '' : 'Choose a lesson.') : ''); }
 function nextHint() { var les = curLesson(), st = les.steps[L.step]; if (L.hint < st.hints.length) { L.hint++; lemit('Hint ' + L.hint + ': ' + st.hints[L.hint - 1]); } else lemit('No more hints for this step.' + (st.show ? ' Show me puts focus on the control.' : '')); }
 function showMe() {
@@ -3992,7 +4017,7 @@ function gigProb(id) { return GIGPROBS.filter(function (p) { return p.id === id;
 function gigShuffle(a) { var r = a.slice(); for (var i = r.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = r[i]; r[i] = r[j]; r[j] = t; } return r; }
 function gigPace() { return PACES[G.pace]; }
 function gigStart() {
-  L.gig = true; L.id = null; L.results = null;
+  L.gig = true; L.cert = false; L.id = null; L.results = null;
   var on = Engine.on; M = clone(DEFAULT); defineTemps(); L.base = null;
   G.list = gigShuffle(GIGPROBS).slice(0, GIGN).map(function (p) { return { prob: p, state: 'waiting', t0: 0, pts: 0, secs: 0, hint: false }; });
   G.phase = 'play'; G.paused = false; G.clock = 0; G.wait = 0; G.last = 0; G.cur = -1; G.total = 0; G.rating = '';
@@ -4017,6 +4042,7 @@ function gigFinish() {
   G.phase = 'done'; G.paused = false;
   G.rating = G.total >= 85 ? 'Headliner' : G.total >= 60 ? 'Solid show' : 'Good rehearsal';
   var d = L.done.gig || (L.done.gig = { best: 0 }); if (G.total > d.best) d.best = G.total;
+  saveProgress();
   lemit('Gig over. ' + G.total + ' out of ' + (G.list.length * 20) + ': ' + G.rating + '. The debrief is in the panel.');
 }
 function gigAdvance(dt) {
@@ -4041,12 +4067,12 @@ function GigIntro() {
   var best = (L.done.gig || {}).best;
   return h('div', { className: 'qs-les-body' },
     h('p', { className: 'qs-les-why' }, 'A short virtual show. The band plays, and ' + GIGN + ' problems come up one at a time, picked from ' + GIGPROBS.length + '. Find each one and fix it before the song moves on. Every problem is something a real engineer meets.'),
-    h('p', { className: 'qs-hint' }, 'Starting a gig puts the desk back to the starting mix. Sound must be on, because you need to hear the problems; if it stops, the gig pauses. Nothing is saved after you leave the page.'),
+    h('p', { className: 'qs-hint' }, 'Starting a gig puts the desk back to the starting mix. Sound must be on, because you need to hear the problems; if it stops, the gig pauses. Your best score is saved on this device only.'),
     h('p', { className: 'qs-les-goal', id: 'qs-gig-pace-h' }, 'Choose a pace'),
     h('div', { className: 'qs-row', role: 'group', 'aria-labelledby': 'qs-gig-pace-h' }, Object.keys(PACES).map(function (k) {
       return h(Key, { key: k, pressed: G.pace === k, always: true, onClick: function () { G.pace = k; lemit(PACES[k].name + ' pace. ' + PACES[k].note); } }, PACES[k].name); })),
     h('p', { className: 'qs-hint' }, gigPace().note),
-    best != null ? h('p', { className: 'qs-les-done' }, '\u2713 Best score this visit: ' + best + ' out of ' + (GIGN * 20)) : null,
+    best != null ? h('p', { className: 'qs-les-done' }, '\u2713 Best score so far: ' + best + ' out of ' + (GIGN * 20)) : null,
     !Engine.on ? h('p', { className: 'qs-hint' }, 'Press Start sound at the top of the page first. Sound starts only when you press it.') : null,
     h('div', { className: 'qs-row qs-les-acts' },
       h(Key, { onClick: gigStart, always: true, disabled: !Engine.on }, 'Start the gig'),
@@ -4100,7 +4126,7 @@ function LessonMeter(p) {
 function SopLink() { return h('a', { className: 'qs-les-link', href: EQSOP, target: '_blank', rel: 'noopener noreferrer' }, 'Open the Live Sound EQ SOP', h('span', { className: 'qs-sr' }, ' (opens in a new tab)'), ' \u2197'); }
 function LessonPicker() {
   return h('div', { className: 'qs-les-body' },
-    h('p', { className: 'qs-hint' }, 'Learn the desk by doing. Each lesson sets up the channels it uses, then checks the desk as you work. Learn gives you steps and hints; Challenge gives only the goal. Nothing is saved: progress lasts until you leave the page.'),
+    h('p', { className: 'qs-hint' }, 'Learn the desk by doing. Each lesson sets up the channels it uses, then checks the desk as you work. Learn gives you steps and hints; Challenge gives only the goal. Progress is saved on this device only, in your browser, and never sent anywhere.'),
     h('ol', { className: 'qs-les-list' }, LESSONS.map(function (x) {
       var d = L.done[x.id] || {}, got = [d.learn ? 'Learned' : null, d.challenge ? 'Challenge passed' : null].filter(Boolean);
       return h('li', { key: x.id, className: 'qs-les-item' },
@@ -4118,7 +4144,32 @@ function LessonPicker() {
       h('p', { className: 'qs-hint' }, 'Challenge \u00B7 about 8 minutes'),
       (L.done.gig ? h('p', { className: 'qs-les-done' }, '\u2713 Best score: ' + L.done.gig.best + ' out of ' + (GIGN * 20)) : null),
       h('p', { className: 'qs-les-why' }, 'Run a short virtual show where things go wrong, one at a time. Use what the lessons taught you. You are scored and debriefed at the end.'),
-      h('div', { className: 'qs-row' }, h(Key, { onClick: function () { L.gig = true; G.phase = 'idle'; lemit('Gig mode. Choose a pace, then start the gig.'); }, aria: 'Open gig mode', always: true }, 'Open gig mode'))));
+      h('div', { className: 'qs-row' }, h(Key, { onClick: function () { L.gig = true; L.cert = false; G.phase = 'idle'; lemit('Gig mode. Choose a pace, then start the gig.'); }, aria: 'Open gig mode', always: true }, 'Open gig mode'))),
+    h('div', { className: 'qs-prog' },
+      h('h3', { className: 'qs-les-name' }, 'Your progress'),
+      h('p', { className: 'qs-les-why' }, progressCount() + ' of ' + LESSONS.length + ' lessons done' + (L.done.gig ? ', best gig ' + L.done.gig.best + ' out of ' + (GIGN * 20) : '') + '.'),
+      h('p', { className: 'qs-hint' }, L.saveFail ? 'This browser would not keep it, so progress lasts until you leave the page.' : 'Kept on this device only, in your browser. Nothing is sent anywhere, and there is no account.'),
+      L.confirm ? h('p', { className: 'qs-les-why' }, 'Clear all saved progress on this device?') : null,
+      h('div', { className: 'qs-row' },
+        L.confirm
+          ? [h(Key, { key: 'y', onClick: resetProgress, always: true }, 'Yes, clear it'), h(Key, { key: 'n', onClick: function () { L.confirm = false; lemit('Nothing was cleared.'); }, always: true }, 'Keep it')]
+          : [h(Key, { key: 'c', onClick: openCert, always: true }, 'Completion page'), h(Key, { key: 'r', onClick: function () { L.confirm = true; lemit('Clear all saved progress on this device? Choose Yes, clear it or Keep it.'); }, always: true }, 'Reset progress')])));
+}
+function Cert() {
+  var today = new Date().toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' });
+  return h('div', { className: 'qs-les-body qs-cert' },
+    h('p', { className: 'qs-les-goal' }, 'Qu-5 simulator: what I have done'),
+    h('p', { className: 'qs-hint' }, today),
+    h('ul', { className: 'qs-les-res', 'aria-label': 'Lessons' }, LESSONS.map(function (x) {
+      var d = L.done[x.id] || {}, got = [d.learn ? 'learned' : null, d.challenge ? 'challenge passed' : null].filter(Boolean);
+      return h('li', { key: x.id, className: got.length ? 'ok' : 'no' }, h('span', { className: 'qs-les-mark', 'aria-hidden': 'true' }, got.length ? '\u2713' : '\u25CB'),
+        h('span', null, x.n + '. ' + x.title + ': ' + (got.length ? got.join(', ') : 'not done yet')));
+    })),
+    h('p', { className: 'qs-les-why' }, L.done.gig ? 'Gig mode: best score ' + L.done.gig.best + ' out of ' + (GIGN * 20) + '.' : 'Gig mode: not played yet.'),
+    h('p', { className: 'qs-hint' }, 'A record from an unofficial training simulator, kept on this device. Not made or endorsed by Allen & Heath, and not a qualification.'),
+    h('div', { className: 'qs-row qs-les-acts' },
+      h(Key, { onClick: function () { window.print(); }, always: true }, 'Print'),
+      h(Key, { onClick: lessonList, always: true }, 'All lessons')));
 }
 function LessonLearn(p) {
   var les = p.les, n = les.steps.length, done = L.step >= n, st = les.steps[L.step];
@@ -4172,21 +4223,21 @@ function Lessons() {
   });
   if (!L.open) return null;
   var les = curLesson(), n = les ? les.steps.length : 0;
-  var line = L.gig ? (G.phase === 'play' ? 'Gig in progress.' : G.phase === 'done' ? 'Gig over.' : 'Choose a pace.') : !les ? 'Choose a lesson.' : L.mode === 'challenge' ? 'Challenge: ' + les.goal : L.step >= n ? 'Lesson complete.' : 'Step ' + (L.step + 1) + ' of ' + n + ': ' + les.steps[L.step].t;
+  var line = L.cert ? 'Completion page.' : L.gig ? (G.phase === 'play' ? 'Gig in progress.' : G.phase === 'done' ? 'Gig over.' : 'Choose a pace.') : !les ? 'Choose a lesson.' : L.mode === 'challenge' ? 'Challenge: ' + les.goal : L.step >= n ? 'Lesson complete.' : 'Step ' + (L.step + 1) + ' of ' + n + ': ' + les.steps[L.step].t;
   return h('aside', { id: 'qs-lessons', className: 'qs-lessons' + (L.min ? ' min' : ''), 'aria-labelledby': 'qs-les-title' },
     h('div', { className: 'qs-les-h' },
-      h('h2', { id: 'qs-les-title', tabIndex: -1, ref: titleRef }, L.gig ? 'Gig mode' : les ? 'Lesson ' + les.n + ': ' + les.title : 'Lessons'),
+      h('h2', { id: 'qs-les-title', tabIndex: -1, ref: titleRef }, L.cert ? 'Completion page' : L.gig ? 'Gig mode' : les ? 'Lesson ' + les.n + ': ' + les.title : 'Lessons'),
       h('div', { className: 'qs-row' },
         h('button', { type: 'button', className: 'qk small', 'aria-expanded': !L.min, 'aria-controls': 'qs-les-main', onClick: function () { L.min = !L.min; lemit(L.min ? 'Lesson panel minimised.' : 'Lesson panel expanded.'); } }, L.min ? 'Expand' : 'Minimise'),
         h(Key, { small: true, always: true, onClick: toggleLessons, aria: 'Close lessons' }, 'Close'))),
     h('p', { className: 'qs-les-say', role: 'status' }, L.say),
     L.min ? h('p', { className: 'qs-les-line' }, line)
-      : h('div', { id: 'qs-les-main' }, L.gig ? h(GigPanel) : !les ? h(LessonPicker) : L.mode === 'challenge' ? h(LessonChallenge, { les: les }) : h(LessonLearn, { les: les })));
+      : h('div', { id: 'qs-les-main' }, L.cert ? h(Cert) : L.gig ? h(GigPanel) : !les ? h(LessonPicker) : L.mode === 'challenge' ? h(LessonChallenge, { les: les }) : h(LessonLearn, { les: les })));
 }
 
 function App() {
   useModel(); useLessons();
-  return h('div', { className: 'qs' + (L.open ? ' has-les' : ''), style: { '--qs-led': M.surf.ledB / 100 } },
+  return h('div', { className: 'qs' + (L.open ? ' has-les' : '') + (L.open && L.cert ? ' cert-open' : ''), style: { '--qs-led': M.surf.ledB / 100 } },
     h('header', { className: 'qs-head' },
       h('div', null,
         h('h1', null, (M.model === 'Qu-5D' ? 'Qu-5D' : 'Qu-5') + ' simulator \u00B7 Phase 6'),
