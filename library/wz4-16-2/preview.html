@@ -3,7 +3,9 @@
 <html lang="en">
 <head><meta charset="utf-8"><title>MixWizard WZ4 16:2 — preview</title>
 <style>
-.wz { max-width: 1880px; margin: 0 auto; padding: var(--space-4); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+/* A column of flex items, not a grid: a sticky grid item can only stick inside its own row. */
+.wz { max-width: 1880px; margin: 0 auto; padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-4); }
+.wz > * { min-width: 0; }
 .wz h1 { font: 800 28px/34px var(--font-sans); letter-spacing: -0.01em; margin: 0; }
 .wz-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: var(--space-4); }
 .wz-note { color: var(--muted); font: 400 14px/20px var(--font-sans); max-width: 80ch; margin: var(--space-1) 0 0; }
@@ -11,7 +13,7 @@
 .wz-read { margin: 0; min-height: 22px; font: 500 14px/20px var(--font-mono); color: var(--ink); }
 .wz-read b { font-weight: 600; }
 .wz-say { margin: 0; min-height: 22px; font: 400 14px/20px var(--font-sans); color: var(--muted); }
-.wz-skip { justify-self: start; display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); font: 600 14px/20px var(--font-sans); text-underline-offset: 3px; }
+.wz-skip { align-self: flex-start; display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); font: 600 14px/20px var(--font-sans); text-underline-offset: 3px; }
 .wz-skip:focus-visible { outline: 2px solid var(--cue); outline-offset: 2px; }
 .wz-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .wz-foot { color: var(--muted); font: 400 13px/18px var(--font-sans); max-width: 100ch; margin: 0; }
@@ -84,6 +86,61 @@
   .wz-sw[aria-pressed="true"] .wz-key { outline: 2px solid Highlight; outline-offset: 1px; }
   .wz-knob:focus-visible, .wz-sw:focus-visible, .wz-fad:focus-visible { outline: 3px solid Highlight; }
 }
+/* ----- Hear the EQ: the bar stays at the top of the window while the desk scrolls under it ----- */
+.wz h2.wz-h { font: 700 20px/26px var(--font-sans); margin: 0 0 var(--space-1); }
+.wz-hear { position: sticky; top: 0; z-index: 5; box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); padding: var(--space-2) 12px; background: var(--rack); color: var(--ink); border: 1px solid var(--edge); border-radius: var(--radius-md); }
+html:has(.wz-hear) { scroll-padding-top: 112px; }
+.wz-hear .sp-btn { min-width: 104px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.wz-hear .sp-btn svg { flex: none; }
+.wz-pick { display: flex; align-items: center; gap: var(--space-2); font: 600 14px/20px var(--font-sans); min-width: 0; }
+.wz select, .wz input[type="file"] { min-height: 44px; max-width: 100%; box-sizing: border-box; padding: 0 var(--space-2); color: var(--ink); background: var(--console); border: 1px solid var(--edge); border-radius: var(--radius-md); font: 500 15px/20px var(--font-sans); }
+.wz input[type="file"] { padding: 8px; }
+.wz-seg { display: flex; margin: 0; padding: 0; border: 0; min-width: 0; }
+.wz-seg label { position: relative; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; box-sizing: border-box; padding: 0 12px; border: 1px solid var(--edge); background: var(--console); color: var(--ink); font: 600 14px/18px var(--font-sans); cursor: pointer; text-align: center; }
+.wz-seg label + label { margin-left: -1px; }
+.wz-seg label:first-of-type { border-radius: var(--radius-md) 0 0 var(--radius-md); } .wz-seg label:last-of-type { border-radius: 0 var(--radius-md) var(--radius-md) 0; }
+.wz-seg input { appearance: none; -webkit-appearance: none; margin: 0; width: 14px; height: 14px; flex: none; border: 2px solid var(--ink); border-radius: 50%; background: transparent; outline: none; }
+.wz-seg input:checked { background: var(--ink); box-shadow: inset 0 0 0 2px var(--console); }
+.wz-seg label:has(:checked) { box-shadow: inset 0 -4px 0 var(--signal); }
+.wz-seg label:has(:focus-visible) { outline: 2px solid var(--cue); outline-offset: 2px; z-index: 1; }
+.wz select:focus-visible, .wz input:focus-visible, .wz summary:focus-visible { outline: 2px solid var(--cue); outline-offset: 2px; }
+.wz-seg input:focus-visible { outline: none; }
+.wz-curve { display: block; flex: 1 1 260px; min-width: 0; max-width: 420px; height: 76px; }
+.wz-curve .g { stroke: var(--hairline); } .wz-curve .z { stroke: var(--edge); }
+.wz-curve text { fill: var(--muted); font: 500 10px/1 var(--font-sans); }
+.wz-curve .st { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.wz-curve .lv { fill: none; stroke: var(--signal); stroke-width: 2.5; stroke-linejoin: round; }
+.wz-heard { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); align-items: center; }
+.wz-heard p { flex: 1 1 40ch; margin: 0; max-width: 80ch; font: 400 15px/22px var(--font-sans); color: var(--ink); }
+.wz-set { border: 1px solid var(--hairline); border-radius: var(--radius-md); padding: 0 12px; }
+.wz-set summary { min-height: 44px; display: flex; align-items: center; gap: 8px; cursor: pointer; font: 600 15px/20px var(--font-sans); }
+.wz-set summary::before { content: "+"; display: inline-grid; place-items: center; width: 20px; height: 20px; border: 1px solid var(--edge); border-radius: 50%; }
+.wz-set[open] summary::before { content: "\2212"; }
+.wz-set summary::-webkit-details-marker { display: none; }
+.wz-set-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: var(--space-4); padding: var(--space-2) 0 var(--space-4); align-items: start; }
+.wz-set-grid > div { display: grid; gap: var(--space-2); justify-items: start; min-width: 0; }
+.wz-set-grid p { margin: 0; font: 400 14px/20px var(--font-sans); color: var(--muted); }
+.wz-set-grid b, .wz-set-grid .lab { font: 600 14px/20px var(--font-sans); }
+.wz-set input[type="range"] { width: 100%; height: 44px; margin: 0; accent-color: var(--signal); }
+.wz-set .tick { display: flex; align-items: center; gap: 10px; min-height: 44px; font: 600 14px/20px var(--font-sans); cursor: pointer; }
+.wz-set .tick input { width: 22px; height: 22px; margin: 0; accent-color: var(--signal); }
+.wz-out { width: 100%; height: 12px; box-sizing: border-box; border: 1px solid var(--edge); border-radius: 6px; overflow: hidden; background: var(--console); }
+.wz-out span { display: block; height: 100%; background: var(--signal); transform-origin: left; transform: scaleX(0); }
+/* The strip you are hearing: a bright frame round it. The bar names it in words. */
+.wz-strip.hear::after { content: ""; position: absolute; inset: 0; border: 2px solid var(--panel-led-yellow); pointer-events: none; }
+@media (max-width: 899px) {
+  html:has(.wz-hear) { scroll-padding-top: 212px; }
+  .wz-hear { gap: var(--space-2); padding: var(--space-2); }
+  .wz-hear .sp-btn { flex: 0 0 auto; }
+  .wz-pick { flex: 1 1 120px; } .wz-pick select { flex: 1 1 auto; width: 100%; min-width: 0; }
+  .wz-pick .lab { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .wz-hear .wz-seg { flex: 1 1 100%; } .wz-hear .wz-seg label { flex: 1 1 0; padding: 0 6px; }
+  .wz-curve { flex: 1 1 100%; max-width: none; height: 64px; }
+}
+/* A short window (a phone on its side, or a page zoomed far in) needs the room more than the bar does. */
+@media (max-height: 520px) { .wz-hear { position: static; } html:has(.wz-hear) { scroll-padding-top: 12px; } }
+@media print { .wz-hear, .wz-set { display: none; } }
+
 /* Master section. */
 .wz-master { display: flex; flex-direction: column; border-right: 1px solid var(--panel-line); }
 .wz-mtop { display: flex; gap: 12px; padding: 0 10px; }
@@ -117,7 +174,8 @@
 var S = window.SignalPath, h = React.createElement, useState = React.useState, useEffect = React.useEffect, useRef = React.useRef;
 /* A mock-up matched to the Allen & Heath MixWizard WZ4 16:2 front panel, from the WZ4 16:2 and 12:2 User Guide
    (AP8665 Issue 2): its layout, legends and colour-coded caps. Unofficial; no logo or panel artwork is copied.
-   No audio: the meters show demo levels, and the controls change them the way the guide describes. */
+   The meters show demo levels, and the controls change them the way the guide describes. One channel's HPF and EQ
+   can also be heard: see "hear the EQ". */
 var NAMES = ['Kick','Snare','Hat','Tom 1','Tom 2','OH L','OH R','Bass','Gtr 1','Gtr 2','Keys L','Keys R','Vox 1','Vox 2','Vox 3','Talkback'];
 var BASE  = [-6,-7,-14,-10,-10,-16,-16,-9,-11,-11,-13,-13,-7,-7,-8,-18];   /* meter dB at 30 dB of gain, before the fader */
 var PEAKY = [1,1,0,1,1,0,0,0,0,0,0,0,0,0,0,0];
@@ -232,7 +290,255 @@ function meterSource(lv) {
   return { l: lv.m, r: lv.m, what: 'M output (' + (W.mAux6 ? 'Aux 6' : 'L + R mono') + ')' };
 }
 
+/* -------- hear the EQ: one channel's HPF and EQ, on pink noise, a bass note or your own recording.
+   Three rules shape it. No sound until Play is pressed, and the audio engine sleeps whenever nothing plays.
+   Never loud: it starts at -30 dB, level matching only turns things down, and a hard ceiling holds the output at or
+   under -1 dBFS. Nothing leaves the page: a recording is read in the browser, and nothing is fetched, stored or sent. */
+/* sound maths: start (scripts/check.mjs runs this part) */
+var EQFS = 96000, CEILING_DB = -1, VOL = { min: -60, max: -6, start: -30 }, SIGNAL_RMS_DB = -20;
+var HARM = [1, .7, .5, .36, .26, .19, .14, .1, .07, .05, .035, .025];
+function toGain(d) { return Math.pow(10, d / 20); }
+/* What a strip does to the sound. The HPF comes before the EQ, and EQ IN takes the four bands out but not the HPF. */
+function heard(c) { return { hpf: !!c.hpf, hf: c.eq ? c.hf : 0, hmF: c.hmF, hm: c.eq ? c.hm : 0, lmF: c.lmF, lm: c.eq ? c.lm : 0, lf: c.eq ? c.lf : 0 }; }
+function eqKey(e) { return [e.hpf, e.hf, e.hm && e.hmF, e.hm, e.lm && e.lmF, e.lm, e.lf].join(); }
+function eqSpecs(e) {
+  var o = [];
+  if (e.hpf) o.push({ t: 'highpass', f: 80, g: 0 });
+  if (e.lf) o.push({ t: 'lowshelf', f: 80, g: e.lf });
+  if (e.lm) o.push({ t: 'peaking', f: e.lmF, g: e.lm });
+  if (e.hm) o.push({ t: 'peaking', f: e.hmF, g: e.hm });
+  if (e.hf) o.push({ t: 'highshelf', f: 12000, g: e.hf });
+  return o;
+}
+/* One filter's level at f, from the formulas in the Web Audio specification, so the curve is what you hear. */
+function specDb(x, f) {
+  var A = Math.pow(10, x.g / 40), w = 2 * Math.PI * x.f / EQFS, c = Math.cos(w), sn = Math.sin(w), b, a, al, r;
+  if (x.t === 'highpass') { al = sn * Math.SQRT1_2; b = [(1 + c) / 2, -(1 + c), (1 + c) / 2]; a = [1 + al, -2 * c, 1 - al]; }
+  else if (x.t === 'peaking') { al = sn / 3.6; b = [1 + al * A, -2 * c, 1 - al * A]; a = [1 + al / A, -2 * c, 1 - al / A]; }
+  else {
+    var q = x.t === 'lowshelf' ? 1 : -1; r = 2 * Math.sqrt(A) * sn * Math.SQRT1_2;
+    b = [A * ((A + 1) - q * (A - 1) * c + r), q * 2 * A * ((A - 1) - q * (A + 1) * c), A * ((A + 1) - q * (A - 1) * c - r)];
+    a = [(A + 1) + q * (A - 1) * c + r, -q * 2 * ((A - 1) + q * (A + 1) * c), (A + 1) + q * (A - 1) * c - r];
+  }
+  var u = 2 * Math.PI * f / EQFS, c1 = Math.cos(u), c2 = Math.cos(2 * u), s1 = Math.sin(u), s2 = Math.sin(2 * u);
+  function m(k) { var re = k[0] + k[1] * c1 + k[2] * c2, im = k[1] * s1 + k[2] * s2; return re * re + im * im; }
+  return 10 * Math.log10(m(b) / m(a));
+}
+function eqDb(e, f) { return eqSpecs(e).reduce(function (n, x) { return n + specDb(x, f); }, 0); }
+function eqFreqs(n) { var o = []; for (var i = 0; i < n; i++) o.push(20 * Math.pow(1000, i / (n - 1))); return o; }
+/* How much louder than flat a setting is: for pink noise (equal energy per octave), or for the bass note. */
+function louder(e, noteHz) {
+  var p = 0, all = 0;
+  if (noteHz) HARM.forEach(function (a, i) { all += a * a; p += a * a * Math.pow(10, eqDb(e, noteHz * (i + 1)) / 10); });
+  else eqFreqs(240).forEach(function (f) { all++; p += Math.pow(10, eqDb(e, f) / 10); });
+  return 10 * Math.log10(p / all);
+}
+/* A fair comparison: each is turned down to meet the quietest. None is ever turned up. */
+function matchGains(l) { var q = Math.min.apply(null, Object.keys(l).map(function (k) { return l[k]; })), o = {}; Object.keys(l).forEach(function (k) { o[k] = q - l[k] || 0; }); return o; }
+/* Passes everything under the ceiling untouched and stops anything over it. (A compressor would add gain of its own.) */
+function ceilingCurve() { var n = 4097, k = toGain(CEILING_DB), o = new Float32Array(n); for (var i = 0; i < n; i++) o[i] = Math.max(-k, Math.min(k, i / (n - 1) * 2 - 1)); return o; }
+/* sound maths: end */
+var EQK = ['hpf', 'hf', 'hmF', 'hm', 'lmF', 'lm', 'lf', 'eq'], FLATEQ = { hpf: false, hf: 0, hmF: 2500, hm: 0, lmF: 250, lm: 0, lf: 0 };
+function eqOf(c) { var o = {}; EQK.forEach(function (k) { o[k] = c[k]; }); return o; }
+var NOTES = [];   /* bass guitar, B0 to A2, equal temperament at A4 = 440 Hz */
+for (var nn = 23; nn <= 45; nn++) NOTES.push({ n: ['C', 'C\u266F', 'D', 'D\u266F', 'E', 'F', 'F\u266F', 'G', 'G\u266F', 'A', 'A\u266F', 'B'][nn % 12] + (Math.floor(nn / 12) - 1), hz: Math.round(4400 * Math.pow(2, (nn - 69) / 12)) / 10 });
+var HR = { ch: 0, path: 'mine', match: true, src: 'pink', note: 5, vol: VOL.start, file: null, info: '', playing: false, busy: false, rate: '', starts: W.ch.map(eqOf) };
+var PATHS = [['mine', 'Your EQ'], ['start', 'Starting point'], ['flat', 'Flat']];
+function chName(i) { return 'Ch ' + (i + 1) + ' ' + W.ch[i].name; }
+function pathEq(k) { return k === 'mine' ? heard(W.ch[HR.ch]) : k === 'start' ? heard(HR.starts[HR.ch]) : FLATEQ; }
+function how() { return HR.path === 'mine' ? 'through your EQ' : HR.path === 'start' ? 'through its starting point' : 'flat'; }
+function what() { return HR.src === 'pink' ? 'pink noise' : HR.src === 'note' ? NOTES[HR.note].n + ' on the bass' : 'your recording'; }
+function eqChangedFromStart(i) { return eqKey(heard(W.ch[i])) !== eqKey(heard(HR.starts[i])); }
+/* Turning any EQ control moves the listening to that strip and to your EQ, so you always hear what you turn. */
+function follow(i) {
+  var moved = HR.ch !== i || HR.path !== 'mine';
+  HR.ch = i; HR.path = 'mine';
+  return moved && HR.playing ? 'Now hearing ' + chName(i) + ' through your EQ.' : '';
+}
+
+var AU = null, RAMP = 0.012;   /* seconds: feels instant, and doesn't click */
+function mkStrip(ctx, input, out) {
+  function fl(t, f, q) { var b = ctx.createBiquadFilter(); b.type = t; b.frequency.value = f; b.Q.value = q; b.gain.value = 0; return b; }
+  var hp = fl('highpass', 80, 20 * Math.log10(Math.SQRT1_2)), wet = ctx.createGain(), dry = ctx.createGain(), lf = fl('lowshelf', 80, 1), lm = fl('peaking', 250, 1.8), hm = fl('peaking', 2500, 1.8), hf = fl('highshelf', 12000, 1);
+  wet.gain.value = 0;
+  input.connect(hp); hp.connect(wet); wet.connect(lf); input.connect(dry); dry.connect(lf); lf.connect(lm); lm.connect(hm); hm.connect(hf); hf.connect(out);
+  return function (e) {
+    function to(p, v) { p.setTargetAtTime(v, ctx.currentTime, RAMP); }
+    to(wet.gain, e.hpf ? 1 : 0); to(dry.gain, e.hpf ? 0 : 1); to(lf.gain, e.lf); to(lm.gain, e.lm); to(hm.gain, e.hm); to(hf.gain, e.hf); to(lm.frequency, e.lmF); to(hm.frequency, e.hmF);
+  };
+}
+function audio() {
+  if (AU) return AU;
+  var AC = window.AudioContext || window.webkitAudioContext, ctx = null;
+  if (!AC) return null;
+  try { ctx = new AC({ sampleRate: EQFS, latencyHint: 'playback' }); } catch (e) { try { ctx = new AC(); } catch (e2) { return null; } }
+  var bus = ctx.createGain(), vol = ctx.createGain(), ceil = ctx.createWaveShaper(), an = ctx.createAnalyser(), g = {};
+  ceil.curve = ceilingCurve(); ceil.oversample = 'none'; an.fftSize = 2048; vol.gain.value = toGain(HR.vol);
+  PATHS.forEach(function (p) { g[p[0]] = ctx.createGain(); g[p[0]].gain.value = 0; g[p[0]].connect(vol); });
+  vol.connect(ceil); ceil.connect(an); an.connect(ctx.destination); bus.connect(g.flat);
+  AU = { ctx: ctx, bus: bus, vol: vol, an: an, g: g, strips: { mine: mkStrip(ctx, bus, g.mine), start: mkStrip(ctx, bus, g.start) }, src: null, pink: null, last: '' };
+  HR.rate = ctx.sampleRate === EQFS ? '' : 'Your browser plays audio at ' + Math.round(ctx.sampleRate / 100) / 10 + ' kHz, so the very top octave differs slightly from the curve.';
+  return AU;
+}
+/* Glide the filters and levels to the desk. Runs after every change, and does nothing when nothing it uses has moved. */
+function syncSound() {
+  if (!AU) return;
+  var m = pathEq('mine'), st = pathEq('start'), key = [JSON.stringify(m), JSON.stringify(st), HR.path, HR.match, HR.src, HR.note, HR.vol].join('|');
+  if (key === AU.last) return;
+  AU.last = key;
+  AU.strips.mine(m); AU.strips.start(st);
+  var hz1 = HR.src === 'note' ? NOTES[HR.note].hz : 0, lv = HR.match ? matchGains({ mine: louder(m, hz1), start: louder(st, hz1), flat: 0 }) : { mine: 0, start: 0, flat: 0 }, t = AU.ctx.currentTime;
+  PATHS.forEach(function (p) { AU.g[p[0]].gain.setTargetAtTime(HR.path === p[0] ? toGain(lv[p[0]]) : 0, t, RAMP); });
+  AU.vol.gain.setTargetAtTime(toGain(HR.vol), t, RAMP);
+}
+subs.add(syncSound);
+/* Ten seconds of pink noise (Paul Kellet's filter), looped, set to the signal level. */
+function pinkBuf() {
+  if (AU.pink) return AU.pink;
+  var n = AU.ctx.sampleRate * 10, buf = AU.ctx.createBuffer(1, n, AU.ctx.sampleRate), d = buf.getChannelData(0), b = [0, 0, 0, 0, 0, 0, 0], sum = 0, i;
+  for (i = 0; i < n; i++) {
+    var w = Math.random() * 2 - 1;
+    b[0] = .99886 * b[0] + w * .0555179; b[1] = .99332 * b[1] + w * .0750759; b[2] = .969 * b[2] + w * .153852; b[3] = .8665 * b[3] + w * .3104856; b[4] = .55 * b[4] + w * .5329522; b[5] = -.7616 * b[5] - w * .016898;
+    d[i] = b[0] + b[1] + b[2] + b[3] + b[4] + b[5] + b[6] + w * .5362; b[6] = w * .115926; sum += d[i] * d[i];
+  }
+  var k = toGain(SIGNAL_RMS_DB) / Math.sqrt(sum / n); for (i = 0; i < n; i++) d[i] *= k;
+  return AU.pink = buf;
+}
+function loopSrc(buf, trimDb) {
+  var x = AU.ctx.createBufferSource(), g = AU.ctx.createGain(); x.buffer = buf; x.loop = true; g.gain.value = toGain(trimDb); x.connect(g); g.connect(AU.bus); x.start();
+  return function () { try { x.stop(); } catch (e) { /* already stopped */ } g.disconnect(); };
+}
+/* A plucked bass note every 1.6 seconds. */
+function noteSrc(f) {
+  var ctx = AU.ctx, o = ctx.createOscillator(), g = ctx.createGain(), lev = toGain(-12), next = ctx.currentTime + .05;
+  o.setPeriodicWave(ctx.createPeriodicWave(new Float32Array(HARM.length + 1), new Float32Array([0].concat(HARM)))); o.frequency.value = f; g.gain.value = 0; o.connect(g); g.connect(AU.bus); o.start();
+  function plan() { while (next < ctx.currentTime + .5) { g.gain.setValueAtTime(0, next); g.gain.linearRampToValueAtTime(lev, next + .006); g.gain.setTargetAtTime(lev * .02, next + .01, .45); next += 1.6; } }
+  plan(); var id = setInterval(plan, 200);
+  return function () { clearInterval(id); g.gain.cancelScheduledValues(ctx.currentTime); g.gain.setTargetAtTime(0, ctx.currentTime, .01); setTimeout(function () { try { o.stop(); } catch (e) { /* already stopped */ } g.disconnect(); }, 100); };
+}
+function endSrc() { if (AU && AU.src) { AU.src(); AU.src = null; } }
+function startSrc() { endSrc(); AU.src = HR.src === 'pink' ? loopSrc(pinkBuf(), 0) : HR.src === 'note' ? noteSrc(NOTES[HR.note].hz) : loopSrc(HR.file.buf, HR.file.trim); }
+function needFile() {
+  var d = document.getElementById('wz-set'), f = document.getElementById('wz-file');
+  if (d) d.open = true; if (f) f.focus();
+  emit('Choose a recording first, then press Play.');
+}
+function playSound() {
+  if (HR.src === 'file' && !HR.file) return needFile();
+  if (!audio()) return emit('Sound isn\u2019t available in this browser.');
+  if (HR.busy) return;
+  HR.busy = true;
+  AU.ctx.resume().then(function () { HR.busy = false; startSrc(); HR.playing = true; AU.last = ''; emit('Playing ' + what() + ' on ' + chName(HR.ch) + ', ' + how() + '.'); meterLoop(); },
+    function () { HR.busy = false; emit('Sound couldn\u2019t start. Try again.'); });
+}
+function stopSound(msg) { endSrc(); HR.playing = false; if (AU) AU.ctx.suspend().catch(function () {}); emit(msg || 'Stopped.'); }
+window.addEventListener('pagehide', function () { if (HR.playing) stopSound(); });
+/* The output meter is drawn straight to the page, so it doesn't redraw the desk 60 times a second. */
+var hold = -120, holdT = 0, ariaT = 0;
+function meterLoop() {
+  var bar = document.getElementById('wz-out'), txt = document.getElementById('wz-peak'), now = performance.now(), d = -120;
+  if (HR.playing) { var a = new Float32Array(AU.an.fftSize), pk = 0; AU.an.getFloatTimeDomainData(a); for (var i = 0; i < a.length; i++) pk = Math.max(pk, Math.abs(a[i])); d = pk > 0 ? 20 * Math.log10(pk) : -120; }
+  if (d > hold || now - holdT > 1500 || !HR.playing) { hold = d; holdT = now; }
+  if (bar) bar.firstChild.style.transform = 'scaleX(' + clamp((d + 60) / 60, 0, 1).toFixed(3) + ')';
+  if (bar && (now - ariaT > 400 || !HR.playing)) {
+    ariaT = now; var t = hold <= -60 ? 'Silent' : 'Peak ' + sgn(hold) + ' dBFS' + (hold >= CEILING_DB - .2 ? ', at the ceiling' : '');
+    bar.setAttribute('aria-valuenow', String(Math.round(clamp(hold, -60, 0)))); bar.setAttribute('aria-valuetext', t); if (txt) txt.textContent = t;
+  }
+  if (HR.playing) requestAnimationFrame(meterLoop);
+}
+function chooseFile(file) {
+  if (!file) return;
+  function info(t) { HR.info = t; emit(t); }
+  if (file.size > 60 * 1024 * 1024) return info('That file is over 60 MB. Try a shorter clip.');
+  if (!audio()) return info('Sound isn\u2019t available in this browser.');
+  info('Reading the recording\u2026');
+  file.arrayBuffer().then(function (b) { return AU.ctx.decodeAudioData(b); }).then(function (buf) {
+    /* Set level with the test signals. Turned down if it is louder, never up. */
+    var sum = 0, n = 0; for (var c = 0; c < buf.numberOfChannels; c++) { var d = buf.getChannelData(c); for (var i = 0; i < d.length; i += 4) { sum += d[i] * d[i]; n++; } }
+    var trim = sum > 0 ? Math.min(0, SIGNAL_RMS_DB - 10 * Math.log10(sum / n)) : 0;
+    HR.file = { name: file.name, buf: buf, trim: trim };
+    if (HR.playing && HR.src === 'file') startSrc(); else if (!HR.playing) AU.ctx.suspend().catch(function () {});
+    info(file.name + ', ' + Math.max(1, Math.round(buf.duration)) + ' s, looped.' + (trim < -.5 ? ' Turned down ' + Math.round(-trim) + ' dB to sit level with the test signals.' : ''));
+  }).catch(function () { HR.file = null; if (HR.playing && HR.src === 'file') stopSound(); info('That file couldn\u2019t be played. Try a WAV, MP3 or M4A file.'); });
+}
+
 /* -------- parts */
+var CV = { w: 340, h: 76, l: 26, r: 4, t: 5, b: 14 }, CF = eqFreqs(150);
+function cx(f) { return CV.l + Math.log10(f / 20) / 3 * (CV.w - CV.l - CV.r); }
+function cy(d) { return CV.t + (18 - clamp(d, -18, 18)) / 36 * (CV.h - CV.t - CV.b); }
+function cpath(e) { return CF.map(function (f, i) { return (i ? 'L' : 'M') + cx(f).toFixed(1) + ' ' + cy(eqDb(e, f)).toFixed(1); }).join(''); }
+/* The same picture in words. */
+function eqWords(e) {
+  if (!eqSpecs(e).length) return 'no boost and no cut, the same as flat';
+  var hi = [-99, 0], lo = [99, 0];   /* with the HPF in, cuts are read above its roll-off, which is named on its own */
+  CF.forEach(function (f) { var d = eqDb(e, f); if (d > hi[0]) hi = [d, f]; if ((!e.hpf || f >= 160) && d < lo[0]) lo = [d, f]; });
+  var o = [hi[0] > .5 ? 'most boost ' + sgn(hi[0]) + ' dB around ' + hz(hi[1]) : 'no boost', lo[0] < -.5 ? 'deepest cut ' + sgn(lo[0]) + ' dB around ' + hz(lo[1]) : 'no cut'];
+  if (e.hpf) o.push('lows rolled off below 80 Hz');
+  return o.join('; ');
+}
+function Curve() {
+  var e = pathEq(HR.path), st = pathEq('start'), key = eqKey(e) + '|' + eqKey(st);
+  return React.useMemo(function () {
+    return h('svg', { className: 'wz-curve', viewBox: '0 0 ' + CV.w + ' ' + CV.h, preserveAspectRatio: 'xMidYMid meet', role: 'img', 'aria-label': 'EQ curve: ' + eqWords(e) },
+      [50, 200, 500, 2000, 5000].map(function (f) { return h('line', { key: f, className: 'g', x1: cx(f), x2: cx(f), y1: CV.t, y2: CV.h - CV.b }); }),
+      [[100, '100'], [1000, '1k'], [10000, '10k']].map(function (f) { return h('g', { key: f[0] }, h('line', { className: 'z', x1: cx(f[0]), x2: cx(f[0]), y1: CV.t, y2: CV.h - CV.b }), h('text', { x: cx(f[0]), y: CV.h - 3, textAnchor: 'middle' }, f[1])); }),
+      [[12, '+12'], [0, '0'], [-12, MINUS + '12']].map(function (d) { return h('g', { key: d[0] }, h('line', { className: d[0] ? 'g' : 'z', x1: CV.l, x2: CV.w - CV.r, y1: cy(d[0]), y2: cy(d[0]) }), h('text', { x: CV.l - 4, y: cy(d[0]) + 3.5, textAnchor: 'end' }, d[1])); }),
+      eqKey(e) !== eqKey(st) ? h('path', { className: 'st', d: cpath(st) }) : null, h('path', { className: 'lv', d: cpath(e) }));
+  }, [key]);
+}
+function showStrip(i) {   /* bring the strip into view sideways, without moving the page */
+  var box = document.querySelector('.wz-scroll'), li = box && box.querySelectorAll('.wz-strip')[i];
+  if (li) box.scrollLeft += li.getBoundingClientRect().left - box.getBoundingClientRect().left - Math.max(0, (box.clientWidth - li.offsetWidth) / 2);
+}
+function Radios(p) {
+  return h('fieldset', { className: 'wz-seg' }, h('legend', { className: 'wz-sr' }, p.legend), p.items.map(function (x) {
+    return h('label', { key: x[0] }, h('input', { type: 'radio', name: p.name, value: x[0], checked: p.value === x[0], onChange: function () { p.onChange(x[0]); } }), h('span', null, x[1])); }));
+}
+function HearBar() {
+  return h('section', { className: 'wz-hear', 'aria-label': 'Hear the EQ: play and compare' },
+    h('button', { type: 'button', id: 'wz-play', className: 'sp-btn sp-btn-primary', onClick: function () { if (HR.playing) stopSound(); else playSound(); } },
+      h('svg', { width: 14, height: 14, viewBox: '0 0 14 14', 'aria-hidden': 'true', focusable: 'false', fill: 'currentColor' }, HR.playing ? h('rect', { x: 2, y: 2, width: 10, height: 10, rx: 1 }) : h('path', { d: 'M3 1.5v11l9-5.5z' })), HR.playing ? 'Stop' : 'Play'),
+    h('label', { className: 'wz-pick' }, h('span', { className: 'lab' }, 'Channel to hear'),
+      h('select', { value: HR.ch, onChange: function (e) { HR.ch = +e.target.value; showStrip(HR.ch); emit((HR.playing ? 'Now hearing ' : 'Set to hear ') + chName(HR.ch) + ', ' + how() + '.'); } }, NAMES.map(function (n, i) { return h('option', { key: i, value: i }, (i + 1) + ' ' + n); }))),
+    h(Radios, { legend: 'Compare', name: 'wz-path', items: PATHS, value: HR.path, onChange: function (v) { HR.path = v; emit((HR.playing ? 'Hearing ' : 'Set to hear ') + chName(HR.ch) + ', ' + how() + '.'); } }),
+    h(Curve));
+}
+function HearMore() {
+  var i = HR.ch, e = pathEq(HR.path), moved = eqChangedFromStart(i), n = NOTES[HR.note], hz1 = HR.src === 'note' ? n.hz : 0;
+  var note = React.useMemo(function () {
+    function than(d) { return Math.abs(d) < .1 ? 'about as loud as flat' : Math.abs(Math.round(d * 10) / 10) + ' dB ' + (d > 0 ? 'louder' : 'quieter') + ' than flat'; }
+    return 'Your EQ is ' + than(louder(pathEq('mine'), hz1)) + '; the starting point is ' + than(louder(pathEq('start'), hz1)) + '. ' +
+      (HR.match ? 'The louder ones are turned down to meet the quietest.' : 'Matching is off. Louder nearly always sounds better, so judge with care.') + (HR.src === 'file' ? ' Worked out for pink noise; your recording may differ a little.' : '');
+  }, [eqKey(pathEq('mine')), eqKey(pathEq('start')), hz1, HR.match, HR.src]);
+  return h(React.Fragment, null,
+    h('div', { className: 'wz-heard' },
+      h('p', null, (HR.playing ? 'Hearing ' + what() + ' on ' : 'Ready to hear ' + what() + ' on ') + chName(i) + ', ' + how() + ': ' + eqWords(e) + '. ' + (eqKey(e) !== eqKey(pathEq('start')) ? 'The dashed line is the starting point.' : '')),
+      h('div', { className: 'wz-acts' },
+        h(S.Button, { variant: 'quiet', 'aria-disabled': !moved, onClick: function () { if (!moved) return emit(chName(i) + ' is already at its starting point.'); Object.assign(W.ch[i], HR.starts[i]); emit(chName(i) + ' EQ is back to its starting point.'); } }, 'Back to starting point'),
+        h(S.Button, { variant: 'quiet', onClick: function () { HR.starts[i] = eqOf(W.ch[i]); emit(chName(i) + ': this EQ is now its starting point.'); } }, 'Use this as starting point'))),
+    h('details', { className: 'wz-set', id: 'wz-set' }, h('summary', null, 'Sound settings: source, volume and level'),
+      h('div', { className: 'wz-set-grid' },
+        h('div', null,
+          h('b', { 'aria-hidden': 'true' }, 'What plays'),
+          h(Radios, { legend: 'What plays', name: 'wz-src', items: [['pink', 'Pink noise'], ['note', 'Bass note'], ['file', 'Your recording']], value: HR.src, onChange: function (v) {
+            HR.src = v;
+            if (v === 'file' && !HR.file) { if (HR.playing) stopSound('Stopped. Choose a recording, then press Play.'); else emit('Choose a recording, then press Play.'); return; }
+            if (HR.playing) startSrc();
+            emit((HR.playing ? 'Playing ' : 'Set to play ') + what() + '.');
+          } }),
+          HR.src === 'note' ? h('label', { className: 'wz-pick' }, h('span', null, 'Note'), h('select', { value: HR.note, onChange: function (ev) { HR.note = +ev.target.value; if (HR.playing) startSrc(); emit((HR.playing ? 'Playing ' : 'Set to play ') + what() + '.'); } }, NOTES.map(function (x, k) { return h('option', { key: k, value: k }, x.n + ', ' + x.hz + ' Hz'); }))) : null,
+          HR.src === 'note' && n.hz < 80 ? h('p', null, 'This note is below the HPF\u2019s 80 Hz corner, so with the HPF in you hear mostly its overtones.') : null,
+          h('div', { hidden: HR.src !== 'file' }, h('label', { className: 'lab', htmlFor: 'wz-file' }, 'Choose a recording'), h('input', { type: 'file', id: 'wz-file', accept: 'audio/*', 'aria-describedby': 'wz-file-info', onChange: function (ev) { chooseFile(ev.target.files[0]); } }),
+            h('p', { id: 'wz-file-info' }, HR.info || 'It is read on your device and never uploaded.'))),
+        h('div', null,
+          h('label', { className: 'lab', htmlFor: 'wz-vol' }, 'Volume: ' + sgn(HR.vol) + ' dB'),
+          h('input', { type: 'range', id: 'wz-vol', min: VOL.min, max: VOL.max, step: 1, value: HR.vol, 'aria-valuetext': sgn(HR.vol) + ' dB', onChange: function (ev) { HR.vol = clamp(+ev.target.value, VOL.min, VOL.max); emit(); } }),
+          h('div', { className: 'wz-out', id: 'wz-out', role: 'meter', 'aria-label': 'Output level', 'aria-valuemin': -60, 'aria-valuemax': 0, 'aria-valuenow': -60, 'aria-valuetext': 'Silent' }, h('span', null)),
+          h('p', { id: 'wz-peak' }, 'Silent'), HR.rate ? h('p', null, HR.rate) : null),
+        h('div', null,
+          h('label', { className: 'tick' }, h('input', { type: 'checkbox', checked: HR.match, onChange: function (ev) { HR.match = ev.target.checked; emit(HR.match ? 'Loudness matched.' : 'Loudness matching off.'); } }), 'Match loudness'),
+          h('p', null, note)))));
+}
 function polar(a, r) { var t = (a - 90) * Math.PI / 180; return [24 + r * Math.cos(t), 24 + r * Math.sin(t)]; }
 /* A rotary. Arrow keys turn it a little, Page keys a lot, Home/End go to the ends, double-click resets. */
 function Knob(p) {
@@ -329,9 +635,9 @@ function Digit(p) {
 function Strip(p) {
   var i = p.i, c = W.ch[i], nm = 'Ch ' + (i + 1) + ' ' + c.name;
   function set(k, v, msg) { c[k] = v; emit(msg); }
-  function swc(k, label, aria, col, on, off) { return h('div', { className: 'wz-row r-sw' }, h(Sw, { label: label, aria: nm + ' ' + aria, pressed: c[k], col: col, onChange: function (v) { set(k, v, nm + ': ' + (v ? on : off) + '.'); } })); }
+  function swc(k, label, aria, col, on, off) { return h('div', { className: 'wz-row r-sw' }, h(Sw, { label: label, aria: nm + ' ' + aria, pressed: c[k], col: col, onChange: function (v) { var t = k === 'hpf' || k === 'eq' ? follow(i) : ''; set(k, v, nm + ': ' + (v ? on : off) + '.' + (t ? ' ' + t : '')); } })); }
   function kn(k, label, aria, col, map, round, fmt, def, scale, step, legends) {
-    return h(Knob, { label: label, aria: nm + ' ' + aria, col: col, map: map, round: round, fmt: fmt, def: def, scale: scale, stepN: step, legends: legends, value: c[k], min: map.fromN(0), max: map.fromN(1), onChange: function (v) { c[k] = v; } });
+    return h(Knob, { label: label, aria: nm + ' ' + aria, col: col, map: map, round: round, fmt: fmt, def: def, scale: scale, stepN: step, legends: legends, value: c[k], min: map.fromN(0), max: map.fromN(1), onChange: function (v) { c[k] = v; var t = follow(i); if (t) say.t = t; } });
   }
   function aux(k) {
     var col = k < 2 ? 'grey' : k < 4 ? 'blue' : 'yellow', mode = k < 2 ? 'pre-fade' : k < 4 ? (c.pre ? 'pre-fade' : 'post-fade') : 'post-fade';
@@ -340,8 +646,8 @@ function Strip(p) {
   }
   var pre = preLv(c, i), sig = pre >= -12, pk = pre >= 16;
   var gTxt = function (g) { return (c.pad ? sgn(g - 20) : sgn(g)) + ' dB ' + (c.pad ? '(line)' : '(mic)'); };
-  return h('li', { className: 'wz-strip' },
-    h('span', { className: 'wz-sr' }, 'Channel ' + (i + 1) + ', ' + c.name),
+  return h('li', { className: 'wz-strip' + (HR.ch === i ? ' hear' : '') },
+    h('span', { className: 'wz-sr' }, 'Channel ' + (i + 1) + ', ' + c.name + (HR.ch === i ? ', the channel you hear' : '')),
     swc('p48', '+48V', '48 volt phantom power', 'red', '48 V phantom power on', '48 V phantom power off'),
     swc('pad', 'PAD', 'pad, line input', null, 'line input and 20 dB pad', 'mic input'),
     h(Knob, { label: 'GAIN', aria: nm + ' gain', col: 'red', map: lin(10, 60), round: Math.round, fmt: gTxt, def: 30, scale: c.pad ? [MINUS + '10', '40'] : ['10', '60'], value: c.gain, min: 10, max: 60, stepN: 1 / 50, onChange: function (v) { c.gain = v; } }),
@@ -473,12 +779,17 @@ function App() {
     h('header', { className: 'wz-head' },
       h('div', null,
         h('h1', null, 'MixWizard WZ4 16:2'),
-        h('p', { className: 'wz-note' }, 'An unofficial mock-up matched to the front panel of the Allen & Heath MixWizard WZ4 16:2, from its user guide (AP8665 Issue 2): the layout, the legends and the colour-coded caps. Not made or endorsed by Allen & Heath; no logo or panel artwork is copied. No audio plays: the meters show demo levels, and the controls change them the way the guide describes.')),
+        h('p', { className: 'wz-note' }, 'An unofficial mock-up matched to the front panel of the Allen & Heath MixWizard WZ4 16:2, from its user guide (AP8665 Issue 2): the layout, the legends and the colour-coded caps. Not made or endorsed by Allen & Heath; no logo or panel artwork is copied. The meters show demo levels, and the controls change them the way the guide describes.')),
       h('div', { className: 'wz-acts' },
         h(S.Button, { variant: 'quiet', onClick: function () { demo.on = !demo.on; emit(demo.on ? 'Demo levels moving.' : 'Demo levels paused.'); } }, demo.on ? 'Pause demo levels' : 'Resume demo levels'),
-        h(S.Button, { variant: 'quiet', onClick: function () { W = deskDefault(); readout('Desk reset.'); emit('Desk reset to the starting mix.'); } }, 'Reset desk'))),
-    h('p', { className: 'wz-read' }, h('b', null, 'Readout: '), read.t),
-    h('p', { className: 'wz-say', role: 'status' }, say.t),
+        h(S.Button, { variant: 'quiet', onClick: function () { W = deskDefault(); HR.starts = W.ch.map(eqOf); readout('Desk reset.'); emit('Desk reset to the starting mix.'); } }, 'Reset desk'))),
+    h('div', null,
+      h('h2', { className: 'wz-h' }, 'Hear the EQ'),
+      h('p', { className: 'wz-note' }, 'Press Play, then turn HPF, HF, HM, LM, LF or EQ IN on any strip: you hear the strip you turn. Gain, faders, mutes, auxes and effects move the meters, not this sound. ', h('b', null, 'Turn your device down first,'), ' and lower still on headphones. It starts quiet, and a hard ceiling stops anything over ' + MINUS + '1 dBFS.')),
+    h(HearBar), h(HearMore),
+    h('div', null,
+      h('p', { className: 'wz-read' }, h('b', null, 'Readout: '), read.t),
+      h('p', { className: 'wz-say', role: 'status' }, say.t)),
     h('a', { className: 'wz-skip', href: '#wz-master', onClick: function (e) { e.preventDefault(); var t = document.getElementById('wz-master'); t.focus(); t.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } }, 'Skip the channel strips: go to the master section'),
     h('div', { className: 'wz-scroll', role: 'region', 'aria-label': 'MixWizard WZ4 16:2 desk. Scrolls sideways.', tabIndex: 0 },
       h('div', { className: 'wz-desk' },

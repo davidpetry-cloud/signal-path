@@ -1,6 +1,6 @@
 # MixWizard WZ4 16:2 (Library mock-up)
 
-A mock-up matched to the front panel of the Allen & Heath MixWizard WZ4 16:2, from the MixWizard WZ4 16:2 and 12:2 User Guide (publication AP8665, Issue 2). It follows the guide's front panel drawing for layout, legends and the colour coding of the caps, and the guide's text and specifications for what each control does. It is unofficial and is not made or endorsed by Allen & Heath. It copies no logo, photo or panel artwork. No audio plays: the meters show demo levels, and the controls change them the way the guide describes.
+A mock-up matched to the front panel of the Allen & Heath MixWizard WZ4 16:2, from the MixWizard WZ4 16:2 and 12:2 User Guide (publication AP8665, Issue 2). It follows the guide's front panel drawing for layout, legends and the colour coding of the caps, and the guide's text and specifications for what each control does. It is unofficial and is not made or endorsed by Allen & Heath. It copies no logo, photo or panel artwork. The meters show demo levels, and the controls change them the way the guide describes. One channel's HPF and EQ can also be heard.
 
 The older [WZ3 16:2 desk concept](../wz3-16-2/) stays as it is, because the Live Sound EQ SOP is written for the WZ3. The channel EQ is the same on both.
 
@@ -19,6 +19,15 @@ The older [WZ3 16:2 desk concept](../wz3-16-2/) stays as it is, because the Live
 - **Knob markings:** the sweep knobs carry the printed frequencies (HM 500Hz to 15k, LM 35Hz to 1k), each at the angle its pointer reaches, with a tick at each. The EQ gain knobs carry the panel's three triangles: the cut and boost limits and the 0 dB centre.
 - **Faders:** 100 mm on the panel's own scale (10 to ∞). Caps are white on the channels, yellow on L and R, and black on M.
 - **LEDs and meters:** PK and SIG per channel, 12-segment master meters from −30 to +16, POWER, PFL, MUTE, FX MUTE and TO LR. Each one's state is also in text.
+
+## Hear the EQ
+- **Press Play, then turn the desk.** HPF, HF, HM, LM, LF and EQ IN on any strip change the sound as you turn. The listening follows the strip you turn, and a frame marks it.
+- **Compare** Your EQ, Starting point and Flat. The bar stays at the top of the window with the curve, so you can see and hear a change together. The starting point is the desk's opening mix until you press **Use this as starting point**.
+- **Sources:** pink noise, a bass note (B0 to A2) or your own recording.
+- **As the guide describes it:** the HPF comes before the EQ, and EQ IN compares the EQ with flat and leaves the HPF alone. Gain, faders, mutes, auxes and effects move the meters, not this sound.
+- **Safe:** silent until Play, starts at −30 dB, and a hard ceiling holds it at or under −1 dBFS. Loudness matching only turns things down.
+- **Private:** a recording is read on the device. Nothing is stored or sent.
+- The filters are a model with the guide's frequencies, slopes and Q, not a measurement of the desk. `node scripts/check.mjs` holds the page to these promises.
 
 ## What works
 - **Channel strip, top to bottom:** +48V, PAD (line), GAIN (+10 to +60 dB, or −10 to +40 with the pad), HPF, HF, HM, LM, LF, EQ IN, aux 1–6 with PRE on 3–4, PAN, MUTE, PK/SIG, PFL and the fader.
@@ -40,7 +49,7 @@ The older [WZ3 16:2 desk concept](../wz3-16-2/) stays as it is, because the Live
 - **Moving meters:** they start paused for people who ask their system for less motion, and can be paused at any time.
 
 ## Not simulated
-The inserts, direct outputs, internal jumper options, lamp, footswitch and the effects crossfeed. The level numbers are illustrative.
+Preamp colour, the inserts, direct outputs, internal jumper options, lamp, footswitch and the effects crossfeed. The level numbers are illustrative.
 
 - Do: keep the panel facts in step with AP8665; if a later issue changes them, change them here too.
 - Don't: add the maker's logo, panel photos or artwork, or present the demo levels as measurements.
