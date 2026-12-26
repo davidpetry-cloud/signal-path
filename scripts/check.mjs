@@ -228,6 +228,7 @@ try {
     qu.includes("var REF = 18;") && qu.includes("sgn(Math.min(v, 0) + REF, d)"));
   check("Qu-5: thresholds cover the datasheet's ranges and stop at the digital ceiling",
     (qu.match(/'comp\.thr', (?:'Threshold', )?-64, 0, 1, thrTxt/g) || []).length === 4 && (qu.match(/'gate\.thr', (?:'Threshold', )?-90, 0, 1, thrTxt/g) || []).length === 2);
+  check("Qu-5: 0 on the meters is -18 dBFS, and Auto Set aims for it", /\bREF = 18\b/.test(qu) && qu.includes("var target = -REF,"));
   // Part 2: the desk is laid out as in the user guide and photographs.
   const strip = qu.slice(qu.indexOf("function Strip(p)"), qu.indexOf("function AllMixStrip"));
   const at = (t) => strip.indexOf(t);

@@ -170,7 +170,7 @@ What lights, and in which colour, follows the Qu user guide (firmware 1.2) and p
 - **Light meters.** Every strip, the master and the PAFL meter have the desk's 12 segments at the marks printed beside its main meter: Pk (−3 dBFS), +12, +6, +3, 0, −3, −6, −9, −12, −16, −20 and −40. Pk is red, +3 to +12 yellow and the rest green. The real desk has one light per strip that changes colour. That light is here too, above the full meter, which is this simulator's addition. It uses the guide's default levels: orange above +12, orange-yellow above +3, green above −20, green-blue above −40, blue above −50.
 - **Meters screen.** −40 to +10 dB, as in the guide, with a dashed line at 0.
 - **Thresholds.** Compressor −46 to +18 and gate −72 to +18, as in the datasheet. It gives them in dBu, and +18 dBu is 0 dBFS, so they line up with the meters.
-- **Gain Assistant.** Auto Set brings peaks to around 0 dB on the meters, as the guide describes.
+- **Gain Assistant.** Auto Set aims for peaks at 0 dB on the meters, which is −18 dBFS. The guide says around 0 dB.
 - **Other printed numbers.** The faders carry the panel's 10, 5, 0, 5, 10, 20, 30, 40 and ∞ at the spacing measured from a photograph, and move along that scale. The phones knob is marked 0 and 10, and gain reduction 0 to −30 dB.
 
 FX sends and groups in the badges follow the same rule as their mix keys, which is an assumption. The exact shades are Signal Path's own `led-` tokens, close to the desk's but checked for contrast in all three themes. Every coloured state also has text or a shape, and keys have a pressed state, so no one relies on colour alone.
@@ -199,7 +199,6 @@ These are illustrative, because neither document states them, or the browser can
 - The starting scenes, FX sends and FX return levels.
 - The browser's compressor caps release at 1 second, so longer settings act as 1 second. The 18 dB/oct HPF is built from a second-order and a first-order filter.
 - The default strip layout, the exact sizes and spacing of the panel, and the values under each knob, which the real desk shows on its screen instead.
-- Auto Set's exact target, −17 dBFS, which is +1 on the meters. The guide says around 0 dB.
 - In this simulator every pre-fade send is taken after delay, whatever source point is chosen.
 - Phase 3a: the 28-band count and third-octave spacing of the GEQ; the room resonances, how fast they ring, the detector's timing, the 6 dB first cut and 3 dB steps, and the width scaling of the FBA; the AMM's −30 dB floor and smoothing; matrix sends taken after each source's fader; the factory library item names other than GEQ, FBA Reset and Tube Stage; the expander's ratio range; the talkback "voice", a synthesised tone pattern; and the 400 ms boundary between a quick press and a hold on TALK.
 - Phase 3b: how many SLink channels are offered (32); the default input patch (Ip1–16 on Local 1–16, Ip17–32 on USB 17–32) and the default output patch; the factory permission presets; the PFL trim and monitor delay ranges; the address the desk takes when DHCP finds no server; the drive and SD sizes, the file names and the three sample recordings; how much brightness changes; and the firmware details.

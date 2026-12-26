@@ -2181,8 +2181,8 @@ function autoSet(c) {
     if (performance.now() - t0 > 3000) {
       clearInterval(iv);
       if (peak < -70) return emit('Auto Set heard nothing on ' + c.name + '.');
-      /* Just over 0 dB on the meters, the guide's target. */
-      var target = -17, change = Math.round(target - peak);
+      /* 0 dB on the meters, which is -18 dBFS: the guide's target. */
+      var target = -REF, change = Math.round(target - peak);
       c.gain = clamp(c.gain + change, 0, 60); emit('Auto Set: preamp gain on ' + c.name + ' is now ' + c.gain + ' dB (peaks were ' + mdb(peak) + ' dB on the meter).');
     }
   }, 100);
