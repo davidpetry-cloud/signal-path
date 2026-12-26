@@ -1,6 +1,6 @@
 # Runs the Signal Path checks on every pull request and every push to main:
-# valid tokens, readable colour contrast, a component bundle that parses,
-# licences in place, and nothing sensitive in the published files.
+# valid tokens, readable color contrast, a component bundle that parses,
+# licenses in place, and nothing sensitive in the published files.
 # It only reads the repository and installs nothing.
 name: Checks
 

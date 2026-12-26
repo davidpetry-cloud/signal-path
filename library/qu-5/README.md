@@ -37,7 +37,7 @@ Sound starts only when a person presses **Start sound**. A band plays into input
   - Library: factory and user presets. A unit changes type by recalling a preset, as on the desk. You can store the current unit as a user preset.
   - The 8 types: SMR Reverb (Classic, Hall, Room, EMT), Stereo Tap Delay, Gated Reverb (with Panned and Powerbox), Double Tracker (Double and Quad), Classic Chorus (Blue), Symphonic Chorus, Electric Flange (Ambient, Vintage, Wild) and 12 Stage Phaser. All 8 make sound.
   - Send and return: each unit's FX send level, mute and PAFL, and its return level and balance. The 6 FX returns have PEQ, pan, fader, mute and routing, and an FX return can't be sent back into the unit that feeds it.
-- **Meters screen.** Pages for Overview, Inputs, FX, Mixes, USB/SD, Layers and Channel Meters. Channel Meters sets the level, colour and intensity of each state of the one light per strip, with the guide's defaults. The input meter source steps through Post Preamp, Post PEQ, Post Compressor and Post Delay, and the strip meters follow it. The mix meter source is Post Fader or Pre Fader. Each meter shows a peak arrow, a filled or hollow square for a closed or open gate, and a gain-reduction bar while the compressor is in. Screen readers hear the same as text.
+- **Meters screen.** Pages for Overview, Inputs, FX, Mixes, USB/SD, Layers and Channel Meters. Channel Meters sets the level, color and intensity of each state of the one light per strip, with the guide's defaults. The input meter source steps through Post Preamp, Post PEQ, Post Compressor and Post Delay, and the strip meters follow it. The mix meter source is Post Fader or Pre Fader. Each meter shows a peak arrow, a filled or hollow square for a closed or open gate, and a gain-reduction bar while the compressor is in. Screen readers hear the same as text.
 - **Scenes screen.** 300 scene slots, in All Scenes or Cue List mode. Go recalls the selected scene and, with Auto Increment on, moves to the next one. Also here: Store New, Overwrite, Rename, Delete and Recall Defaults.
   - Recall filters: a global filter and one per scene. The global filter wins. Items that arrive in a later phase are marked and recall nothing yet.
   - Channel Safes: a safe channel is left alone by every recall. Input 12 starts safe.
@@ -70,7 +70,7 @@ Sound starts only when a person presses **Start sound**. A band plays into input
   - **Surface:** Processing and FX screens that follow SEL, and screen, LED and display brightness.
   - **Soft keys:** what each of the 8 keys does (mute groups, channel and DCA mute and PAFL, DCA spill, mix select, scene recall and stepping, AMM, MIDI and MMC, PAFL clear and more), and the footswitch's tip and ring, each set to Momentary, Latching or Soft Latch.
   - **Strip assign:** any channel or mix on any strip of layers A–D, with a default layout.
-  - **Mixer config:** stereo pairs for inputs, mixes 1–6 and matrices, applied with Apply. A paired mix key is greyed out and says which mix it's paired with.
+  - **Mixer config:** stereo pairs for inputs, mixes 1–6 and matrices, applied with Apply. A paired mix key is grayed out and says which mix it's paired with.
   - **Sync & USB:** the clock source (Internal, SLink or Dante), the AES output rate and the USB mode (Stereo or Multitrack) and rate. A clock with no signal shows a cross.
   - **PAFL:** Sel Follow PAFL, PAFL Follow Mix, input override, PFL trim and a monitor delay.
   - **Users:** Admin plus 10 users, each with an active switch, a permission preset and per-item rights. You can log in as any user to see what is blocked.
@@ -88,7 +88,7 @@ The Dante 32 × 32 upgrade, the ME output patch, MIDI strips and remote apps are
 
 **Lessons** at the top of the page opens a panel at the bottom right of the desk. On a phone it becomes a drawer along the bottom. The lessons teach with the desk itself: each step reads the desk, so it ticks off as soon as you do it.
 
-- **Learn** gives the steps one at a time. Each step has up to three hints: a nudge, then where the control is, then **Show me**, which moves focus to the control and outlines it. On a phone, Show me minimises the drawer first so the control isn't covered. Steps you would hear also say what to listen for and what to look for, so the lesson works without sound too.
+- **Learn** gives the steps one at a time. Each step has up to three hints: a nudge, then where the control is, then **Show me**, which moves focus to the control and outlines it. On a phone, Show me minimizes the drawer first so the control isn't covered. Steps you would hear also say what to listen for and what to look for, so the lesson works without sound too.
 - **Challenge** gives only the goal. **Check my work** lists what is right and what isn't yet, and why. **Show the steps** switches to Learn.
 - Starting a lesson sets up only the channels it uses and says what it changed. Finished lessons and the best gig score are saved on this device only (see Saved progress below); Reset desk doesn't clear them.
 - Steps and results are announced to screen readers in the panel's status line. In lesson 1, once the gain has held for 2.5 seconds, the line also says whether the Kick is too hot or too quiet, once for each gain setting. Focus moves only when you start a lesson, go back to the list, close the panel or press Show me.
@@ -117,7 +117,7 @@ The simulator uses generic names. The desk names below come from Allen & Heath's
 | VCA RMS compressor, classic | 16VU Compressor Limiter | Comp library |
 | Transistor array compressor | Mighty Compressor | Comp library |
 | Optical compressor | Opto Compressor | Comp library |
-| Optical levelling amp with valve | OptTronik Compressor | Comp library |
+| Optical leveling amp with tube | OptTronik Compressor | Comp library |
 | Bus compressor | Bus Compressor | Comp library |
 | Proportional-Q GEQ | Proportional Q GEQ | FBA/GEQ library (mixes and Main LR) |
 | Hybrid GEQ | Hybrid GEQ | FBA/GEQ library |
@@ -126,7 +126,7 @@ The simulator uses generic names. The desk names below come from Allen & Heath's
 | 4-band multiband compressor | MultiBD4 Multiband Compressor | FX library (insert it) |
 | 4-band dynamic EQ | DynEQ4 Dynamic EQ | FX library (insert it) |
 | De-esser | De-Esser | FX library (insert it) |
-| Analogue-style delay (BBD) | Bucket Brigade Delay | FX library |
+| Analog-style delay (BBD) | Bucket Brigade Delay | FX library |
 | Tape echo | Echo Tape Delay | FX library |
 | Subharmonic synth | Hypabass Subharmonic Synthesiser | FX library |
 | Dante 32×32 upgrade | Dante 32x32 Upgrade | I/O screen, Qu-5D only |
@@ -149,7 +149,7 @@ A timed virtual show, opened from **Lessons > Gig mode**. It is a challenge that
 - **Scoring.** Up to 20 points a problem, 100 for a clean show: 20 for a fix in the first third of the time, 14 in the second, 8 in the last, 0 if time runs out. One hint per problem costs 4 points. A missed problem is repaired by the crew so the next song starts clean. The rating is Headliner (85 or more), Solid show (60 or more) or Good rehearsal.
 - **Debrief.** Every problem with how fast it was fixed, the idea behind it and the lesson to revisit. The best score is saved on this device only (see Saved progress below).
 - **Checks.** Each fix is judged from the desk's own state (a mute is off, a gain is back in range, the loop gain at every room resonance is under 0 dB), so the result doesn't depend on timing. The ring and the Pk light are also real: with sound on, the wedge rings and the kick lights Pk.
-- **Access.** Everything in the gig panel is text as well as colour; the time left is written out and the progress bar is decoration; announcements go to the same polite status line as the lessons, and the countdown is not announced.
+- **Access.** Everything in the gig panel is text as well as color; the time left is written out and the progress bar is decoration; announcements go to the same polite status line as the lessons, and the countdown is not announced.
 
 ## Panel layout
 
@@ -158,10 +158,10 @@ The desk is drawn from above, in the order shown in the user guide and photograp
 - **Top panel, left to right.** PREAMP, HPF, GATE and COMP over the four-band PEQ; soft keys 1 to 6 and PAN; the touchscreen; then LIBRARY, the main meter, TALK and the touchscreen rotary.
 - **Faders.** VIEW, the hold keys, GEQ FADER FLIP and layers A to D are on the left. Then come 16 strips in groups of four, and the mix strip with LR at the top. Each strip runs display, MUTE, SEL, PAFL, lights, fader.
 - **Right-hand edge.** Phones, FX 1 to 4, Mix 1 to 6, Mix 7 to 12, and soft keys 7 and 8.
-- **Keys.** Each has its name printed above it. The shape follows the desk (square, oval or round). A lit key fills its light as well as changing colour.
+- **Keys.** Each has its name printed above it. The shape follows the desk (square, oval or round). A lit key fills its light as well as changing color.
 - **Smaller screens.** The same groups move into rows, and the strips scroll sideways.
 
-The shading is made from the system's own colour tokens. No logo, photo or panel artwork is copied.
+The shading is made from the system's own color tokens. No logo, photo or panel artwork is copied.
 
 ## 3D view
 
@@ -169,7 +169,7 @@ The shading is made from the system's own colour tokens. No logo, photo or panel
 
 - **Look, don't touch.** It shows the desk's live state (fader positions, lit keys, the selected channel's EQ, meters and channel lights) but works nothing. The front-on desk is where you mix, and stays the version for phones, keyboards and screen readers.
 - **Turning it.** Six view buttons, Turn and Tilt sliders, and Smaller and Larger all work from the keyboard. You can also drag. On a touchscreen, drag sideways to turn; an up or down swipe still scrolls the page.
-- **The back panel.** Every socket is labelled. Choose one from the list, or click it on the drawing, to read what it is for and what is patched to it now.
+- **The back panel.** Every socket is labeled. Choose one from the list, or click it on the drawing, to read what it is for and what is patched to it now.
 - **What is measured.** The outside size is the datasheet's, 440 × 476 × 213 mm including the controls. The body height without knobs (194 mm), the side profile and every position are measured from photographs, so they are close, not exact. Knob pointers stay upright and don't follow the settings. The approval marks and safety text on the real panel are left out.
 - **Not shown.** The Qu-5D's Dante port, because its position isn't in the sources used. The ALT OUT A and B sockets are taken to be TRS outs 1 and 2 in the patch lists, which is an assumption.
 - **How it's made.** CSS 3D and SVG in the page's own code: no 3D library, no photos, no logos. With reduced motion or Steady lights on, it moves between views without animating.
@@ -195,23 +195,23 @@ Checked against the Qu user guide (firmware 1.2). The guide doesn't describe eve
 - **Interrupted presses.** If a press is cut short (a swipe takes over, the window loses focus or the surface locks), the key lets go and nothing latches. The talkback microphone can't be left open by accident.
 - **Steady lights** (Sound and access) and the reduced motion setting stop all flashing. A tap key also gives its tempo in its name for screen readers.
 
-## Key and screen colours
+## Key and screen colors
 
-What lights, and in which colour, follows the Qu user guide (firmware 1.2) and photographs of the desk:
+What lights, and in which color, follows the Qu user guide (firmware 1.2) and photographs of the desk:
 
-- **Keys.** SEL is ringed teal and lights green. PAFL lights yellow, MUTE and mute groups red, LR, aux and FX mix keys blue, and group mix keys magenta. The open layer, the open screen's key and every IN key are green. PASTE and RESET have a red ring, CH TO ALL MIX blue and LIBRARY purple. PROCESSING and ROUTING have a teal ring while a channel is selected. A soft key takes the colour the guide's table gives its function, such as red for a mute group, green for talk and yellow for tap tempo.
+- **Keys.** SEL is ringed teal and lights green. PAFL lights yellow, MUTE and mute groups red, LR, aux and FX mix keys blue, and group mix keys magenta. The open layer, the open screen's key and every IN key are green. PASTE and RESET have a red ring, CH TO ALL MIX blue and LIBRARY purple. PROCESSING and ROUTING have a teal ring while a channel is selected. A soft key takes the color the guide's table gives its function, such as red for a mute group, green for talk and yellow for tap tempo.
 - **Channel and mix badges.** Inputs and FX returns are green, aux mixes and FX sends blue, groups and matrices magenta, Main LR yellow and DCAs red. The bar also shows the next scene.
 - **Touchscreen.** In and On buttons are green, the open tab and assigned sends blue, Pre green and Post magenta. The value on the touchscreen rotary has a yellow outline and the selected scene an orange one.
 - **EQ graph.** The PEQ curve is yellow and the HPF curve green. The bands are LF magenta, LM cyan, HM blue and HF red, each with its own share of the curve tinted. The selected band has a yellow ring.
 - **Dynamics and feedback.** Threshold is green, depth red, ratio blue and make-up gain magenta. Gain reduction is red. Fixed feedback filters are blue squares and Live ones green circles; the selected one turns orange.
 - **Level scale.** Meters, thresholds and level readings use Allen & Heath's own scale, where 0 dB is −18 dBFS (datasheet). Underneath, levels are digital: the ceiling, 0 dBFS, is +18 on this scale, and nothing reads above it. The simulator doesn't add the harsh distortion a real clip makes; a limiter on the output keeps it safe to listen to.
-- **Light meters.** Every strip, the master and the PAFL meter have the desk's 12 segments at the marks printed beside its main meter: Pk (−3 dBFS), +12, +6, +3, 0, −3, −6, −9, −12, −16, −20 and −40. Pk is red, +3 to +12 yellow and the rest green. The real desk has one light per strip that changes colour. That light is here too, above the full meter, which is this simulator's addition. It uses the guide's default levels: orange above +12, orange-yellow above +3, green above −20, green-blue above −40, blue above −50.
+- **Light meters.** Every strip, the master and the PAFL meter have the desk's 12 segments at the marks printed beside its main meter: Pk (−3 dBFS), +12, +6, +3, 0, −3, −6, −9, −12, −16, −20 and −40. Pk is red, +3 to +12 yellow and the rest green. The real desk has one light per strip that changes color. That light is here too, above the full meter, which is this simulator's addition. It uses the guide's default levels: orange above +12, orange-yellow above +3, green above −20, green-blue above −40, blue above −50.
 - **Meters screen.** −40 to +10 dB, as in the guide, with a dashed line at 0.
 - **Thresholds.** Compressor −46 to +18 and gate −72 to +18, as in the datasheet. It gives them in dBu, and +18 dBu is 0 dBFS, so they line up with the meters.
 - **Gain Assistant.** Auto Set aims for peaks at 0 dB on the meters, which is −18 dBFS. The guide says around 0 dB.
 - **Other printed numbers.** The faders carry the panel's 10, 5, 0, 5, 10, 20, 30, 40 and ∞ at the spacing measured from a photograph, and move along that scale. The phones knob is marked 0 and 10, and gain reduction 0 to −30 dB.
 
-FX sends and groups in the badges follow the same rule as their mix keys, which is an assumption. The exact shades are Signal Path's own `led-` tokens, close to the desk's but checked for contrast in all three themes. Every coloured state also has text or a shape, and keys have a pressed state, so no one relies on colour alone.
+FX sends and groups in the badges follow the same rule as their mix keys, which is an assumption. The exact shades are Signal Path's own `led-` tokens, close to the desk's but checked for contrast in all three themes. Every colored state also has text or a shape, and keys have a pressed state, so no one relies on color alone.
 
 ## Which figures are verified
 
@@ -222,7 +222,7 @@ These figures are verified against the user guide or the datasheet:
 - Trim ±24 dB, PEQ gain ±15 dB, and GEQ ±12 dB.
 - The LF/HF band types and the 8 stereo image modes.
 - The parallel path, and that post-fade send level is the mix send plus the Main LR send.
-- Direct-out source points, the PAFL behaviours, and Pk lighting at −3 dBFS.
+- Direct-out source points, the PAFL behaviors, and Pk lighting at −3 dBFS.
 - From the guide, for Phase 2: 6 FX units fed by 4 FX sends or a mix, 6 stereo FX returns with PEQ, the 8 FX types and their variants named above, Global Tap, an FX Library with factory and user presets, meters reading −40 to +10 dB with 0 dB at −18 dBFS and gain reduction to −30 dB, the four input meter source points, 300 scenes, All Scenes and Cue List modes, Auto Increment, global and per-scene recall filters with the global one taking precedence, Channel Safes, Confirm Scene Operations, and the Cue List Editor's actions.
 - From the guide, for Phase 3a: where the insert sits on inputs and on mixes; insert sends and returns to an FX unit or a socket, matched automatically for an FX unit; the three operating levels; one FBA/GEQ block per mix, switched from the Library or the setup screen; the FBA's 16 filters, Fixed and Live, how each may replace the other, Detect and Adjust settings and the limit of 8 detectors; that scene recall ignores Live filters and the Global Filter blocks FBA/GEQ by default; the COPY, PASTE and RESET shortcuts with GEQ FADER FLIP; gate, expander and compressor side chains with an Off, HPF, BPF or LPF filter; 4 matrices fed from Main LR, groups and auxes; AMM with per-channel On and priority; talkback assigns and Momentary + latch; the signal generator's four types; talkback's priority over the generator; and the Library actions, the 128-item user limit and what channel recall includes.
 - From the guide, for Phase 3b: socket patching for inputs and outputs, with SLink, USB and the Qu-5D's 16 × 16 Dante port; the input patch library; soft key types; footswitch tip and ring, each Momentary, Latching or Soft Latch; strip assign to layers A–D; stereo pairs set in mixer config, with input stereo, mix stereo and soft keys blocked by the Global Filter by default; Internal, SLink and Dante clock sources; Stereo or Multitrack USB; Admin plus 10 users with passwords and permissions; DHCP or a fixed address; Qu Drive stereo and multitrack record and play, 16 tracks at 96 kHz or 32 at 48 kHz, each file up to 4 GB; Shows; and the MIDI channel.
@@ -238,7 +238,7 @@ These are illustrative, because neither document states them, or the browser can
 - The browser's compressor caps release at 1 second, so longer settings act as 1 second. The 18 dB/oct HPF is built from a second-order and a first-order filter.
 - The default strip layout, the exact sizes and spacing of the panel, and the values under each knob, which the real desk shows on its screen instead.
 - In this simulator every pre-fade send is taken after delay, whatever source point is chosen.
-- Phase 3a: the 28-band count and third-octave spacing of the GEQ; the room resonances, how fast they ring, the detector's timing, the 6 dB first cut and 3 dB steps, and the width scaling of the FBA; the AMM's −30 dB floor and smoothing; matrix sends taken after each source's fader; the factory library item names other than GEQ, FBA Reset and Tube Stage; the expander's ratio range; the talkback "voice", a synthesised tone pattern; and the 400 ms boundary between a quick press and a hold on TALK.
+- Phase 3a: the 28-band count and third-octave spacing of the GEQ; the room resonances, how fast they ring, the detector's timing, the 6 dB first cut and 3 dB steps, and the width scaling of the FBA; the AMM's −30 dB floor and smoothing; matrix sends taken after each source's fader; the factory library item names other than GEQ, FBA Reset and Tube Stage; the expander's ratio range; the talkback "voice", a synthesized tone pattern; and the 400 ms boundary between a quick press and a hold on TALK.
 - Phase 3b: how many SLink channels are offered (32); the default input patch (Ip1–16 on Local 1–16, Ip17–32 on USB 17–32) and the default output patch; the factory permission presets; the PFL trim and monitor delay ranges; the address the desk takes when DHCP finds no server; the drive and SD sizes, the file names and the three sample recordings; how much brightness changes; and the firmware details.
 - Phase 3b, simplified: Users show what a user may do but don't lock the screens, and no real password is ever asked for. Playback from the drive is silent, and only Local 1–11, talkback and the signal generator carry sound when patched. A matrix stereo pair changes labels only.
 - Phase 4a: every accepted range in the lessons is a starting point, not a rule: the −18 to −6 dBFS gain window and its 2.5 seconds, the 80–150 Hz HPF, the tolerances around the EQ SOP's figures (cut 1.5–6 dB at 250–500 Hz, lift 1.5–5 dB at 2.5–6 kHz, HF 0.5–4 dB), the −10 to 0 dB lead send and the 3 dB gap under it. The EQ figures themselves are David Petry's, from the Live Sound EQ SOP.
@@ -249,7 +249,7 @@ These are illustrative, because neither document states them, or the browser can
 
 ## Do and Don't
 
-- Do: keep every state readable as text or shape as well as colour. Keys use `aria-pressed` and an LED shape; peaks read "Pk" with an arrow and "PEAK".
+- Do: keep every state readable as text or shape as well as color. Keys use `aria-pressed` and an LED shape; peaks read "Pk" with an arrow and "PEAK".
 - Do: when the desk's firmware changes, check the figures above against the new guide and update `verified` in `entry.json`.
 - Don't: add the maker's logo, panel artwork or screenshots, or present the illustrative ranges as the desk's own.
 - Don't: start sound without a user action, or remove the safety limiter.
