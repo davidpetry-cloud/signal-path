@@ -162,12 +162,10 @@
 .qs-fn .qk { font-size: 12px; padding: 2px 4px; }
 .qs-mon { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-2); align-items: center; }
 .qs-mon .qs-row { flex-wrap: nowrap; gap: 3px; }
-/* The light meter: 12 segments numbered in dBFS, under a line at 0, the digital ceiling. */
+/* The light meter: 12 segments with the marks printed on the desk. */
 .qs-lad { display: flex; gap: 4px; }
-.qs-lad-n { display: grid; grid-template-rows: 14px repeat(13, 13px); gap: 2px; font: 500 12px/13px var(--font-mono); color: var(--ink); text-align: right; min-width: 24px; }
-.qs-lad-n b { font: 600 11px/14px var(--font-sans); }
-.qs-lad-n .z { font-weight: 700; }
-.qs-led { display: grid; grid-template-rows: repeat(12, 13px); gap: 2px; width: 16px; margin-top: 26px; padding-top: 3px; border-top: 2px solid var(--ink); }
+.qs-lad-n { display: grid; grid-template-rows: repeat(12, 13px); gap: 2px; font: 500 12px/13px var(--font-mono); color: var(--ink); text-align: right; min-width: 24px; }
+.qs-led { display: grid; grid-template-rows: repeat(12, 13px); gap: 2px; width: 16px; }
 .qs-strip .qs-led, .qs-master .qs-led { width: 28px; }
 .qs-led span { border-radius: 2px; background: var(--hairline); }
 .qs-led span.on { background: var(--led-green); }
@@ -216,7 +214,7 @@
 .qm-fill.clip { background: var(--clip); }
 .qm-sc { position: relative; width: 24px; height: 120px; margin-bottom: 28px; } .qm-sc.sm { height: 64px; }
 .qm-sc span { position: absolute; right: 2px; transform: translateY(50%); font: 500 10px/12px var(--font-mono); color: var(--muted); }
-.qm-zero { position: absolute; left: 0; right: 0; top: 30%; border-top: 1px dashed var(--ink); }
+.qm-zero { position: absolute; left: 0; right: 0; top: 20%; border-top: 1px dashed var(--ink); }
 .qm-gr { position: relative; width: 6px; border: 1px solid var(--edge); border-radius: 2px; overflow: hidden; }
 .qm-grf { position: absolute; left: 0; right: 0; top: 0; background: var(--clip); }
 .qm-g, .qm-pk { font: 700 10px/12px var(--font-mono); color: var(--ink); min-height: 12px; }
@@ -327,9 +325,10 @@ function linDb(x) { return x > 1e-6 ? 20 * Math.log(x) / Math.LN10 : -120; }
 function f1(v) { return (Math.round(v * 10) / 10).toFixed(1); }
 function sgn(v, d) { var s = (d == null ? f1(v) : v.toFixed(d)); return (v > 0 ? '+' : v < 0 ? '\u2212' : '') + s.replace('-', ''); }
 function hz(v) { return v >= 1000 ? (Math.round(v / 10) / 100).toFixed(v >= 10000 ? 1 : 2) + ' kHz' : Math.round(v) + ' Hz'; }
-/* Levels are digital: dBFS, where 0 is the ceiling and nothing reads above it. Fader and EQ values are gain, in plain dB. */
-function dbfs(v, d) { return v <= -119 ? '\u2212\u221E' : sgn(Math.min(v, 0), d); }
-function thrTxt(v) { return dbfs(v, 0) + ' dBFS'; }
+/* Levels are kept in dBFS and shown on Allen & Heath's own meter scale, where 0 dB is -18 dBFS (datasheet). The digital ceiling, 0 dBFS, is therefore +18, and nothing reads above it. */
+var REF = 18;
+function mdb(v, d) { return v <= -119 ? '\u2212\u221E' : sgn(Math.min(v, 0) + REF, d); }
+function thrTxt(v) { return mdb(v, 0) + ' dB'; }
 function dbTxt(v) { return v <= -60 ? '\u2212\u221E dB' : sgn(v) + ' dB'; }
 function msTxt(v) { return v < 10 ? v.toFixed(1) + ' ms' : Math.round(v) + ' ms'; }
 function panTxt(v) { return v === 0 ? 'Centre' : (v < 0 ? 'L' : 'R') + Math.abs(Math.round(v)); }
@@ -1690,17 +1689,17 @@ function Toggle(p) {
 /* ------------------------------------------------------------------ fader strips */
 /* The desk's marks and their place on the fader's travel, measured from a photograph of the panel. -60 stands for infinity. */
 var TAPER = [[-60, 0], [-40, 0.124], [-30, 0.248], [-20, 0.371], [-10, 0.496], [-5, 0.62], [0, 0.771], [5, 0.906], [10, 1]];
-/* Where the desk's 12 lights come on, in dBFS. The desk prints these points as Pk, +12 to -40, with its 0 at -18 dBFS and Pk at -3 dBFS (datasheet). */
-var MARKS = [-3, -6, -12, -15, -18, -21, -24, -27, -30, -34, -38, -58];
+/* The 12 marks printed beside the desk's main meter, which set where each light comes on. 0 dB is -18 dBFS and Pk is -3 dBFS (datasheet), so dBFS is always 18 lower. */
+var MARKS = [15, 12, 6, 3, 0, -3, -6, -9, -12, -16, -20, -40];
 function Ladder(p) {
   useMeters();
   function bar(id, k) {
     var db = id ? lv(id).db : -120;
-    return h('div', { key: k, className: 'qs-led', role: 'meter', 'aria-label': p.names ? p.names[k] : p.label, 'aria-valuemin': -60, 'aria-valuemax': 0, 'aria-valuenow': clamp(db, -60, 0), 'aria-valuetext': db < -60 ? 'silent' : dbfs(db) + ' dBFS' + (db >= 0 ? ', clipping' : '') },
-      MARKS.map(function (m) { return h('span', { key: m, className: (db > m ? 'on' : '') + (m === -3 ? ' clip' : m > -18 ? ' sig' : '') }); }));
+    return h('div', { key: k, className: 'qs-led', role: 'meter', 'aria-label': p.names ? p.names[k] : p.label, 'aria-valuemin': -42, 'aria-valuemax': REF, 'aria-valuenow': clamp(db + REF, -42, REF), 'aria-valuetext': db < -60 ? 'silent' : mdb(db) + ' dB' + (db >= 0 ? ', clipping' : '') },
+      MARKS.map(function (m) { return h('span', { key: m, className: (db + REF > m ? 'on' : '') + (m === 15 ? ' clip' : m > 0 ? ' sig' : '') }); }));
   }
   return h('div', { className: 'qs-lad' },
-    h('div', { className: 'qs-lad-n', 'aria-hidden': 'true' }, h('b', null, 'dBFS'), h('span', { className: 'z' }, '0'), MARKS.map(function (m) { return h('span', { key: m }, sgn(m, 0)); })), p.ids.map(bar));
+    h('div', { className: 'qs-lad-n', 'aria-hidden': 'true' }, MARKS.map(function (m) { return h('span', { key: m }, m === 15 ? 'Pk' : sgn(m, 0)); })), p.ids.map(bar));
 }
 function stripView(id) {
   /* What a strip's fader controls right now. */
@@ -1869,7 +1868,7 @@ function ProcBody(c) {
         c.kind === 'st' ? h(ParamBtn, { key: 'w', d: P(id, 'width', 'Width', 0, 100, 1, function (v) { return v + '%'; }) }) : null),
       c.kind === 'in' ? h('div', { key: 'ga', className: 'qs-params' },
         h(Key, { onClick: function () { autoSet(c); }, aria: 'Gain Assistant Auto Set' }, 'Auto Set'),
-        h('p', { className: 'qs-hint' }, 'Auto Set listens to the input for 3 seconds and sets the preamp so the signal peaks around \u221218 dBFS (sound must be on).')) : null,
+        h('p', { className: 'qs-hint' }, 'Auto Set listens to the input for 3 seconds and sets the preamp so the signal peaks around 0 dB on the meters (sound must be on).')) : null,
       h('div', { key: 'tube', className: 'qs-blk' },
         h('div', { className: 'qs-blk-h' }, h('h3', null, 'Tube Stage (DEEP preamp add-on)'),
           c.tube.added ? h(Toggle, { on: c.tube.on, onClick: function () { c.tube.on = !c.tube.on; emit('Tube Stage ' + (c.tube.on ? 'on.' : 'off.')); }, aria: 'Tube Stage on' }, 'On')
@@ -1955,7 +1954,7 @@ function CompView(p) {
   for (var i = -60; i <= 0; i += 1) { var o = i < cp.thr ? i : cp.thr + (i - cp.thr) / rr; pts.push(x(i).toFixed(1) + ',' + y(Math.min(o + cp.gain, 0)).toFixed(1)); }
   return h('div', { className: 'qs-dyn' },
     h('svg', { className: 'qs-graph', viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': compModel(cp).name + ' curve: threshold ' + thrTxt(cp.thr) + ', ' + (cp.allb ? 'all-buttons mode' : 'ratio ' + (+rr).toFixed(1) + ' to 1') },
-      [0, -20, -40].map(function (g) { return h('g', { key: g }, h('line', { className: 'grid', x1: 0, y1: y(g), x2: W, y2: y(g) }), h('line', { className: 'grid', x1: x(g), y1: 0, x2: x(g), y2: H }), h('text', { className: 'lbl', x: 3, y: g ? y(g) - 3 : 11 }, g ? g : '0 dBFS'), h('text', { className: 'lbl', x: x(g) - 3, y: H - 4, textAnchor: 'end' }, g)); }),
+      [0, -20].map(function (m) { var g = m - REF; return h('g', { key: m }, h('line', { className: 'grid', x1: 0, y1: y(g), x2: W, y2: y(g) }), h('line', { className: 'grid', x1: x(g), y1: 0, x2: x(g), y2: H }), h('text', { className: 'lbl', x: 3, y: y(g) - 3 }, m), h('text', { className: 'lbl', x: x(g) - 3, y: H - 4, textAnchor: 'end' }, m)); }),
       h('line', { className: 'zero', x1: 0, y1: H, x2: W, y2: 0 }),
       h('line', { className: 'thr', x1: x(cp.thr), y1: 0, x2: x(cp.thr), y2: H }),
       cp.on ? h('polygon', { className: 'area b2', points: x(-60) + ',' + H + ' ' + pts.join(' ') + ' ' + W + ',' + H }) : null,
@@ -2057,9 +2056,9 @@ function autoSet(c) {
     if (performance.now() - t0 > 3000) {
       clearInterval(iv);
       if (peak < -70) return emit('Auto Set heard nothing on ' + c.name + '.');
-      /* Just over -18 dBFS: the guide's target is 0 dB on the desk's meters. */
+      /* Just over 0 dB on the meters, the guide's target. */
       var target = -17, change = Math.round(target - peak);
-      c.gain = clamp(c.gain + change, 0, 60); emit('Auto Set: preamp gain on ' + c.name + ' is now ' + c.gain + ' dB (peaks were ' + dbfs(peak) + ' dBFS).');
+      c.gain = clamp(c.gain + change, 0, 60); emit('Auto Set: preamp gain on ' + c.name + ' is now ' + c.gain + ' dB (peaks were ' + mdb(peak) + ' dB on the meter).');
     }
   }, 100);
 }
@@ -2235,7 +2234,7 @@ function GeqGraph(p) {
 function fbaDetectors() { return Object.keys(M.ch).filter(function (k) { var G = M.ch[k].geq; return G && G.mode === 'fba' && G.fba.det; }).length; }
 function RingState(p) {
   useMeters(); var r = Engine.ring(p.id);
-  return h('p', { className: 'qs-hint' }, !M.fbSim ? '\u25CB Room simulation off: nothing will ring.' : !Engine.on ? 'Turn the sound on to hear the room.' : r ? '\u25B2 Ringing near ' + hz(r.f) + ' (' + dbfs(r.db) + ' dBFS).' : '\u25CF No ringing on this mix.');
+  return h('p', { className: 'qs-hint' }, !M.fbSim ? '\u25CB Room simulation off: nothing will ring.' : !Engine.on ? 'Turn the sound on to hear the room.' : r ? '\u25B2 Ringing near ' + hz(r.f) + ' (' + mdb(r.db) + ' dB on the meter).' : '\u25CF No ringing on this mix.');
 }
 function GeqBody(c) {
   var G = c.geq, id = c.id, F = G.fba;
@@ -3633,17 +3632,17 @@ function FxScreen() {
 }
 
 /* ------------------------------------------------------------------ screen: meters */
-/* Digital scale: -60 to 0 dBFS, so the top of every meter is the ceiling. The desk's own screen prints -40 to +10 dB, with 0 dB = -18 dBFS (guide and datasheet); the dashed line is that point. */
+/* Meters here read like the desk: -40 to +10 dB, with 0 dB = -18 dBFS (guide and datasheet). */
 var MTABS = [['overview', 'Overview'], ['inputs', 'Inputs'], ['fx', 'FX'], ['mixes', 'Mixes'], ['usb', 'USB/SD'], ['layers', 'Layers']];
 function meterCell(id, small) {
   var c = C(id); if (!c) return null;
-  var st = lv(id), d = clamp(st.db, -60, 0), fill = (d + 60) / 60 * 100, silent = st.db < -100;
+  var st = lv(id), d = clamp(st.db + REF, -40, 10), fill = (d + 40) / 50 * 100, silent = st.db < -100;
   var comp = c.comp && c.comp.on, gr = clamp(-(st.gr || 0), 0, 30), gate = c.gate && c.gate.on && Engine.audible(id), shut = gate && st.gate === false, pk = peaking(id);
-  var txt = (silent ? 'no signal' : dbfs(st.db) + ' dBFS') + (comp ? ', compressor in, ' + f1(gr) + ' dB reduction' : '') + (gate ? (shut ? ', gate closed' : ', gate open') : '') + (pk ? ', peaking' : '');
-  return h('div', { key: id, className: 'qm' + (small ? ' sm' : ''), role: 'meter', 'aria-label': c.name, 'aria-valuemin': -60, 'aria-valuemax': 0, 'aria-valuenow': Math.round(d), 'aria-valuetext': txt },
+  var txt = (silent ? 'no signal' : mdb(st.db) + ' dB') + (comp ? ', compressor in, ' + f1(gr) + ' dB reduction' : '') + (gate ? (shut ? ', gate closed' : ', gate open') : '') + (pk ? ', peaking' : '');
+  return h('div', { key: id, className: 'qm' + (small ? ' sm' : ''), role: 'meter', 'aria-label': c.name, 'aria-valuemin': -40, 'aria-valuemax': 10, 'aria-valuenow': Math.round(d), 'aria-valuetext': txt },
     h('span', { className: 'qm-pk', 'aria-hidden': 'true' }, pk ? '\u25B2' : ''),
     h('span', { className: 'qm-bars', 'aria-hidden': 'true' },
-      h('span', { className: 'qm-bar' }, h('span', { className: 'qm-fill' + (st.db > -3 ? ' clip' : d > -18 ? ' hot' : ''), style: { height: (silent ? 0 : fill) + '%' } }), h('span', { className: 'qm-zero' })),
+      h('span', { className: 'qm-bar' }, h('span', { className: 'qm-fill' + (st.db > -3 ? ' clip' : d > 0 ? ' hot' : ''), style: { height: (silent ? 0 : fill) + '%' } }), h('span', { className: 'qm-zero' })),
       comp ? h('span', { className: 'qm-gr' }, h('span', { className: 'qm-grf', style: { height: gr / 30 * 100 + '%' } })) : null),
     h('span', { className: 'qm-g', 'aria-hidden': 'true' }, gate ? (shut ? '\u25A0' : '\u25A1') : ''),
     h('span', { className: 'qm-lab', 'aria-hidden': 'true', title: c.name }, c.kind === 'fxr' ? 'FXR' + c.id.slice(3) : c.short));
@@ -3651,7 +3650,7 @@ function meterCell(id, small) {
 function meterSec(title, ids, small, jump) {
   return h('div', { key: title, className: 'qs-msec' },
     jump ? h(Key, { small: true, onClick: function () { M.meter.tab = jump; emit(title + ' meters.'); }, aria: title + ' meters: open the larger view' }, title) : h('h3', null, title),
-    h('div', { className: 'qs-meters' }, h('div', { className: 'qm-sc' + (small ? ' sm' : ''), 'aria-hidden': 'true' }, (small ? [0, -18, -40] : [0, -10, -18, -30, -40, -50]).map(function (g) { return h('span', { key: g, style: { bottom: (g + 60) / 60 * 100 + '%' } }, sgn(g, 0)); })), ids.map(function (id) { return meterCell(id, small); })));
+    h('div', { className: 'qs-meters' }, h('div', { className: 'qm-sc' + (small ? ' sm' : ''), 'aria-hidden': 'true' }, (small ? [10, 0, -20, -40] : [10, 0, -10, -20, -30, -40]).map(function (g) { return h('span', { key: g, style: { bottom: (g + 40) / 50 * 100 + '%' } }, sgn(g, 0)); })), ids.map(function (id) { return meterCell(id, small); })));
 }
 function MetersScreen() {
   useMeters();
@@ -3671,7 +3670,7 @@ function MetersScreen() {
       return h('button', { key: x[0], type: 'button', role: 'tab', 'aria-selected': t === x[0], className: 'qs-tab one', onClick: function () { M.meter.tab = x[0]; emit(x[1] + ' meters.'); } }, h('span', null, x[1]));
     }))),
     h('div', { className: 'qs-body', role: 'tabpanel', 'aria-label': t }, body),
-    h('p', { className: 'qs-hint' }, 'Scale in dBFS: 0, the top of each meter, is digital clipping. The dashed line is \u221218 dBFS, a healthy working level. \u25B2 marks a peak. Beside a meter, a second bar shows compressor gain reduction (0 to \u221230 dB) when the compressor is in. Under it, \u25A1 means the gate is in and open, \u25A0 that it is closing the channel. ' + (Engine.on ? '' : 'Start sound to see levels.')));
+    h('p', { className: 'qs-hint' }, 'Scale \u221240 to +10 dB, with 0 dB at the dashed line, as on the desk. \u25B2 marks a peak. Beside a meter, a second bar shows compressor gain reduction (0 to \u221230 dB) when the compressor is in. Under it, \u25A1 means the gate is in and open, \u25A0 that it is closing the channel. ' + (Engine.on ? '' : 'Start sound to see levels.')));
 }
 
 /* ------------------------------------------------------------------ screen: scenes */
@@ -3959,17 +3958,17 @@ var LESSONS = [
     why: 'Gain is the first setting on every channel. Too low and you add noise when you push the fader later; too high and the signal clips, which no fader can fix.',
     setup: 'Starting it sets the Kick\u2019s preamp gain to 8 dB, which is too quiet. Nothing else changes.',
     prep: function () { var c = C('ip1'); c.gain = 8; c.mute = false; c.pafl = false; },
-    goal: 'With sound on, set the Kick\u2019s gain so it peaks between \u221218 and \u22126 dBFS for 2.5 seconds without lighting Pk, and leave PAFL off at the end.',
+    goal: 'With sound on, set the Kick\u2019s gain so it peaks between 0 and +12 dB on the meter for 2.5 seconds without lighting Pk, and leave PAFL off at the end.',
     steps: [START, selStep('ip1', 'strip 1'), paflStep('ip1', true),
-      { t: 'Turn up the Kick\u2019s Gain until its peaks sit between \u221218 and \u22126 dBFS, and hold there for 2.5 seconds without lighting Pk.', c: 'Kick peaks between \u221218 and \u22126 dBFS', meter: true,
+      { t: 'Turn up the Kick\u2019s Gain until its peaks sit between 0 and +12 dB on the meter, and hold there for 2.5 seconds without lighting Pk.', c: 'Kick peaks between 0 and +12 dB on the meter', meter: true,
         ok: function () { var w = kickWin(); return w != null && inRange(w, -18, -6); },
-        miss: function () { var w = kickWin(); return !Engine.on ? 'sound is off.' : w == null ? 'still listening: keep sound on for 2.5 s after your last gain change, then check again.' : 'it peaks at ' + dbfs(w) + ' dBFS. Aim for \u221218 to \u22126.'; },
+        miss: function () { var w = kickWin(); return !Engine.on ? 'sound is off.' : w == null ? 'still listening: keep sound on for 2.5 s after your last gain change, then check again.' : 'it peaks at ' + mdb(w) + ' dB on the meter. Aim for 0 to +12.'; },
         hear: 'the kick getting louder in the headphones, then staying clean, with no crackle.', see: 'the Kick\u2019s strip meter rising, with Pk staying dark.',
-        hints: ['Peaks around \u221212 dBFS leave room for a harder hit. The readout under this step tells you when you are in the window.', 'The Gain knob is at the top of the Preamp block, on the left of the desk. Arrow keys move it 1 dB at a time; somewhere between 20 and 30 dB lands in the window.'],
+        hints: ['Peaks around +6 dB on the meter leave room for a harder hit. The readout under this step tells you when you are in the window.', 'The Gain knob is at the top of the Preamp block, on the left of the desk. Arrow keys move it 1 dB at a time; somewhere between 20 and 30 dB lands in the window.'],
         show: function () { return byName(/^Kick preamp gain$/); } },
       paflStep('ip1', false)],
     goals: [0, 3, 4],
-    recap: ['You set the gain by ear and by the meter, before touching the fader.', 'The window you used, \u221218 to \u22126 dBFS, is a starting point. 0 dBFS is where digital audio clips. A loud drummer or a busy stage may need more room.', 'The fader is for balance in the mix; gain is for a healthy signal. Keeping the two jobs apart makes every mix easier.'] },
+    recap: ['You set the gain by ear and by the meter, before touching the fader.', 'The window you used, 0 to +12 dB on the meter, is a starting point. The desk\u2019s 0 is \u221218 dBFS, so 0 dBFS, where digital audio clips, is at +18. A loud drummer or a busy stage may need more room.', 'The fader is for balance in the mix; gain is for a healthy signal. Keeping the two jobs apart makes every mix easier.'] },
 
   { id: 'vocal', n: 2, title: 'Clean up a vocal', mins: 8, level: 'Beginner', watch: null, link: true,
     why: 'A vocal mic picks up rumble, boxy low mids and not quite enough clarity. A few small moves from your EQ SOP fix most of it before you reach for anything else.',
@@ -4198,7 +4197,7 @@ function lessonMeter() {
   if (Engine.on) { L.hist.push({ t: now, db: lv(les.watch).db }); while (L.hist.length && L.hist[0].t < now - GAINWIN) L.hist.shift(); }
   lessonCheck();
   var st = L.mode === 'learn' && les.steps[L.step], w = st && st.meter ? kickWin() : null;
-  if (w != null && !L.told && !inRange(w, -18, -6)) { L.told = true; lemit(c.name + ' peaks at ' + dbfs(w) + ' dBFS with ' + c.gain + ' dB of gain: ' + (w > -6 ? 'too hot, turn the gain down.' : 'too quiet, turn the gain up.')); }
+  if (w != null && !L.told && !inRange(w, -18, -6)) { L.told = true; lemit(c.name + ' peaks at ' + mdb(w) + ' dB on the meter with ' + c.gain + ' dB of gain: ' + (w > -6 ? 'too hot, turn the gain down.' : 'too quiet, turn the gain up.')); }
 }
 subs.add(lessonCheck); meterSubs.add(lessonMeter);
 subs.add(function () { gigAdvance(0); });
@@ -4404,8 +4403,8 @@ function LessonMeter(p) {
   useMeters();
   var c = C(p.id), w = kickWin(), h0 = L.hist, span = h0.length ? (h0[h0.length - 1].t - h0[0].t) / 1000 : 0;
   var txt = !Engine.on ? 'Readout: sound is off.'
-    : w == null ? 'Readout: ' + c.name + ' at ' + dbfs(lv(p.id).db) + ' dBFS, listening ' + Math.min(2.5, span).toFixed(1) + ' of 2.5 s at ' + c.gain + ' dB gain.'
-    : 'Readout: ' + c.name + ' peaks at ' + dbfs(w) + ' dBFS' + (inRange(w, -18, -6) ? '. \u2713 In the window.' : w > -6 ? '. \u25B2 Too hot: turn the gain down.' : '. \u25BC Too quiet: turn the gain up.');
+    : w == null ? 'Readout: ' + c.name + ' at ' + mdb(lv(p.id).db) + ' dB on the meter, listening ' + Math.min(2.5, span).toFixed(1) + ' of 2.5 s at ' + c.gain + ' dB gain.'
+    : 'Readout: ' + c.name + ' peaks at ' + mdb(w) + ' dB on the meter' + (inRange(w, -18, -6) ? '. \u2713 In the window.' : w > -6 ? '. \u25B2 Too hot: turn the gain down.' : '. \u25BC Too quiet: turn the gain up.');
   return h('span', { className: 'qs-les-meter' }, txt);
 }
 function SopLink() { return h('a', { className: 'qs-les-link', href: EQSOP, target: '_blank', rel: 'noopener noreferrer' }, 'Open the Live Sound EQ SOP', h('span', { className: 'qs-sr' }, ' (opens in a new tab)'), ' \u2197'); }
@@ -4773,8 +4772,8 @@ function App() {
     h('div', { className: 'qs-desk' },
       h('div', { className: 'qs-top' }, h(Controls), h(Screen), h(RightSide)),
       h('div', { id: 'qs-strips' }, h(Strips),
-        h('p', { className: 'qs-hint qs-lv' }, h('b', null, 'Meters show level, in dBFS. '), '0 is digital clipping: nothing can go above it. Around \u221218 is a healthy working level, and a real Qu prints that point as 0. ', h('b', null, 'Faders show gain, in dB. '), '0 leaves the level as it is, so a fader can go above 0.'))),
-    h('p', { className: 'qs-foot' }, 'Counts, routing rules and parameter ranges come from the online Qu user guide (firmware 1.2) and the Qu-5 / Qu-5D technical datasheet (issue 1): 32 mono and 3 stereo inputs, 12 mixes, 4 FX sends, 6 FX returns, 4 matrices, 8 DCAs, 8 mute groups, 8 soft keys, 16 + 1 faders on 4 layers; preamp 0 to +60 dB in 1 dB steps, trim \u00B124 dB, HPF 20 Hz\u20132 kHz at 12, 18 or 24 dB/oct, gate, compressor and PEQ ranges, input delay up to 341 ms and mix delay up to 682 ms, 96 kHz, peak at \u22123 dBFS. The strip layout, the layout of the dedicated controls, and Tube Stage mode names are illustrative; meters and thresholds read in dBFS, and the lights come on at the desk\u2019s own points (Pk is \u22123 dBFS). FX types, scene filters and meter scales follow the guide and datasheet; FX parameter sets and ranges, preset names, the meter source choices for mixes, and the sound of each effect are illustrative (simple browser models, not the desk\u2019s algorithms). Allen & Heath and Qu are trademarks of their owner.'));
+        h('p', { className: 'qs-hint qs-lv' }, h('b', null, 'Meters show level, on Allen & Heath\u2019s scale. '), '0 is a healthy working level (\u221218 dBFS). Pk lights 3 dB before the digital ceiling, 0 dBFS, which is +18 here. ', h('b', null, 'Faders show gain, in dB. '), '0 leaves the level as it is, so a fader can go above 0.'))),
+    h('p', { className: 'qs-foot' }, 'Counts, routing rules and parameter ranges come from the online Qu user guide (firmware 1.2) and the Qu-5 / Qu-5D technical datasheet (issue 1): 32 mono and 3 stereo inputs, 12 mixes, 4 FX sends, 6 FX returns, 4 matrices, 8 DCAs, 8 mute groups, 8 soft keys, 16 + 1 faders on 4 layers; preamp 0 to +60 dB in 1 dB steps, trim \u00B124 dB, HPF 20 Hz\u20132 kHz at 12, 18 or 24 dB/oct, gate, compressor and PEQ ranges, input delay up to 341 ms and mix delay up to 682 ms, 96 kHz, peak at \u22123 dBFS. The strip layout, the layout of the dedicated controls, and Tube Stage mode names are illustrative; meters and thresholds use the desk\u2019s own scale (0 dB is \u221218 dBFS, Pk is \u22123 dBFS). FX types, scene filters and meter scales follow the guide and datasheet; FX parameter sets and ranges, preset names, the meter source choices for mixes, and the sound of each effect are illustrative (simple browser models, not the desk\u2019s algorithms). Allen & Heath and Qu are trademarks of their owner.'));
 }
 ReactDOM.createRoot(document.getElementById('root')).render(h(App));
 </script>
