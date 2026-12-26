@@ -1181,7 +1181,7 @@ var Engine = (function () {
   var VOW = { ah: [[740, 1180, 2650, 3700]], eh: [[560, 1850, 2650, 3700]], ih: [[430, 2050, 2700, 3700]], ee: [[330, 2350, 3050, 3800]], oh: [[540, 950, 2550, 3600], [430, 820, 2500, 3600]],
     oo: [[340, 900, 2400, 3500]], uh: [[620, 1230, 2600, 3700]], er: [[500, 1350, 1750, 3500]], ai: [[720, 1200, 2600, 3700], [400, 2100, 2800, 3700]], au: [[740, 1250, 2600, 3700], [430, 950, 2500, 3600]] };
   /* Highest peak each instrument sends its socket, before the socket's own 6 dB trim. */
-  var PEAK = { ip1: 0.88, ip2: 0.76, ip3: 0.47, ip4: 0.62, ip5: 0.48, ip6: 0.37, ip7: 0.5, ip8: 0.22, ip9: 0.48, ip10: 0.15, ip11: 0.13 };
+  var PEAK = { ip1: 0.88, ip2: 0.76, ip3: 0.47, ip4: 0.62, ip5: 0.48, ip6: 0.37, ip7: 0.5, ip8: 0.22, ip9: 0.36, ip10: 0.15, ip11: 0.13 };
   function mtof(m) { return 440 * Math.pow(2, (m - 69) / 12); }
   /* The band plays into the Local sockets (instrument n into Local n), 6 dB down, so the default mix peaks well below the
      Pk point; each channel takes the socket it is patched to. */
@@ -1281,7 +1281,7 @@ var Engine = (function () {
     return render((last[0] + last[1]) * SPB + 0.45, peak, function (sr) {
       var S = line.map(function (n) { var t0 = LEAD + n[0] * SPB; return { t0: t0, t1: t0 + n[1] * SPB * 0.94, f: mtof(n[2] - (soft ? 0 : 12)), on: n[3], V: VOW[n[4]], off: n[5] }; });
       var F = [0, 1, 2, 3].map(function (k) { return biq('bp', 500 * (k + 1), 6, sr); }), G = soft ? [1, 0.5, 0.3, 0.2] : [1, 0.85, 1, 0.8], fz = [600, 1200, 2600, 3700], cur = 0, ph = 0, f0 = S[0].f * 0.94, amp = 0, amT = 0, frAmp = 0, frT = 0, jit = 0;
-      var hiss = biq('bp', 5000, 1.2, sr), warm = biq('bp', 210, 1.1, sr), air = biq('hp', 100, 0.7, sr), popK = ex(1 / sr, 0.05), tilt = 0, c4 = 1 - Math.exp(-1 / (0.012 * sr)), cr = 1 - Math.exp(-1 / (0.004 * sr)), gl = 1 - Math.exp(-1 / (0.028 * sr)), fc = 5000, murm = 0, pop = 0;
+      var hiss = biq('bp', 5000, 1.2, sr), warm = biq('bp', 210, 1.1, sr), air = biq('hp', 100, 0.7, sr), popK = ex(1 / sr, 0.05), tilt = 0, c4 = 1 - Math.exp(-1 / (0.02 * sr)), cr = 1 - Math.exp(-1 / (0.004 * sr)), gl = 1 - Math.exp(-1 / (0.028 * sr)), fc = 5000, murm = 0, pop = 0;
       return function (t, i) {
         while (cur < S.length - 1 && t > S[cur + 1].t0 - 0.12) cur++;
         var s = S[cur], u = t - s.t0, dur = s.t1 - s.t0;
@@ -1315,7 +1315,7 @@ var Engine = (function () {
     BASSN.forEach(function (m) { J.push(['b' + m, rBass(m)]); }); GTRN.forEach(function (m) { J.push(['g' + m, rGtr(m)]); }); KEYN.forEach(function (m) { J.push(['k' + m, rKeys(m)]); });
     Object.keys(TRIAD).forEach(function (r) { J.push(['p' + r, rPad(+r)]); });
     LINES.forEach(function (l, i) {
-      J.push(['v' + i, rSing(l, PEAK.ip9 * (i < 4 ? 0.84 : 1), 1, false)]);   /* backing: soft "oo" under the verse, "ah" harmony in the chorus */
+      J.push(['v' + i, rSing(l, PEAK.ip9, 1, false)]);   /* backing: soft "oo" under the verse, "ah" harmony in the chorus */
       var a = TRIAD[ROOTS[i * 2]], b = TRIAD[ROOTS[i * 2 + 1]], vw = i < 4 ? 'oo' : 'ah'; J.push(['h' + i, rSing([[0, 15.5, a[1] + (i < 4 ? 0 : 12), i < 4 ? '' : 'h', vw, ''], [16, 15, b[1] + (i < 4 ? 0 : 12), '', vw, '']], PEAK.ip10 * (i < 4 ? 0.75 : 1), 1.14, true)]);
     });
     return J;
@@ -1383,9 +1383,9 @@ var Engine = (function () {
     if (last && s >= 12) hit('tom' + [0, 0, 1, 2][s - 12], 'ip4', t, s === 13 ? 0.7 : 1);
     if (on(ch ? [0, 2, 4, 6, 8, 10, 12, 14] : [0, 3, 6, 8, 11, 14])) near(BASSN, 'b', root - (root > 45 ? 12 : 0) + (s === 6 ? 7 : s === 14 ? 12 : 0), 'ip5', t, s === 0 || s === 8 ? 1 : 0.85, SPB * 1.55);
     if (!ch && s % 2 === 1) near(GTRN, 'g', tri[(s >> 1) % 3] + (s > 8 ? 12 : 0), 'ip6', t, PEAK.ip6 * (s % 4 === 1 ? 1 : 0.8), SPB * 5);
-    if (ch && on([0, 3, 6, 8, 11, 14])) [tri[0], tri[1], tri[2], tri[0] + 12].forEach(function (m, k, L) { var i = s % 4 === 2 ? 3 - k : k; near(GTRN, 'g', L[i], 'ip6', t + k * 0.011, PEAK.ip6 * 0.38 * (s === 0 || s === 8 ? 1 : 0.8), SPB * 2.6); });   /* down and up strums */
-    if (on(ch ? [2, 6, 10, 14] : [0, 6, 10])) tri.forEach(function (m, k) { near(KEYN, 'k', m, 'ip7', t + k * 0.004, PEAK.ip7 * 0.36, SPB * (ch ? 1.6 : 3.6)); });
-    if (s === 0) hit('p' + root, 'ip8', t0, ch ? 1 : 0.85);
+    if (ch && on([0, 3, 6, 8, 11, 14])) [tri[0], tri[1], tri[2], tri[0] + 12].forEach(function (m, k, L) { var i = s % 4 === 2 ? 3 - k : k; near(GTRN, 'g', L[i], 'ip6', t + k * 0.011, PEAK.ip6 * 0.33 * (s === 0 || s === 8 ? 1 : 0.8), SPB * 2.6); });   /* down and up strums */
+    if (on(ch ? [2, 6, 10, 14] : [0, 6, 10])) tri.forEach(function (m, k) { near(KEYN, 'k', m, 'ip7', t + k * 0.004, PEAK.ip7 * (ch ? 0.3 : 0.36), SPB * (ch ? 1.6 : 3.6)); });
+    if (s === 0) hit('p' + root, 'ip8', t0, 0.85);
     if (st % 32 === 31) { var ln = ((st + 1) % (16 * BARS)) / 32; hit('v' + ln, 'ip9', t0 + SPB - LEAD); hit('h' + ln, 'ip10', t0 + SPB - LEAD); }   /* a line starts just before its first beat */
     if (ch || s % 4 === 2) hit('shaker', 'ip11', t, s % 4 === 2 ? 1 : s % 2 ? 0.45 : 0.6);
     if (M.tb.on && s % 4 !== 3) voice(t0, 48 + (st * 5) % 7, E.tbIn, (st >> 1) % 2 ? 'ah' : 'oo', 0.3, SPB * 0.8);   /* talkback "speech" */
