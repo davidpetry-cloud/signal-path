@@ -369,6 +369,27 @@ html.sp-adjusting .qs-lessons { bottom: var(--sp-adj-h, 170px); max-height: 36vh
   .qs.cert-open .qs-lessons { position: static; width: auto; max-height: none; overflow: visible; border: 0; background: Canvas; }
   .qs.cert-open .qs-les-h { position: static; border: 0; }
 }
+/* ---- 3D view: a drawing of the whole desk that turns. Hardware colours, the same in every theme. */
+.v3 { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: var(--space-2); align-items: start; }
+.v3-head { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; justify-content: space-between; } .v3-head h2, .v3-head p { margin: 0; }
+.v3-side { display: grid; gap: var(--space-2); min-width: 0; }
+.v3-stage { position: relative; height: 460px; overflow: hidden; border: 1px solid var(--hairline); border-radius: var(--radius-md); background: radial-gradient(ellipse at 50% 60%, color-mix(in srgb, var(--cap-grey) 46%, var(--cap-black)), color-mix(in srgb, var(--cap-grey) 16%, var(--cap-black)) 75%); perspective: 1500px; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.v3-stage.drag { cursor: grabbing; }
+.v3-m { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform-style: preserve-3d; }
+.v3-m.ease { transition: transform 0.6s ease; }
+.v3-f { position: absolute; left: 0; top: 0; transform-origin: 0 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.v3-f > svg { display: block; overflow: visible; }
+.v3-sl { pointer-events: none; }
+.v3 { --d-top: color-mix(in srgb, var(--cap-grey) 17%, var(--cap-black)); --d-dark: color-mix(in srgb, var(--cap-grey) 5%, var(--cap-black)); --d-back: color-mix(in srgb, var(--cap-grey) 13%, var(--cap-black)); --d-side: color-mix(in srgb, var(--cap-grey) 9%, var(--cap-black)); --d-lip: color-mix(in srgb, var(--cap-grey) 34%, var(--cap-black)); --d-line: color-mix(in srgb, var(--cap-grey) 45%, var(--cap-black)); --d-knob: color-mix(in srgb, var(--cap-grey) 11%, var(--cap-black)); }
+[data-theme="high-contrast"] .v3 { --d-line: var(--cap-white); }
+.v3 svg text { font-family: var(--font-sans); font-weight: 600; fill: var(--cap-white); text-anchor: middle; }
+.v3-sock { cursor: pointer; }
+.v3-ring { fill: none; stroke: var(--panel-focus); stroke-width: 1.8; }
+.v3-info { display: grid; gap: var(--space-1); padding: var(--space-2); border: 1px solid var(--hairline); border-radius: var(--radius-sm); background: var(--rack); font: 400 15px/22px var(--font-sans); } .v3-info h3, .v3-info p { margin: 0; }
+.v3-turn { display: grid; grid-template-columns: 44px minmax(0, 1fr) 92px; gap: var(--space-1); align-items: center; font: 500 14px/20px var(--font-sans); } .v3-turn input { width: 100%; min-height: 44px; margin: 0; accent-color: var(--cue); } .v3-turn output { text-align: right; }
+.v3-views { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-1); }
+@media (max-width: 900px) { .v3 { grid-template-columns: minmax(0, 1fr); } .v3-stage { height: 340px; } }
+@media (prefers-reduced-motion: reduce) { .v3-m.ease { transition: none; } }
 .qs-acc-g { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: var(--space-2); }
 .qs-access > p { margin: 0; } .qs-acc-g > .qs-blk { align-content: start; }
 .qs-acc-l { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--space-1); font: 400 14px/20px var(--font-sans); }
@@ -5095,6 +5116,231 @@ function FromSop() {
 }
 sopLoad();
 
+/* ------------------------------------------------------------------ 3D view: turn the desk to see the top, sides and labelled back.
+   Drawn with CSS 3D and SVG at 1 unit = 1 mm. The outside size is the datasheet's (440 x 476 x 213 mm with the controls);
+   positions are measured from photographs, so they are close, not exact. It shows the desk's state but works nothing:
+   the front-on desk is where you operate it. */
+var V3 = { open: false, yaw: -28, tilt: 36, zoom: 1, sock: '', ease: false };
+var V3W = 440, V3SL = 462, V3H = 194;   /* width, slope length, body height without knobs */
+/* The side seen from the right-hand end: [distance towards the front, height]. */
+var V3P = [[205, 1], [232, 3], [238, 12], [236, 30], [226, 40], [-210, 194], [-228, 192], [-238, 182], [-238, 0], [-194, 0], [-177, 134]];
+function v3Plane(o, u, v) {   /* place a flat face: o is its top left corner, u and v its right and down directions */
+  function n(a) { var l = Math.sqrt(a[0] * a[0] + a[1] * a[1] + a[2] * a[2]); return [a[0] / l, a[1] / l, a[2] / l]; }
+  u = n(u); v = n(v); var w = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+  return 'matrix3d(' + [].concat(u, 0, v, 0, w, 0, o, 1).map(function (x) { return +x.toFixed(5); }).join(',') + ')';
+}
+function v3Y(up) { return V3H / 2 - up; }
+/* Strips across the desk between two points of the side profile, facing outwards. */
+function v3Band(i, fill) {
+  var a = V3P[(i + 1) % V3P.length], b = V3P[i], len = Math.hypot(a[0] - b[0], a[1] - b[1]);
+  return h('div', { key: 'b' + i, className: 'v3-f', style: { transform: v3Plane([-V3W / 2, v3Y(a[1]), a[0]], [1, 0, 0], [0, a[1] - b[1], b[0] - a[0]]), width: V3W, height: len + 0.6, background: fill } });
+}
+/* Each face is drawn a little larger than it shows and shrunk again, which keeps the lettering sharp at any size. The
+   limit allows for the screen's own pixel density, so a phone uses no more memory than a desktop. */
+var v3Scale = 1, v3Redraw = function () {};
+function v3Face(key, t, w, ht, kids, cls, q) {
+  var r = Math.min((q || 4) / Math.max(1, window.devicePixelRatio || 1), Math.ceil(v3Scale * 2.6) / 2);
+  return h('div', { key: key, className: 'v3-f' + (cls || ''), style: { transform: t + ' scale(' + (1 / r).toFixed(5) + ')', width: w * r, height: ht * r } }, h('svg', { width: w * r, height: ht * r, viewBox: '0 0 ' + w + ' ' + ht }, kids));
+}
+var V3TOP = v3Plane([-V3W / 2, v3Y(194), -210], [1, 0, 0], [0, 154, 436]);
+var V3SX = [49.4, 69.7, 90, 110.3, 134.7, 155, 175.3, 195.6, 220, 240.3, 260.6, 280.9, 305.3, 325.6, 345.9, 366.2, 390];
+var V3KN = [[26, 45], [61, 45], [97, 45], [133, 45]].concat([89, 118, 148].reduce(function (o, y) { return o.concat([26, 62, 98, 133].map(function (x) { return [x, y]; })); }, []), [[180, 147], [387, 147], [417, 70]]);
+var V3F0 = 309.5, V3F1 = 413;   /* fader travel, from 10 to off */
+function v3Strips() {
+  var ids = M.layers[M.layer];
+  if (M.spill) { ids = spillMembers().slice((M.spillPage || 0) * 15, (M.spillPage || 0) * 15 + 15); while (ids.length < 15) ids.push(null); ids.push('dca' + M.spill); }
+  return ids.concat([M.mix]);
+}
+function v3FaderY(id, i) { var c = id && C(id); if (!c) return V3F1; return V3F1 - taperPos(i === 16 ? c.fader : stripView(id).get()) * (V3F1 - V3F0); }
+/* A key: an outline that fills when lit. */
+function v3Key(x, y, label, lit, ring, sh, k) {
+  var w = sh === 'sq' ? 11 : sh === 'rd' ? 9 : 12, ht = sh === 'sq' ? 8.5 : sh === 'rd' ? 9 : 8, c = lit || ring || 'var(--cap-grey)';
+  return h('g', { key: k || label + x + y }, label ? h('text', { x: x, y: y - ht / 2 - 1.6, fontSize: 4 }, label) : null,
+    h('rect', { x: x - w / 2, y: y - ht / 2, width: w, height: ht, rx: sh === 'sq' ? 1.6 : ht / 2, fill: lit ? 'color-mix(in srgb, ' + lit + ' 55%, var(--cap-black))' : 'var(--cap-black)', stroke: c, strokeWidth: 1.1 }),
+    h('rect', { x: x - 2.4, y: y - 2.2, width: 4.8, height: 1.7, rx: 0.6, fill: lit ? 'var(--cap-white)' : 'none', stroke: 'var(--cap-grey)', strokeWidth: 0.4 }));
+}
+var V3C = { red: 'var(--panel-led-red)', green: 'var(--panel-led-green)', yellow: 'var(--panel-led-yellow)', blue: 'var(--panel-led-blue)', magenta: 'var(--led-magenta)', violet: 'var(--led-violet)' };
+function V3Lights() {   /* the lights that follow the sound */
+  useMeters();
+  return h('g', null, v3Strips().map(function (id, i) {
+    var k = id && C(id) ? chroma(lv(id).db + REF) : null;
+    return h('circle', { key: i, cx: V3SX[i], cy: 268, r: 1.5, fill: k ? CHCOL[M.meter.ch[k.i].col] : 'var(--cap-black)', stroke: 'var(--d-line)', strokeWidth: 0.4 });
+  }), ['monL', 'monR'].map(function (id, j) {
+    var db = lv(id).db + REF;
+    return MARKS.map(function (m, i) { return h('rect', { key: id + m, x: j ? 390.5 : 377.5, y: 55 + i * 4.1, width: 3, height: 2.4, fill: db > m ? (m === 15 ? V3C.red : m > 0 ? V3C.yellow : V3C.green) : 'var(--cap-black)', stroke: 'var(--d-line)', strokeWidth: 0.3 }); });
+  }));
+}
+function V3Top() {
+  useModel();
+  var ids = v3Strips(), sel = M.sel && C(M.sel), teal = 'var(--cue)', e = [], T = function (x, y, t, z, o) { return h('text', Object.assign({ key: 't' + x + y + t, x: x, y: y, fontSize: z || 4 }, o), t); };
+  function box(x, y, w, ht, k) { return h('rect', { key: k, x: x, y: y, width: w, height: ht, rx: 5, fill: 'none', stroke: 'var(--d-line)', strokeWidth: 0.7 }); }
+  e.push(h('rect', { key: 'p', width: V3W, height: V3SL, fill: 'var(--d-top)', stroke: 'var(--d-line)', strokeWidth: 0.8 }));
+  e.push(h('path', { key: 'd', d: 'M6 12H384Q402 12 402 26V150Q402 164 388 164H180L160 176H6Z', fill: 'var(--d-dark)' }));
+  e.push(T(26, 9, 'Qu-5', 6), T(300, 9, 'UNOFFICIAL SIMULATOR', 4));
+  [['PREAMP', 26], ['HPF', 61], ['GATE', 97], ['COMP', 133]].forEach(function (x) { e.push(box(x[1] - 15, 24, 30, 36, 'k' + x[0]), T(x[1], 31, x[0])); });
+  e.push(box(8, 70, 143, 101, 'peq'), T(80, 169, 'PEQ', 4.5)); ['LF', 'LM', 'HM', 'HF'].forEach(function (n, i) { e.push(T([26, 62, 98, 133][i], 78, n)); [['WIDTH', 103.5], ['FREQ', 132], ['GAIN', 161.5]].forEach(function (r) { e.push(T([26, 62, 98, 133][i], r[1], r[0], 3)); }); });
+  [['hpf', 44, 33, sel && sel.hpf], ['gate', 79, 33, sel && sel.gate], ['comp', 115, 33, sel && sel.comp], ['peq', 80, 78, sel && sel.peq]].forEach(function (b) { e.push(v3Key(b[1], b[2], '', b[3] && b[3].on ? V3C.green : null, null, 'rd', b[0])); });
+  e.push(box(172, 28, 18, 94, 'sk'), T(181, 26, 'SOFT KEYS', 3)); M.softKeys.slice(0, 6).forEach(function (f, i) { e.push(v3Key(181, 38 + i * 15, '', softOn(f) ? V3C[softCol(f)] : null, null, 'sq', 'sk' + i)); });
+  e.push(box(166, 128, 28, 34, 'pan'), T(180, 134, 'PAN'));
+  /* the touchscreen, with what is selected */
+  e.push(h('rect', { key: 'sc', x: 204, y: 32, width: 160, height: 95, rx: 3, fill: 'var(--panel-slot)', stroke: 'var(--cap-grey)', strokeWidth: 1.4 }));
+  e.push(h('rect', { key: 'sb', x: 208, y: 36, width: 46, height: 11, fill: sel ? V3C.green : 'var(--d-knob)' }), T(231, 43.6, sel ? sel.name : 'Home', 5.5, sel ? { style: { fill: 'var(--on-led)' } } : null), T(333, 43.6, (SCREENS.filter(function (x) { return x[0] === M.screen; })[0] || ['', ''])[1], 5));
+  if (sel && sel.peq && sel.hpf) { var d = ''; for (var i = 0; i <= 60; i++) { var f = 20 * Math.pow(1000, i / 60); d += (i ? 'L' : 'M') + (212 + i * 2.4).toFixed(1) + ' ' + (84 - clamp(eqCurve(sel, f), -18, 18) * 1.8).toFixed(1); } e.push(h('path', { key: 'g', d: 'M212 84H356M212 57H356M212 111H356', stroke: 'var(--d-line)', strokeWidth: 0.4 }), h('path', { key: 'c', d: d, fill: 'none', stroke: V3C.yellow, strokeWidth: 1.2 })); }
+  SCREENS.forEach(function (x, i) { e.push(v3Key(213 + i * 20.2, 149, '', M.screen === x[0] ? V3C.green : null, i < 2 && M.sel ? teal : null, 'rd', x[0]), T(213 + i * 20.2, 142.6, x[1], 2.9)); });
+  e.push(v3Key(384, 35, 'LIBRARY', null, V3C.violet, 'ov'), box(373, 48, 24, 60, 'mt'), v3Key(384, 119, 'TALK', M.tb.on ? V3C.red : null, null, 'sq'));
+  e.push(h('rect', { key: 'ua', x: 409, y: 22, width: 5, height: 11, fill: 'var(--panel-slot)', stroke: 'var(--cap-grey)', strokeWidth: 0.7 }), T(424, 29, 'USB-A', 3.2), h('circle', { key: 'ph', cx: 414, cy: 47, r: 6, fill: 'var(--panel-slot)', stroke: 'var(--cap-white)', strokeWidth: 1.6 }), T(429, 48.5, 'PHONES', 3));
+  for (var n = 1; n <= 4; n++) e.push(v3Key(413, 86 + n * 16, 'FX ' + n, M.mix === 'fx' + n ? V3C.blue : null, V3C.blue, 'ov'));
+  for (n = 1; n <= 12; n++) e.push(v3Key(413, (n < 7 ? 168.5 : 183) + n * 15.7, 'MIX ' + n, M.mix === 'mx' + n ? (C('mx' + n).type === 'grp' ? V3C.magenta : V3C.blue) : null, V3C.blue, 'ov'));
+  M.softKeys.slice(6).forEach(function (f, i) { e.push(v3Key(413, 415 + i * 16, 'SOFT ' + (i + 7), softOn(f) ? V3C[softCol(f)] : null, null, 'sq')); });
+  /* left of the faders */
+  [['VIEW', 195, M.viewSoft, null], ['PRE FADE', 228, M.mod === 'pre', null], ['ASSIGN', 244, M.mod === 'assign', null], ['ALL MIX', 260, M.chAll && 'blue', 'blue'], ['COPY', 295, M.mod === 'copy', null], ['PASTE', 311, M.mod === 'paste', 'red'], ['RESET', 327, M.mod === 'reset', 'red'], ['GEQ FLIP', 353, M.flip, null]]
+    .forEach(function (k) { e.push(v3Key(24, k[1], k[0], k[2] ? V3C[k[2]] || V3C.green : null, V3C[k[3]], 'ov')); });
+  LAYER_NAMES.forEach(function (x, i) { e.push(v3Key(24, 381 + i * 16.4, x, (M.spill ? (M.spillPage || 0) === i : M.layer === i) ? V3C.green : null, null, 'ov', 'ly' + i)); });
+  e.push(h('rect', { key: 'st', x: 38, y: 189, width: 339, height: 251, rx: 5, fill: 'none', stroke: 'var(--d-line)', strokeWidth: 0.7 }));
+  [0, 4, 8, 12].forEach(function (i) { e.push(h('rect', { key: 'dp' + i, x: V3SX[i] - 10, y: 192, width: 81, height: 11, rx: 1.5, fill: 'var(--panel-slot)', stroke: 'var(--d-line)', strokeWidth: 0.6 })); });
+  ids.forEach(function (id, i) {
+    var c = id && C(id), x = V3SX[i], mix = i === 16;
+    if (!mix) e.push(T(x, 199, c ? c.name.slice(0, 7) : '\u2014', 4)); else e.push(v3Key(x, 196, 'LR', M.mix === 'lr' ? V3C.blue : null, V3C.blue, 'ov'));
+    e.push(v3Key(x, 219, 'MUTE', c && effMuted(c) ? V3C.red : null, null, 'sq', 'm' + i), v3Key(x, 236, 'SEL', c && M.sel === id ? V3C.green : null, teal, 'ov', 's' + i), v3Key(x, 253, 'PAFL', c && c.pafl ? V3C.yellow : null, null, 'rd', 'f' + i));
+    TAPER.forEach(function (q) { var y = V3F1 - q[1] * (V3F1 - V3F0); e.push(h('path', { key: 'q' + i + q[0], d: 'M' + (x - 7) + ' ' + y + 'h4.5M' + (x + 2.5) + ' ' + y + 'h4.5', stroke: 'var(--cap-grey)', strokeWidth: q[0] ? 0.3 : 0.8 })); });
+    e.push(h('rect', { key: 'fs' + i, x: x - 1, y: 297, width: 2, height: 129, rx: 1, fill: 'var(--panel-slot)' }));
+  });
+  e.push(T(390, 280, 'MIX', 4.5), h(V3Lights, { key: 'li' }));
+  return h('g', null, e);
+}
+/* Knobs and fader caps, drawn as a stack of slices parallel to the panel. */
+function V3Slice(p) {
+  useModel(); var z = p.z, top = z >= 13, body = 'color-mix(in srgb, var(--cap-grey) ' + (8 + z * 2) + '%, var(--cap-black))';
+  return h('g', null, z <= 13 ? V3KN.map(function (k, i) {
+      var r = (i === 17 ? 11 : 9.5) - z * 0.14;
+      return h('g', { key: i }, h('circle', { cx: k[0], cy: k[1] + (i < 4 ? 2 : 0), r: z < 2 ? r + 1.4 : r, fill: z < 2 ? 'var(--cap-white)' : body, stroke: top ? 'var(--d-line)' : 'var(--cap-black)', strokeWidth: 0.6 }),
+        top ? h('path', { d: 'M' + k[0] + ' ' + (k[1] + (i < 4 ? 2 : 0) - 1) + 'v-6', stroke: 'var(--cap-white)', strokeWidth: 1.5 }) : null);
+    }) : null,
+    z <= 11 ? v3Strips().map(function (id, i) {
+      var y = v3FaderY(id, i), d = 9.5 - z * 0.2;
+      return h('g', { key: 'f' + i }, h('rect', { x: V3SX[i] - 5.8, y: y - d, width: 11.6, height: d * 2, rx: 1.4, fill: z >= 11 ? 'var(--d-lip)' : body, stroke: 'var(--cap-black)', strokeWidth: 0.5 }),
+        z >= 11 ? h('path', { d: 'M' + (V3SX[i] - 5.8) + ' ' + y + 'h11.6', stroke: 'var(--cap-white)', strokeWidth: 1.3 }) : null);
+    }) : null);
+}
+/* The back panel's sockets: [id, label, x, y, kind], measured from a photograph, seen from behind. */
+var V3SOCK = [['tb', 'TALKBACK', 25.8, 68.6, 'xf']].concat(
+  range(1, 16).map(function (n) { return ['in' + n, String(n), 414.6 - (n - 1) * 24.15, 68.6, 'cb']; }),
+  range(1, 12).map(function (n) { return ['out' + n, n === 12 ? '12/R' : n === 11 ? '11/L' : String(n), 414.6 - (n - 1) * 24.15, 107.6, 'xm']; }),
+  [['foot', 'FOOT SWITCH', 26.5, 107, 'jk'], ['st2l', 'ST2 L/M', 50.3, 95, 'jk'], ['st2r', 'ST2 R', 50.3, 119.6, 'jk'], ['st1l', 'ST1 L/M', 74, 95, 'jk'], ['st1r', 'ST1 R', 74, 119.6, 'jk'], ['aes', 'AES OUT', 98.5, 107, 'xm'], ['alta', 'ALT OUT A', 122.3, 95, 'jk'], ['altb', 'ALT OUT B', 122.3, 119.6, 'jk'],
+    ['usbc', 'USB-C', 331.6, 24, 'uc'], ['sd', 'SD CARD', 357.8, 24, 'sd'], ['lamp', 'LAMP', 390.4, 34, 'lp'], ['iec', 'MAINS IN', 80.5, 158, 'ie'], ['pwr', 'POWER SWITCH', 36.4, 158, 'pw'], ['lock', 'LOCK SLOT', 357.8, 134, 'lk'], ['net', 'NETWORK', 357.5, 168, 'nt'], ['slink', 'SLINK', 411.8, 160, 'nt']]);
+function v3Feeds(sk) { var L = INS().filter(function (id) { return C(id).socket === sk; }).map(function (id) { return C(id).short + ' ' + C(id).name; }); return L.length ? 'Now feeds ' + L.join(' and ') + '.' : 'Nothing is patched to it now.'; }
+function v3Carries(k) { var v = M.outs.local[k]; return v && v !== 'none' ? 'Now carries ' + outLabel(v) + '.' : 'Nothing is patched to it now.'; }
+var V3TXT = {
+  tb: ['Talkback', 'Balanced XLR for the talkback microphone, with its own recallable preamp and phantom power. It can also be patched to a channel.'],
+  foot: ['Foot switch', 'Quarter-inch jack for a single (TS) or dual (TRS) footswitch. Calibrate it and choose what it does on SETUP > Footswitch.'],
+  aes: ['AES out', 'Stereo digital output on one XLR. Use 110-ohm cable.'],
+  usbc: ['USB-C', 'Connects to a computer for audio and MIDI. The mixer is class compliant.'], sd: ['SD card', 'Full-size slot for SDHC cards up to 32 GB, for recording and playback with Qu Drive.'],
+  lamp: ['Lamp', 'Powers a gooseneck lamp, for dark mixing positions.'], iec: ['Mains in', 'IEC mains input, 100 to 240 V. The P-clip beside it holds the cable in place.'], pwr: ['Power switch', 'Turn output levels down, then use Shut Down on the Home screen, before you switch off.'],
+  lock: ['Lock slot', 'Takes a laptop-style security cable.'], net: ['Network', 'RJ45 for a router, access point or computer: remote control apps, and MIDI over the network. It carries no audio.'],
+  slink: ['SLink', 'etherCON port for expanders such as stage boxes, using dSnake/ME, DX or gigaACE/GX. The mode switches by itself.'],
+};
+function v3Sock(id) {   /* [name, what it is, what it is doing now] */
+  var m = /^(in|out)(\d+)$/.exec(id);
+  if (m && m[1] === 'in') { var L = INS().filter(function (k) { return C(k).socket === 'Local ' + m[2]; }); return ['Input ' + m[2], 'Combination socket: XLR for a microphone, or quarter-inch jack for line level, with a 20 dB pad. Phantom power (48V) reaches the XLR only.', v3Feeds('Local ' + m[2]) + (L.length ? ' 48V is ' + (C(L[0]).ph48 ? 'on.' : 'off.') : '')]; }
+  if (m) return ['Output ' + m[2] + (m[2] === '11' ? ' (left)' : m[2] === '12' ? ' (right)' : ''), 'Balanced XLR line output. It gives +4 dBu when its meter reads 0.', v3Carries(+m[2] - 1)];
+  if (/^st/.test(id)) return ['Stereo input ' + id[2] + (id[3] === 'l' ? ', left or mono' : ', right'), 'Quarter-inch TRS line input. For a mono source, use the left socket only.', 'It always feeds the ST' + id[2] + ' channel.'];
+  if (/^alt/.test(id)) return ['Alt out ' + id[3].toUpperCase(), 'Balanced quarter-inch TRS line output. The patch lists call it TRS out ' + (id[3] === 'a' ? 1 : 2) + '.', v3Carries(id[3] === 'a' ? 12 : 13)];
+  return V3TXT[id].concat(id === 'aes' ? ['Left: ' + v3Carries(14) + ' Right: ' + v3Carries(15)] : id === 'tb' ? ['Talkback is ' + (M.tb.on ? 'on.' : 'off.')] : []);
+}
+function v3Pick(id) {
+  V3.sock = id; if (!id) return emit('No socket chosen.');
+  if (v3View() !== 'Back') v3Go('Back');
+  var t = v3Sock(id); emit(t[0] + '. ' + (t[2] || t[1]));
+}
+function V3Back() {
+  useModel(); var dk = 'var(--panel-slot)', gr = 'var(--cap-grey)', ln = 'var(--d-line)', e = [], T = function (x, y, t, z) { return h('text', { key: 'x' + x + y, x: x, y: y, fontSize: z || 5 }, t); };
+  function circ(x, y, r, f, st, w) { return h('circle', { cx: x, cy: y, r: r, fill: f, stroke: st, strokeWidth: w || 1 }); }
+  function pins(x, y, f) { return [[-3.4, -1.4], [3.4, -1.4], [0, 3.6]].map(function (q, i) { return h('circle', { key: i, cx: x + q[0], cy: y + q[1], r: 1.2, fill: f }); }); }
+  e.push(h('rect', { key: 'p', width: V3W, height: 182, fill: 'var(--d-back)', stroke: ln, strokeWidth: 0.8 }), T(48, 28, 'Qu-5', 15), T(220, 26, 'UNOFFICIAL SIMULATOR', 7));
+  e.push(h('path', { key: 'br', d: 'M46 52V49Q46 46 49 46H212M228 46H418Q421 46 421 49V52M139 91V88Q139 85 142 85H209M231 85H418Q421 85 421 88V91', fill: 'none', stroke: gr, strokeWidth: 0.7 }), T(220, 48.2, 'IN', 6), T(220, 87.2, 'OUT', 6));
+  [[50.3, 'ST2 IN', 'L/M', 'R'], [74, 'ST1 IN', 'L/M', 'R'], [122.3, 'ALT OUT', 'A', 'B']].forEach(function (g) { e.push(T(g[0], 86, g[1], 4.6), T(g[0], 104.4, g[2], 4), T(g[0], 111.4, g[3], 4)); });
+  e.push(T(25.8, 55, 'TALKBACK', 4.6), T(26.5, 93, 'FOOT', 4.6), T(26.5, 98, 'SWITCH', 4.6), T(98.5, 92, 'AES OUT', 4.6), T(331.6, 17, 'USB-C', 4.4), T(357.8, 17, 'SD CARD', 4.4), T(390.4, 20, 'LAMP', 4.6), T(414, 21, 'POWER', 4.6), T(357.5, 158.5, 'NETWORK', 4.6), T(411.8, 145, 'SLink', 4.6), T(80.5, 176, 'AC MAINS IN', 4), T(36.4, 147, 'POWER', 4), T(357.8, 125.5, 'LOCK', 4));
+  e.push(h('circle', { key: 'pl', cx: 414, cy: 26, r: 1.8, fill: V3C.blue }), h('path', { key: 'pc', d: 'M111 157h9v18h-9z', fill: dk, stroke: gr, strokeWidth: 0.7 }));
+  /* vents */
+  for (var i = 0; i < 28; i++) e.push(h('circle', { key: 'v' + i, cx: 16 + (i >> 1) * 8.4 + (i % 2) * 4.2, cy: 136 + (i % 2) * 5, r: 2.2, fill: dk }));
+  for (i = 0; i < 15; i++) e.push(h('circle', { key: 'w' + i, cx: 186 + (i % 5) * 9 + (((i / 5) | 0) % 2) * 4.5, cy: 131 + ((i / 5) | 0) * 7.5, r: 2.2, fill: dk }));
+  V3SOCK.forEach(function (s) {
+    var x = s[2], y = s[3], k = s[4], g;
+    if (k === 'cb') g = [circ(x, y, 11, dk, ln), circ(x, y, 9, 'var(--cap-black)', gr, 0.5), circ(x, y, 3.2, dk, gr, 0.8), h('g', { key: 'n' }, pins(x, y - 0.5, gr))];
+    else if (k === 'xf' || k === 'xm') g = [circ(x, y, 11, dk, ln), circ(x, y, 8.6, 'var(--cap-black)', gr, 0.6), h('g', { key: 'n' }, pins(x, y, k === 'xm' ? 'var(--cap-yellow)' : gr))];
+    else if (k === 'jk') g = [circ(x, y, 5.6, gr, 'var(--cap-white)', 0.8), circ(x, y, 3.2, dk, dk)];
+    else if (k === 'lp') g = [circ(x, y, 10.6, dk, gr, 1.4), h('g', { key: 'n' }, pins(x, y, gr))];
+    else if (k === 'pw') g = [circ(x, y, 5, 'var(--cap-black)', gr, 0.8)];
+    else if (k === 'ie') g = [h('rect', { x: x - 15, y: y - 10, width: 30, height: 20, rx: 3, fill: dk, stroke: gr, strokeWidth: 0.8 }), h('path', { d: 'M' + (x - 6) + ' ' + (y - 1) + 'v5M' + (x + 6) + ' ' + (y - 1) + 'v5M' + x + ' ' + (y - 6) + 'v5', stroke: gr, strokeWidth: 1.6 })];
+    else if (k === 'nt') g = [h('rect', { x: x - 8, y: y - 6.5, width: 16, height: 13, rx: 1, fill: dk, stroke: s[0] === 'slink' ? 'var(--cap-white)' : gr, strokeWidth: s[0] === 'slink' ? 2 : 1 }), h('path', { d: 'M' + (x - 5) + ' ' + (y + 4) + 'v-6h3v-2h4v2h3v6z', fill: 'none', stroke: gr, strokeWidth: 0.7 })];
+    else if (k === 'sd') g = [h('rect', { x: x - 12.5, y: y - 1.5, width: 25, height: 3, fill: dk, stroke: gr, strokeWidth: 0.5 })];
+    else if (k === 'uc') g = [h('rect', { x: x - 4.5, y: y - 2, width: 9, height: 4, rx: 2, fill: dk, stroke: gr, strokeWidth: 0.8 })];
+    else g = [h('rect', { x: x - 3.5, y: y - 1.5, width: 7, height: 3, rx: 1, fill: dk, stroke: gr, strokeWidth: 0.8 })];
+    if (k === 'cb' || /^out/.test(s[0])) g.push(T(x, y - 12.6, s[1], 5));
+    if (V3.sock === s[0]) { var w = k === 'ie' ? 19 : k === 'sd' ? 16 : /cb|x|lp|nt/.test(k) ? 11.4 : 8; g.push(h('rect', { className: 'v3-ring', x: x - w, y: y - (k === 'sd' ? 6 : k === 'ie' ? 14 : w), width: w * 2, height: 2 * (k === 'sd' ? 6 : k === 'ie' ? 14 : w), rx: 4 })); }
+    e.push(h('g', { key: s[0], className: 'v3-sock', 'data-s': s[0] }, g.map(function (n, i) { return h(React.Fragment, { key: i }, n); })));
+  });
+  return h('g', null, e);
+}
+/* The drawings are made once and reused, so turning the desk moves them without drawing them again. */
+var V3EL = {}; function v3El(k, make) { return V3EL[k] || (V3EL[k] = make()); }
+var V3VIEWS = { 'Three-quarter': [-28, 36], Top: [0, 71], Front: [0, 14], Left: [90, 8], Right: [-90, 8], Back: [180, 4] };
+function v3Norm(y) { return ((y + 180) % 360 + 360) % 360 - 180; }
+/* Which side is nearest the viewer, in words. */
+function v3View() {
+  if (V3.tilt >= 60) return 'Top'; var a = v3Norm(V3.yaw), b = Math.abs(a);
+  return b >= 150 ? 'Back' : b <= 15 ? 'Front' : b >= 75 && b <= 105 ? (a > 0 ? 'Left' : 'Right') : (b < 90 ? 'Front' : 'Back') + ' and ' + (a > 0 ? 'left' : 'right');
+}
+function v3Go(n) { var t = V3VIEWS[n], d = v3Norm(t[0] - V3.yaw); V3.yaw += d === -180 ? 180 : d; V3.tilt = t[1]; V3.ease = true; }
+function v3Set(k, v) { V3[k] = v; V3.ease = false; v3Redraw(); }   /* turning redraws only this view, not the whole desk */
+function v3Side(right) {   /* the end cheek: the profile, seen from outside */
+  var x = function (z) { return right ? 238 - z : z + 238; }, d = V3P.map(function (q, i) { return (i ? 'L' : 'M') + x(q[0]) + ' ' + (V3H - q[1]); }).join('') + 'Z';
+  return v3Face(right ? 'r' : 'l', right ? v3Plane([V3W / 2, v3Y(V3H), 238], [0, 0, -1], [0, 1, 0]) : v3Plane([-V3W / 2, v3Y(V3H), -238], [0, 0, 1], [0, 1, 0]), 476, V3H, [
+    h('path', { key: 'p', d: d, fill: 'var(--d-side)', stroke: 'var(--d-line)', strokeWidth: 1 }),
+    [[-215, 170], [-215, 30], [-100, 130], [60, 74], [205, 20]].map(function (q, i) { return h('circle', { key: i, cx: x(q[0]), cy: V3H - q[1], r: 2.4, fill: 'var(--cap-black)', stroke: 'var(--d-line)', strokeWidth: 0.6 }); })]);
+}
+function View3D() {
+  useModel(); var tick = useState(0); v3Redraw = function () { tick[1](function (x) { return x + 1; }); };
+  var box = useRef(null), sz = useState([700, 460]), drag = useRef(null), dr = useState(false);
+  useEffect(function () {
+    if (!V3.open || !box.current || !window.ResizeObserver) return;
+    var o = new ResizeObserver(function (e) { var r = e[0].contentRect; sz[1]([r.width, r.height]); }); o.observe(box.current); return function () { o.disconnect(); };
+  }, [V3.open]);
+  if (!V3.open) return null;
+  var vw = v3View(), s = Math.min(sz[0][0] / 590, sz[0][1] / (400 + Math.min(V3.tilt, 45) * 4)) * V3.zoom, at = V3.zoom > 1 && vw === 'Back' && V3SOCK.filter(function (x) { return x[0] === V3.sock; })[0];
+  if (vw === 'Back') s *= 1.18;
+  var px = at ? -(at[2] - 220) * s : 0, py = at ? -(at[3] - 85) * s : -20 * Math.sin(V3.tilt * Math.PI / 90), info = V3.sock ? v3Sock(V3.sock) : null, still = ACC.still;
+  function sockGroups() { function o(re) { return V3SOCK.filter(function (x) { return re.test(x[0]); }).map(function (x) { return [x[0], v3Sock(x[0])[0]]; }); } return [['', [['', 'Choose a socket']]], ['Inputs', o(/^(in|st|tb)/)], ['Outputs', o(/^(out|alt|aes)/)], ['Digital and control', o(/^(slink|net|usbc|sd|foot)$/)], ['Power and other', o(/^(iec|pwr|lamp|lock)$/)]]; }
+  function slide(k, label, min, max, val, txt) { return h('label', { className: 'v3-turn' }, h('span', null, label), h('input', { type: 'range', min: min, max: max, step: 5, value: val, 'aria-valuetext': txt, onChange: function (e) { v3Set(k, +e.target.value); } }), h('output', { 'aria-hidden': 'true' }, txt)); }
+  v3Scale = s;
+  var yn = Math.round(v3Norm(V3.yaw)), bands = ['var(--d-dark)', 'var(--d-side)', 'var(--d-lip)', 'var(--d-lip)', null, 'var(--d-lip)', 'var(--d-side)', null, 'var(--d-dark)', 'var(--d-dark)', 'var(--d-dark)'];
+  return h('section', { id: 'qs-3d', className: 'qs-panel v3', 'aria-labelledby': 'qs-3d-t' },
+    h('div', { className: 'v3-head' }, h('div', null, h('h2', { id: 'qs-3d-t', tabIndex: -1 }, '3D view'), h('p', { className: 'qs-hint' }, 'Turn the desk to see the top, sides and back. This view only shows the desk. Use the controls below it to mix.')),
+      h(Key, { always: true, onClick: toggle3D }, 'Close 3D view')),
+    h('div', { ref: box, className: 'v3-stage' + (dr[0] ? ' drag' : ''), role: 'img', 'aria-label': '3D drawing of the desk. ' + (vw === 'Top' ? 'Seen from above' : 'Showing: ' + vw.toLowerCase()) + '.' + (info ? ' ' + info[0] + ' is ringed.' : ''),
+      onPointerDown: function (e) { if (e.button) return; drag.current = { x: e.clientX, y: e.clientY, yaw: V3.yaw, tilt: V3.tilt, t: S.isTouch(e), on: false, s: e.target.closest && e.target.closest('[data-s]') }; },
+      onPointerMove: function (e) { var d = drag.current; if (!d) return; var dx = e.clientX - d.x, dy = e.clientY - d.y; if (!d.on) { if (Math.hypot(dx, dy) < 6) return; d.on = true; dr[1](true); e.currentTarget.setPointerCapture(e.pointerId); }
+        V3.yaw = d.yaw + dx * 0.5; if (!d.t) V3.tilt = clamp(d.tilt + dy * 0.4, 0, 90); V3.ease = false; v3Redraw(); },
+      onPointerUp: function () { var d = drag.current; drag.current = null; dr[1](false); if (d && !d.on && d.s) v3Pick(d.s.getAttribute('data-s')); },
+      onPointerCancel: function () { drag.current = null; dr[1](false); } },
+      h('div', { className: 'v3-m' + (V3.ease && !still ? ' ease' : ''), style: { transform: 'translate3d(' + px.toFixed(1) + 'px,' + py.toFixed(1) + 'px,0) scale3d(' + [s, s, s].map(function (x) { return x.toFixed(3); }).join(',') + ') rotateX(' + -V3.tilt + 'deg) rotateY(' + V3.yaw + 'deg)' } },
+        bands.map(function (f, i) { return f ? v3Band(i, f) : null; }), v3Side(false), v3Side(true),
+        v3Face('top', V3TOP, V3W, V3SL, v3El('top', function () { return h(V3Top); })),
+        [1, 3, 5, 7, 9, 11, 13].map(function (z) { return v3Face('z' + z, V3TOP + ' translateZ(' + z + 'px)', V3W, V3SL, v3El('z' + z, function () { return h(V3Slice, { z: z }); }), ' v3-sl', 2); }),
+        v3Face('back', v3Plane([V3W / 2, v3Y(182), -238], [-1, 0, 0], [0, 1, 0]), V3W, 182, v3El('back', function () { return h(V3Back); })))),
+    h('div', { className: 'v3-side' },
+      h('div', { className: 'v3-views', role: 'group', 'aria-label': 'See the desk from' }, Object.keys(V3VIEWS).map(function (n) { var t = V3VIEWS[n]; return h(Key, { key: n, always: true, pressed: Math.abs(v3Norm(V3.yaw - t[0])) < 1 && V3.tilt === t[1], onClick: function () { v3Go(n); emit('3D view: ' + n.toLowerCase() + '.'); } }, n); })),
+      slide('yaw', 'Turn', -180, 180, yn, !yn ? 'Front' : Math.abs(yn) >= 179 ? 'Back' : Math.abs(yn) + '\u00B0 ' + (yn > 0 ? 'left' : 'right')),
+      slide('tilt', 'Tilt', 0, 90, Math.round(V3.tilt), Math.round(V3.tilt) + '\u00B0 up'),
+      h('div', { className: 'qs-params', role: 'group', 'aria-label': 'Size' }, h(Key, { always: true, disabled: V3.zoom <= 1, onClick: function () { V3.zoom = Math.max(1, V3.zoom - 0.5); V3.ease = true; emit('3D view: ' + V3.zoom + ' times size.'); } }, 'Smaller'), h(Key, { always: true, disabled: V3.zoom >= 3, onClick: function () { V3.zoom = Math.min(3, V3.zoom + 0.5); V3.ease = true; emit('3D view: ' + V3.zoom + ' times size.'); } }, 'Larger')),
+      h(Sel, { label: 'Find a socket on the back', value: V3.sock, groups: sockGroups(), onChange: v3Pick }),
+      info ? h('div', { className: 'v3-info' }, h('h3', null, info[0]), h('p', null, info[1]), info[2] ? h('p', null, h('b', null, info[2])) : null) : h('p', { className: 'qs-hint' }, 'Choose a socket here, or click one on the drawing, to see what it is for and what is patched to it.'),
+      M.model === 'Qu-5D' ? h('p', { className: 'qs-hint' }, 'The Qu-5D also has a Dante port, which this drawing doesn\u2019t show.') : null));
+}
+function toggle3D() {
+  V3.open = !V3.open; emit(V3.open ? '3D view open.' : '3D view closed.');
+  setTimeout(function () { var t = document.getElementById(V3.open ? 'qs-3d-t' : 'qs-3d-btn'); if (t) t.focus(); }, 0);
+}
 function App() {
   useModel(); useLessons();
   return h('div', { className: 'qs' + (L.open ? ' has-les' : '') + (L.open && L.cert ? ' cert-open' : ''), style: { '--qs-led': M.surf.ledB / 100 } },
@@ -5106,6 +5352,7 @@ function App() {
       h('div', { className: 'qs-audio' },
         h(S.Button, { id: 'qs-les-btn', variant: L.open ? 'primary' : 'quiet', 'aria-expanded': L.open, 'aria-controls': L.open ? 'qs-lessons' : undefined, onClick: toggleLessons }, 'Lessons'),
         h(S.Button, { variant: accOpen ? 'primary' : 'quiet', 'aria-expanded': accOpen, 'aria-controls': accOpen ? 'qs-access' : undefined, onClick: toggleAccess }, 'Sound and access'),
+        h(S.Button, { id: 'qs-3d-btn', variant: V3.open ? 'primary' : 'quiet', 'aria-expanded': V3.open, 'aria-controls': V3.open ? 'qs-3d' : undefined, onClick: toggle3D }, '3D view'),
         h(S.Button, { variant: Engine.on ? 'quiet' : 'primary', onClick: function () { if (Engine.on) Engine.stop(); else Engine.start(); } }, Engine.on ? 'Stop sound' : 'Start sound'),
         h(S.ToggleButton, { kind: 'mute', pressed: M.monMute, onPressedChange: function (v) { M.monMute = v; emit(v ? 'Headphones muted.' : 'Headphones on.'); }, 'aria-label': 'Mute phones (headphones)' }, 'Mute phones'),
         h(S.Button, { variant: 'quiet', onClick: function () { var on = Engine.on; if (on) Engine.stop(); SOP = null; M = clone(DEFAULT); defineTemps(); emit('Desk reset to the starting mix.'); } }, 'Reset desk'))),
@@ -5114,6 +5361,7 @@ function App() {
     h(Access),
     h(Captions),
     h(Lessons),
+    h(View3D),
     h('a', { className: 'qs-skip', href: '#qs-strips', onClick: function (e) { e.preventDefault(); var t = document.querySelector('.qs-strips'); if (t) { t.setAttribute('tabindex', '-1'); t.focus(); } } }, 'Skip to the fader strips'),
     h('div', { className: 'qs-desk' + (ACC.still ? ' still' : '') },
       h('div', { className: 'qs-top' }, h(Controls), h('div', { className: 'qs-soft' }, h(SoftKeys, { from: 1, to: 6 }), h(PanBox)), h(Screen), h(MeterSide)),

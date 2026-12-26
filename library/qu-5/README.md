@@ -163,6 +163,17 @@ The desk is drawn from above, in the order shown in the user guide and photograp
 
 The shading is made from the system's own colour tokens. No logo, photo or panel artwork is copied.
 
+## 3D view
+
+**3D view**, at the top of the page, opens a drawing of the whole desk that turns, so you can see the top, sides and back.
+
+- **Look, don't touch.** It shows the desk's live state (fader positions, lit keys, the selected channel's EQ, meters and channel lights) but works nothing. The front-on desk is where you mix, and stays the version for phones, keyboards and screen readers.
+- **Turning it.** Six view buttons, Turn and Tilt sliders, and Smaller and Larger all work from the keyboard. You can also drag. On a touchscreen, drag sideways to turn; an up or down swipe still scrolls the page.
+- **The back panel.** Every socket is labelled. Choose one from the list, or click it on the drawing, to read what it is for and what is patched to it now.
+- **What is measured.** The outside size is the datasheet's, 440 × 476 × 213 mm including the controls. The body height without knobs (194 mm), the side profile and every position are measured from photographs, so they are close, not exact. Knob pointers stay upright and don't follow the settings. The approval marks and safety text on the real panel are left out.
+- **Not shown.** The Qu-5D's Dante port, because its position isn't in the sources used. The ALT OUT A and B sockets are taken to be TRS outs 1 and 2 in the patch lists, which is an assumption.
+- **How it's made.** CSS 3D and SVG in the page's own code: no 3D library, no photos, no logos. With reduced motion or Steady lights on, it moves between views without animating.
+
 ## Which keys latch and which are momentary
 
 Checked against the Qu user guide (firmware 1.2). The guide doesn't describe every key; the ones marked † are this simulator's choice.
