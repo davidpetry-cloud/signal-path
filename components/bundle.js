@@ -220,21 +220,32 @@
     var st = useControllable(p.value, p.defaultValue == null ? 0 : p.defaultValue, p.onChange);
     var v = st[0], set = st[1];
     var cap = React.useRef(null), drag = React.useRef(false);
+    /* An optional printed scale, [dB, place from 0 at the bottom to 1 at the top], lowest first: a desk's marks are not evenly spaced. */
+    var sc = p.scale || [[min, 0], [max, 1]];
+    function along(x, from, to) {
+      for (var i = 1; i < sc.length - 1 && x > sc[i][from]; i++);
+      var a = sc[i - 1], b = sc[i];
+      return a[to] + clamp((x - a[from]) / (b[from] - a[from]), 0, 1) * (b[to] - a[to]);
+    }
+    function place(db) { return along(db, 0, 1); }
+    function dbAt(n) { return along(n, 1, 0); }
     function put(n) { set(clamp(snap(n, FINE, min), min, max)); }
-    var touch = useTouch({ start: function () { return v; }, move: function (from, up) { put(from + up / FUSE * (max - min)); } }), track = touch.ref;
+    var touch = useTouch({ start: function () { return place(v); }, move: function (from, up) { put(dbAt(clamp(from + up / FUSE, 0, 1))); } }), track = touch.ref;
     function fromPointer(e) {
       var r = track.current.getBoundingClientRect();
       var y = r.bottom - e.clientY - FCAP / 2;
-      put(min + clamp(y / (r.height - FCAP), 0, 1) * (max - min));
+      put(dbAt(clamp(y / (r.height - FCAP), 0, 1)));
     }
-    function pos(db) { return FCAP / 2 + (db - min) / (max - min) * FUSE; }
+    function pos(db) { return FCAP / 2 + place(db) * FUSE; }
     function name(n) { return n <= min ? MINUS + INF : fmt(n, 1, true); }
-    var ticks = [10, 0, -10, -20, -40, -60].filter(function (t) { return t >= min && t <= max; });
+    var ticks = p.scale ? p.scale.map(function (x) { return x[0]; }) : [10, 0, -10, -20, -40, -60].filter(function (t) { return t >= min && t <= max; });
+    /* A printed scale has no signs, as on a desk: 10 and 5 above 0, then 5 to infinity below it. */
+    function mark(t) { return !p.scale ? (t <= min ? MINUS + INF : fmt(t, 0, true)) : t <= -60 ? INF : String(Math.abs(t)); }
     return h('div', { className: cx('sp-fader', p.className) },
       h('div', { className: 'sp-fader-body' },
         h('div', { className: 'sp-fader-scale', 'aria-hidden': 'true' },
           ticks.map(function (t) {
-            return h('span', { key: t, className: cx('sp-fader-tick', t === 0 && 'is-unity'), style: { bottom: pos(t) + 'px' } }, t <= min ? MINUS + INF : fmt(t, 0, true));
+            return h('span', { key: t, className: cx('sp-fader-tick', t === 0 && 'is-unity'), style: { bottom: pos(t) + 'px' } }, mark(t));
           })),
         h('div', {
           className: cx('sp-fader-track', touch.held && 'is-held', touch.open && 'is-picked'), ref: track,
@@ -253,6 +264,7 @@
           onPointerCancel: function () { touch.end(); drag.current = false; },
           onDoubleClick: function () { put(0); }
         },
+          p.scale ? ticks.map(function (t) { return h('span', { key: t, className: 'sp-fader-line', style: { bottom: pos(t) + 'px' } }); }) : null,
           h('span', { className: 'sp-fader-slot' }),
           min < 0 && max > 0 ? h('span', { className: 'sp-fader-unity', style: { bottom: (pos(0) - 1) + 'px' } }) : null,
           h('div', {
@@ -260,7 +272,7 @@
             'aria-label': p.label, 'aria-orientation': 'vertical',
             'aria-valuemin': min, 'aria-valuemax': max, 'aria-valuenow': v,
             'aria-valuetext': v <= min ? 'minus infinity decibels' : fmt(v, 1, true) + ' decibels',
-            style: { bottom: ((v - min) / (max - min) * FUSE) + 'px' },
+            style: { bottom: (place(v) * FUSE) + 'px' },
             onKeyDown: function (e) {
               var n = keyValue(e, v, min, max, FINE, COARSE);
               if (n !== null) { e.preventDefault(); put(n); }

@@ -16,6 +16,8 @@ export declare function Meter(props: MeterProps): React.ReactElement;
 export interface FaderProps {
   label: string; value?: number; defaultValue?: number; onChange?: (db: number) => void;
   min?: number; max?: number; className?: string;
+  /** A printed, uneven scale: [dB, place from 0 (bottom) to 1 (top)], lowest first. The fader's travel follows it. */
+  scale?: [number, number][];
 }
 export declare function Fader(props: FaderProps): React.ReactElement;
 

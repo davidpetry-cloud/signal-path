@@ -49,6 +49,8 @@ body { margin: 0; background: var(--console); color: var(--ink); font-family: va
 .sp-fader-tick.is-unity { color: var(--ink); font-weight: 500; }
 .sp-fader-track { position: relative; width: 64px; height: 216px; touch-action: manipulation; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; cursor: pointer; }
 .sp-fader-slot { position: absolute; left: 50%; top: 22px; bottom: 22px; width: 4px; margin-left: -2px; border-radius: var(--radius-sm); background: var(--hairline); }
+/* Printed marks on both sides of the slot, for a fader with its own scale. */
+.sp-fader-line { position: absolute; left: 6px; right: 6px; height: 1px; background: linear-gradient(to right, var(--muted) 14px, transparent 14px calc(100% - 14px), var(--muted) calc(100% - 14px)); }
 .sp-fader-unity { position: absolute; left: 4px; right: 4px; height: 2px; background: var(--muted); }
 .sp-fader-cap { position: absolute; left: 8px; width: 48px; height: 44px; box-sizing: border-box; border-radius: var(--radius-md); background: var(--ink); cursor: grab; }
 .sp-fader-cap::after { content: ''; position: absolute; left: 8px; right: 8px; top: 50%; height: 2px; margin-top: -1px; background: var(--console); }

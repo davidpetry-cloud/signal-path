@@ -64,6 +64,7 @@
 /* Rotary: same look as the Signal Path Knob, with a log scale for frequencies. */
 .qr { display: grid; justify-items: center; gap: 2px; min-width: 64px; }
 .qr .sp-knob { width: 56px; height: 56px; }
+.qr-ends { display: flex; justify-content: space-between; width: 60px; margin-top: -10px; font: 600 11px/12px var(--font-sans); color: var(--muted); }
 .qr-val { font: 500 12px/16px var(--font-mono); color: var(--ink); white-space: nowrap; }
 .qr-lab { font: 600 11px/14px var(--font-sans); color: var(--muted); text-transform: uppercase; letter-spacing: .06em; text-align: center; }
 .qr.big .sp-knob { width: 88px; height: 88px; }
@@ -150,6 +151,7 @@
 .qs-home { display: grid; place-items: center; gap: var(--space-4); min-height: 380px; text-align: center; }
 .qs-dyn { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: var(--space-2); align-items: start; }
 .qs-gr { display: grid; gap: 4px; font: 500 12px/16px var(--font-mono); }
+.qs-gr .marks { display: flex; justify-content: space-between; color: var(--muted); font-size: 11px; }
 .qs-gr .bar { height: 12px; border: 1px solid var(--edge); border-radius: var(--radius-sm); position: relative; overflow: hidden; }
 .qs-gr .fill { position: absolute; right: 0; top: 0; bottom: 0; background: var(--clip); }
 
@@ -160,7 +162,15 @@
 .qs-fn .qk { font-size: 12px; padding: 2px 4px; }
 .qs-mon { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-2); align-items: center; }
 .qs-mon .qs-row { flex-wrap: nowrap; gap: 3px; }
-.qs-led { display: grid; grid-template-rows: repeat(12, 8px); gap: 2px; width: 26px; padding: 3px; border: 1px solid var(--edge); border-radius: var(--radius-sm); }
+/* The light meter: 12 segments, with the desk's printed dB marks on the left and the same points in dBFS on the right. */
+.qs-lad { display: grid; justify-items: center; gap: 3px; }
+.qs-lad-b { display: flex; gap: 4px; }
+.qs-lad-n { display: grid; grid-template-rows: 14px repeat(12, 13px); gap: 2px; font: 500 11px/13px var(--font-mono); color: var(--muted); text-align: right; min-width: 20px; }
+.qs-lad-n.fs { text-align: left; }
+.qs-lad-n b { font: 600 10px/14px var(--font-sans); color: var(--ink); }
+.qs-lad-n .z { color: var(--ink); font-weight: 700; }
+.qs-lad-v { font: 600 12px/16px var(--font-mono); color: var(--ink); white-space: nowrap; }
+.qs-led { display: grid; grid-template-rows: repeat(12, 13px); gap: 2px; width: 16px; margin-top: 16px; }
 .qs-led span { border-radius: 2px; background: var(--hairline); }
 .qs-led span.on { background: var(--led-green); }
 .qs-led span.on.sig { background: var(--led-yellow); }
@@ -181,7 +191,6 @@
 .qs-scrib .s.alert { color: var(--clip); font-weight: 700; }
 .qs-scrib .s.cue { color: var(--cue); }
 .qs-strip .qk { width: 100%; min-width: 0; padding: 2px 4px; font-size: 12px; }
-.qs-strip .sp-meter-peak, .qs-strip .sp-clip, .qs-master .sp-meter-peak, .qs-master .sp-clip { display: none; }
 .qs-strip .qs-pk { width: 100%; }
 .qs-master { display: grid; gap: 4px; justify-items: center; padding: 4px 6px; border: 2px solid var(--edge); border-radius: var(--radius-sm); background: var(--rack); min-width: 112px; }
 .qs-master .qk { width: 100%; }
@@ -207,6 +216,8 @@
 .qm-fill { position: absolute; left: 0; right: 0; bottom: 0; background: var(--led-green); }
 .qm-fill.hot { background: var(--led-yellow); }
 .qm-fill.clip { background: var(--clip); }
+.qm-sc { position: relative; width: 24px; height: 120px; margin-bottom: 28px; } .qm-sc.sm { height: 64px; }
+.qm-sc span { position: absolute; right: 2px; transform: translateY(50%); font: 500 10px/12px var(--font-mono); color: var(--muted); }
 .qm-zero { position: absolute; left: 0; right: 0; top: 20%; border-top: 1px dashed var(--ink); }
 .qm-gr { position: relative; width: 6px; border: 1px solid var(--edge); border-radius: 2px; overflow: hidden; }
 .qm-grf { position: absolute; left: 0; right: 0; top: 0; background: var(--clip); }
@@ -1649,6 +1660,7 @@ function Rot(p) {
         ang > -134 ? h('path', { className: 'sp-knob-value', d: arc(-135, ang, 25), fill: 'none', strokeWidth: 3, strokeLinecap: 'round' }) : null,
         h('circle', { className: 'sp-knob-body', cx: 28, cy: 28, r: 18, strokeWidth: 2 }),
         h('line', { className: 'sp-knob-pointer', x1: polar(ang, 6)[0], y1: polar(ang, 6)[1], x2: polar(ang, 15)[0], y2: polar(ang, 15)[1], strokeWidth: 3, strokeLinecap: 'round' }))),
+    p.ends ? h('span', { className: 'qr-ends', 'aria-hidden': 'true' }, h('span', null, p.ends[0]), h('span', null, p.ends[1])) : null,
     h('span', { className: 'qr-val', 'aria-hidden': 'true' }, text),
     touch.open && !idle && !M.locked ? h(S.AdjustBar, { owner: touch.ref, name: p.aria || p.label, text: text, onDone: touch.hide, dec: function () { nudge(-1); }, inc: function () { nudge(1); },
       reset: p.def != null ? function () { put(p.def); } : null, resetTo: p.def != null ? (p.fmt ? p.fmt(p.def) : String(p.def)) : '' }) : null);
@@ -1675,6 +1687,30 @@ function Toggle(p) {
 }
 
 /* ------------------------------------------------------------------ fader strips */
+/* The desk's marks and their place on the fader's travel, measured from a photograph of the panel. -60 stands for infinity. */
+var TAPER = [[-60, 0], [-40, 0.124], [-30, 0.248], [-20, 0.371], [-10, 0.496], [-5, 0.62], [0, 0.771], [5, 0.906], [10, 1]];
+/* The meter marks printed on the desk. 0 dB is -18 dBFS and Pk is -3 dBFS (datasheet), so dBFS is always 18 lower. */
+var MARKS = [15, 12, 6, 3, 0, -3, -6, -9, -12, -16, -20, -40];
+var HOLD = {};   /* the highest level in the last second, so the number can be read */
+function heldDb(id) {
+  var now = performance.now(), x = HOLD[id], db = id ? lv(id).db : -120;
+  if (!x || db >= x.db || now - x.t > 1000) x = HOLD[id] = { db: db, t: now };
+  return x.db;
+}
+function dbfsTxt(db) { return db < -60 ? '\u2212\u221E' : f1(db).replace('-', '\u2212'); }
+function Ladder(p) {
+  useMeters();
+  function bar(id, k) {
+    var db = id ? lv(id).db : -120;
+    return h('div', { key: k, className: 'qs-led', role: 'meter', 'aria-label': p.names ? p.names[k] : p.label, 'aria-valuemin': -60, 'aria-valuemax': 6, 'aria-valuenow': clamp(db, -60, 6), 'aria-valuetext': db < -60 ? 'silent' : f1(db) + ' dBFS' },
+      MARKS.map(function (m) { return h('span', { key: m, className: (db + 18 > m ? 'on' : '') + (m === 15 ? ' clip' : m > 0 ? ' sig' : '') }); }));
+  }
+  function nums(cls, head, f) { return h('div', { className: 'qs-lad-n ' + cls, 'aria-hidden': 'true' }, h('b', null, head), MARKS.map(function (m) { return h('span', { key: m, className: m === 0 ? 'z' : '' }, f(m)); })); }
+  var top = Math.max.apply(null, p.ids.map(heldDb));
+  return h('div', { className: 'qs-lad' },
+    h('div', { className: 'qs-lad-b' }, nums('dk', 'dB', function (m) { return m === 15 ? 'Pk' : sgn(m, 0); }), p.ids.map(bar), nums('fs', 'dBFS', function (m) { return sgn(m - 18, 0); })),
+    h('span', { className: 'qs-lad-v', 'aria-hidden': 'true' }, dbfsTxt(top) + ' dBFS'));
+}
 function stripView(id) {
   /* What a strip's fader controls right now. */
   var c = C(id);
@@ -1699,15 +1735,14 @@ function Strip(p) {
   var sub = [c.short, c.socket || mixLabel(id), c.kind === 'in' ? 'Ch ' + c.short.slice(2) : c.kind][M.view % 3];
   var alert = effMuted(c) && !c.mute ? (dcaMuted(c) ? 'DCA MUTE' : 'MG MUTE') : '';
   var lvlId = Engine.audible(id) || isMixLike(C(id)) || C(id).kind === 'fxr' ? id : null;
-  var meterDb = lvlId ? clamp(lv(id).db, -60, 6) : -60;
   return h('li', { className: 'qs-strip' + (on ? ' is-sel' : '') },
     h('div', { className: 'qs-scrib' }, h('span', { className: 't' }, c.name), h('span', { className: 's' + (alert ? ' alert' : '') }, alert || sub),
       view && view.note ? h('span', { className: 's' + (view.assigned ? ' cue' : ' alert') }, view.note) : null),
     h(Pk, { id: lvlId }),
-    h(S.Meter, { level: meterDb, label: c.name + ' level', showScale: false }),
+    h(Ladder, { ids: [lvlId], label: c.name + ' level' }),
     h(Key, { pressed: on, led: true, col: 'green', className: 'sel', onClick: function () { selectCh(id); }, aria: 'SEL ' + c.name + (on ? ', selected' : '') }, 'SEL'),
     h(Key, { pressed: c.pafl, led: true, col: 'yellow', onClick: function () { pafl(id); }, aria: 'PAFL ' + c.name }, 'PAFL'),
-    h(S.Fader, { label: c.name + (view && view.mode === 'send' ? ' send to ' + C(M.mix).name : ' fader'), value: view.get(), onChange: function (v) { moveFader(view, v); }, min: -60, max: 10 }),
+    h(S.Fader, { label: c.name + (view && view.mode === 'send' ? ' send to ' + C(M.mix).name : ' fader'), value: view.get(), onChange: function (v) { moveFader(view, v); }, min: -60, max: 10, scale: TAPER }),
     h(Key, { pressed: c.mute, led: true, col: 'red', hot: !!alert, onClick: function () { if (M.locked) return; c.mute = !c.mute; emit(c.name + (c.mute ? ' muted.' : ' unmuted.')); }, aria: 'MUTE ' + c.name + (alert ? ', also muted by ' + (dcaMuted(c) ? 'a DCA' : 'a mute group') : '') }, 'MUTE'));
 }
 /* CH TO ALL MIX: the selected channel's sends to all 16 mixes and FX sends across the strips. */
@@ -1719,7 +1754,7 @@ function AllMixStrip(p) {
       h('span', { className: 's' + (s.on ? ' cue' : ' alert') }, !s.on ? 'NOT ASSIGNED' : grp ? 'GROUP' : dest.kind === 'mix' ? (s.pre ? 'PRE' : 'POST') : 'POST')),
     h(Key, { pressed: s.on, led: true, col: 'blue', onClick: function () { s.on = !s.on; emit(src.name + (s.on ? ' assigned to ' : ' unassigned from ') + dest.name + '.'); }, aria: 'ON, assign ' + src.name + ' to ' + dest.name }, 'ON'),
     h(Key, { pressed: s.pre && dest.kind === 'mix' && !grp, led: true, col: 'green', disabled: dest.kind !== 'mix' || grp, onClick: function () { s.pre = !s.pre; emit(src.name + ' to ' + dest.name + (s.pre ? ' pre-fade.' : ' post-fade.')); }, aria: 'Pre-fade send from ' + src.name + ' to ' + dest.name }, 'PRE'),
-    h(S.Fader, { label: 'Send from ' + src.name + ' to ' + dest.name, value: grp ? 0 : s.lvl, onChange: function (v) { if (!grp) { s.lvl = v; emit(); } }, min: -60, max: 10 }));
+    h(S.Fader, { label: 'Send from ' + src.name + ' to ' + dest.name, value: grp ? 0 : s.lvl, onChange: function (v) { if (!grp) { s.lvl = v; emit(); } }, min: -60, max: 10, scale: TAPER }));
 }
 function MasterStrip() {
   useMeters();
@@ -1727,10 +1762,10 @@ function MasterStrip() {
   return h('section', { className: 'qs-master', 'aria-label': 'Master strip: ' + c.name },
     h('div', { className: 'qs-scrib' }, h('span', { className: 't' }, c.name), h('span', { className: 's' }, M.mix === 'lr' ? 'Main mix' : c.kind === 'fxs' ? 'FX send' : (c.type === 'grp' ? 'Group' : 'Aux') + (c.stereo ? ', stereo' : ', mono'))),
     h(Pk, { id: M.mix }),
-    h(S.Meter, { level: clamp(lv(M.mix).db, -60, 6), label: c.name + ' output level', showScale: false }),
+    h(Ladder, { ids: [M.mix], label: c.name + ' output level' }),
     h(Key, { pressed: M.sel === M.mix, led: true, col: 'green', className: 'sel', onClick: function () { selectCh(M.mix); }, aria: 'SEL ' + c.name }, 'SEL'),
     h(Key, { pressed: c.pafl, led: true, col: 'yellow', onClick: function () { pafl(M.mix); }, aria: 'PAFL ' + c.name }, 'PAFL'),
-    h(S.Fader, { label: c.name + ' master fader', value: c.fader, onChange: function (v) { moveFader({ get: function () { return c.fader; }, set: function (x) { c.fader = x; } }, v); }, min: -60, max: 10 }),
+    h(S.Fader, { label: c.name + ' master fader', value: c.fader, onChange: function (v) { moveFader({ get: function () { return c.fader; }, set: function (x) { c.fader = x; } }, v); }, min: -60, max: 10, scale: TAPER }),
     h(Key, { pressed: c.mute, led: true, col: 'red', onClick: function () { c.mute = !c.mute; emit(c.name + (c.mute ? ' muted.' : ' unmuted.')); }, aria: 'MUTE ' + c.name }, 'MUTE'));
 }
 function Strips() {
@@ -1929,12 +1964,13 @@ function CompView(p) {
   for (var i = -60; i <= 6; i += 1) { var o = i < cp.thr ? i : cp.thr + (i - cp.thr) / rr; pts.push(x(i).toFixed(1) + ',' + y(o + cp.gain).toFixed(1)); }
   return h('div', { className: 'qs-dyn' },
     h('svg', { className: 'qs-graph', viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': compModel(cp).name + ' curve: threshold ' + cp.thr + ' dB, ' + (cp.allb ? 'all-buttons mode' : 'ratio ' + (+rr).toFixed(1) + ' to 1') },
+      [0, -20, -40].map(function (g) { return h('g', { key: g }, h('line', { className: 'grid', x1: 0, y1: y(g), x2: W, y2: y(g) }), h('line', { className: 'grid', x1: x(g), y1: 0, x2: x(g), y2: H }), h('text', { className: 'lbl', x: 3, y: y(g) - 3 }, g), h('text', { className: 'lbl', x: x(g) - 3, y: H - 4, textAnchor: 'end' }, g)); }),
       h('line', { className: 'zero', x1: 0, y1: H, x2: W, y2: 0 }),
       h('line', { className: 'thr', x1: x(cp.thr), y1: 0, x2: x(cp.thr), y2: H }),
       cp.on ? h('polygon', { className: 'area b2', points: x(-60) + ',' + H + ' ' + pts.join(' ') + ' ' + W + ',' + H }) : null,
       h('polyline', { className: 'curve dyn' + (cp.on ? '' : ' off'), points: pts.join(' ') })),
-    h('div', { className: 'qs-gr' }, h('span', null, 'Gain reduction'), h('div', { className: 'bar', role: 'meter', 'aria-label': 'Gain reduction', 'aria-valuemin': 0, 'aria-valuemax': 24, 'aria-valuenow': gr, 'aria-valuetext': gr.toFixed(1) + ' dB' },
-      h('div', { className: 'fill', style: { width: clamp(gr / 24 * 100, 0, 100) + '%' } })), h('span', null, gr.toFixed(1) + ' dB'),
+    h('div', { className: 'qs-gr' }, h('span', null, 'Gain reduction'), h('div', { className: 'bar', role: 'meter', 'aria-label': 'Gain reduction', 'aria-valuemin': 0, 'aria-valuemax': 30, 'aria-valuenow': gr, 'aria-valuetext': gr.toFixed(1) + ' dB' },
+      h('div', { className: 'fill', style: { width: clamp(gr / 30 * 100, 0, 100) + '%' } })), h('span', { className: 'marks', 'aria-hidden': 'true' }, [30, 20, 10, 0].map(function (n) { return h('span', { key: n }, n ? '\u2212' + n : 0); })), h('span', null, gr.toFixed(1) + ' dB'),
       h('span', { className: 'qs-hint' }, Engine.audible(c.id) || isMixLike(c) ? (Engine.on ? '' : 'Turn the sound on to see it work.') : 'No signal on this channel.')));
 }
 var EQW = 640, EQH = 240, FLO = 20, FHI = 20000, GMAX = 18;
@@ -1972,7 +2008,7 @@ function EqGraph(p) {
   return h('svg', { ref: svg, className: 'qs-graph', viewBox: '0 0 ' + EQW + ' ' + EQH, role: 'group', 'aria-label': 'EQ graph for ' + c.name + '. Each band is a draggable point; focus one and use the arrow keys.',
       onPointerMove: onMove, onPointerUp: stop, onPointerCancel: stop, onPointerLeave: stop, onContextMenu: touch.menu },
     grid.map(function (g) { return h('g', { key: g }, h('line', { className: 'grid', x1: fx(g), y1: 0, x2: fx(g), y2: EQH }), h('text', { className: 'lbl', x: fx(g) + 3, y: 12 }, g >= 1000 ? g / 1000 + 'k' : g)); }),
-    [12, 6, -6, -12].map(function (g) { return h('g', { key: g }, h('line', { className: 'grid', x1: 0, y1: gy(g), x2: EQW, y2: gy(g) }), h('text', { className: 'lbl', x: 3, y: gy(g) - 3 }, (g > 0 ? '+' : '') + g)); }),
+    [12, 6, 0, -6, -12].map(function (g) { return h('g', { key: g }, h('line', { className: 'grid', x1: 0, y1: gy(g), x2: EQW, y2: gy(g) }), h('text', { className: 'lbl', x: 3, y: gy(g) - 3 }, (g > 0 ? '+' : '') + g)); }),
     h('line', { className: 'zero', x1: 0, y1: gy(0), x2: EQW, y2: gy(0) }),
     rta ? h('polyline', { className: 'rta', points: rta }) : null,
     cv.hpf ? h('polygon', { className: 'area b-hpf', points: base + cv.hpf + end }) : null,
@@ -2194,7 +2230,7 @@ function GeqGraph(p) {
   return h('svg', { className: 'qs-graph', viewBox: '0 0 ' + EQW + ' ' + EQH, role: 'img',
       'aria-label': (G.mode === 'fba' ? 'Feedback Assistant curve for ' + c.name + ': ' + (marks.length ? marks.length + ' notch filters' : 'no filters yet') : 'GEQ curve for ' + c.name) + (G.on ? '' : ', block out') },
     grid.map(function (g) { return h('g', { key: g }, h('line', { className: 'grid', x1: fx(g), y1: 0, x2: fx(g), y2: EQH }), h('text', { className: 'lbl', x: fx(g) + 3, y: 12 }, g >= 1000 ? g / 1000 + 'k' : g)); }),
-    [12, 6, -6, -12].map(function (g) { return h('g', { key: g }, h('line', { className: 'grid', x1: 0, y1: gy(g), x2: EQW, y2: gy(g) }), h('text', { className: 'lbl', x: 3, y: gy(g) - 3 }, (g > 0 ? '+' : '') + g)); }),
+    [12, 6, 0, -6, -12].map(function (g) { return h('g', { key: g }, h('line', { className: 'grid', x1: 0, y1: gy(g), x2: EQW, y2: gy(g) }), h('text', { className: 'lbl', x: 3, y: gy(g) - 3 }, (g > 0 ? '+' : '') + g)); }),
     h('line', { className: 'zero', x1: 0, y1: gy(0), x2: EQW, y2: gy(0) }),
     rta ? h('polyline', { className: 'rta', points: rta }) : null,
     h('polyline', { className: 'curve' + (G.on ? '' : ' off'), points: pts.join(' ') }),
@@ -2280,7 +2316,7 @@ function FlipStrip(p) {
   var g = c.geq.g[i];
   return h('li', { className: 'qs-strip' },
     h('div', { className: 'qs-scrib' }, h('span', { className: 't' }, hz(GEQF[i])), h('span', { className: 's' }, 'GEQ ' + (i + 1)), h('span', { className: 's cue' }, sgn(g) + ' dB')),
-    h(S.Fader, { label: c.name + ' GEQ ' + hz(GEQF[i]), value: g, min: -12, max: 12, onChange: function (v) {
+    h(S.Fader, { label: c.name + ' GEQ ' + hz(GEQF[i]), value: g, min: -12, max: 12, scale: [[-12, 0], [-6, 0.25], [0, 0.5], [6, 0.75], [12, 1]], onChange: function (v) {
       if (M.locked) return;
       if (M.mod === 'reset') { M.mod = null; c.geq.g[i] = 0; return emit('Band ' + hz(GEQF[i]) + ' reset to 0 dB.'); }
       c.geq.g[i] = clamp(Math.round(v * 2) / 2, -12, 12); emit(); } }));
@@ -3446,20 +3482,14 @@ function Screen() {
 /* ------------------------------------------------------------------ right-hand side */
 function LedMeter() {
   useMeters(); useModel();
-  /* The desk's dual 12-segment meter follows PAFL. Its panel reads Pk, +12 to -40 with 0 at -18 dBFS and Pk at -3 dBFS (guide and photos). */
-  var marks = [15, 12, 6, 3, 0, -3, -6, -9, -12, -16, -20, -40];
-  function col(side) {
-    var db = lv('mon' + side).db, segs = [];
-    for (var i = 0; i < 12; i++) { var lo = marks[i]; segs.push(h('span', { key: i, className: (db + 18 > lo ? 'on' : '') + (lo === 15 ? ' clip' : lo > 0 ? ' sig' : '') })); }
-    return h('div', { className: 'qs-led', role: 'meter', 'aria-label': 'PAFL meter, ' + (side === 'L' ? 'left' : 'right'), 'aria-valuemin': -60, 'aria-valuemax': 6, 'aria-valuenow': clamp(db, -60, 6), 'aria-valuetext': db < -60 ? 'silent' : f1(db) + ' dBFS' }, segs);
-  }
+  /* The desk's dual 12-segment meter follows PAFL (guide and photos). */
   var any = Object.keys(M.ch).some(function (k) { return M.ch[k].pafl; });
   return h('div', { className: 'qs-mon' },
-    h('div', { className: 'qs-row' }, col('L'), col('R')),
+    h(Ladder, { ids: ['monL', 'monR'], names: ['PAFL meter, left', 'PAFL meter, right'] }),
     h('div', { className: 'qs-monlab' },
       h('span', null, any ? '\u25CF PAFL active' : '\u25CB PAFL off'),
       h('span', null, any ? 'Listening: ' + Object.keys(M.ch).filter(function (k) { return M.ch[k].pafl; }).map(function (k) { return C(k).name; }).join(', ') : M.pafl.lrTo ? 'Listening: Main LR' : 'Listening: nothing'),
-      h(Rot, { label: 'Phones', aria: 'Phones, headphone level', value: M.phones, min: -40, max: 0, step: 1, fmt: function (v) { return v + ' dB'; }, def: -12, onChange: function (v) { M.phones = v; emit(); } })));
+      h(Rot, { ends: ['0', '10'], label: 'Phones', aria: 'Phones, headphone level', value: M.phones, min: -40, max: 0, step: 1, fmt: function (v) { return v + ' dB'; }, def: -12, onChange: function (v) { M.phones = v; emit(); } })));
 }
 function RightSide() {
   useModel();
@@ -3629,7 +3659,7 @@ function meterCell(id, small) {
 function meterSec(title, ids, small, jump) {
   return h('div', { key: title, className: 'qs-msec' },
     jump ? h(Key, { small: true, onClick: function () { M.meter.tab = jump; emit(title + ' meters.'); }, aria: title + ' meters: open the larger view' }, title) : h('h3', null, title),
-    h('div', { className: 'qs-meters' }, ids.map(function (id) { return meterCell(id, small); })));
+    h('div', { className: 'qs-meters' }, h('div', { className: 'qm-sc' + (small ? ' sm' : ''), 'aria-hidden': 'true' }, (small ? [10, 0, -20, -40] : [10, 0, -10, -20, -30, -40]).map(function (g) { return h('span', { key: g, style: { bottom: (g + 40) / 50 * 100 + '%' } }, sgn(g, 0)); })), ids.map(function (id) { return meterCell(id, small); })));
 }
 function MetersScreen() {
   useMeters();
@@ -4752,7 +4782,7 @@ function App() {
     h('div', { className: 'qs-desk' },
       h('div', { className: 'qs-top' }, h(Controls), h(Screen), h(RightSide)),
       h('div', { id: 'qs-strips' }, h(Strips))),
-    h('p', { className: 'qs-foot' }, 'Counts, routing rules and parameter ranges come from the online Qu user guide (firmware 1.2) and the Qu-5 / Qu-5D technical datasheet (issue 1): 32 mono and 3 stereo inputs, 12 mixes, 4 FX sends, 6 FX returns, 4 matrices, 8 DCAs, 8 mute groups, 8 soft keys, 16 + 1 faders on 4 layers; preamp 0 to +60 dB in 1 dB steps, trim \u00B124 dB, HPF 20 Hz\u20132 kHz at 12, 18 or 24 dB/oct, gate, compressor and PEQ ranges, input delay up to 341 ms and mix delay up to 682 ms, 96 kHz, peak at \u22123 dBFS. The strip layout, the layout of the dedicated controls, and Tube Stage mode names are illustrative; meters here read dBFS (the desk reads 0 dB at \u221218 dBFS). FX types, scene filters and meter scales follow the guide and datasheet; FX parameter sets and ranges, preset names, the meter source choices for mixes, and the sound of each effect are illustrative (simple browser models, not the desk\u2019s algorithms). Allen & Heath and Qu are trademarks of their owner.'));
+    h('p', { className: 'qs-foot' }, 'Counts, routing rules and parameter ranges come from the online Qu user guide (firmware 1.2) and the Qu-5 / Qu-5D technical datasheet (issue 1): 32 mono and 3 stereo inputs, 12 mixes, 4 FX sends, 6 FX returns, 4 matrices, 8 DCAs, 8 mute groups, 8 soft keys, 16 + 1 faders on 4 layers; preamp 0 to +60 dB in 1 dB steps, trim \u00B124 dB, HPF 20 Hz\u20132 kHz at 12, 18 or 24 dB/oct, gate, compressor and PEQ ranges, input delay up to 341 ms and mix delay up to 682 ms, 96 kHz, peak at \u22123 dBFS. The strip layout, the layout of the dedicated controls, and Tube Stage mode names are illustrative; the strip and PAFL meters carry the desk\u2019s printed marks (0 dB is \u221218 dBFS, Pk is \u22123 dBFS) with dBFS beside them and, underneath, the highest level of the last second. FX types, scene filters and meter scales follow the guide and datasheet; FX parameter sets and ranges, preset names, the meter source choices for mixes, and the sound of each effect are illustrative (simple browser models, not the desk\u2019s algorithms). Allen & Heath and Qu are trademarks of their owner.'));
 }
 ReactDOM.createRoot(document.getElementById('root')).render(h(App));
 </script>

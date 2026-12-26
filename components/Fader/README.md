@@ -4,6 +4,8 @@ A vertical level fader from −∞ to +10 dB with a 0 dB unity mark. Operate it 
 
 Consumer provides: `label` (the channel name, used as the accessible name); `value` + `onChange` to control it, or `defaultValue` (default 0) to let it manage itself; optional `min` (−60 stands for −∞) and `max`.
 
+To match a real desk whose marks are not evenly spaced, pass `scale`: pairs of [dB, place], from the bottom (0) to the top (1). The marks, drag and click then follow it. Its numbers print without signs, as on a desk panel; the readout and the spoken value keep theirs.
+
 - Do: keep the typed readout; it is the precise path for everyone, including switch and voice users.
 - Don't: scale the fader with CSS transforms; keep the 44px cap.
 

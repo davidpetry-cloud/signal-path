@@ -223,6 +223,8 @@ try {
   check("Qu-5: the page says when the band is still being prepared", qu.includes("Getting the band ready"));
   check("Qu-5: a channel that has never peaked shows no peak light", /return t > 0 && performance\.now\(\) - t < 1500/.test(qu));
   check("Qu-5: the EQ bands keep the desk's colours (LF magenta, LM cyan, HM blue, HF red)", qu.includes("var BANDCOL = ['magenta', 'cyan', 'blue', 'red'];"));
+  check("Qu-5: every light meter has the desk's 12 printed marks, with dBFS 18 lower beside them", qu.includes("var MARKS = [15, 12, 6, 3, 0, -3, -6, -9, -12, -16, -20, -40];") && qu.includes("sgn(m - 18, 0)") && !/h\(S\.Meter, \{ level: (meterDb|clamp\(lv)/.test(qu));
+  check("Qu-5: every level fader carries the desk's printed scale", (qu.match(/min: -60, max: 10/g) || []).length === (qu.match(/min: -60, max: 10, scale: TAPER/g) || []).length);
 }
 
 // 3. Licences travel with the code and the fonts.
