@@ -266,10 +266,31 @@
 /* The desk's one colour-changing light per strip, in the guide's default colours (METERS > Channel Meters). */
 .qs-chl { box-sizing: border-box; width: 11px; height: 11px; border-radius: 50%; border: 1px solid var(--edge); }
 .qs-chl.on { background: var(--lc); border-color: var(--lc); box-shadow: 0 0 8px var(--lc); }
-.qs-chl.or { --lc: color-mix(in srgb, var(--clip) 60%, var(--led-yellow)); } .qs-chl.oy { --lc: color-mix(in srgb, var(--clip) 25%, var(--led-yellow)); } .qs-chl.gr { --lc: var(--led-green); }
-.qs-chl.gb { --lc: color-mix(in srgb, var(--led-green) 45%, var(--led-blue)); } .qs-chl.bl { --lc: var(--led-blue); }
 .qs-gr { display: inline-flex; align-items: center; gap: 3px; font: 600 11px/14px var(--font-mono); color: var(--muted); }
 .qs-gr i { box-sizing: border-box; width: 8px; height: 8px; border-radius: 50%; border: 1px solid var(--edge); } .qs-gr.on { color: var(--ink); } .qs-gr.on i { background: var(--clip); border-color: var(--clip); }
+/* Flashing, once every 1.2 seconds, as the guide describes. The key stays lit all the time when lights are steady. */
+.qk.hw.fl { --kr: var(--kc); }
+.qk.hw.fl .cap { background: linear-gradient(color-mix(in srgb, var(--kc) 45%, var(--cap-black)), color-mix(in srgb, var(--kc) 22%, var(--cap-black))); animation: qs-fl 1.2s steps(1) infinite; }
+.qk.hw.fl-long .cap { animation-name: qs-fl-long; }
+.qk.hw.fl .cap i { background: var(--cap-white); border-color: var(--cap-white); }
+@keyframes qs-fl { 50% { background: linear-gradient(var(--keytop), var(--cap-black) 70%); border-color: var(--edge); } }
+@keyframes qs-fl-long { 80% { background: linear-gradient(var(--keytop), var(--cap-black) 70%); border-color: var(--edge); } }
+.still .qk.hw.fl .cap { animation: none; }
+@media (prefers-reduced-motion: reduce) { .qs .qk.hw.fl .cap { animation: none; } }
+/* Keys and buttons you hold: no text selection or menu under the finger. */
+.qs-left .qk, .qk.hold { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.qk.hold { position: relative; }
+.qk.hold::after { content: ""; position: absolute; left: 0; bottom: 0; height: 4px; width: 0; background: var(--signal); }
+.qk.hold.is-holding::after { width: 100%; transition: width .7s linear; }
+.qs-softmap { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--space-2); }
+.qs-softmap li { display: flex; gap: var(--space-2); align-items: center; min-height: 44px; padding: var(--space-1) var(--space-2); border: 1px solid var(--edge); border-radius: var(--radius-sm); font: 500 14px/20px var(--font-sans); }
+.qs-chm { border-collapse: collapse; width: 100%; font: 500 14px/20px var(--font-sans); }
+.qs-chm th, .qs-chm td { padding: 2px var(--space-2); text-align: left; border-bottom: 1px solid var(--hairline); }
+.qs-chm td { white-space: nowrap; }
+.qs-chm .qp { display: inline-grid; min-height: 44px; padding: 4px 12px; }
+.qs-chm td > * { vertical-align: middle; }
+.qs-chm .gt { color: var(--muted); margin-right: 8px; }
+.qs-chm .sw { display: inline-block; box-sizing: border-box; width: 24px; height: 24px; margin-right: 8px; border: 1px solid var(--edge); border-radius: var(--radius-sm); background: var(--lc); }
 /* Faders: a black slot and a black cap with a white line. */
 .qs-desk .sp-fader-scale { width: 26px; }
 .qs-desk .sp-fader-tick { right: 4px; }
@@ -638,7 +659,7 @@ function mkModel() {
     drive: driveDefault(), usbA: usbADefault(), sd: { on: true, mtk: [] },
     ioTab: 'in', ioOut: 'local', ioLast: null, ioLib: false, patchLib: [], patchSel: 0, stripLayer: 0, stripLast: null, softSel: 0, softTab: 'keys', footTest: {},
     cfgTab: 'in', cfgDraft: null, audioDraft: null, netDraft: null, dataTab: 'shows', dataSel: { show: 0, usc: 0, qsc: 0, ulib: 0, qlib: 0 }, driveTab: 'stereo',
-    meter: { tab: 'overview', inSrc: 'Post Delay', mixSrc: 'Post Fader' },
+    meter: { tab: 'overview', inSrc: 'Post Delay', mixSrc: 'Post Fader', ch: chmDefault() },
     scenes: { list: range(1, 300).map(function () { return null; }), sel: 0, cur: null, mode: 'all', auto: true, cues: [], cueSel: 0, edScene: 0,
       tab: 'manager', gfilt: { 'grp.geq': true, 'aux.geq': true, 'main.geq': true, 'mtx.geq': true, 'cfg.instereo': true, 'cfg.mixstereo': true, 'ctl.soft': true }, safes: { ip12: true }, safeTab: 'in', filtTab: 'if', filtFor: null, confirm: true, pending: null }
   };
@@ -685,7 +706,7 @@ function effMuted(c) { return c.mute || dcaMuted(c) || mgMuted(c); }
    Listener settings, not desk settings: Reset desk and scenes leave them alone. Kept in this browser only. */
 var AKEY = 'signal-path.qu5.access.v1';
 var ACC = (function () {
-  var o = null, out = { cap: false, mono: false, keys: false };
+  var o = null, out = { cap: false, mono: false, keys: false, still: false };
   try { o = JSON.parse(window.localStorage.getItem(AKEY)); } catch (e) { return out; }
   if (o && typeof o === 'object') Object.keys(out).forEach(function (k) { out[k] = o[k] === true; });
   return out;
@@ -1628,11 +1649,13 @@ var Engine = (function () {
 function selectCh(id) {
   if (M.locked) return;
   var c = C(id); if (!c) return;
-  if (M.mod === 'copy') { M.clip = { kind: c.kind === 'mix' || c.kind === 'lr' || c.kind === 'mtx' ? 'mixproc' : 'proc', from: id, data: procOf(c), block: null }; M.mod = null; return emit('Copied all processing from ' + c.name + '. Press PASTE, then a SEL key.'); }
-  if (M.mod === 'paste') { M.mod = null; return pasteTo(id); }
-  if (M.mod === 'reset') { M.mod = null; return resetProc(id); }
-  if (M.mod === 'assign') { M.mod = null; return toggleAssign(id); }
-  if (M.mod === 'pre') { M.mod = null; return togglePre(id); }
+  if (c.kind === 'dca' && ['copy', 'paste', 'reset'].indexOf(M.mod) >= 0) return dcaMod(c);
+  if (M.mod === 'copy') { M.clip = { kind: c.kind === 'mix' || c.kind === 'lr' || c.kind === 'mtx' ? 'mixproc' : 'proc', from: id, data: procOf(c), block: null }; endMod(); return emit('Copied all processing from ' + c.name + '. Press PASTE, then a SEL key.'); }
+  if (M.mod === 'paste') { endMod(); return pasteTo(id); }
+  if (M.mod === 'reset') { endMod(); return resetProc(id); }
+  if (M.mod === 'assign') { endMod(); return toggleAssign(id); }
+  if (M.mod === 'pre') { endMod(); return togglePre(id); }
+  if (M.spill && id === 'dca' + M.spill) { M.spill = null; return emit('Spill ended.'); }   /* its SEL key flashes while spilled */
   if (M.sel === id) { M.sel = null; return emit(c.name + ' deselected: the Home screen shows.'); }
   M.sel = id; M.param = null;
   selHooks(c);
@@ -1643,9 +1666,19 @@ function selectCh(id) {
   if (isSource(c) && M.routeTab === 'settings') M.routeTab = 'mix';
   emit(c.name + ' selected.');
 }
+/* COPY, PASTE and RESET with a DCA's SEL key: which channels belong to it. */
+function dcaMod(c) {
+  var n = +c.id.slice(3), m = M.mod, all = Object.keys(M.ch).filter(function (k) { return Array.isArray(C(k).dca); });
+  function has(k) { return C(k).dca.indexOf(n) >= 0; }
+  endMod();
+  if (m === 'copy') { var mem = all.filter(has); M.clip = { kind: 'dca', data: mem }; return emit('Copied the ' + mem.length + ' members of ' + c.name + '. Press PASTE, then another DCA\u2019s SEL key.'); }
+  if (m === 'paste' && (!M.clip || M.clip.kind !== 'dca')) return emit('Copy a DCA first: COPY, then its SEL key.');
+  all.forEach(function (k) { C(k).dca = C(k).dca.filter(function (x) { return x !== n; }); if (m === 'paste' && M.clip.data.indexOf(k) >= 0) C(k).dca.push(n); });
+  emit(m === 'paste' ? 'Pasted ' + M.clip.data.length + ' members onto ' + c.name + '.' : 'Removed every member from ' + c.name + '.');
+}
 function procOf(c) { var o = {}; ['hpf', 'gate', 'peq', 'comp', 'delay', 'tube', 'geq'].forEach(function (k) { if (c[k]) o[k] = clone(c[k]); }); return o; }
 function pasteTo(id) {
-  var c = C(id); if (!M.clip || (M.clip.kind !== 'proc' && M.clip.kind !== 'mixproc' && M.clip.kind !== 'block')) return emit('Nothing to paste yet: hold COPY first.');
+  var c = C(id); if (!M.clip || (M.clip.kind !== 'proc' && M.clip.kind !== 'mixproc' && M.clip.kind !== 'block')) return emit('No processing to paste yet. Use COPY with a SEL or IN key first.');
   var n = 0;
   Object.keys(M.clip.data).forEach(function (k) { if (c[k] && (!M.clip.block || M.clip.block === k)) { c[k] = clone(M.clip.data[k]); n++; } });
   emit(n ? 'Pasted ' + (M.clip.block ? blockName(M.clip.block) : 'processing') + ' onto ' + c.name + '.' : 'That block does not exist on ' + c.name + '.');
@@ -1660,9 +1693,9 @@ function resetProc(id, block) {
 function blockName(k) { return { hpf: 'HPF', gate: 'Gate', peq: 'PEQ', comp: 'Compressor', delay: 'Delay', tube: 'Tube Stage' }[k] || k; }
 function inKey(block) {
   var c = M.sel && C(M.sel); if (!c || !c[block]) return emit('Select a channel with ' + blockName(block) + ' first.');
-  if (M.mod === 'copy') { M.clip = { kind: 'block', block: block, data: (function () { var o = {}; o[block] = clone(c[block]); return o; })() }; M.mod = null; return emit('Copied ' + blockName(block) + ' from ' + c.name + '.'); }
-  if (M.mod === 'paste') { M.mod = null; if (!M.clip || !M.clip.data[block]) return emit('The clipboard has no ' + blockName(block) + '.'); c[block] = clone(M.clip.data[block]); return emit('Pasted ' + blockName(block) + ' onto ' + c.name + '.'); }
-  if (M.mod === 'reset') { M.mod = null; return resetProc(c.id, block); }
+  if (M.mod === 'copy') { M.clip = { kind: 'block', block: block, data: (function () { var o = {}; o[block] = clone(c[block]); return o; })() }; endMod(); return emit('Copied ' + blockName(block) + ' from ' + c.name + '.'); }
+  if (M.mod === 'paste') { endMod(); if (!M.clip || !M.clip.data[block]) return emit('The clipboard has no ' + blockName(block) + '.'); c[block] = clone(M.clip.data[block]); return emit('Pasted ' + blockName(block) + ' onto ' + c.name + '.'); }
+  if (M.mod === 'reset') { endMod(); return resetProc(c.id, block); }
   c[block].on = !c[block].on; emit(blockName(block) + ' ' + (c[block].on ? 'in' : 'out') + ' on ' + c.name + '.');
 }
 function sendTarget() { return M.mix; }
@@ -1680,7 +1713,7 @@ function toggleAssign(id) {
   var s = c.sends[mix]; s.on = !s.on; emit(c.name + (s.on ? ' assigned to ' : ' unassigned from ') + C(mix).name + '.');
 }
 function togglePre(id) {
-  var c = C(id), mix = M.mix, dest = C(mix);
+  var c = C(id), mix = c.kind === 'mix' ? id : M.mix, dest = C(mix);   /* a mix's own SEL key means every send to that mix */
   if (mix === 'lr' || dest.kind !== 'mix' || dest.type === 'grp') return emit('Pre/post fade applies to aux mixes. Select an aux with a MIX key first.');
   if (c.kind === 'mix') { var srcs = Object.keys(M.ch).filter(function (k) { return isSource(C(k)); }); var anyPost = srcs.some(function (k) { return !C(k).sends[mix].pre; }); srcs.forEach(function (k) { C(k).sends[mix].pre = anyPost; }); return emit('All sends to ' + dest.name + ' are now ' + (anyPost ? 'pre-fade.' : 'post-fade.')); }
   if (!isSource(c)) return emit('Choose an input or FX return.');
@@ -1689,19 +1722,72 @@ function togglePre(id) {
 function mixKey(id) {
   if (M.locked) return;
   var d = C(id);
-  if (M.mod === 'copy') { M.mod = null; M.clip = { kind: 'sends', from: id, data: Object.keys(M.ch).filter(function (k) { return isSource(C(k)); }).reduce(function (o, k) { o[k] = id === 'lr' ? { on: C(k).lrOn, lvl: C(k).fader, pan: C(k).pan } : clone(C(k).sends[id]); return o; }, {}) }; return emit('Copied every send to ' + d.name + '.'); }
-  if (M.mod === 'paste') { M.mod = null; if (!M.clip || M.clip.kind !== 'sends') return emit('Copy a mix\u2019s sends first (COPY, then a mix key).'); if (id === 'lr') return emit('Paste sends to an aux, group or FX send.');
+  if (M.mod === 'copy') { endMod(); M.clip = { kind: 'sends', from: id, data: Object.keys(M.ch).filter(function (k) { return isSource(C(k)); }).reduce(function (o, k) { o[k] = id === 'lr' ? { on: C(k).lrOn, lvl: C(k).fader, pan: C(k).pan } : clone(C(k).sends[id]); return o; }, {}) }; return emit('Copied every send to ' + d.name + '.'); }
+  if (M.mod === 'paste') { endMod(); if (!M.clip || M.clip.kind !== 'sends') return emit('Copy a mix\u2019s sends first (COPY, then a mix key).'); if (id === 'lr') return emit('Paste sends to an aux, group or FX send.');
     Object.keys(M.clip.data).forEach(function (k) { var v = M.clip.data[k]; C(k).sends[id] = { on: v.on, pre: v.pre != null ? v.pre : true, lvl: v.lvl, pan: v.pan || 0 }; }); return emit('Pasted sends onto ' + d.name + '.'); }
-  if (M.mod === 'reset') { M.mod = null; Object.keys(M.ch).forEach(function (k) { if (isSource(C(k))) { if (id === 'lr') { C(k).lrOn = true; } else C(k).sends[id] = { on: true, pre: true, lvl: -60, pan: 0 }; } }); return emit('Reset every send to ' + d.name + '.'); }
+  if (M.mod === 'reset') { endMod(); Object.keys(M.ch).forEach(function (k) { if (isSource(C(k))) { if (id === 'lr') { C(k).lrOn = true; } else C(k).sends[id] = { on: true, pre: true, lvl: -60, pan: 0 }; } }); return emit('Reset every send to ' + d.name + '.'); }
+  /* Pressing the lit key turns it off and brings the main mix back, as Allen & Heath's guide for the earlier Qu desks describes. */
+  var off = id !== 'lr' && M.mix === id && !M.chAll ? mixLabel(id) : ''; if (off) { id = 'lr'; d = C(id); }
   var wasP = mixPaflList(); M.mix = id; M.chAll = false;
   if (M.pafl.followMix && wasP.length && wasP.indexOf(id) < 0) { wasP.forEach(function (k) { C(k).pafl = false; }); d.pafl = true; }
-  emit(id === 'lr' ? 'Faders show the main mix.' : 'Faders now show sends to ' + mixLabel(id) + '. The master strip is its output.');
+  emit(id === 'lr' ? (off ? off + ' off. ' : '') + 'Faders show the main mix.' : 'Faders now show sends to ' + mixLabel(id) + '. The master strip is its output.');
 }
+/* The hold keys work as on the desk: hold one and it stays on, for as many presses as you like, until you let go.
+   A quick press arms it for one action instead, for one finger, a mouse, a switch or a screen reader.
+   HELD lists the keys that are down, each with what is holding it: a pointer or a keyboard key. */
+var HELD = [], viewTimer = 0, QUICK = 400;
+var HOLDNAME = { copy: 'COPY', paste: 'PASTE', reset: 'RESET', assign: 'ASSIGN', pre: 'PRE FADE', all: 'CH TO ALL MIX', view: 'VIEW' };
+function endMod() { if (HELD.length) HELD.forEach(function (x) { x.used = true; }); if (!HELD.some(function (x) { return x.k === M.mod; })) M.mod = null; }
+function holdDown(k, by) {
+  if (M.locked || HELD.some(function (x) { return x.k === k; })) return;
+  var was = k === 'all' ? !!M.chAll : M.mod === k;
+  if (k === 'all' && !was && !(M.sel && isSource(C(M.sel)))) return emit('Select an input or FX return first, then CH TO ALL MIX.');
+  HELD.push({ k: k, by: by, at: Date.now(), was: was, used: false });
+  if (k === 'view') { viewTimer = setTimeout(function () { M.viewSoft = true; emit('The screen shows the soft keys while you hold VIEW.'); }, QUICK); return; }
+  if (k === 'all') { M.chAll = true; return emit('The strips show ' + C(M.sel).name + '\u2019s sends to all 12 mixes and 4 FX sends.'); }
+  M.mod = k; emit(modHelp(k));
+}
+function holdUp(k, lost) {   /* lost: let go without a real release, so it never counts as a quick press */
+  var x = HELD.filter(function (y) { return y.k === k; })[0]; if (!x) return;
+  HELD.splice(HELD.indexOf(x), 1);
+  var quick = !lost && Date.now() - x.at < QUICK && !x.used;
+  if (k === 'view') {
+    clearTimeout(viewTimer);
+    if (M.viewSoft) { M.viewSoft = false; return emit('Back to the screen you were on.'); }
+    if (lost) return;
+    M.view++; return emit('Strip displays: ' + ['channel number', 'socket', 'type'][M.view % 3] + '.');
+  }
+  if (k === 'all') { M.chAll = quick && !x.was; return M.chAll ? emit() : emit('Strips back to the layer.'); }
+  if (quick && !x.was) return;   /* stays armed for one action */
+  var other = HELD.filter(function (y) { return y.k !== 'all' && y.k !== 'view'; }).pop();
+  if (M.mod === k) M.mod = other ? other.k : null;
+  emit(x.used ? null : quick ? 'Cancelled.' : HOLDNAME[k] + ' released.');
+}
+function holdDrop(by, lost) { HELD.slice().forEach(function (x) { if (by == null || x.by === by) holdUp(x.k, lost); }); }
+/* Let go of everything when the key can't tell us: the pointer or keyboard key came up elsewhere, or the page lost focus. */
+['pointerup', 'pointercancel'].forEach(function (t) { document.addEventListener(t, function (e) { holdDrop('p' + e.pointerId, t === 'pointercancel'); }, true); });
+document.addEventListener('keyup', function (e) { holdDrop('k' + String(e.key).toUpperCase()); });
+window.addEventListener('blur', function () { holdDrop(null, true); });
+document.addEventListener('visibilitychange', function () { if (document.hidden) holdDrop(null, true); });
+/* While a finger holds a key, keep the page still, and give the second finger its click: browsers don't send one. */
+document.addEventListener('touchmove', function (e) { if (HELD.length && e.cancelable) e.preventDefault(); }, { passive: false });
+var taps = {}, ghost = null;
+document.addEventListener('pointerdown', function (e) {
+  if (e.pointerType === 'mouse' || !HELD.some(function (x) { return x.by !== 'p' + e.pointerId; })) return;
+  var b = e.target.closest && e.target.closest('button, [role="option"]'); if (b) taps[e.pointerId] = { b: b, x: e.clientX, y: e.clientY };
+}, true);
+document.addEventListener('pointercancel', function (e) { delete taps[e.pointerId]; }, true);
+document.addEventListener('pointerup', function (e) {
+  var t = taps[e.pointerId]; delete taps[e.pointerId];
+  if (!t || Math.abs(e.clientX - t.x) > 10 || Math.abs(e.clientY - t.y) > 10 || t.b.disabled || !t.b.isConnected) return;
+  t.b.click(); ghost = { b: t.b, at: Date.now() };
+});
+document.addEventListener('click', function (e) { if (ghost && e.isTrusted && Date.now() - ghost.at < 500 && ghost.b.contains(e.target)) { e.stopPropagation(); e.preventDefault(); } ghost = e.isTrusted ? null : ghost; }, true);
 function setMod(k) { if (M.locked) return; M.mod = M.mod === k ? null : k; emit(M.mod ? modHelp(k) : 'Cancelled.'); }
 function modHelp(k) {
-  return { copy: 'COPY armed: press a SEL key (all processing), an IN key (one block), or a mix key (its sends).',
-    paste: 'PASTE armed: press a SEL key, an IN key or a mix key to paste.',
-    reset: 'RESET armed: press a SEL key, an IN key or a mix key to reset it. Moving a fader now snaps it to 0 dB (up) or \u2212\u221E (down).',
+  return { copy: 'COPY armed: press a SEL key (all processing, or a DCA\u2019s members), an IN key (one block), a mix key (its sends) or a scene in the list.',
+    paste: 'PASTE armed: press a SEL key, an IN key, a mix key or a scene in the list to paste.',
+    reset: 'RESET armed: press a SEL key, an IN key or a mix key to reset it, or a scene in the list to delete it. Moving a fader now snaps it to 0 dB (up) or \u2212\u221E (down).',
     assign: 'ASSIGN armed: press a channel\u2019s SEL key to assign it to the selected mix, or a mix\u2019s SEL key for all channels.',
     pre: 'PRE FADE armed: press a channel\u2019s SEL key to switch its send to the selected aux between pre and post fade.' }[k];
 }
@@ -1716,7 +1802,7 @@ function pafl(id) {
 
 /* ------------------------------------------------------------------ small components */
 function Key(p) {
-  var cls = 'qk' + (p.hw ? ' hw sh-' + p.hw : '') + (p.col ? ' c-' + p.col : '') + (p.arm ? ' is-arm' : '') + (p.hot ? ' is-hot' : '') + (p.wide ? ' wide' : '') + (p.small ? ' small' : '') + (p.className ? ' ' + p.className : '');
+  var cls = 'qk' + (p.hw ? ' hw sh-' + p.hw : '') + (p.col ? ' c-' + p.col : '') + (p.arm ? ' is-arm' : '') + (p.hot ? ' is-hot' : '') + (p.flash ? ' fl' + (p.flash === 'long' ? ' fl-long' : '') : '') + (p.wide ? ' wide' : '') + (p.small ? ' small' : '') + (p.className ? ' ' + p.className : '');
   return h('button', { type: 'button', className: cls, 'aria-pressed': p.pressed == null ? undefined : !!p.pressed, onClick: p.onClick, disabled: p.disabled || (M.locked && !p.always), 'aria-label': p.aria, title: p.title },
     p.hw ? keyFace(p.children) : [p.led ? h('span', { key: 'l', className: 'led', 'aria-hidden': 'true' }) : null, h(React.Fragment, { key: 'c' }, p.children)]);
 }
@@ -1770,9 +1856,24 @@ function Rot(p) {
 }
 function Pk(p) { useMeters(); var on = p.id && peaking(p.id); return h('span', { className: 'qs-pk' + (on ? ' on' : ''), 'aria-hidden': 'true' }, 'Pk'); }
 
-/* The one light per strip changes colour with level. Levels and colours are the guide's defaults, on the desk's scale. */
-var CHROMA = [[12, 'or'], [3, 'oy'], [-20, 'gr'], [-40, 'gb'], [-50, 'bl']];
-function ChanLight(p) { useMeters(); var v = p.id ? lv(p.id).db + REF : -999, k = CHROMA.filter(function (x) { return v > x[0]; })[0]; return h('span', { className: 'qs-chl' + (k ? ' on ' + k[1] : ''), 'aria-hidden': 'true' }); }
+/* The desk's one light per strip (METERS > Channel Meters). States, levels, colours and intensity start at the guide's
+   defaults, on the desk's scale. Fixed switches at each level; Variable 1 blends into the next colour near the top of a
+   range; Variable 2 blends across all of it. */
+var CHSTATE = ['Upper Nominal Level', 'Nominal Level', 'Lower Nominal Level', 'Signal Presence', 'Active \u2018Open Mic\u2019'];
+function chmDefault() { return [[12, 'Orange'], [3, 'Orange/Yellow'], [-20, 'Green'], [-40, 'Green/Blue'], [-50, 'Blue']].map(function (x) { return { lv: x[0], col: x[1], int: 'Variable 2' }; }); }
+var CHCOL = { Red: 'var(--clip)', Orange: 'color-mix(in srgb, var(--clip) 60%, var(--led-yellow))', 'Orange/Yellow': 'color-mix(in srgb, var(--clip) 25%, var(--led-yellow))', Yellow: 'var(--led-yellow)', Green: 'var(--led-green)',
+  'Green/Blue': 'color-mix(in srgb, var(--led-green) 45%, var(--led-blue))', Blue: 'var(--led-blue)', Magenta: 'var(--led-magenta)' };
+/* The state a level is in, and how far its colour has moved towards the next one up (0 to 1). */
+function chroma(v) {
+  var T = M.meter.ch, i = 0; while (i < T.length && !(v > T[i].lv)) i++;
+  if (i === T.length) return null;
+  var x = i ? clamp((v - T[i].lv) / Math.max(0.5, T[i - 1].lv - T[i].lv), 0, 1) : 0, n = T[i].int;
+  return { i: i, mix: n === 'Variable 2' ? x : n === 'Variable 1' ? clamp((x - 0.75) * 4, 0, 1) : 0 };
+}
+function ChanLight(p) {
+  useMeters(); var T = M.meter.ch, k = p.id ? chroma(lv(p.id).db + REF) : null, a = k && CHCOL[T[k.i].col], b = k && k.i ? CHCOL[T[k.i - 1].col] : a;
+  return h('span', { className: 'qs-chl' + (k ? ' on' : ''), style: k ? { '--lc': k.mix > 0 ? 'color-mix(in srgb, ' + b + ' ' + Math.round(k.mix * 100) + '%, ' + a + ')' : a } : null, 'aria-hidden': 'true' });
+}
 /* GR beside the gate and compressor knobs: lit while the block turns the level down. The screen gives the amount. */
 function GrLight(p) { useMeters(); var c = p.id && C(p.id), t = p.id ? lv(p.id) : null, on = !!t && (p.block === 'gate' ? !!c.gate && c.gate.on && t.gate === false : !!c.comp && c.comp.on && Math.abs(t.gr) > 1); return h('span', { className: 'qs-gr' + (on ? ' on' : ''), 'aria-hidden': 'true' }, h('i'), 'GR'); }
 
@@ -1781,14 +1882,16 @@ function GrLight(p) { useMeters(); var c = p.id && C(p.id), t = p.id ? lv(p.id) 
 var TONES = { 'gate.thr': 'green', 'gate.depth': 'red', 'gate.ratio': 'blue', 'comp.thr': 'green', 'comp.ratio': 'blue', 'comp.gain': 'magenta' };
 function P(id, path, name, min, max, step, fmt, log, def) { return { id: id, path: path, name: name, min: min, max: max, step: step, fmt: fmt, log: log, def: def, tone: TONES[path] }; }
 function paramKey(p) { return p.id + ':' + p.path; }
+/* Most settings live on a channel; a few (METERS > Channel Meters) bring their own get and set. */
+function paramVal(d) { return d.get ? d.get() : getPath(C(d.id), d.path); }
 function ParamBtn(p) {
-  var d = p.d, c = C(d.id), v = getPath(c, d.path), on = !!M.param && paramKey(M.param) === paramKey(d);
+  var d = p.d, v = paramVal(d), on = !!M.param && paramKey(M.param) === paramKey(d);
   return h('button', { type: 'button', className: 'qp' + (d.tone ? ' t-' + d.tone : ''), 'aria-pressed': on, disabled: M.locked,
     'aria-label': d.name + ', ' + d.fmt(v) + (on ? ', on the touchscreen rotary' : '. Select to adjust with the touchscreen rotary'),
     onClick: function () { M.param = on ? null : d; emit(on ? 'Touchscreen rotary released.' : d.name + ' on the touchscreen rotary: turn it, or use the arrow keys on it.'); } },
-    h('span', { className: 'n' }, d.name), ' ', h('span', { className: 'v' }, d.fmt(v)));
+    d.bare ? null : h('span', { className: 'n' }, d.name), d.bare ? null : ' ', h('span', { className: 'v' }, d.fmt(v)));
 }
-function setParam(d, v) { setPath(C(d.id), d.path, v); emit(); }
+function setParam(d, v) { if (d.set) d.set(v); else setPath(C(d.id), d.path, v); emit(); }
 var BANDCOL = ['magenta', 'cyan', 'blue', 'red'];   /* LF, LM, HM, HF as on the desk's EQ screen */
 function typeCol(c) { return !c ? '' : c.kind === 'lr' ? 'yellow' : c.kind === 'dca' ? 'red' : c.kind === 'mtx' || (c.kind === 'mix' && c.type === 'grp') ? 'magenta' : c.kind === 'mix' || c.kind === 'fxs' ? 'blue' : 'green'; }
 function Toggle(p) {
@@ -1822,9 +1925,22 @@ function stripView(id) {
   }
   return { mode: 'main', get: function () { return c.fader; }, set: function (v) { c.fader = v; }, note: isSource(c) && !c.lrOn ? 'NOT TO LR' : '', assigned: !isSource(c) || c.lrOn };
 }
+/* RESET and a fader: nudge it up for 0 dB, down for \u2212\u221E. One drag is one nudge, so the rest of that drag is ignored. */
+var onFader = {}, snapped = false;
+document.addEventListener('pointerdown', function (e) { if (e.target.closest && e.target.closest('.sp-fader-track')) onFader[e.pointerId] = true; }, true);
+['pointerup', 'pointercancel'].forEach(function (t) { document.addEventListener(t, function (e) { delete onFader[e.pointerId]; if (!Object.keys(onFader).length) snapped = false; }); });
+function taperPos(v) { for (var k = 1; k < TAPER.length; k++) if (v <= TAPER[k][0]) { var a = TAPER[k - 1], b = TAPER[k]; return a[1] + (b[1] - a[1]) * (v - a[0]) / (b[0] - a[0]); } return 1; }
+/* Returns true when RESET, or the rest of a drag that already snapped, has dealt with the move. */
+function snapFader(old, v, set) {
+  var drag = Object.keys(onFader).length > 0;
+  if (drag && snapped) return true;
+  if (M.mod !== 'reset') return false;
+  if (v === old || (drag && Math.abs(taperPos(v) - taperPos(old)) < 0.02)) return true;   /* taking hold of the cap isn't a nudge */
+  endMod(); snapped = drag; set(v > old ? 0 : -60);
+  emit(v > old ? 'Fader snapped to 0 dB.' : 'Fader snapped to \u2212\u221E.'); return true;
+}
 function moveFader(view, v) {
-  if (M.locked) return;
-  if (M.mod === 'reset') { var old = view.get(); M.mod = null; view.set(v > old ? 0 : -60); return emit(v > old ? 'Fader snapped to 0 dB.' : 'Fader snapped to \u2212\u221E.'); }
+  if (M.locked || snapFader(view.get(), v, view.set)) return;
   view.set(v); emit();
 }
 function Strip(p) {
@@ -1834,13 +1950,14 @@ function Strip(p) {
   var c = C(id), view = stripView(id), on = M.sel === id;
   var sub = [c.short, c.socket || mixLabel(id), c.kind === 'in' ? 'Ch ' + c.short.slice(2) : c.kind][M.view % 3];
   var alert = effMuted(c) && !c.mute ? (dcaMuted(c) ? 'DCA MUTE' : 'MG MUTE') : '';
+  var viaDca = (c.dca || []).some(function (n) { return C('dca' + n) && C('dca' + n).pafl; });
   var lvlId = Engine.audible(id) || isMixLike(C(id)) || C(id).kind === 'fxr' ? id : null;
   return h('li', { className: 'qs-strip' + (on ? ' is-sel' : '') },
     h('div', { className: 'qs-scrib' }, h('span', { className: 't' }, c.name), h('span', { className: 's' + (alert ? ' alert' : '') }, alert || sub),
       view && view.note ? h('span', { className: 's' + (view.assigned ? ' cue' : ' alert') }, view.note) : null),
-    h(Key, { hw: 'sq', pressed: c.mute, col: 'red', hot: !!alert, onClick: function () { if (M.locked) return; c.mute = !c.mute; emit(c.name + (c.mute ? ' muted.' : ' unmuted.')); }, aria: 'MUTE ' + c.name + (alert ? ', also muted by ' + (dcaMuted(c) ? 'a DCA' : 'a mute group') : '') }, 'MUTE'),
-    h(Key, { hw: 'ov', pressed: on, col: 'green', className: 'sel', onClick: function () { selectCh(id); }, aria: 'SEL ' + c.name + (on ? ', selected' : '') }, 'SEL'),
-    h(Key, { hw: 'rd', pressed: c.pafl, col: 'yellow', onClick: function () { pafl(id); }, aria: 'PAFL ' + c.name }, 'PAFL'),
+    h(Key, { hw: 'sq', pressed: c.mute, col: 'red', hot: !!alert, flash: dcaMuted(c) || mgMuted(c) ? (c.mute ? 'long' : true) : false, onClick: function () { if (M.locked) return; c.mute = !c.mute; emit(c.name + (c.mute ? ' muted.' : ' unmuted.')); }, aria: 'MUTE ' + c.name + (alert ? ', also muted by ' + (dcaMuted(c) ? 'a DCA' : 'a mute group') : '') }, 'MUTE'),
+    h(Key, { hw: 'ov', pressed: on, col: 'green', className: 'sel', flash: !!M.spill && id === 'dca' + M.spill, onClick: function () { selectCh(id); }, aria: 'SEL ' + c.name + (M.spill && id === 'dca' + M.spill ? ', spilled. Press to end the spill' : on ? ', selected' : '') }, 'SEL'),
+    h(Key, { hw: 'rd', pressed: c.pafl, col: 'yellow', flash: !c.pafl && viaDca, onClick: function () { pafl(id); }, aria: 'PAFL ' + c.name + (!c.pafl && viaDca ? ', on through a DCA' : '') }, 'PAFL'),
     h('div', { className: 'qs-sig' }, h(Pk, { id: lvlId }), h(ChanLight, { id: lvlId })),
     h(Ladder, { ids: [lvlId], label: c.name + ' level' }),
     h(S.Fader, { label: c.name + (view && view.mode === 'send' ? ' send to ' + C(M.mix).name : ' fader'), value: view.get(), onChange: function (v) { moveFader(view, v); }, min: -60, max: 10, scale: TAPER }));
@@ -1852,9 +1969,13 @@ function AllMixStrip(p) {
   return h('li', { className: 'qs-strip' },
     h('div', { className: 'qs-scrib' }, h('span', { className: 't' }, dest.name), h('span', { className: 's' }, 'from ' + src.name),
       h('span', { className: 's' + (s.on ? ' cue' : ' alert') }, !s.on ? 'NOT ASSIGNED' : grp ? 'GROUP' : dest.kind === 'mix' ? (s.pre ? 'PRE' : 'POST') : 'POST')),
+    h(Key, { hw: 'ov', className: 'sel', onClick: function () {
+      if (M.mod === 'assign') { endMod(); s.on = !s.on; return emit(src.name + (s.on ? ' assigned to ' : ' unassigned from ') + dest.name + '.'); }
+      if (M.mod === 'pre') { if (dest.kind !== 'mix' || grp) return emit('Pre/post fade applies to aux mixes only.'); endMod(); s.pre = !s.pre; return emit(src.name + ' to ' + dest.name + (s.pre ? ' pre-fade.' : ' post-fade.')); }
+      emit('Here SEL works with ASSIGN or PRE FADE: hold one, or press it first, then SEL.'); }, aria: 'SEL ' + dest.name + ', with ASSIGN or PRE FADE' }, 'SEL'),
     h(Key, { hw: 'ov', pressed: s.on, col: 'blue', onClick: function () { s.on = !s.on; emit(src.name + (s.on ? ' assigned to ' : ' unassigned from ') + dest.name + '.'); }, aria: 'ON, assign ' + src.name + ' to ' + dest.name }, 'ON'),
     h(Key, { hw: 'ov', pressed: s.pre && dest.kind === 'mix' && !grp, col: 'green', disabled: dest.kind !== 'mix' || grp, onClick: function () { s.pre = !s.pre; emit(src.name + ' to ' + dest.name + (s.pre ? ' pre-fade.' : ' post-fade.')); }, aria: 'Pre-fade send from ' + src.name + ' to ' + dest.name }, 'PRE'),
-    h(S.Fader, { label: 'Send from ' + src.name + ' to ' + dest.name, value: grp ? 0 : s.lvl, onChange: function (v) { if (!grp) { s.lvl = v; emit(); } }, min: -60, max: 10, scale: TAPER }));
+    h(S.Fader, { label: 'Send from ' + src.name + ' to ' + dest.name, value: grp ? 0 : s.lvl, onChange: function (v) { if (!grp) moveFader({ get: function () { return s.lvl; }, set: function (x) { s.lvl = x; } }, v); }, min: -60, max: 10, scale: TAPER }));
 }
 function MasterStrip() {
   useMeters();
@@ -1869,13 +1990,30 @@ function MasterStrip() {
     h(S.Fader, { label: c.name + ' master fader', value: c.fader, onChange: function (v) { moveFader({ get: function () { return c.fader; }, set: function (x) { c.fader = x; } }, v); }, min: -60, max: 10, scale: TAPER }),
     h('div', { className: 'qs-scrib' }, h('span', { className: 't' }, c.name), h('span', { className: 's' }, M.mix === 'lr' ? 'Main mix' : c.kind === 'fxs' ? 'FX send' : (c.type === 'grp' ? 'Group' : 'Aux') + (c.stereo ? ', st' : ', mono'))));
 }
+/* A key you hold. Quick press: arms it. by says what is holding it, so letting go anywhere releases it. */
+function HoldKey(p) {
+  var by = useRef('click'), press = usePress(function () { holdDown(p.k, by.current); }, function () { holdUp(p.k); });
+  function from(name, tag) { return function (e) { by.current = tag(e); press[name](e); }; }
+  return h('button', Object.assign({}, press, { type: 'button', className: 'qk hw sh-' + p.hw + (p.className ? ' ' + p.className : '') + (p.arm ? ' is-arm' : ''), 'aria-pressed': p.pressed, 'aria-label': p.aria, title: p.title, disabled: M.locked,
+    onPointerDown: from('onPointerDown', function (e) { return 'p' + e.pointerId; }), onKeyDown: from('onKeyDown', function (e) { return 'k' + e.key.toUpperCase(); }) }), keyFace(p.children));
+}
+/* On the screen, some buttons act only when held. A quick press asks for a second press instead. */
+function HoldAct(p) {
+  var t = useRef(0), fired = useRef(false), st = useState(false);
+  useEffect(function () { return function () { clearTimeout(t.current); }; }, []);
+  var press = usePress(function () { fired.current = false; st[1](true); t.current = setTimeout(function () { fired.current = true; st[1](false); p.onHold(); }, 700); },
+    function () { clearTimeout(t.current); st[1](false); if (!fired.current) p.onTap(); fired.current = true; });
+  return h('button', Object.assign({ type: 'button', className: 'qk hold' + (p.arm ? ' is-arm' : '') + (st[0] ? ' is-holding' : ''), 'aria-pressed': p.pressed, 'aria-label': p.aria, title: 'Hold for a moment, or press twice', disabled: M.locked }, press),
+    p.led ? h('span', { className: 'led', 'aria-hidden': 'true' }) : null, p.children);
+}
 /* The keys left of the faders: VIEW, the hold keys, GEQ FADER FLIP, then the layers. */
 function LeftKeys(p) {
-  function fn(k, label, shape) { return h(Key, { hw: shape, className: k === 'paste' || k === 'reset' ? 'ring-red' : '', arm: M.mod === k, pressed: M.mod === k, onClick: function () { setMod(k); }, aria: label + (M.mod === k ? ', armed. Press again to cancel' : '') }, label); }
+  var tip = 'Hold it while you press another key, or press it once to use it once';
+  function fn(k, label, shape) { return h(HoldKey, { k: k, hw: shape, className: k === 'paste' || k === 'reset' ? 'ring-red' : '', arm: M.mod === k, pressed: M.mod === k, title: tip, aria: label + (M.mod === k ? ', armed. Press again to cancel' : '') }, label); }
   return h('div', { className: 'qs-left' },
-    h('div', { className: 'grp bare' }, h(Key, { hw: 'ov', onClick: function () { M.view++; emit('Strip displays: ' + ['channel number', 'socket', 'type'][M.view % 3] + '.'); } }, 'VIEW')),
+    h('div', { className: 'grp bare' }, h(HoldKey, { k: 'view', hw: 'ov', pressed: !!M.viewSoft, title: 'Press to change the strip displays. Hold to see the soft keys on the screen', aria: 'VIEW, strip displays. Hold for the soft keys' }, 'VIEW')),
     h('div', { className: 'grp', role: 'group', 'aria-label': 'Send keys' }, fn('pre', 'PRE FADE', 'ov'), fn('assign', 'ASSIGN', 'ov'),
-      h(Key, { hw: 'ov', col: 'blue', className: 'ring-blue', pressed: M.chAll, onClick: function () { if (!M.sel || !isSource(C(M.sel))) return emit('Select an input or FX return first, then CH TO ALL MIX.'); M.chAll = !M.chAll; emit(M.chAll ? 'The strips show ' + C(M.sel).name + '\u2019s sends to all 12 mixes and 4 FX sends.' : 'Strips back to the layer.'); }, aria: 'CH TO ALL MIX, channel to all mixes' }, 'CH TO ALL MIX')),
+      h(HoldKey, { k: 'all', hw: 'ov', className: 'c-blue ring-blue', pressed: !!M.chAll, title: 'Hold to see the channel\u2019s sends on the strips, or press to switch them on and off', aria: 'CH TO ALL MIX, channel to all mixes' }, 'CH TO ALL MIX')),
     h('div', { className: 'grp', role: 'group', 'aria-label': 'Copy, paste and reset' }, fn('copy', 'COPY', 'rd'), fn('paste', 'PASTE', 'rd'), fn('reset', 'RESET', 'rd')),
     h('div', { className: 'grp bare' }, h(Key, { hw: 'ov', pressed: !!M.flip, arm: ['copy', 'paste', 'reset'].indexOf(M.mod) >= 0, onClick: flipKey, aria: 'GEQ FADER FLIP, graphic EQ on the faders' + (M.flip ? ', on' : '') }, 'GEQ FADER FLIP')),
     p.children);
@@ -1906,7 +2044,7 @@ function Controls() {
   var meterId = proc && (Engine.audible(id) || isMixLike(c)) ? id : null;
   function rot(label, blk, path, min, max, step, fmt, log, def, band) {
     return h(Rot, { below: true, label: label, aria: (c ? c.name + ' ' : '') + blk + ' ' + label, value: proc && getPath(c, path) != null ? getPath(c, path) : null, min: min, max: max, step: step, fmt: fmt, log: log, def: def,
-      onChange: function (v) { if (band != null) M.band = band; setPath(c, path, v); procFollow(path); emit(); } });
+      onChange: function (v) { if (band != null) setBand(band); setPath(c, path, v); procFollow(path); emit(); } });
   }
   function inK(block, label) { var on = proc && c[block] && c[block].on; return h(Key, { hw: 'rd', pressed: !!on, col: 'green', arm: !!M.mod && ['copy', 'paste', 'reset'].indexOf(M.mod) >= 0, disabled: !proc || !c[block], onClick: function () { inKey(block); }, aria: (label || blockName(block)) + ' IN' + (M.mod ? ', ' + M.mod + ' armed' : '') }, 'IN'); }
   function box(title, key, lights, knob) { return h('div', { className: 'hb' }, h('h3', { className: 'hb-t' }, title), h('div', { className: 'hb-in' }, key, h('div', { className: 'lights' }, lights)), knob); }
@@ -1967,11 +2105,11 @@ function ProcScreen() {
         var sel = M.procTab === t[0], st = tabState(c, t[0]), blk = blockOfTab(t[0]);
         return h('button', { key: t[0], type: 'button', role: 'tab', 'aria-selected': sel, className: 'qs-tab' + (mod && blk ? ' mod' : ''),
           onClick: function () {
-            if (mod && blk) { var m = M.mod; if (m === 'copy') { M.clip = { kind: 'block', block: blk, data: (function () { var o = {}; o[blk] = clone(c[blk]); return o; })() }; M.mod = null; return emit('Copied ' + blockName(blk) + ' from ' + c.name + '.'); } return inKey(blk); }
+            if (mod && blk) { var m = M.mod; if (m === 'copy') { M.clip = { kind: 'block', block: blk, data: (function () { var o = {}; o[blk] = clone(c[blk]); return o; })() }; endMod(); return emit('Copied ' + blockName(blk) + ' from ' + c.name + '.'); } return inKey(blk); }
             M.procTab = t[0]; M.param = null; emit(); } },
           h('span', null, mod && blk ? M.mod.charAt(0).toUpperCase() + M.mod.slice(1) + ' ' + t[1] : t[1]), h('span', { className: 'st' + (/^In|in$/.test(st) || / in /.test(st) ? ' in' : '') }, st));
       })),
-      h(Key, { small: true, arm: mod, onClick: function () { if (M.mod === 'copy') return selectCh(c.id); if (M.mod === 'paste') { M.mod = null; return pasteTo(c.id); } if (M.mod === 'reset') { M.mod = null; return resetProc(c.id); } setMod('copy'); }, aria: mod ? M.mod.charAt(0).toUpperCase() + M.mod.slice(1) + ' processing, all blocks' : 'Copy processing, all blocks of ' + c.name }, mod ? (M.mod.charAt(0).toUpperCase() + M.mod.slice(1) + ' processing') : 'Copy processing')),
+      h(Key, { small: true, arm: mod, onClick: function () { if (M.mod === 'copy') return selectCh(c.id); if (M.mod === 'paste') { endMod(); return pasteTo(c.id); } if (M.mod === 'reset') { endMod(); return resetProc(c.id); } setMod('copy'); }, aria: mod ? M.mod.charAt(0).toUpperCase() + M.mod.slice(1) + ' processing, all blocks' : 'Copy processing, all blocks of ' + c.name }, mod ? (M.mod.charAt(0).toUpperCase() + M.mod.slice(1) + ' processing') : 'Copy processing')),
     h('div', { className: 'qs-split' }, h('div', { className: 'qs-body', role: 'tabpanel', 'aria-label': M.lib.open ? 'Library' : M.procTab }, M.lib.open ? h(LibraryPanel) : ProcBody(c))));
 }
 function ProcBody(c) {
@@ -1984,7 +2122,9 @@ function ProcBody(c) {
       h('p', { key: 'h', className: 'qs-hint' }, 'Source: ' + (c.kind === 'in' ? sockShort(c.socket) + preampNote(c) : (c.socket || '') + '.')),
       h('div', { key: 'p', className: 'qs-params' },
         c.kind === 'in' ? [
-          h(Key, { key: '48', pressed: c.ph48, led: true, arm: arm, onClick: function () { if (arm || c.ph48) { c.ph48 = !c.ph48; M.armed48 = null; emit('48V ' + (c.ph48 ? 'on' : 'off') + ' on ' + c.name + '.'); } else { M.armed48 = id; emit('48V is press-and-hold on the desk: press again to confirm.'); setTimeout(function () { if (M.armed48 === id) { M.armed48 = null; emit(); } }, 3000); } }, aria: arm ? 'Confirm 48V phantom power, press again to confirm' : '48V phantom power' }, arm ? 'Confirm 48V' : '48V'),
+          h(HoldAct, { key: '48', pressed: c.ph48, led: true, arm: arm,
+            onHold: function () { c.ph48 = !c.ph48; M.armed48 = null; emit('48V ' + (c.ph48 ? 'on' : 'off') + ' on ' + c.name + '.'); },
+            onTap: function () { if (arm || c.ph48) { c.ph48 = !c.ph48; M.armed48 = null; emit('48V ' + (c.ph48 ? 'on' : 'off') + ' on ' + c.name + '.'); } else { M.armed48 = id; emit('48V: touch and hold it, or press again to confirm.'); setTimeout(function () { if (M.armed48 === id) { M.armed48 = null; emit(); } }, 3000); } }, aria: arm ? 'Confirm 48V phantom power, press again to confirm' : '48V phantom power' }, arm ? 'Confirm 48V' : '48V'),
           h(Toggle, { key: 'pad', on: c.pad, onClick: function () { c.pad = !c.pad; emit('Pad ' + (c.pad ? 'in (\u221220 dB).' : 'out.')); }, aria: 'Pad' }, 'Pad'),
           h(ParamBtn, { key: 'g', d: P(id, 'gain', 'Gain', 0, 60, 1, function (v) { return v + ' dB'; }) })] : null,
         h(ParamBtn, { key: 't', d: P(id, 'trim', 'Trim', -24, 24, 0.5, function (v) { return sgn(v) + ' dB'; }, false, 0) }),
@@ -2111,7 +2251,7 @@ function EqGraph(p) {
   var rta = null;
   if (c.peq.rta) { var d = Engine.rta(c.id); if (d) { var sr = Engine.sampleRate(), bins = d.length, rp = []; for (var k = 1; k < bins; k += Math.max(1, Math.floor(k / 24))) { var fq = k * sr / 2 / bins; if (fq < FLO || fq > FHI) continue; rp.push(fx(fq).toFixed(1) + ',' + clamp(EQH - (d[k] + 100) / 80 * EQH, 0, EQH).toFixed(1)); } rta = rp.join(' '); } }
   /* On touch, hold a band point and then drag it; a swipe across the graph scrolls the page. */
-  var touch = S.useTouch({ start: function (i) { if (M.locked) return null; M.band = i; drag.current = { i: i }; emit(); return i; }, move: function (i, up, e) { moveBand(e); } }), svg = touch.ref;
+  var touch = S.useTouch({ start: function (i) { if (M.locked) return null; setBand(i); drag.current = { i: i }; emit(); return i; }, move: function (i, up, e) { moveBand(e); } }), svg = touch.ref;
   function onMove(e) { if (S.isTouch(e)) touch.move(e); else moveBand(e); }
   function stop() { touch.end(); drag.current = null; }
   function moveBand(e) {
@@ -2133,20 +2273,31 @@ function EqGraph(p) {
     c.peq.bands.map(function (b, i) {
       var cx = fx(b.f), cy = gy(b.type === 'hpf' || b.type === 'lpf' ? 0 : b.g), nm = ['LF', 'LM', 'HM', 'HF'][i];
       return h('g', { key: i, tabIndex: M.locked ? -1 : 0, role: 'slider', 'aria-label': nm + ' band point on the graph', 'aria-valuetext': hz(b.f) + ', ' + sgn(b.g) + ' dB, ' + b.type,
-          onFocus: function () { if (M.band !== i) { M.band = i; emit(); } },
+          onFocus: function () { if (M.band !== i) { setBand(i); emit(); } },
           onKeyDown: function (e) {
             if (M.locked) return;
             var k = e.key; if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].indexOf(k) < 0) return; e.preventDefault();
             if (k === 'ArrowUp' || k === 'ArrowDown') b.g = clamp(b.g + (k === 'ArrowUp' ? 0.5 : -0.5), -15, 15);
             else b.f = Math.round(clamp(b.f * Math.pow(2, (k === 'ArrowRight' ? 1 : -1) / 12), 20, 20000)); emit();
           },
-          onPointerDown: function (e) { if (M.locked) return; if (S.isTouch(e)) return touch.down(e, i); drag.current = { i: i }; M.band = i; e.currentTarget.parentNode.setPointerCapture && svg.current.setPointerCapture(e.pointerId); emit(); } },
+          onPointerDown: function (e) { if (M.locked) return; if (S.isTouch(e)) return touch.down(e, i); drag.current = { i: i }; setBand(i); e.currentTarget.parentNode.setPointerCapture && svg.current.setPointerCapture(e.pointerId); emit(); } },
         M.band === i ? h('circle', { className: 'halo', cx: cx, cy: cy, r: 20 }) : null,
         h('circle', { className: 'pt p' + i, cx: cx, cy: cy, r: 13 }),
         h('text', { className: 'ptl', x: cx - 9, y: cy + 4 }, nm));
     }));
 }
 var BANDTYPES = { shelf: 'Shelf', bell: 'Bell', hpf: 'HPF', lpf: 'LPF' };
+function bandParam(id, i, f) {
+  var b = C(id).peq.bands[i], nm = ['LF', 'LM', 'HM', 'HF'][i], at = 'peq.bands.' + i + '.' + f;
+  return f === 'f' ? P(id, at, nm + ' freq', 20, 20000, 0, hz, true)
+    : f === 'w' ? (b.type === 'bell' ? P(id, at, nm + ' width', 0.11, 1.5, 0.01, function (v) { return v.toFixed(2) + ' oct'; }) : null)
+    : b.type !== 'hpf' && b.type !== 'lpf' ? P(id, at, nm + ' gain', -15, 15, 0.5, function (v) { return sgn(v) + ' dB'; }) : null;
+}
+/* Choosing a band moves the touchscreen rotary to the same setting of that band. */
+function setBand(i) {
+  var d = M.param, m = d && /^peq\.bands\.(\d)\.(\w)$/.exec(d.path);
+  M.band = i; if (m && +m[1] !== i) M.param = d.id === M.sel ? bandParam(d.id, i, m[2]) : null;
+}
 function EqParams(p) {
   var c = p.c, id = c.id, i = M.band, b = c.peq.bands[i], nm = ['LF', 'LM', 'HM', 'HF'][i];
   var types = i === 0 ? ['shelf', 'bell', 'hpf'] : i === 3 ? ['shelf', 'bell', 'lpf'] : null;
@@ -2155,16 +2306,14 @@ function EqParams(p) {
     c.hpf ? h(ParamBtn, { d: P(id, 'hpf.f', 'HPF freq', 20, 2000, 0, hz, true) }) : null,
     c.hpf ? h(Key, { onClick: function () { c.hpf.slope = { 12: 18, 18: 24, 24: 12 }[c.hpf.slope]; emit('HPF slope ' + c.hpf.slope + ' dB per octave.'); }, aria: c.hpf.slope + ' dB/oct, HPF slope. Press to change' }, c.hpf.slope + ' dB/oct') : null,
     h(Toggle, { on: c.peq.on, onClick: function () { inKey('peq'); }, aria: (c.peq.on ? 'PEQ In' : 'PEQ Out') + ', parametric EQ' }, c.peq.on ? 'PEQ In' : 'PEQ Out'),
-    ['LF', 'LM', 'HM', 'HF'].map(function (n, k) { return h(Key, { key: n, small: true, col: BANDCOL[k], pressed: i === k, onClick: function () { M.band = k; M.param = null; emit(); } }, n); }),
+    ['LF', 'LM', 'HM', 'HF'].map(function (n, k) { return h(Key, { key: n, small: true, col: BANDCOL[k], pressed: i === k, onClick: function () { setBand(k); emit(); } }, n); }),
     types ? h(Key, { onClick: function () { b.type = types[(types.indexOf(b.type) + 1) % 3]; emit(nm + ' type: ' + b.type + '.'); }, aria: 'Type: ' + BANDTYPES[b.type] + ', ' + nm + ' band. Press to change' }, 'Type: ' + BANDTYPES[b.type]) : null,
-    h(ParamBtn, { d: P(id, 'peq.bands.' + i + '.f', nm + ' freq', 20, 20000, 0, hz, true) }),
-    b.type === 'bell' ? h(ParamBtn, { d: P(id, 'peq.bands.' + i + '.w', nm + ' width', 0.11, 1.5, 0.01, function (v) { return v.toFixed(2) + ' oct'; }) }) : null,
-    b.type !== 'hpf' && b.type !== 'lpf' ? h(ParamBtn, { d: P(id, 'peq.bands.' + i + '.g', nm + ' gain', -15, 15, 0.5, function (v) { return sgn(v) + ' dB'; }) }) : null,
+    ['f', 'w', 'g'].map(function (f) { var d = bandParam(id, i, f); return d ? h(ParamBtn, { key: f, d: d }) : null; }),
     h(Toggle, { on: c.peq.rta, onClick: function () { c.peq.rta = !c.peq.rta; emit('RTA ' + (c.peq.rta ? 'on' : 'off') + '.'); }, aria: 'RTA, real-time analyser' }, 'RTA'));
 }
 function TouchRotary() {
-  if (M.param && getPath(C(M.param.id), M.param.path) == null) M.param = null;
-  var d = M.param, v = d ? getPath(C(d.id), d.path) : null;
+  if (M.param && paramVal(M.param) == null) M.param = null;
+  var d = M.param, v = d ? paramVal(d) : null;
   return h('div', { className: 'qs-rot', role: 'group', 'aria-label': 'Touchscreen rotary' },
     h(Rot, { big: true, label: d ? d.name : 'Rotary', aria: d ? 'Touchscreen rotary: ' + d.name : 'Touchscreen rotary: select a value on screen first', value: d ? v : null, min: d ? d.min : 0, max: d ? d.max : 1, step: d ? d.step : 1, log: d && d.log, fmt: d ? d.fmt : null, def: d ? d.def : null,
       onChange: function (x) { setParam(d, x); } }),
@@ -2413,7 +2562,7 @@ function flipKey() {
   if (M.locked) return;
   var c = M.sel && C(M.sel), m = M.mod;
   if (m === 'copy' || m === 'paste' || m === 'reset') {
-    M.mod = null;
+    endMod();
     if (!c || !c.geq) return emit('Select Main LR, a mix or a matrix first, then hold ' + m.toUpperCase() + ' and press GEQ FADER FLIP.');
     var what = c.geq.mode === 'fba' ? 'Feedback Assistant' : 'GEQ';
     if (m === 'copy') { M.clip = { kind: 'geq', data: clone(c.geq) }; return emit('Copied the ' + what + ' of ' + c.name + '.'); }
@@ -2434,7 +2583,8 @@ function FlipStrip(p) {
     h('div', { className: 'qs-scrib' }, h('span', { className: 't' }, hz(GEQF[i])), h('span', { className: 's' }, 'GEQ ' + (i + 1)), h('span', { className: 's cue' }, sgn(g) + ' dB')),
     h(S.Fader, { label: c.name + ' GEQ ' + hz(GEQF[i]), value: g, min: -12, max: 12, scale: [[-12, 0], [-6, 0.25], [0, 0.5], [6, 0.75], [12, 1]], onChange: function (v) {
       if (M.locked) return;
-      if (M.mod === 'reset') { M.mod = null; c.geq.g[i] = 0; return emit('Band ' + hz(GEQF[i]) + ' reset to 0 dB.'); }
+      if (snapped) return;
+      if (M.mod === 'reset') { endMod(); snapped = Object.keys(onFader).length > 0; c.geq.g[i] = 0; return emit('Band ' + hz(GEQF[i]) + ' reset to 0 dB.'); }
       c.geq.g[i] = clamp(Math.round(v * 2) / 2, -12, 12); emit(); } }));
 }
 function FlipStrips() {
@@ -3073,7 +3223,7 @@ function PressKey(p) {
   function start() { if (M.locked || down.current) return; down.current = Date.now(); was.current = !!p.state; p.onDown(); }
   function end() { if (!down.current) return; var held = Date.now() - down.current; down.current = 0; if (p.onUp) p.onUp(held, was.current); }
   var press = usePress(start, end);
-  return h('button', Object.assign({ type: 'button', className: 'qk' + (p.hw ? ' hw sh-' + p.hw : '') + (p.col ? ' c-' + p.col : '') + (p.hot ? ' is-hot' : ''), 'aria-pressed': p.state == null ? undefined : !!p.state, disabled: M.locked, 'aria-label': p.aria }, press),
+  return h('button', Object.assign({ type: 'button', className: 'qk' + (p.hw ? ' hw sh-' + p.hw : '') + (p.col ? ' c-' + p.col : '') + (p.hot ? ' is-hot' : '') + (p.flash ? ' fl' : ''), 'aria-pressed': p.state == null ? undefined : !!p.state, disabled: M.locked, 'aria-label': p.aria }, press),
     p.hw ? keyFace(p.children) : p.children);
 }
 /* A soft key's colour on the desk, from the first colour the guide's table gives its function. */
@@ -3087,7 +3237,7 @@ function SoftKeys(p) {
   return h('div', { className: 'qs-fn', role: 'group', 'aria-label': 'Soft keys ' + p.from + ' to ' + p.to }, M.softKeys.map(function (f, i) {
     if (i + 1 < p.from || i + 1 > p.to) return null;
     var st = softOn(f);
-    return h(PressKey, { key: i, hw: 'sq', state: st, col: softCol(f), aria: (i + 1) + ' ' + softShort(f) + ', soft key' + (softName(f) === softShort(f) ? '' : ': ' + softName(f)) + (st ? ', on' : ''),
+    return h(PressKey, { key: i, hw: 'sq', state: st, flash: f.type === 'dspill' && f.val !== 'sel' && !!st, col: softCol(f), aria: (i + 1) + ' ' + softShort(f) + ', soft key' + (softName(f) === softShort(f) ? '' : ': ' + softName(f)) + (st ? ', on' : ''),
       onDown: function () {
         if (f.type === 'talk') { if (!M.tb.on) { M.tb.on = true; emit('Talkback on: ' + tbList() + '.'); } return; }
         var m = softAct(f); if (m !== null) emit(m);
@@ -3568,6 +3718,7 @@ function Screen() {
   var c = M.sel && C(M.sel);
   var body;
   if (M.locked) body = h('div', { className: 'qs-home' }, h('p', null, 'The surface is locked.'), h(Key, { always: true, onClick: function () { M.locked = false; emit('Surface unlocked.'); } }, 'Unlock'));
+  else if (M.viewSoft) body = h('div', { className: 'qs-body' }, h('h2', null, 'Soft keys'), h('ol', { className: 'qs-softmap' }, M.softKeys.map(function (f, i) { return h('li', { key: i }, h('b', null, i + 1), h('span', null, softName(f))); })), h('p', { className: 'qs-hint' }, 'Change them on SETUP > Surface > Soft Keys.'));
   else if (M.screen === 'meters') body = h(MetersScreen);
   else if (M.screen === 'fx') body = h(FxScreen);
   else if (M.screen === 'scenes') body = h(ScenesScreen);
@@ -3755,7 +3906,7 @@ function FxScreen() {
 
 /* ------------------------------------------------------------------ screen: meters */
 /* Meters here read like the desk: -40 to +10 dB, with 0 dB = -18 dBFS (guide and datasheet). */
-var MTABS = [['overview', 'Overview'], ['inputs', 'Inputs'], ['fx', 'FX'], ['mixes', 'Mixes'], ['usb', 'USB/SD'], ['layers', 'Layers']];
+var MTABS = [['overview', 'Overview'], ['inputs', 'Inputs'], ['fx', 'FX'], ['mixes', 'Mixes'], ['usb', 'USB/SD'], ['layers', 'Layers'], ['chan', 'Channel Meters']];
 function meterCell(id, small) {
   var c = C(id); if (!c) return null;
   var st = lv(id), d = clamp(st.db + REF, -40, 10), fill = (d + 40) / 50 * 100, silent = st.db < -100;
@@ -3774,6 +3925,23 @@ function meterSec(title, ids, small, jump) {
     jump ? h(Key, { small: true, onClick: function () { M.meter.tab = jump; emit(title + ' meters.'); }, aria: title + ' meters: open the larger view' }, title) : h('h3', null, title),
     h('div', { className: 'qs-meters' }, h('div', { className: 'qm-sc' + (small ? ' sm' : ''), 'aria-hidden': 'true' }, (small ? [10, 0, -20, -40] : [10, 0, -10, -20, -30, -40]).map(function (g) { return h('span', { key: g, style: { bottom: (g + 40) / 50 * 100 + '%' } }, sgn(g, 0)); })), ids.map(function (id) { return meterCell(id, small); })));
 }
+function ChannelMeters() {
+  var T = M.meter.ch, cols = Object.keys(CHCOL), ints = ['Fixed', 'Variable 1', 'Variable 2'];
+  function lvl(x, i) { return { id: 'chm', path: 'lv' + i, name: CHSTATE[i] + ' audio level', bare: true, min: i < T.length - 1 ? T[i + 1].lv + 0.5 : -60, max: i ? T[i - 1].lv - 0.5 : 17.5, step: 0.5, fmt: function (v) { return sgn(v) + ' dB'; }, get: function () { return x.lv; },
+    set: function (v) { x.lv = clamp(v, i < T.length - 1 ? T[i + 1].lv + 0.5 : -60, i ? T[i - 1].lv - 0.5 : 17.5); } }; }
+  function col(x, i) { return { id: 'chm', path: 'col' + i, name: CHSTATE[i] + ' colour', bare: true, min: 0, max: cols.length - 1, step: 1, fmt: function (v) { return cols[Math.round(v)]; }, get: function () { return cols.indexOf(x.col); }, set: function (v) { x.col = cols[clamp(Math.round(v), 0, cols.length - 1)]; } }; }
+  return h('div', { className: 'qs-body' },
+    h('div', { className: 'qs-scroll' }, h('table', { className: 'qs-chm' }, h('caption', { className: 'qs-sr' }, 'What the light on each strip shows'),
+      h('thead', null, h('tr', null, ['Audio signal state', 'Audio level', 'Colour', 'Intensity'].map(function (x) { return h('th', { key: x, scope: 'col' }, x); }))),
+      h('tbody', null, T.map(function (x, i) {
+        return h('tr', { key: i }, h('th', { scope: 'row' }, CHSTATE[i]),
+          h('td', null, h('span', { className: 'gt' }, 'above'), h(ParamBtn, { d: lvl(x, i) })),
+          h('td', null, h('span', { className: 'sw', 'aria-hidden': 'true', style: { '--lc': CHCOL[x.col] } }), h(ParamBtn, { d: col(x, i) })),
+          h('td', null, h(Key, { onClick: function () { x.int = ints[(ints.indexOf(x.int) + 1) % 3]; emit(CHSTATE[i] + ' intensity: ' + x.int + '.'); }, aria: x.int + ', ' + CHSTATE[i] + ' intensity. Press to change' }, x.int)));
+      }), h('tr', null, h('th', { scope: 'row' }, 'Inactive'), h('td', null, h('span', { className: 'gt' }, 'below'), ' ' + sgn(T[T.length - 1].lv) + ' dB'), h('td', null, 'Off'), h('td', null, 'Fixed'))))),
+    h('div', { className: 'qs-params' }, h(Key, { onClick: function () { M.meter.ch = chmDefault(); M.param = null; emit('Channel Meters back to their defaults.'); } }, 'Restore to Defaults')),
+    h('p', { className: 'qs-hint' }, 'Sets the one colour-changing light on each strip. Touch a level or colour, then turn the touchscreen rotary. Levels use the meters\u2019 scale, where 0 dB is \u221218 dBFS. Fixed switches between colours, Variable 1 blends near the top of a range, and Variable 2 blends across it.'));
+}
 function MetersScreen() {
   useMeters();
   var t = M.meter.tab, ins = range(1, 32).map(function (n) { return 'ip' + n; }).concat(['st1', 'st2', 'usb']);
@@ -3786,13 +3954,14 @@ function MetersScreen() {
   else if (t === 'fx') body = [meterSec('FX sends', fxs.slice(0, FXN), false), meterSec('FX returns', fxs.slice(FXN), false)];
   else if (t === 'mixes') body = [h(Key, { key: 'src', onClick: function () { M.meter.mixSrc = M.meter.mixSrc === 'Post Fader' ? 'Pre Fader' : 'Post Fader'; emit('Mix meters now read ' + M.meter.mixSrc + '.'); }, aria: 'Mix meter source: ' + M.meter.mixSrc + '. Press to change' }, 'Mix Meter Source: ' + M.meter.mixSrc), meterSec('Mixes', mixes, false)];
   else if (t === 'usb') body = [meterSec('USB input (USB-C or Qu Drive playback)', ['usb'], false), h('p', { key: 'n', className: 'qs-hint' }, 'Qu Drive playback takes priority over USB-C. USB outputs are patched on the I/O screen.')];
+  else if (t === 'chan') body = h(ChannelMeters);
   else body = [meterSec('Layer ' + LAYER_NAMES[M.layer] + ' (change it with the layer keys)', layer, false)];
   return h('div', { className: 'qs-body' },
     h('div', { className: 'qs-tabs' }, h('div', { className: 'qs-tabrow', role: 'tablist', 'aria-label': 'Meter pages' }, MTABS.map(function (x) {
-      return h('button', { key: x[0], type: 'button', role: 'tab', 'aria-selected': t === x[0], className: 'qs-tab one', onClick: function () { M.meter.tab = x[0]; emit(x[1] + ' meters.'); } }, h('span', null, x[1]));
+      return h('button', { key: x[0], type: 'button', role: 'tab', 'aria-selected': t === x[0], className: 'qs-tab one', onClick: function () { M.meter.tab = x[0]; M.param = null; emit(x[0] === 'chan' ? 'Channel Meters.' : x[1] + ' meters.'); } }, h('span', null, x[1]));
     }))),
     h('div', { className: 'qs-body', role: 'tabpanel', 'aria-label': t }, body),
-    h('p', { className: 'qs-hint' }, 'Scale \u221240 to +10 dB, with 0 dB at the dashed line, as on the desk. \u25B2 marks a peak. Beside a meter, a second bar shows compressor gain reduction (0 to \u221230 dB) when the compressor is in. Under it, \u25A1 means the gate is in and open, \u25A0 that it is closing the channel. ' + (Engine.on ? '' : 'Start sound to see levels.')));
+    t === 'chan' ? null : h('p', { className: 'qs-hint' }, 'Scale \u221240 to +10 dB, with 0 dB at the dashed line, as on the desk. \u25B2 marks a peak. Beside a meter, a second bar shows compressor gain reduction (0 to \u221230 dB) when the compressor is in. Under it, \u25A1 means the gate is in and open, \u25A0 that it is closing the channel. ' + (Engine.on ? '' : 'Start sound to see levels.')));
 }
 
 /* ------------------------------------------------------------------ screen: scenes */
@@ -3891,13 +4060,27 @@ function recallDefaults() {
   emit('Recalled the default state (here: the simulator\u2019s starting mix). Stored scenes are kept.');
 }
 /* Operations that change stored data ask for a second press while Confirm Scene Operations is on. */
-function confirmOp(op, label, fn) {
-  var S0 = M.scenes, armed = S0.pending === op;
-  return h(Key, { key: op, arm: armed, onClick: function () {
+function confirmOp(op, label, fn, hold) {
+  var S0 = M.scenes, armed = S0.pending === op, act = 'onClick', o = { key: op, arm: armed };
+  if (hold) { act = 'onTap'; o.onHold = function () { S0.pending = null; fn(); }; }
+  o.aria = armed ? 'Confirm ' + label : label;
+  o[act] = function () {
     if (!S0.confirm || armed) { S0.pending = null; return fn(); }
-    S0.pending = op; emit(label + ': press again to confirm.');
+    S0.pending = op; emit(label + (hold ? ': hold it, or press again to confirm.' : ': press again to confirm.'));
     setTimeout(function () { if (M.scenes.pending === op) { M.scenes.pending = null; emit(); } }, 4000);
-  }, aria: armed ? 'Confirm ' + label : label }, armed ? 'Confirm ' + label.toLowerCase() : label);
+  };
+  return h(hold ? HoldAct : Key, o, armed ? 'Confirm ' + label.toLowerCase() : label);
+}
+/* COPY, PASTE or RESET and a scene in the All Scenes list. Returns true when it used the press. */
+function sceneMod(k) {
+  var S0 = M.scenes, m = M.mod, x = S0.list[k]; if (['copy', 'paste', 'reset'].indexOf(m) < 0) return false;
+  function sure(op, what) { if (!S0.confirm || S0.pending === op) { S0.pending = null; return true; } S0.sel = k; S0.pending = op; emit(what + ' scene ' + sceneName(k) + '? Press it again to confirm.'); return false; }
+  if (m === 'copy') { if (!x) { emit('That slot is empty.'); return true; } endMod(); S0.sel = k; M.clip = { kind: 'scene', data: clone(x) }; emit('Copied scene ' + sceneName(k) + '. Press PASTE, then another slot.'); return true; }
+  if (m === 'reset') { if (!x) { emit('That slot is already empty.'); return true; } if (sure('mdel' + k, 'Delete')) { endMod(); S0.sel = k; deleteScene(k); } return true; }
+  if (!M.clip || (M.clip.kind !== 'scene' && M.clip.kind !== 'filt')) { emit('Copy a scene first: COPY, then a scene in the list.'); return true; }
+  if (M.clip.kind === 'filt') { if (!x) { emit('Recall filters can only go onto a stored scene.'); return true; } endMod(); S0.sel = k; x.filt = clone(M.clip.data); emit('Pasted recall filters onto scene ' + sceneName(k) + '.'); return true; }
+  if (x && !sure('mover' + k, 'Overwrite')) return true;
+  endMod(); S0.sel = k; S0.list[k] = clone(M.clip.data); emit((x ? 'Overwrote' : 'Stored') + ' scene ' + sceneName(k) + ' with the copied scene.'); return true;
 }
 /* A list box with one tab stop: arrow keys, Home/End and Page keys move the selection. */
 function ListBox(p) {
@@ -3907,8 +4090,8 @@ function ListBox(p) {
   return h('div', { ref: ref, className: 'qs-list', role: n ? 'listbox' : 'group', 'aria-label': p.label },
     n ? p.items.map(function (it, k) {
       return h('div', { key: k, 'data-i': k, role: 'option', 'aria-selected': !!it.sel, tabIndex: (selIdx < 0 ? k === 0 : it.sel) ? 0 : -1, className: 'qs-opt',
-        onClick: function () { p.onSelect(k); },
-        onKeyDown: function (e) { var m = { ArrowDown: 1, ArrowUp: -1, PageDown: 10, PageUp: -10 }[e.key]; if (m) { e.preventDefault(); go(k + m); } else if (e.key === 'Home') { e.preventDefault(); go(0); } else if (e.key === 'End') { e.preventDefault(); go(n - 1); } } },
+        onClick: function () { if (!p.onMod || !p.onMod(k)) p.onSelect(k); },
+        onKeyDown: function (e) { if ((e.key === 'Enter' || e.key === ' ') && !e.repeat && p.onMod) { e.preventDefault(); p.onMod(k); return; } var m = { ArrowDown: 1, ArrowUp: -1, PageDown: 10, PageUp: -10 }[e.key]; if (m) { e.preventDefault(); go(k + m); } else if (e.key === 'Home') { e.preventDefault(); go(0); } else if (e.key === 'End') { e.preventDefault(); go(n - 1); } } },
         h('span', null, it.num), h('span', { className: it.empty ? 'empty' : '' }, it.text), it.tag ? h('span', { className: 'tag' }, it.tag) : h('span', null));
     }) : h('p', { className: 'qs-hint' }, p.empty || 'Nothing here.'));
 }
@@ -3964,11 +4147,11 @@ function SceneManager() {
     h(Key, { className: 'ring-green', disabled: !s, onClick: function () { recallScene(idx); } }, 'Go'),
     h(Toggle, { on: S0.auto, onClick: function () { S0.auto = !S0.auto; emit('Auto Increment ' + (S0.auto ? 'on: Go moves on to the next ' + (cue ? 'cue.' : 'stored scene.') : 'off.')); }, aria: 'Auto Increment' }, 'Auto Increment'),
     h(Key, { disabled: !s, arm: !!M.mod && ['copy', 'paste', 'reset'].indexOf(M.mod) >= 0, onClick: function () {
-      if (M.mod === 'copy') { M.mod = null; M.clip = { kind: 'filt', data: clone(s.filt) }; return emit('Copied the recall filters of scene ' + sceneName(idx) + '.'); }
-      if (M.mod === 'paste') { M.mod = null; if (!M.clip || M.clip.kind !== 'filt') return emit('Copy a scene\u2019s recall filters first.'); s.filt = clone(M.clip.data); return emit('Pasted recall filters onto scene ' + sceneName(idx) + '.'); }
-      if (M.mod === 'reset') { M.mod = null; s.filt = {}; return emit('Removed every recall filter from scene ' + sceneName(idx) + '.'); }
+      if (M.mod === 'copy') { endMod(); M.clip = { kind: 'filt', data: clone(s.filt) }; return emit('Copied the recall filters of scene ' + sceneName(idx) + '.'); }
+      if (M.mod === 'paste') { endMod(); if (!M.clip || M.clip.kind !== 'filt') return emit('Copy a scene\u2019s recall filters first.'); s.filt = clone(M.clip.data); return emit('Pasted recall filters onto scene ' + sceneName(idx) + '.'); }
+      if (M.mod === 'reset') { endMod(); s.filt = {}; return emit('Removed every recall filter from scene ' + sceneName(idx) + '.'); }
       S0.filtFor = idx; emit('Recall filters for scene ' + sceneName(idx) + '.'); } }, 'Recall Filter'),
-    confirmOp('defaults', 'Recall Defaults', recallDefaults)));
+    confirmOp('defaults', 'Recall Defaults', recallDefaults, true)));
   if (cue) acts.push(h('div', { key: 'c', className: 'qs-params' },
     s ? confirmOp('over', 'Overwrite', function () { storeScene(idx); }) : null,
     h(Key, { onClick: function () {
@@ -3986,7 +4169,7 @@ function SceneManager() {
     h('p', { key: 'n', className: 'qs-hint' }, 'Storing saves every mix setting. Recall changes everything except what the global or scene filters block and the channels marked safe. On the desk, Confirm Scene Operations lives in Surface Preferences.'));
   return [h('div', { key: 'm', className: 'qs-params' }, h(Key, { small: true, pressed: !cue, onClick: function () { S0.mode = 'all'; emit('All Scenes: the 300 scene slots.'); } }, 'All Scenes'), h(Key, { small: true, pressed: cue, onClick: function () { S0.mode = 'cue'; emit('Cue List: cues in show order, each pointing at a scene.'); } }, 'Cue List')),
     h('div', { key: 'cols', className: 'qs-cols' },
-      h(ListBox, { label: cue ? 'Cue list' : 'All scenes', items: items, empty: 'The cue list is empty. Use Add New, or the Cue List Editor.', onSelect: function (k) { if (cue) S0.cueSel = k; else S0.sel = k; S0.pending = null; emit(); } }),
+      h(ListBox, { label: cue ? 'Cue list' : 'All scenes', items: items, empty: 'The cue list is empty. Use Add New, or the Cue List Editor.', onMod: cue ? null : sceneMod, onSelect: function (k) { if (cue) S0.cueSel = k; else S0.sel = k; S0.pending = null; emit(); } }),
       h('div', { className: 'qs-body' }, acts))];
 }
 function CueEditor() {
@@ -4154,7 +4337,7 @@ var LESSONS = [
         miss: function () { return 'Keys are at ' + dbTxt(sendTo('ip7', 'mx1').lvl) + '.'; },
         hints: ['Add only what helps the singer with pitch and timing. An instrument that holds chords works well.', 'The Keys are strip 7 on layer A.'],
         go: onLayerA, show: function () { return byName(/^Keys send to Wedge 1$/); } },
-      { t: 'Make both vocal sends pre-fade: press PRE FADE, then SEL on the Lead vox; then PRE FADE again and SEL on the Backing vox.', c: 'Both vocal sends pre-fade',
+      { t: 'Make both vocal sends pre-fade: press PRE FADE, then SEL on the Lead vox; then PRE FADE again and SEL on the Backing vox. Or hold PRE FADE and press both SEL keys, as on the desk.', c: 'Both vocal sends pre-fade',
         ok: function () { return sendTo('ip9', 'mx1').pre && sendTo('ip10', 'mx1').pre; },
         miss: function () { return ['ip9', 'ip10'].filter(function (id) { return !sendTo(id, 'mx1').pre; }).map(function (id) { return C(id).name; }).join(' and ') + ' still post-fade.'; },
         hints: ['A pre-fade send ignores the channel fader, so the wedge stays steady when the front-of-house mix moves.', 'PRE FADE is one of the keys to the left of the faders. Press it, then press SEL on the channel; the status line confirms the change.'],
@@ -4751,13 +4934,16 @@ var KEYS = [
   ['P', 'Listen to the selected channel (PAFL)', needSel(function (id) { pafl(id); })],
   ['D', 'Desk summary', openSummary],
   ['C', 'Captions on or off', function () { setAcc('cap', !ACC.cap, ACC.cap ? 'Captions off.' : 'Captions on.'); }],
-  ['L', 'Open or close Lessons', function () { toggleLessons(); }]
+  ['L', 'Open or close Lessons', function () { toggleLessons(); }],
+  ['Q', 'COPY: hold it, or press it once', 'copy'], ['W', 'PASTE: hold or press', 'paste'], ['E', 'RESET: hold or press', 'reset'],
+  ['A', 'ASSIGN: hold or press', 'assign'], ['F', 'PRE FADE: hold or press', 'pre'], ['T', 'CH TO ALL MIX: hold or press', 'all'], ['V', 'VIEW: press for the displays, hold for the soft keys', 'view']
 ];
 document.addEventListener('keydown', function (e) {
   if (!ACC.keys || e.defaultPrevented || e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
   var t = e.target; if (t && t.closest && t.closest('input:not([type=range]):not([type=checkbox]), select, textarea, [contenteditable], [role=listbox]')) return;
   var k = KEYS.filter(function (x) { return x[0] === e.key.toUpperCase(); })[0]; if (!k) return;
   e.preventDefault();
+  if (typeof k[2] === 'string') return M.locked ? emit('The desk is locked.') : holdDown(k[2], 'k' + k[0]);
   if (typeof k[2] === 'number') { if (M.locked) return emit('The desk is locked.'); M.layer = k[2]; M.spill = null; return emit('Layer ' + LAYER_NAMES[k[2]] + '.'); }
   k[2]();
 });
@@ -4776,13 +4962,16 @@ function Access() {
         h('p', { className: 'qs-hint' }, 'Captions describe what you would hear: what is playing, feedback, peaks and gates. Mono audio puts left and right together in both ears.'),
         h('h3', null, 'Recent warnings'),
         capLog.length ? h('ul', { className: 'qs-acc-l' }, capLog.map(function (x, i) { return h('li', { key: x.at + i + x.t }, x.at + ' \u00B7 ' + x.t); })) : h('p', { className: 'qs-hint' }, ACC.cap ? 'None yet.' : 'Turn captions on to keep a list here.')),
-      h('div', { className: 'qs-blk' }, h('h3', null, 'Desk summary'),
+      h('div', { className: 'qs-blk' }, h('h3', null, 'Seeing'),
+        h('div', { className: 'qs-row' }, sw('still', 'Steady lights', 'Steady lights on: keys no longer flash.', 'Steady lights off: keys flash as on the desk.')),
+        h('p', { className: 'qs-hint' }, 'On the desk, a key flashes when a DCA or mute group is acting on it. Steady lights keeps it lit instead. If your device asks for less motion, keys never flash.'),
+        h('h3', null, 'Desk summary'),
         h('div', { className: 'qs-row' }, h(Key, { always: true, onClick: openSummary }, deskSum ? 'Update summary' : 'Describe the desk'),
           deskSum && localVoice() ? h(Key, { always: true, onClick: readAloud }, talking ? 'Stop reading' : 'Read aloud') : null),
         deskSum ? h('div', { ref: ref, tabIndex: -1, className: 'qs-acc-sum', role: 'group', 'aria-label': 'Desk summary' }, deskSum.map(function (x, i) { return h('p', { key: i }, x); })) : h('p', { className: 'qs-hint' }, 'The state of the desk in a few plain sentences.')),
       h('div', { className: 'qs-blk' }, h('h3', null, 'Keyboard shortcuts'),
         h('div', { className: 'qs-row' }, sw('keys', 'Shortcuts', 'Keyboard shortcuts on.', 'Keyboard shortcuts off.')),
-        h('p', { className: 'qs-hint' }, 'Off by default, because single keys can get in the way of voice control. They pause while you type in a box or use a list.'),
+        h('p', { className: 'qs-hint' }, 'Off by default, because single keys can get in the way of voice control. They pause while you type in a box or use a list. With a mouse, hold Q, W, E, A, F or T while you click, like holding the key on the desk.'),
         h('dl', { className: 'qs-acc-k' }, KEYS.map(function (k) { return h('div', { key: k[0] }, h('dt', null, h('kbd', null, k[0])), h('dd', null, k[1])); })),
         h('p', { className: 'qs-hint' }, 'Always on: Tab moves between controls. On a knob or fader, arrow keys step and Home and End go to the ends.'))));
 }
@@ -4891,7 +5080,7 @@ function App() {
     h(Captions),
     h(Lessons),
     h('a', { className: 'qs-skip', href: '#qs-strips', onClick: function (e) { e.preventDefault(); var t = document.querySelector('.qs-strips'); if (t) { t.setAttribute('tabindex', '-1'); t.focus(); } } }, 'Skip to the fader strips'),
-    h('div', { className: 'qs-desk' },
+    h('div', { className: 'qs-desk' + (ACC.still ? ' still' : '') },
       h('div', { className: 'qs-top' }, h(Controls), h('div', { className: 'qs-soft' }, h(SoftKeys, { from: 1, to: 6 }), h(PanBox)), h(Screen), h(MeterSide)),
       h(MixColumn),
       h('div', { id: 'qs-strips' }, h(Strips),
