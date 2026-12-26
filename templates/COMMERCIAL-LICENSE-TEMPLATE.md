@@ -1,4 +1,4 @@
-# Signal Path commercial licence: DRAFT
+# Signal Path commercial license: DRAFT
 
 > **Draft for David Petry to adapt. Not legal advice.** Have a lawyer in your country review it before you sign it with anyone. Everything in [square brackets] is a blank for you to fill in. No prices are filled in, because that's your decision.
 
@@ -9,7 +9,7 @@
 | # | Choice | Options | Where it goes |
 |---|--------|---------|---------------|
 | 1 | Who signs as licensor | You personally, or a business you set up | Parties |
-| 2 | Licence size | Solo (one person, one product), Team (up to N people), Company (unlimited people, named products) | Section 2 and Schedule |
+| 2 | License size | Solo (one person, one product), Team (up to N people), Company (unlimited people, named products) | Section 2 and Schedule |
 | 3 | Fee shape | One-off, yearly, or revenue share | Section 5 |
 | 4 | Credit line | Required, or waived for a higher tier | Section 4 |
 | 5 | Updates | Included for a set time, or paid separately | Section 7 |
@@ -17,22 +17,22 @@
 
 ---
 
-## Commercial Licence Agreement: Signal Path design system
+## Commercial License Agreement: Signal Path design system
 
 **Licensor:** [David Petry / business name], [address or contact link]
 **Licensee:** [Company or person name], [address]
 **Effective date:** [date]
-**Licence tier:** [Solo / Team / Company], see the Schedule
+**License tier:** [Solo / Team / Company], see the Schedule
 
 ### 1. What this covers
 
 "**Signal Path**" means the design system published by the Licensor as the "Signal Path design system": the design tokens, the components (CSS, JavaScript and type definitions), the previews, and the guidelines and written notes, in the version(s) listed in the Schedule ("**the Work**").
 
-The Work is otherwise offered under the PolyForm Noncommercial License 1.0.0 (code and tokens) and CC BY-NC 4.0 (content), which don't allow commercial use. This agreement gives the Licensee the commercial rights those licences don't.
+The Work is otherwise offered under the PolyForm Noncommercial License 1.0.0 (code and tokens) and CC BY-NC 4.0 (content), which don't allow commercial use. This agreement gives the Licensee the commercial rights those licenses don't.
 
-### 2. The licence
+### 2. The license
 
-The Licensor grants the Licensee a **non-exclusive, non-transferable, non-sublicensable** licence, for the term in section 9 and the territory in the Schedule, to:
+The Licensor grants the Licensee a **non-exclusive, non-transferable, non-sublicensable** license, for the term in section 9 and the territory in the Schedule, to:
 
 a. use, copy and modify the Work to build the products and services named in the Schedule ("**the Licensed Products**");
 b. distribute the Work as part of the Licensed Products, in compiled, bundled or copied form, to the Licensee's customers and end users, but not on its own;
@@ -41,7 +41,7 @@ c. let the number of people named in the Schedule work with the Work for those p
 ### 3. What the Licensee may not do
 
 a. Resell, sublicense, publish or share the Work on its own, or as a competing design system, template, theme or kit.
-b. Remove copyright, licence or notice lines from the Work.
+b. Remove copyright, license or notice lines from the Work.
 c. Use the Work to train or fine-tune a model whose output offers a design system or component library in competition with Signal Path.
 d. Use the names "Signal Path" or "David Petry" to suggest the Licensor made or endorses the Licensee's products.
 e. Use the Work for anything unlawful, or in a way meant to deceive or harm people.
@@ -49,9 +49,9 @@ f. Go beyond the tier in the Schedule (for example more people, more products or
 
 ### 4. Credit
 
-[OPTION A, credit required] The Licensee will show "Includes Signal Path by David Petry" in an about, credits or licences page of each Licensed Product.
+[OPTION A, credit required] The Licensee will show "Includes Signal Path by David Petry" in an about, credits or licenses page of each Licensed Product.
 
-[OPTION B, credit waived] No credit is needed on screen. The Licensee still keeps the copyright and licence notices inside the source files.
+[OPTION B, credit waived] No credit is needed on screen. The Licensee still keeps the copyright and license notices inside the source files.
 
 ### 5. Fees
 
@@ -62,7 +62,7 @@ d. Fees already paid are non-refundable, except as section 10 states.
 
 ### 6. Third-party materials
 
-The fonts bundled with the Work (Archivo and IBM Plex Mono) are not owned by the Licensor. They are licensed under the SIL Open Font License 1.1, which allows commercial use and bundling. Their licence texts must travel with the font files, and the fonts must not be sold on their own. This agreement doesn't change those licences, and the Licensor gives no assurance about them beyond what their owners give.
+The fonts bundled with the Work (Archivo and IBM Plex Mono) are not owned by the Licensor. They are licensed under the SIL Open Font License 1.1, which allows commercial use and bundling. Their license texts must travel with the font files, and the fonts must not be sold on their own. This agreement doesn't change those licenses, and the Licensor gives no assurance about them beyond what their owners give.
 
 ### 7. Updates and support
 
@@ -72,7 +72,7 @@ c. The Licensor may stop supporting an old version, with at least [90] days' not
 
 ### 8. Ownership
 
-The Licensor keeps all rights in the Work, except the licence in section 2. The Licensee keeps all rights in the Licensed Products, apart from the Work inside them. If the Licensee changes the Work, the Licensee owns its own changes but not the underlying Work.
+The Licensor keeps all rights in the Work, except the license in section 2. The Licensee keeps all rights in the Licensed Products, apart from the Work inside them. If the Licensee changes the Work, the Licensee owns its own changes but not the underlying Work.
 
 ### 9. Term and ending the agreement
 

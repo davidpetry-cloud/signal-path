@@ -2,7 +2,7 @@
 
 ## Reporting a vulnerability
 
-Spotted something that looks off? Thank you. I'd much rather hear about it quietly first than watch the whole neighbourhood find out.
+Spotted something that looks off? Thank you. I'd much rather hear about it quietly first than watch the whole neighborhood find out.
 
 Please use GitHub's private vulnerability reporting: **[report it here](https://github.com/davidpetry-cloud/signal-path/security/advisories/new)**. Only I (and GitHub) can see what you send. No email address, no public issue, no fuss.
 

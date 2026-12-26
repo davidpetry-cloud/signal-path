@@ -1,4 +1,4 @@
-<!-- @dsCard group="Library" height=1900 subtitle="Matched to the MixWizard WZ4 16:2 front panel: navy panel, colour-coded caps, 16 mono strips, the FX unit and the master section" -->
+<!-- @dsCard group="Library" height=1900 subtitle="Matched to the MixWizard WZ4 16:2 front panel: navy panel, color-coded caps, 16 mono strips, the FX unit and the master section" -->
 <!doctype html>
 <html lang="en">
 <head><meta charset="utf-8"><title>MixWizard WZ4 16:2 — preview</title>
@@ -34,7 +34,7 @@
 .wz-lab { font: 700 11px/13px var(--font-sans); letter-spacing: .02em; color: var(--on-panel); text-align: center; white-space: nowrap; }
 .wz-scale { display: flex; justify-content: space-between; width: 56px; font: 500 10px/12px var(--font-sans); color: var(--panel-muted); }
 
-/* A rotary: a light skirt (3:1 on the panel) round a colour-coded cap, with a white pointer edged in black. */
+/* A rotary: a light skirt (3:1 on the panel) round a color-coded cap, with a white pointer edged in black. */
 .wz-knob { width: 48px; height: 48px; touch-action: manipulation; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; cursor: ns-resize; border-radius: 50%; }
 .wz-knob.big { width: 72px; height: 72px; }
 .wz-knob.sm { width: 44px; height: 44px; }
@@ -193,7 +193,7 @@ html:has(.wz-hear) { scroll-padding-top: 112px; }
 <script>
 var S = window.SignalPath, h = React.createElement, useState = React.useState, useEffect = React.useEffect, useRef = React.useRef;
 /* A mock-up matched to the Allen & Heath MixWizard WZ4 16:2 front panel, from the WZ4 16:2 and 12:2 User Guide
-   (AP8665 Issue 2): its layout, legends and colour-coded caps. Unofficial; no logo or panel artwork is copied.
+   (AP8665 Issue 2): its layout, legends and color-coded caps. Unofficial; no logo or panel artwork is copied.
    The meters show demo levels, and the controls change them the way the guide describes. One channel's HPF and EQ
    can also be heard: see "hear the EQ". */
 var NAMES = ['Kick','Snare','Hat','Tom 1','Tom 2','OH L','OH R','Bass','Gtr 1','Gtr 2','Keys L','Keys R','Vox 1','Vox 2','Vox 3','Talkback'];
@@ -941,7 +941,7 @@ function App() {
     h('header', { className: 'wz-head' },
       h('div', null,
         h('h1', null, 'MixWizard WZ4 16:2'),
-        h('p', { className: 'wz-note' }, 'An unofficial mock-up matched to the front panel of the Allen & Heath MixWizard WZ4 16:2, from its user guide (AP8665 Issue 2): the layout, the legends and the colour-coded caps. Not made or endorsed by Allen & Heath; no logo or panel artwork is copied. The meters show demo levels, and the controls change them the way the guide describes.')),
+        h('p', { className: 'wz-note' }, 'An unofficial mock-up matched to the front panel of the Allen & Heath MixWizard WZ4 16:2, from its user guide (AP8665 Issue 2): the layout, the legends and the color-coded caps. Not made or endorsed by Allen & Heath; no logo or panel artwork is copied. The meters show demo levels, and the controls change them the way the guide describes.')),
       h('div', { className: 'wz-acts' },
         h(S.Button, { variant: 'quiet', onClick: function () { demo.on = !demo.on; emit(demo.on ? 'Demo levels moving.' : 'Demo levels paused.'); } }, demo.on ? 'Pause demo levels' : 'Resume demo levels'),
         h(S.Button, { variant: 'quiet', onClick: function () { W = deskDefault(); HR.starts = W.ch.map(eqOf); sopDrop(); readout('Desk reset.'); emit('Desk reset to the starting mix.'); } }, 'Reset desk'))),

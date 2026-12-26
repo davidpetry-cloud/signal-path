@@ -10,4 +10,4 @@ A concept layout matched to the channel strip of the Allen & Heath MixWizard WZ3
 
 - Do: keep the select button's state in its LED and fill as well as `aria-pressed`, like ToggleButton.
 - Do: keep the strip figures in step with the SOP; if the SOP's console facts change, change them here too.
-- Don't: add a maker's logo, colours or panel styling, or present the illustrative scales as the console's own.
+- Don't: add a maker's logo, colors or panel styling, or present the illustrative scales as the console's own.

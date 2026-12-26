@@ -263,7 +263,7 @@
 .qs-master { display: grid; gap: 4px; justify-items: center; align-content: start; padding: 0 2px 4px; border: 1px solid var(--pl); border-radius: 10px; width: 88px; box-sizing: border-box; }
 .qs-master > .qk:first-child { min-height: 59px; }
 .qs-sig { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 20px; }
-/* The desk's one colour-changing light per strip, in the guide's default colours (METERS > Channel Meters). */
+/* The desk's one color-changing light per strip, in the guide's default colours (METERS > Channel Meters). */
 .qs-chl { box-sizing: border-box; width: 11px; height: 11px; border-radius: 50%; border: 1px solid var(--edge); }
 .qs-chl.on { background: var(--lc); border-color: var(--lc); box-shadow: 0 0 8px var(--lc); }
 .qs-gr { display: inline-flex; align-items: center; gap: 3px; font: 600 11px/14px var(--font-mono); color: var(--muted); }
@@ -498,22 +498,22 @@ var GEQF = [31.5, 40, 50, 63, 80, 100, 125, 160, 200, 250, 315, 400, 500, 630, 8
 var GEQQ = 4.32;   /* constant-Q, one third of an octave */
 /* Phase 5a add-ons. Generic names; 'desk' is the Allen & Heath add-on each stands in for (README). Behaviour is illustrative. */
 var ADDONS = [
-  { id: 'tube', name: 'Valve preamp stage', desk: 'Tube Stage Preamp', kind: 'Preamp', what: 'Adds valve-style harmonics and saturation to an input.' },
+  { id: 'tube', name: 'Valve preamp stage', desk: 'Tube Stage Preamp', kind: 'Preamp', what: 'Adds tube-style harmonics and saturation to an input.' },
   { id: 'fet', name: 'FET limiter (vintage and modern)', desk: 'Peak Limiter 76', kind: 'Compressor', what: 'Very fast attack; stepped ratios with an all-buttons mode that bites hard and adds grit.' },
   { id: 'vcat', name: 'VCA RMS compressor, tight', desk: '16T Compressor Limiter', kind: 'Compressor', what: 'Tight, punchy RMS compression with natural-sounding gain reduction.' },
   { id: 'vcac', name: 'VCA RMS compressor, classic', desk: '16VU Compressor Limiter', kind: 'Compressor', what: 'Classic RMS compression that lifts the low mids a little as you drive it.' },
   { id: 'trans', name: 'Transistor array compressor', desk: 'Mighty Compressor', kind: 'Compressor', what: 'A snappy attack and lots of gain reduction with low distortion.' },
   { id: 'opto', name: 'Optical compressor', desk: 'Opto Compressor', kind: 'Compressor', what: 'Smooth, program-dependent compression: two controls, Threshold and Gain.' },
-  { id: 'optt', name: 'Optical levelling amp with valve', desk: 'OptTronik Compressor', kind: 'Compressor', what: 'Optical levelling with valve warmth, in Compress or Limit mode.' },
+  { id: 'optt', name: 'Optical leveling amp with tube', desk: 'OptTronik Compressor', kind: 'Compressor', what: 'Optical leveling with tube warmth, in Compress or Limit mode.' },
   { id: 'bus', name: 'Bus compressor', desk: 'Bus Compressor', kind: 'Compressor', what: 'Glues a mix together: stepped ratio, attack and release with an Auto release.' },
   { id: 'pq', name: 'Proportional-Q GEQ', desk: 'Proportional Q GEQ', kind: 'GEQ', what: 'Wide bands that narrow as you cut or boost further.' },
   { id: 'hy', name: 'Hybrid GEQ', desk: 'Hybrid GEQ', kind: 'GEQ', what: 'Smooth, wide boosts and narrow, precise cuts.' },
-  { id: 'dg', name: 'Low-interaction GEQ', desk: 'DiGi GEQ', kind: 'GEQ', what: 'Narrower bands with gain matched so neighbouring bands interact less.' },
+  { id: 'dg', name: 'Low-interaction GEQ', desk: 'DiGi GEQ', kind: 'GEQ', what: 'Narrower bands with gain matched so neighboring bands interact less.' },
   { id: 'mb3', name: '3-band multiband compressor', desk: 'MultiBD3 Multiband Compressor', kind: 'FX', what: 'Compresses lows, mids and highs separately. Insert it on an input or a mix.' },
   { id: 'mb4', name: '4-band multiband compressor', desk: 'MultiBD4 Multiband Compressor', kind: 'FX', what: 'The same with four bands, for finer control.' },
   { id: 'deq4', name: '4-band dynamic EQ', desk: 'DynEQ4 Dynamic EQ', kind: 'FX', what: 'EQ bands that cut only when their frequencies get too loud.' },
   { id: 'deess', name: 'De-esser', desk: 'De-Esser', kind: 'FX', what: 'Turns down harsh \u201Css\u201D sounds, with an automatic threshold.' },
-  { id: 'bbd', name: 'Analogue-style delay (BBD)', desk: 'Bucket Brigade Delay', kind: 'FX', what: 'A dark, slightly gritty stereo delay with a gentle wobble.' },
+  { id: 'bbd', name: 'Analog-style delay (BBD)', desk: 'Bucket Brigade Delay', kind: 'FX', what: 'A dark, slightly gritty stereo delay with a gentle wobble.' },
   { id: 'tape', name: 'Tape echo', desk: 'Echo Tape Delay', kind: 'FX', what: 'Repeats from up to three playback heads, with wow, flutter and tape warmth.' },
   { id: 'sub', name: 'Subharmonic synth', desk: 'Hypabass Subharmonic Synthesiser', kind: 'FX', what: 'Follows the low notes and adds a tone an octave below, for more low end.' },
   { id: 'dante32', name: 'Dante 32\u00D732 upgrade', desk: 'Dante 32x32 Upgrade', kind: 'I/O', what: 'Doubles the Qu-5D\u2019s Dante channels from 16 in and out to 32. It does nothing on the Qu-5, which has no Dante port.' }];
@@ -529,7 +529,7 @@ var COMPM = {
   vcac: { name: 'VCA RMS compressor, classic', addon: 'vcac', knee: 6, rms: true, lowmid: 0.25 },
   trans: { name: 'Transistor array compressor', addon: 'trans', attMul: 0.5, knee: 3, drive: 0.15 },
   opto: { name: 'Optical compressor', addon: 'opto', opto: true, knee: 18 },
-  optt: { name: 'Optical levelling amp with valve', addon: 'optt', opto: true, knee: 18, drive: 0.3 },
+  optt: { name: 'Optical leveling amp with tube', addon: 'optt', opto: true, knee: 18, drive: 0.3 },
   bus: { name: 'Bus compressor', addon: 'bus', ratios: [2, 4, 10], atts: [0.1, 0.3, 1, 3, 10, 30], rels: [100, 300, 600, 1200, 'auto'], knee: 3 } };
 function compModel(cp) { var m = COMPM[cp && cp.model] || COMPM.std; return addonOn(m.addon) ? m : COMPM.std; }
 function compModelSet(cp, id) {
@@ -596,7 +596,7 @@ var FXTYPES = {
   /* Phase 5b FX add-ons: generic names (README maps them to the desk's add-ons); simple illustrative models. */
   mb3: { name: '3-band multiband compressor', short: 'MB3', addon: 'mb3', ins: true }, mb4: { name: '4-band multiband compressor', short: 'MB4', addon: 'mb4', ins: true },
   deq4: { name: '4-band dynamic EQ', short: 'DynEQ', addon: 'deq4', ins: true }, deess: { name: 'De-esser', short: 'De-ess', addon: 'deess', ins: true },
-  bbd: { name: 'Analogue-style delay (BBD)', short: 'BBD', addon: 'bbd' }, tape: { name: 'Tape echo', short: 'Tape', addon: 'tape' },
+  bbd: { name: 'Analog-style delay (BBD)', short: 'BBD', addon: 'bbd' }, tape: { name: 'Tape echo', short: 'Tape', addon: 'tape' },
   sub: { name: 'Subharmonic synth', short: 'Sub', addon: 'sub', ins: true } };
 var FXORDER = ['smr', 'tap', 'gated', 'adt', 'chorus', 'symph', 'flange', 'phaser', 'mb3', 'mb4', 'deq4', 'deess', 'bbd', 'tape', 'sub'];
 function fxOn(type) { return addonOn(FXTYPES[type] && FXTYPES[type].addon); }
@@ -1783,7 +1783,7 @@ function holdUp(k, lost) {   /* lost: let go without a real release, so it never
   if (quick && !x.was) return;   /* stays armed for one action */
   var other = HELD.filter(function (y) { return y.k !== 'all' && y.k !== 'view'; }).pop();
   if (M.mod === k) M.mod = other ? other.k : null;
-  emit(x.used ? null : quick ? 'Cancelled.' : HOLDNAME[k] + ' released.');
+  emit(x.used ? null : quick ? 'Canceled.' : HOLDNAME[k] + ' released.');
 }
 function holdDrop(by, lost) { HELD.slice().forEach(function (x) { if (by == null || x.by === by) holdUp(x.k, lost); }); }
 /* Let go of everything when the key can't tell us: the pointer or keyboard key came up elsewhere, or the page lost focus. */
@@ -1805,7 +1805,7 @@ document.addEventListener('pointerup', function (e) {
   t.b.click(); ghost = { b: t.b, at: Date.now() };
 });
 document.addEventListener('click', function (e) { if (ghost && e.isTrusted && Date.now() - ghost.at < 500 && ghost.b.contains(e.target)) { e.stopPropagation(); e.preventDefault(); } ghost = e.isTrusted ? null : ghost; }, true);
-function setMod(k) { if (M.locked) return; M.mod = M.mod === k ? null : k; emit(M.mod ? modHelp(k) : 'Cancelled.'); }
+function setMod(k) { if (M.locked) return; M.mod = M.mod === k ? null : k; emit(M.mod ? modHelp(k) : 'Canceled.'); }
 function modHelp(k) {
   return { copy: 'COPY armed: press a SEL key (all processing, or a DCA\u2019s members), an IN key (one block), a mix key (its sends) or a scene in the list.',
     paste: 'PASTE armed: press a SEL key, an IN key, a mix key or a scene in the list to paste.',
@@ -2665,7 +2665,7 @@ var LIBF = {
     ['VCA RMS compressor, classic', Object.assign(compDefault(), { on: true, model: 'vcac', thr: -16, ratio: 3, att: 10, rel: 200, gain: 3 })],
     ['Transistor array compressor', Object.assign(compDefault(), { on: true, model: 'trans', thr: -20, ratio: 6, att: 3, rel: 150, gain: 4 })],
     ['Optical compressor', Object.assign(compDefault(), { on: true, model: 'opto', thr: -18, ratio: 3, gain: 3 })],
-    ['Optical levelling amp with valve', Object.assign(compDefault(), { on: true, model: 'optt', thr: -18, ratio: 3, gain: 3 })],
+    ['Optical leveling amp with tube', Object.assign(compDefault(), { on: true, model: 'optt', thr: -18, ratio: 3, gain: 3 })],
     ['Bus compressor', Object.assign(compDefault(), { on: true, model: 'bus', thr: -12, ratio: 2, att: 10, rel: 300, relAuto: true, gain: 2 })]],
   geq: [['GEQ', 'geq'], ['Proportional-Q GEQ', 'geq:pq'], ['Hybrid GEQ', 'geq:hy'], ['Low-interaction GEQ', 'geq:dg'], ['FBA Reset', 'fba']] };
 /* The add-on a library item needs, if any. */
@@ -2868,7 +2868,7 @@ function SetupScreen() {
       h(Toggle, { on: T.latch, onClick: function () { T.latch = !T.latch; emit(T.latch ? 'TALK: momentary and latching.' : 'TALK: momentary only.'); }, aria: (T.latch ? 'Momentary + latch' : 'Momentary only') + ', TALK key action' }, T.latch ? 'Momentary + latch' : 'Momentary only')),
     h('h3', { key: 'h' }, 'Talk to'),
     h(DestToggles, { key: 'd', obj: T.to, label: 'Talkback assigns', what: 'Talkback' }),
-    h('p', { key: 'n', className: 'qs-hint' }, 'A quick press of TALK latches it on; holding it talks only while held. Talkback has priority over the signal generator, which goes quiet in the same mixes while you talk. The voice here is a synthesised tone pattern, not a recording. Its source socket is patched on the I/O screen.')];
+    h('p', { key: 'n', className: 'qs-hint' }, 'A quick press of TALK latches it on; holding it talks only while held. Talkback has priority over the signal generator, which goes quiet in the same mixes while you talk. The voice here is a synthesized tone pattern, not a recording. Its source socket is patched on the I/O screen.')];
   else if (t === 'sg') body = [
     h('div', { key: 't', className: 'qs-params', role: 'group', 'aria-label': 'Signal type' }, ['Sine', 'White', 'Pink', 'Band-pass'].map(function (x) {
       return h(Key, { key: x, pressed: G.type === x, onClick: function () { G.type = x; emit('Signal generator: ' + x + (x === 'White' || x === 'Pink' ? ' noise.' : '.')); } }, x); })),
@@ -3317,7 +3317,7 @@ function SoftEditor(p) {
     h(Sel, { label: p.prefix + 'Type', value: f.type, options: SOFTT.map(function (x) { return [x[0], x[1]]; }), onChange: function (v) { p.set(softFresh(v)); } }),
     sl ? h(Sel, { label: p.prefix + 'Sub type', value: f.sub, options: sl, onChange: function (v) { p.set(Object.assign({}, f, { sub: isNaN(+v) || d[2] !== 'midich' ? v : +v })); } }) : null,
     vl ? h(Sel, { label: p.prefix + 'Value', value: f.val, options: vl, onChange: function (v) { p.set(Object.assign({}, f, { val: /^\d+$/.test(v) && d[3] !== 'inmono' && d[3] !== 'audio' && d[3] !== 'mixes' ? +v : v })); } }) : null,
-    h('span', { className: 'qs-hint' }, 'Key colour on the desk: ' + d[4] + '.'));
+    h('span', { className: 'qs-hint' }, 'Key color on the desk: ' + d[4] + '.'));
 }
 function softBody() {
   var tab = M.softTab;
@@ -3329,7 +3329,7 @@ function softBody() {
         return h(Key, { key: i, small: true, pressed: i === k, onClick: function () { M.softSel = i; M.softDraft = null; emit('Soft key ' + (i + 1) + ': ' + softName(f) + '.'); } }, h('span', { className: 'stack' }, 'Key ' + (i + 1), h('span', { className: 'sub' }, softShort(f))));
       })),
       h(SoftEditor, { key: 'e', prefix: '', f: dr, set: function (nf) { M.softDraft = { k: k, f: nf }; emit('Soft key ' + (k + 1) + ' set to ' + softName(nf) + ': press Apply.'); } }),
-      h(ApplyBar, { key: 'a', dirty: !!(M.softDraft && M.softDraft.k === k), onApply: function () { M.softKeys[k] = M.softDraft.f; M.softDraft = null; emit('Soft key ' + (k + 1) + ' is now ' + softName(M.softKeys[k]) + '.'); }, onCancel: function () { M.softDraft = null; emit('Soft key change cancelled.'); } }),
+      h(ApplyBar, { key: 'a', dirty: !!(M.softDraft && M.softDraft.k === k), onApply: function () { M.softKeys[k] = M.softDraft.f; M.softDraft = null; emit('Soft key ' + (k + 1) + ' is now ' + softName(M.softKeys[k]) + '.'); }, onCancel: function () { M.softDraft = null; emit('Soft key change canceled.'); } }),
       h('p', { key: 'n', className: 'qs-hint' }, 'Soft keys can change per scene, though the SoftKeys item in the Global Filter blocks that by default. Channel to All Mix exists only on the Qu-3, so it is not offered here.')];
   }
   var F = M.footDraft || M.foot;
@@ -3339,7 +3339,7 @@ function softBody() {
     h(Sel, { key: 'tm', label: 'Tip switch', value: F.tipMode, options: opts(['Latching', 'Momentary', 'Soft Latch']), onChange: function (v) { M.footDraft = M.footDraft || clone(M.foot); M.footDraft.tipMode = v; emit('Tip: ' + v + '. Press Apply.'); } }),
     h('h3', { key: 'hr' }, 'Ring (dual footswitch only)'), h(SoftEditor, { key: 'ring', prefix: 'Ring ', f: F.ring, set: function (nf) { setF('ring', nf); } }),
     h(Sel, { key: 'rm', label: 'Ring switch', value: F.ringMode, options: opts(['Latching', 'Momentary', 'Soft Latch']), onChange: function (v) { M.footDraft = M.footDraft || clone(M.foot); M.footDraft.ringMode = v; emit('Ring: ' + v + '. Press Apply.'); } }),
-    h(ApplyBar, { key: 'a', dirty: !!M.footDraft, onApply: function () { M.foot = M.footDraft; M.footDraft = null; emit('Footswitch assignments applied.'); }, onCancel: function () { M.footDraft = null; emit('Footswitch changes cancelled.'); } }),
+    h(ApplyBar, { key: 'a', dirty: !!M.footDraft, onApply: function () { M.foot = M.footDraft; M.footDraft = null; emit('Footswitch assignments applied.'); }, onCancel: function () { M.footDraft = null; emit('Footswitch changes canceled.'); } }),
     h('div', { key: 'p', className: 'qs-params', role: 'group', 'aria-label': 'Try the footswitch' },
       h(Key, { onClick: function () { M.foot.calibrated = true; emit('Calibrated (simulated): on the desk you follow the on-screen steps with the pedal connected.'); } }, M.foot.calibrated ? 'Calibrated' : 'Calibrate'),
       h(PressKey, { aria: 'Press tip pedal', onDown: function () { footPress('tip', true); }, onUp: function () { footPress('tip', false); } }, 'Press tip pedal'),
@@ -3410,7 +3410,7 @@ function cfgBody() {
     range(7, MIXES).map(function (n) { var g = V.mx[n - 1].type === 'grp'; return h(Key, { key: n, small: true, pressed: g, onClick: function () { d().mx[n - 1].type = g ? 'aux' : 'grp'; emit('Mix ' + n + ': ' + (g ? 'aux' : 'group') + ' (press Apply).'); }, aria: 'Mix ' + n + ' ' + (g ? 'Grp, group' : 'Aux') }, h('span', { className: 'stack' }, 'Mix ' + n, ' ', h('span', { className: 'sub' }, g ? 'Grp' : 'Aux'))); }));
   return [h(SubTabs, { key: 's', label: 'Mixer config', value: t, tabs: [['in', 'Input stereo'], ['mix', 'Mix stereo'], ['bus', 'Bus config']], onChange: function (v) { M.cfgTab = v; } }),
     h('div', { key: 'b' }, body),
-    h(ApplyBar, { key: 'a', dirty: !!M.cfgDraft, onApply: cfgApply, onCancel: function () { M.cfgDraft = null; emit('Mixer config changes cancelled.'); } }),
+    h(ApplyBar, { key: 'a', dirty: !!M.cfgDraft, onApply: cfgApply, onCancel: function () { M.cfgDraft = null; emit('Mixer config changes canceled.'); } }),
     h('p', { key: 'n', className: 'qs-hint' }, t === 'in' ? 'A stereo pair works as one channel: what you change on one side is copied to the other, and the pair is panned hard left and right. Preamps, names and sockets stay separate.'
       : t === 'mix' ? 'Mixes 1\u20136 are mono and pair up into stereo mixes; mixes 7\u201312 switch on their own; matrices pair up. A paired mix\u2019s second key shows it is part of the pair. The Global Filter blocks stereo changes on scene recall by default.'
       : 'Groups feed Main LR; auxes are outputs of their own. Mixes 1\u20136 switch in pairs. Here a group\u2019s mix key shows "Grp" (on the desk it lights magenta, an aux blue).')];
@@ -3424,12 +3424,12 @@ function audioBody() {
   return [
     h('div', { key: 'c', className: 'qs-params' },
       h(Sel, { label: 'Audio clock source', value: A0.clock, options: opts(['Internal', 'SLink'].concat(M.model === 'Qu-5D' ? ['Dante'] : [])), onChange: function (v) { set('clock', v); } }),
-      h('span', { className: 'qs-hint', role: 'img', 'aria-label': ok ? 'Synchronised' : 'No clock received' }, ok ? '\u2714 Synchronised to the internal clock.' : '\u2716 No ' + M.audio.clock + ' clock is received, so the desk falls back to its internal clock.')),
+      h('span', { className: 'qs-hint', role: 'img', 'aria-label': ok ? 'Synchronized' : 'No clock received' }, ok ? '\u2714 Synchronized to the internal clock.' : '\u2716 No ' + M.audio.clock + ' clock is received, so the desk falls back to its internal clock.')),
     h('div', { key: 'u', className: 'qs-params' },
       h(Sel, { label: 'AES out sample rate', value: A0.aes, options: opts(['44.1 kHz', '48 kHz', '88.2 kHz', '96 kHz']), onChange: function (v) { set('aes', v); } }),
       h(Sel, { label: 'USB stream mode', value: A0.usbMode, options: opts(['Stereo', 'Multitrack']), onChange: function (v) { set('usbMode', v); } }),
       h(Sel, { label: 'USB and Qu Drive rate', value: A0.usbRate, options: opts(['96 kHz', '48 kHz']), onChange: function (v) { set('usbRate', v); } })),
-    h(ApplyBar, { key: 'a', dirty: !!M.audioDraft, onApply: function () { M.audio = M.audioDraft; M.audioDraft = null; emit('Audio settings applied. Clock: ' + M.audio.clock + (M.audio.clock === 'Internal' ? '.' : ' (nothing connected, so it falls back to internal).')); }, onCancel: function () { M.audioDraft = null; emit('Audio changes cancelled.'); } }),
+    h(ApplyBar, { key: 'a', dirty: !!M.audioDraft, onApply: function () { M.audio = M.audioDraft; M.audioDraft = null; emit('Audio settings applied. Clock: ' + M.audio.clock + (M.audio.clock === 'Internal' ? '.' : ' (nothing connected, so it falls back to internal).')); }, onCancel: function () { M.audioDraft = null; emit('Audio changes canceled.'); } }),
     h('p', { key: 'n', className: 'qs-hint' }, 'The core always runs at 96 kHz. Stereo USB mode uses only USB 1\u20132, which suits phones and simple recording; Multitrack serves a DAW. At 48 kHz Qu Drive records up to 32 tracks, at 96 kHz up to 16. In a system with several digital devices choose one clock master. Nothing is connected to SLink or Dante in the simulator.')];
 }
 function paflBody() {
@@ -3518,7 +3518,7 @@ function NetForm() {
     err[0] ? h('p', { id: 'qs-net-err', className: 'qs-hint', role: 'alert' }, '\u25B2 ' + err[0]) : null,
     h('div', { className: 'qs-params' },
       h('button', { type: 'submit', className: 'qk', disabled: M.locked || !dirty }, 'Apply'),
-      h('button', { type: 'button', className: 'qk', disabled: M.locked || !dirty, onClick: function () { st[1](null); err[1](''); emit('Network changes cancelled.'); } }, 'Cancel')),
+      h('button', { type: 'button', className: 'qk', disabled: M.locked || !dirty, onClick: function () { st[1](null); err[1](''); emit('Network changes canceled.'); } }, 'Cancel')),
     h('p', { className: 'qs-hint' }, 'Connected apps: 0 of 8 (up to 2 can be Qu-MixPad). Plug the Network port into a LAN port of a router or access point. Shows never carry network settings or the unit name.'));
 }
 
@@ -3985,10 +3985,10 @@ function ChannelMeters() {
   var T = M.meter.ch, cols = Object.keys(CHCOL), ints = ['Fixed', 'Variable 1', 'Variable 2'];
   function lvl(x, i) { return { id: 'chm', path: 'lv' + i, name: CHSTATE[i] + ' audio level', bare: true, min: i < T.length - 1 ? T[i + 1].lv + 0.5 : -60, max: i ? T[i - 1].lv - 0.5 : 17.5, step: 0.5, fmt: function (v) { return sgn(v) + ' dB'; }, get: function () { return x.lv; },
     set: function (v) { x.lv = clamp(v, i < T.length - 1 ? T[i + 1].lv + 0.5 : -60, i ? T[i - 1].lv - 0.5 : 17.5); } }; }
-  function col(x, i) { return { id: 'chm', path: 'col' + i, name: CHSTATE[i] + ' colour', bare: true, min: 0, max: cols.length - 1, step: 1, fmt: function (v) { return cols[Math.round(v)]; }, get: function () { return cols.indexOf(x.col); }, set: function (v) { x.col = cols[clamp(Math.round(v), 0, cols.length - 1)]; } }; }
+  function col(x, i) { return { id: 'chm', path: 'col' + i, name: CHSTATE[i] + ' color', bare: true, min: 0, max: cols.length - 1, step: 1, fmt: function (v) { return cols[Math.round(v)]; }, get: function () { return cols.indexOf(x.col); }, set: function (v) { x.col = cols[clamp(Math.round(v), 0, cols.length - 1)]; } }; }
   return h('div', { className: 'qs-body' },
     h('div', { className: 'qs-scroll' }, h('table', { className: 'qs-chm' }, h('caption', { className: 'qs-sr' }, 'What the light on each strip shows'),
-      h('thead', null, h('tr', null, ['Audio signal state', 'Audio level', 'Colour', 'Intensity'].map(function (x) { return h('th', { key: x, scope: 'col' }, x); }))),
+      h('thead', null, h('tr', null, ['Audio signal state', 'Audio level', 'Color', 'Intensity'].map(function (x) { return h('th', { key: x, scope: 'col' }, x); }))),
       h('tbody', null, T.map(function (x, i) {
         return h('tr', { key: i }, h('th', { scope: 'row' }, CHSTATE[i]),
           h('td', null, h('span', { className: 'gt' }, 'above'), h(ParamBtn, { d: lvl(x, i) })),
@@ -3996,7 +3996,7 @@ function ChannelMeters() {
           h('td', null, h(Key, { onClick: function () { x.int = ints[(ints.indexOf(x.int) + 1) % 3]; emit(CHSTATE[i] + ' intensity: ' + x.int + '.'); }, aria: x.int + ', ' + CHSTATE[i] + ' intensity. Press to change' }, x.int)));
       }), h('tr', null, h('th', { scope: 'row' }, 'Inactive'), h('td', null, h('span', { className: 'gt' }, 'below'), ' ' + sgn(T[T.length - 1].lv) + ' dB'), h('td', null, 'Off'), h('td', null, 'Fixed'))))),
     h('div', { className: 'qs-params' }, h(Key, { onClick: function () { M.meter.ch = chmDefault(); M.param = null; emit('Channel Meters back to their defaults.'); } }, 'Restore to Defaults')),
-    h('p', { className: 'qs-hint' }, 'Sets the one colour-changing light on each strip. Touch a level or colour, then turn the touchscreen rotary. Levels use the meters\u2019 scale, where 0 dB is \u221218 dBFS. Fixed switches between colours, Variable 1 blends near the top of a range, and Variable 2 blends across it.'));
+    h('p', { className: 'qs-hint' }, 'Sets the one color-changing light on each strip. Touch a level or color, then turn the touchscreen rotary. Levels use the meters\u2019 scale, where 0 dB is \u221218 dBFS. Fixed switches between colors, Variable 1 blends near the top of a range, and Variable 2 blends across it.'));
 }
 function MetersScreen() {
   useMeters();
@@ -4380,7 +4380,7 @@ var LESSONS = [
       { t: 'Bring the Lead vox send up to between \u221210 and 0 dB.', c: 'Lead vox send between \u221210 and 0 dB',
         ok: function () { var s = sendTo('ip9', 'mx1'); return s.on && inRange(s.lvl, -10, 0); },
         miss: function () { return 'the Lead vox send is at ' + dbTxt(sendTo('ip9', 'mx1').lvl) + '.'; },
-        hear: 'nothing changes for the audience: this only feeds the wedge.', see: 'the Lead vox strip now labelled as a send to Wedge 1.',
+        hear: 'nothing changes for the audience: this only feeds the wedge.', see: 'the Lead vox strip now labeled as a send to Wedge 1.',
         hints: ['Start a wedge with the singer\u2019s own voice. Most singers want to hear themselves clearly above everything else.', 'The Lead vox is strip 9 on layer A. Its fader now sets the send; arrow keys move it.'],
         go: onLayerA, show: function () { return byName(/^Lead vox send to Wedge 1$/); } },
       { t: 'Add the Backing vox, at least 3 dB below the Lead vox.', c: 'Backing vox at least 3 dB under the Lead vox',
@@ -4445,7 +4445,7 @@ var LESSONS = [
         hints: ['Leaving the faders on a wedge mix is a common slip: the next fader you move changes the singer\u2019s wedge.', 'LR is at the top of the mix strip, to the right of the faders.'],
         show: function () { return byName(/^LR Main(,|$)/); } }],
     goals: [7, 8, 9, 10, 11],
-    recap: ['Ringing out finds the frequencies where the wedge and the mic loop first, and notches them narrowly.', 'Fixed filters stay put for the show; turning detection off afterwards stops new filters landing on the music.', 'A few notches buy a few dB. If it still rings, move the wedge or the mic before reaching for more filters.'] },
+    recap: ['Ringing out finds the frequencies where the wedge and the mic loop first, and notches them narrowly.', 'Fixed filters stay put for the show; turning detection off afterward stops new filters landing on the music.', 'A few notches buy a few dB. If it still rings, move the wedge or the mic before reaching for more filters.'] },
 
   { id: 'patch', n: 5, title: 'Fix a patch, then mute the drums', mins: 7, level: 'Intermediate', watch: null,
     why: 'A silent channel is often a patching problem, not a broken mic: the channel is listening to the wrong socket. And a mute group lets one key silence a whole section, such as the drums between songs.',
@@ -4583,7 +4583,7 @@ function showMe() {
     el.focus({ preventScroll: true }); el.classList.add('qs-spot');
     var off = function () { el.classList.remove('qs-spot'); el.removeEventListener('blur', off); };
     el.addEventListener('blur', off); setTimeout(off, 4000);
-    lemit('Showing ' + (el.getAttribute('aria-label') || el.textContent).trim() + '. Focus is on it now.' + (narrow ? ' The lesson panel is minimised; Expand brings it back.' : ''));
+    lemit('Showing ' + (el.getAttribute('aria-label') || el.textContent).trim() + '. Focus is on it now.' + (narrow ? ' The lesson panel is minimized; Expand brings it back.' : ''));
   }, 60);
 }
 function checkWork() {
@@ -4874,7 +4874,7 @@ function Lessons() {
     h('div', { className: 'qs-les-h' },
       h('h2', { id: 'qs-les-title', tabIndex: -1, ref: titleRef }, L.cert ? 'Completion page' : L.gig ? 'Gig mode' : les ? 'Lesson ' + les.n + ': ' + les.title : 'Lessons'),
       h('div', { className: 'qs-row' },
-        h('button', { type: 'button', className: 'qk small', 'aria-expanded': !L.min, 'aria-controls': 'qs-les-main', onClick: function () { L.min = !L.min; lemit(L.min ? 'Lesson panel minimised.' : 'Lesson panel expanded.'); } }, L.min ? 'Expand' : 'Minimise'),
+        h('button', { type: 'button', className: 'qk small', 'aria-expanded': !L.min, 'aria-controls': 'qs-les-main', onClick: function () { L.min = !L.min; lemit(L.min ? 'Lesson panel minimized.' : 'Lesson panel expanded.'); } }, L.min ? 'Expand' : 'Minimize'),
         h(Key, { small: true, always: true, onClick: toggleLessons, aria: 'Close lessons' }, 'Close'))),
     h('p', { className: 'qs-les-say', role: 'status' }, L.say),
     L.min ? h('p', { className: 'qs-les-line' }, line)

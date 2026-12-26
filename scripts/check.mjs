@@ -255,6 +255,11 @@ for (const f of [
 ]) check(`${f} is present`, existsSync(f));
 const lic = readFileSync("LICENSE", "utf8");
 check("LICENSE keeps the Required Notice line", lic.includes("Required Notice: Copyright (c) 2026 David Petry"));
+check("LICENSE and the notices say whose the console names are, and that the mock-ups are unofficial",
+  [lic, readFileSync("THIRD-PARTY-NOTICES.md", "utf8")].every((t) => /Allen & Heath,\s+Qu\s+and\s+MixWizard/.test(t) && /unofficial/.test(t)));
+const readme = readFileSync("README.md", "utf8");
+check("the README links every published Library entry, and has References and License sections",
+  published.every((d) => readme.includes(`library/${d}.html`) && readme.includes(`library/${d}/README.md`)) && /^## References$/m.test(readme) && /^## License$/m.test(readme));
 
 const skip = new Set([".git", "node_modules", "vendor", "_site"]);
 const walk = (d) => readdirSync(d).flatMap((n) => {
