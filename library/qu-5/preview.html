@@ -1891,7 +1891,7 @@ function RouteBody(c) {
         h(Key, { onClick: function () { var L = ['Post-Preamp', 'Post-HPF', 'Post-Gate', 'Insert Return', 'Post-PEQ', 'Post-Comp', 'Post-Delay']; g.source = L[(L.indexOf(g.source) + 1) % L.length]; emit('Direct outs now taken ' + g.source + '.'); } }, 'Source: ' + g.source),
         [['followMute', 'Follow mute'], ['followFader', 'Follow fader'], ['followDcaMute', 'Follow DCA mute'], ['followDcaFader', 'Follow DCA fader'], ['followMg', 'Follow mute group']].map(function (o) {
           return h(Toggle, { key: o[0], on: g[o[0]], onClick: function () { g[o[0]] = !g[o[0]]; emit(o[1] + (g[o[0]] ? ' on.' : ' off.')); } }, o[1]); })),
-      h('p', { key: 'n', className: 'qs-hint' }, 'Direct outs are patched to sockets on the I/O screen (Phase 3). Their settings are kept here.')];
+      h('p', { key: 'n', className: 'qs-hint' }, 'Direct outs are patched to sockets on the I/O screen. Their settings are kept here.')];
   }
   if (t === 'lr') return [h('div', { key: 'r', className: 'qs-params' },
     h(Toggle, { on: c.lrOn, onClick: function () { c.lrOn = !c.lrOn; emit(c.name + (c.lrOn ? ' assigned to Main LR.' : ' unassigned from Main LR.')); } }, c.lrOn ? 'Assigned' : 'Not assigned'),
@@ -3253,7 +3253,7 @@ function Screen() {
   else if (LATER[M.screen]) body = h('div', { className: 'qs-home' }, h('h2', null, SCREENS.filter(function (s) { return s[0] === M.screen; })[0][1]), h('p', { className: 'qs-hint' }, LATER[M.screen][1]), h('p', { className: 'qs-hint' }, 'Coming in ' + LATER[M.screen][0] + ' of this simulator.'));
   else if (!c) body = h('div', { className: 'qs-home' }, h('p', { className: 'qs-hint' }, 'Home screen. Press a SEL key to open that channel\u2019s ' + (M.screen === 'route' ? 'routing.' : 'processing.')),
     h('div', { className: 'qs-row center' }, h(Key, { onClick: function () { Engine.stop(); } }, 'Shut Down'), h(Key, { onClick: function () { M.locked = true; emit('Surface locked. Use Unlock on the screen.'); } }, 'Lock'), h(Key, { onClick: function () { M.screen = 'setup'; M.setupTab = 'users'; emit('SETUP > Users. Logged in as ' + M.users[M.curUser].name + '.'); } }, 'User'), h(Key, { onClick: function () { M.screen = 'setup'; M.setupTab = 'surf'; emit('SETUP > Surface preferences.'); } }, 'Brightness')),
-    h('p', { className: 'qs-hint' }, 'Firmware shown on the desk\u2019s Home screen; simulator version Phase 3b. Logged in as ' + M.users[M.curUser].name + '.'));
+    h('p', { className: 'qs-hint' }, 'Logged in as ' + M.users[M.curUser].name + '.'));
   else if (M.screen === 'proc' && (hasProc(c) || c.kind === 'fxs')) body = h(ProcScreen);
   else if (M.screen === 'proc') body = h('div', { className: 'qs-home' }, h('p', { className: 'qs-hint' }, c.name + ' has no processing. Use ROUTING.'));
   else body = h(RouteScreen);
