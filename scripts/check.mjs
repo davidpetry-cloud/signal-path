@@ -212,7 +212,7 @@ try {
   check("the shared knob and fader wait for a hold on touch", (js.match(/if \(isTouch\(e\)\) return touch\.down\(e\)/g) || []).length === 2);
   check("Qu-5: its rotary and EQ points wait for a hold on touch", (qu.match(/if \(S\.isTouch\(e\)\) return touch\.down\(e/g) || []).length === 2);
   check("Qu-5: press-and-hold keys also answer a plain click, as screen readers send", /onClick: function \(\) \{ if \(byPointer\.current\)/.test(qu));
-  check("Qu-5: every press-and-hold key ignores a swipe", (qu.match(/usePress\(start, end\)/g) || []).length === 3 && (qu.match(/onPointerDown:/g) || []).length === 3);
+  check("Qu-5: every press-and-hold key ignores a swipe", (qu.match(/usePress\(start, end\)/g) || []).length === 3 && (qu.match(/usePress\(function/g) || []).length === 2 && (qu.match(/onPointerDown:/g) || []).length === 4 && qu.includes("onPointerDown: from('onPointerDown'"));
 }
 
 // 2i. The Qu-5's band is synthesised in the page: no recordings, and levels fixed by a table the gain lesson relies on.
@@ -235,7 +235,10 @@ try {
   check("Qu-5: a strip runs display, MUTE, SEL, PAFL, lights, fader, as on the desk",
     at("'qs-scrib' }, h('span', { className: 't' }, c.name)") > 0 && at("}, 'MUTE')") > at("c.name)") && at("}, 'SEL')") > at("}, 'MUTE')") && at("}, 'PAFL')") > at("}, 'SEL')") && at("h(ChanLight") > at("}, 'PAFL')") && at("h(S.Fader") > at("h(ChanLight"));
   check("Qu-5: the panel has a WIDTH, FREQ and GAIN knob for each of the four EQ bands", ["Width', nm, b + '.w'", "Freq', nm, b + '.f'", "Gain', nm, b + '.g'"].every((t) => qu.includes("rot('" + t)) && qu.includes("var BANDS = ['LF', 'LM', 'HM', 'HF']"));
-  check("Qu-5: the strip light changes at the guide's default levels", qu.includes("var CHROMA = [[12, 'or'], [3, 'oy'], [-20, 'gr'], [-40, 'gb'], [-50, 'bl']];"));
+  check("Qu-5: the strip light changes at the guide's default levels", qu.includes("[[12, 'Orange'], [3, 'Orange/Yellow'], [-20, 'Green'], [-40, 'Green/Blue'], [-50, 'Blue']]"));
+  check("Qu-5: the hold keys can be held, and each also works with a quick press", ["'pre'", "'assign'", "'copy'", "'paste'", "'reset'"].every((k) => qu.includes("fn(" + k + ",")) && qu.includes("h(HoldKey, { k: k,") && qu.includes("k: 'all'") && qu.includes("k: 'view'") && qu.includes("if (quick && !x.was) return;"));
+  check("Qu-5: pressing a lit mix or FX key turns it off", qu.includes("id !== 'lr' && M.mix === id && !M.chAll"));
+  check("Qu-5: flashing keys hold still for reduced motion and Steady lights", /prefers-reduced-motion: reduce\) \{ \.qs \.qk\.hw\.fl \.cap \{ animation: none/.test(qu) && qu.includes(".still .qk.hw.fl .cap { animation: none; }"));
   check("Qu-5: a lit panel key also fills its light, so colour is never the only sign", /\.qk\.hw:is\(\[aria-pressed="true"\], \.lit, \.is-hot\) \.cap i \{ background:/.test(qu));
   check("Qu-5: every level fader carries the desk's printed scale", (qu.match(/min: -60, max: 10/g) || []).length === (qu.match(/min: -60, max: 10, scale: TAPER/g) || []).length);
 }
