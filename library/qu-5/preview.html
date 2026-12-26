@@ -34,21 +34,24 @@
 .qk:focus-visible { outline: 2px solid var(--cue); outline-offset: 2px; }
 .qk:disabled { opacity: .55; cursor: not-allowed; }
 .qk .led { filter: brightness(var(--qs-led, 1)); width: 10px; height: 10px; flex: 0 0 auto; border-radius: var(--radius-pill); border: 2px solid var(--edge); box-sizing: border-box; }
-.qk[aria-pressed="true"], .qk.is-on { background: var(--cue); border-color: var(--cue); color: var(--on-signal); }
-.qk[aria-pressed="true"] .led, .qk.is-on .led { background: var(--on-signal); border-color: var(--on-signal); }
-/* Desk key colours, as the Qu user guide gives them: SEL green, PAFL yellow, MUTE and mute groups red,
-   LR, aux and FX mix keys blue, group mix keys magenta, soft keys by function. The label and the
-   pressed state carry the meaning; the colour mirrors the desk. Unlit keys show the colour on the LED ring. */
-.qk.c-green .led { border-color: var(--led-green); } .qk.c-yellow .led { border-color: var(--led-yellow); }
-.qk.c-blue .led { border-color: var(--led-blue); } .qk.c-magenta .led { border-color: var(--led-magenta); } .qk.c-red .led { border-color: var(--clip); }
-.qk.c-green[aria-pressed="true"] { background: var(--led-green); border-color: var(--led-green); color: var(--on-led); }
-.qk.c-yellow[aria-pressed="true"] { background: var(--led-yellow); border-color: var(--led-yellow); color: var(--on-led); }
-.qk.c-blue[aria-pressed="true"] { background: var(--led-blue); border-color: var(--led-blue); color: var(--on-led); }
-.qk.c-magenta[aria-pressed="true"] { background: var(--led-magenta); border-color: var(--led-magenta); color: var(--on-led); }
-.qk.c-red[aria-pressed="true"] { background: var(--clip); border-color: var(--clip); color: var(--on-signal); }
-.qk.c-green[aria-pressed="true"] .led, .qk.c-yellow[aria-pressed="true"] .led, .qk.c-blue[aria-pressed="true"] .led, .qk.c-magenta[aria-pressed="true"] .led { background: var(--on-led); border-color: var(--on-led); }
-.qk.c-red[aria-pressed="true"] .led { background: var(--on-signal); border-color: var(--on-signal); }
-.qk[class*=" c-"][aria-pressed="true"] .sub { opacity: 1; }
+/* What is lit, and in which colour, follows the desk: a plain choice on the touchscreen is blue, In and On are green (Toggle), and the rest is set per key with col. */
+.qk[aria-pressed="true"], .qk.is-on { background: var(--led-blue); border-color: var(--led-blue); color: var(--on-led); }
+.qk[aria-pressed="true"] .led, .qk.is-on .led { background: var(--on-led); border-color: var(--on-led); }
+/* Unlit rings, as on the desk: white on most keys, teal on SEL, blue on the mix keys. */
+.qk.sel .led { border-color: var(--cue); }
+.qk.c-blue .led { border-color: var(--led-blue); } .qk.c-magenta .led { border-color: var(--led-magenta); }
+.qk.ring-red { box-shadow: inset 0 0 0 2px var(--clip); } .qk.ring-blue { box-shadow: inset 0 0 0 2px var(--led-blue); }
+.qk.ring-violet { box-shadow: inset 0 0 0 2px var(--led-violet); } .qk.ring-teal:not([aria-pressed="true"]) { box-shadow: inset 0 0 0 2px var(--cue); } .qk.ring-green { box-shadow: inset 0 0 0 2px var(--led-green); }
+.qk.c-green:is([aria-pressed="true"], .lit) { background: var(--led-green); border-color: var(--led-green); color: var(--on-led); }
+.qk.c-yellow:is([aria-pressed="true"], .lit) { background: var(--led-yellow); border-color: var(--led-yellow); color: var(--on-led); }
+.qk.c-blue:is([aria-pressed="true"], .lit) { background: var(--led-blue); border-color: var(--led-blue); color: var(--on-led); }
+.qk.c-magenta:is([aria-pressed="true"], .lit) { background: var(--led-magenta); border-color: var(--led-magenta); color: var(--on-led); }
+.qk.c-violet:is([aria-pressed="true"], .lit) { background: var(--led-violet); border-color: var(--led-violet); color: var(--on-led); }
+.qk.c-cyan:is([aria-pressed="true"], .lit) { background: var(--cue); border-color: var(--cue); color: var(--on-signal); }
+.qk.c-red:is([aria-pressed="true"], .lit) { background: var(--clip); border-color: var(--clip); color: var(--on-signal); }
+.qk:is(.c-green, .c-yellow, .c-blue, .c-magenta, .c-violet)[aria-pressed="true"] .led { background: var(--on-led); border-color: var(--on-led); }
+.qk:is(.c-red, .c-cyan)[aria-pressed="true"] .led { background: var(--on-signal); border-color: var(--on-signal); }
+.qk[aria-pressed="true"] .sub, .qk.lit .sub { opacity: 1; }
 .qk.is-arm, .qk.is-arm[aria-pressed="true"] { background: var(--signal); border-color: var(--signal); color: var(--on-signal); }
 .qk.is-arm .sub { opacity: 1; }
 .qk.is-arm .led { background: var(--on-signal); border-color: var(--on-signal); }
@@ -74,6 +77,11 @@
 .qs-north .lab { display: block; color: var(--muted); font: 600 10px/14px var(--font-sans); text-transform: uppercase; letter-spacing: .08em; }
 .qs-north .chan { border-right: 1px solid var(--hairline); min-width: 120px; }
 .qs-north .mix { border-left: 1px solid var(--hairline); min-width: 120px; text-align: right; }
+/* The badge takes the channel type's colour, as on the desk: inputs and FX returns green, mixes blue, groups and matrices magenta, Main LR yellow, DCAs red. */
+.qs-north .ty-green { background: var(--led-green); color: var(--on-led); } .qs-north .ty-yellow { background: var(--led-yellow); color: var(--on-led); }
+.qs-north .ty-blue { background: var(--led-blue); color: var(--on-led); } .qs-north .ty-magenta { background: var(--led-magenta); color: var(--on-led); }
+.qs-north .ty-red { background: var(--clip); color: var(--on-signal); }
+.qs-north [class*="ty-"] .lab { color: inherit; } .qs-north [class*="ty-"] { font-weight: 700; }
 .qs-north .mid { display: flex; gap: var(--space-4); align-items: center; flex-wrap: wrap; }
 .qs-body { padding: var(--space-2); display: grid; gap: var(--space-2); align-content: start; min-width: 0; }
 .qs-keys { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; padding: var(--space-1); border-top: 1px solid var(--hairline); background: var(--rack); }
@@ -81,14 +89,17 @@
 .qs-tabrow { display: flex; flex-wrap: wrap; gap: 4px; }
 .qs-tab { flex: 1 1 96px; display: grid; gap: 2px; justify-items: start; text-align: left; min-height: 56px; padding: 6px 8px; border: 1px solid var(--edge); border-radius: var(--radius-sm); background: var(--rack); color: var(--ink); font: 600 13px/16px var(--font-sans); cursor: pointer; }
 .qs-tab:focus-visible { outline: 2px solid var(--cue); outline-offset: 2px; }
-.qs-tab[aria-selected="true"] { border: 2px solid var(--cue); box-shadow: inset 0 -4px 0 var(--cue); }
+.qs-tab[aria-selected="true"] { border: 2px solid var(--led-blue); box-shadow: inset 0 -4px 0 var(--led-blue); background: color-mix(in srgb, var(--led-blue) 30%, var(--rack)); }
+.qs-tab[aria-selected="true"] .st { color: var(--ink); }
 .qs-tab .st { font: 500 11px/14px var(--font-mono); color: var(--muted); }
-.qs-tab .st.in { color: var(--cue); }
+.qs-tab .st.in { color: var(--ink); }
+.qs-tab .st.in::before { content: ""; display: inline-block; width: 14px; height: 7px; margin-right: 5px; border-radius: var(--radius-pill); background: var(--led-green); vertical-align: 1px; }
 .qs-fbag { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 4px; }
 .qs-fbf { display: grid; gap: 2px; align-content: start; min-height: 72px; padding: 4px 6px; border: 1px solid var(--edge); border-radius: var(--radius-sm); background: var(--rack); color: var(--ink); font: 500 12px/15px var(--font-sans); text-align: left; cursor: pointer; }
 .qs-fbf .n { font-weight: 700; }
 .qs-fbf:disabled { cursor: default; border-color: var(--hairline); color: var(--muted); }
-.qs-fbf[aria-pressed="true"] { border-color: var(--cue); box-shadow: inset 0 0 0 2px var(--cue); }
+.qs-fbf.fixed { box-shadow: inset 0 5px 0 var(--led-blue); } .qs-fbf.live { box-shadow: inset 0 5px 0 var(--led-green); }
+.qs-fbf[aria-pressed="true"] { border-color: var(--signal); box-shadow: inset 0 0 0 3px var(--signal); }
 .qs-fbf:focus-visible { outline: 2px solid var(--cue); outline-offset: 2px; }
 .qs-tab.one { min-height: 44px; align-content: center; }
 .qs-msec > .qk { justify-self: start; }
@@ -98,7 +109,9 @@
 .qp .n { font: 600 11px/14px var(--font-sans); color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
 .qp .v { font: 500 15px/20px var(--font-mono); }
 .qp:focus-visible { outline: 2px solid var(--cue); outline-offset: 2px; }
-.qp[aria-pressed="true"] { border: 2px solid var(--cue); box-shadow: inset 4px 0 0 var(--cue); }
+.qp[aria-pressed="true"] { box-shadow: inset 0 0 0 3px var(--led-yellow); }
+.qp.t-green .n { border-bottom: 3px solid var(--led-green); } .qp.t-red .n { border-bottom: 3px solid var(--clip); }
+.qp.t-blue .n { border-bottom: 3px solid var(--led-blue); } .qp.t-magenta .n { border-bottom: 3px solid var(--led-magenta); }
 .qs-split { display: grid; grid-template-columns: minmax(0, 1fr) 132px; gap: var(--space-2); align-items: start; }
 .qs-rot { display: grid; justify-items: center; gap: var(--space-1); padding: var(--space-2) var(--space-1); border: 1px solid var(--hairline); border-radius: var(--radius-md); background: var(--rack); }
 .qs-rot p { margin: 0; font: 400 12px/16px var(--font-sans); color: var(--muted); text-align: center; }
@@ -112,15 +125,21 @@
 .qs-graph .grid { stroke: var(--hairline); stroke-width: 1; }
 .qs-graph .zero { stroke: var(--edge); stroke-width: 1; }
 .qs-graph .lbl { fill: var(--muted); font: 500 11px var(--font-mono); }
-.qs-graph .curve { fill: none; stroke: var(--cue); stroke-width: 2.5; }
-.qs-graph .curve.off { stroke: var(--muted); stroke-dasharray: 6 5; }
-.qs-graph .rta { fill: none; stroke: var(--signal); stroke-width: 1.5; opacity: .8; }
-.qs-graph .pt { fill: var(--rack); stroke: var(--ink); stroke-width: 2; cursor: grab; }
-.qs-graph .pt.on { fill: var(--cue); stroke: var(--ink); }
+.qs-graph .curve { fill: none; stroke: var(--led-yellow); stroke-width: 2.5; }
+.qs-graph .curve.hpf { stroke: var(--led-green); } .qs-graph .curve.dyn { stroke: var(--led-blue); }
+.qs-graph .area { stroke: none; opacity: .3; }
+.qs-graph .b-hpf { fill: var(--led-green); } .qs-graph .b0 { fill: var(--led-magenta); } .qs-graph .b1 { fill: var(--cue); } .qs-graph .b2 { fill: var(--led-blue); } .qs-graph .b3 { fill: var(--clip); }
+.qs-graph .halo { fill: none; stroke: var(--led-yellow); stroke-width: 2.5; }
+.qs-graph .mk-fixed { fill: var(--led-blue); } .qs-graph .mk-live { fill: var(--led-green); } .qs-graph .mk-on { fill: var(--signal); }
+.qs-graph .mkl { fill: var(--on-led); font: 700 11px var(--font-sans); text-anchor: middle; }
+.qs-graph .curve.off, .qs-graph .curve.dyn.off { stroke: var(--muted); stroke-dasharray: 6 5; }
+.qs-graph .rta { fill: none; stroke: var(--muted); stroke-width: 1.5; opacity: .8; }
+.qs-graph .pt { fill: var(--rack); stroke: var(--ink); stroke-width: 3; cursor: grab; }
+.qs-graph .pt.p0 { stroke: var(--led-magenta); } .qs-graph .pt.p1 { stroke: var(--cue); } .qs-graph .pt.p2 { stroke: var(--led-blue); } .qs-graph .pt.p3 { stroke: var(--clip); }
 .qs-graph .ptl { fill: var(--ink); font: 700 11px var(--font-sans); pointer-events: none; }
 .qs-graph g:focus { outline: none; }
-.qs-graph g:focus-visible .pt { stroke: var(--cue); stroke-width: 4; }
-.qs-graph .thr { stroke: var(--signal); stroke-width: 1.5; stroke-dasharray: 4 4; }
+.qs-graph g:focus-visible .pt { stroke: var(--ink); stroke-width: 5; }
+.qs-graph .thr { stroke: var(--led-green); stroke-width: 1.5; stroke-dasharray: 4 4; }
 .qs-table { width: 100%; border-collapse: collapse; font: 500 13px/18px var(--font-sans); }
 .qs-table th { text-align: left; font: 600 11px/14px var(--font-sans); color: var(--muted); text-transform: uppercase; letter-spacing: .06em; padding: 4px 6px; border-bottom: 1px solid var(--hairline); }
 .qs-table td { padding: 2px 6px; border-bottom: 1px solid var(--hairline); vertical-align: middle; }
@@ -132,7 +151,7 @@
 .qs-dyn { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: var(--space-2); align-items: start; }
 .qs-gr { display: grid; gap: 4px; font: 500 12px/16px var(--font-mono); }
 .qs-gr .bar { height: 12px; border: 1px solid var(--edge); border-radius: var(--radius-sm); position: relative; overflow: hidden; }
-.qs-gr .fill { position: absolute; right: 0; top: 0; bottom: 0; background: var(--signal); }
+.qs-gr .fill { position: absolute; right: 0; top: 0; bottom: 0; background: var(--clip); }
 
 /* Right-hand side: mix keys and the function keys. */
 .qs-mixkeys { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
@@ -143,8 +162,8 @@
 .qs-mon .qs-row { flex-wrap: nowrap; gap: 3px; }
 .qs-led { display: grid; grid-template-rows: repeat(12, 8px); gap: 2px; width: 26px; padding: 3px; border: 1px solid var(--edge); border-radius: var(--radius-sm); }
 .qs-led span { border-radius: 2px; background: var(--hairline); }
-.qs-led span.on { background: var(--cue); }
-.qs-led span.on.sig { background: var(--signal); }
+.qs-led span.on { background: var(--led-green); }
+.qs-led span.on.sig { background: var(--led-yellow); }
 .qs-led span.on.clip { background: var(--clip); }
 .qs-monlab { font: 500 12px/16px var(--font-mono); display: grid; gap: 4px; }
 
@@ -174,7 +193,7 @@
 .qs-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-2); align-items: start; }
 .qs-list { max-height: 340px; overflow: auto; border: 1px solid var(--edge); border-radius: var(--radius-sm); background: var(--rack); }
 .qs-opt { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; gap: 6px; align-items: center; min-height: 44px; padding: 2px 8px; border-bottom: 1px solid var(--hairline); font: 500 13px/18px var(--font-mono); color: var(--ink); cursor: pointer; }
-.qs-opt[aria-selected="true"] { box-shadow: inset 5px 0 0 var(--cue); font-weight: 700; }
+.qs-opt[aria-selected="true"] { box-shadow: inset 5px 0 0 var(--signal), inset 0 0 0 1px var(--signal); font-weight: 700; }
 .qs-opt:focus-visible { outline: 2px solid var(--cue); outline-offset: -3px; }
 .qs-opt .empty { color: var(--muted); }
 .qs-opt .tag { font: 700 11px/14px var(--font-sans); text-transform: uppercase; letter-spacing: .06em; border: 1px solid var(--edge); border-radius: var(--radius-sm); padding: 1px 4px; }
@@ -185,12 +204,12 @@
 .qm-bars { display: flex; gap: 2px; height: 120px; }
 .qm.sm .qm-bars { height: 64px; }
 .qm-bar { position: relative; width: 12px; border: 1px solid var(--edge); border-radius: 2px; background: var(--console); overflow: hidden; }
-.qm-fill { position: absolute; left: 0; right: 0; bottom: 0; background: var(--cue); }
-.qm-fill.hot { background: var(--signal); }
+.qm-fill { position: absolute; left: 0; right: 0; bottom: 0; background: var(--led-green); }
+.qm-fill.hot { background: var(--led-yellow); }
 .qm-fill.clip { background: var(--clip); }
 .qm-zero { position: absolute; left: 0; right: 0; top: 20%; border-top: 1px dashed var(--ink); }
 .qm-gr { position: relative; width: 6px; border: 1px solid var(--edge); border-radius: 2px; overflow: hidden; }
-.qm-grf { position: absolute; left: 0; right: 0; top: 0; background: var(--signal); }
+.qm-grf { position: absolute; left: 0; right: 0; top: 0; background: var(--clip); }
 .qm-g, .qm-pk { font: 700 10px/12px var(--font-mono); color: var(--ink); min-height: 12px; }
 
 .qs-foot { color: var(--muted); font: 400 13px/18px var(--font-sans); max-width: 100ch; margin: 0; }
@@ -574,7 +593,8 @@ function useMeters() { var s = useState(0); useEffect(function () { var f = func
 var LV = {};   /* level per channel id: { db, pk (time of last peak), gr } */
 var AMMG = {};   /* AMM gain per input, in dB */
 function lv(id) { return LV[id] || { db: -120, pk: 0, gr: 0, gate: true }; }
-function peaking(id) { return performance.now() - lv(id).pk < 1500; }
+/* pk is 0 until a channel has peaked, so a page that has just opened shows no peaks. */
+function peaking(id) { var t = lv(id).pk; return t > 0 && performance.now() - t < 1500; }
 
 /* ------------------------------------------------------------------ filter maths for the graphs (RBJ cookbook) */
 var FS = 48000;
@@ -599,17 +619,17 @@ function bandNode(b, idx) {
   if (idx === 3 && b.type === 'shelf') return { type: 'highshelf', f: b.f, g: b.g, q: 0.707 };
   return { type: 'peaking', f: b.f, g: b.g, q: wToQ(b.w) };
 }
-function eqCurve(c, f) {
-  var t = 0;
-  if (c.hpf && c.hpf.on) {
-    var sl = c.hpf.slope, r = f / c.hpf.f;
-    if (sl === 12) t += biquadMag('highpass', c.hpf.f, 0, 0.7071, f);
-    else if (sl === 18) t += biquadMag('highpass', c.hpf.f, 0, 1, f) + 10 * Math.log(r * r / (1 + r * r)) / Math.LN10;
-    else t += biquadMag('highpass', c.hpf.f, 0, 0.5412, f) + biquadMag('highpass', c.hpf.f, 0, 1.3066, f);
-  }
-  if (c.peq.on) c.peq.bands.forEach(function (b, i) { var bn = bandNode(b, i); t += biquadMag(bn.type, bn.f, bn.g, bn.q, f); });
-  return t;
+function hpfCurve(c, f) {
+  if (!c.hpf || !c.hpf.on) return 0;
+  var sl = c.hpf.slope, r = f / c.hpf.f;
+  if (sl === 12) return biquadMag('highpass', c.hpf.f, 0, 0.7071, f);
+  if (sl === 18) return biquadMag('highpass', c.hpf.f, 0, 1, f) + 10 * Math.log(r * r / (1 + r * r)) / Math.LN10;
+  return biquadMag('highpass', c.hpf.f, 0, 0.5412, f) + biquadMag('highpass', c.hpf.f, 0, 1.3066, f);
 }
+function bandCurve(b, i, f) { var bn = bandNode(b, i); return biquadMag(bn.type, bn.f, bn.g, bn.q, f); }
+
+/* Both together: what a mix's own EQ does to its level, for the room feedback simulation. */
+function eqCurve(c, f) { return hpfCurve(c, f) + (c.peq.on ? c.peq.bands.reduce(function (t, b, i) { return t + bandCurve(b, i, f); }, 0) : 0); }
 
 /* Feedback Assistant: put a filter on a detected frequency. A filter already near it gets deeper;
    when all 16 are in use, a Live filter can only take a Live one, a Fixed filter can take any. Depths are illustrative. */
@@ -1636,18 +1656,22 @@ function Rot(p) {
 function Pk(p) { useMeters(); var on = p.id && peaking(p.id); return h('span', { className: 'qs-pk' + (on ? ' on' : ''), 'aria-hidden': 'true' }, 'Pk'); }
 
 /* Parameter descriptors: what the touchscreen rotary edits. */
-function P(id, path, name, min, max, step, fmt, log, def) { return { id: id, path: path, name: name, min: min, max: max, step: step, fmt: fmt, log: log, def: def }; }
+/* The desk tints these names: threshold green, depth red, ratio blue, make-up gain magenta. */
+var TONES = { 'gate.thr': 'green', 'gate.depth': 'red', 'gate.ratio': 'blue', 'comp.thr': 'green', 'comp.ratio': 'blue', 'comp.gain': 'magenta' };
+function P(id, path, name, min, max, step, fmt, log, def) { return { id: id, path: path, name: name, min: min, max: max, step: step, fmt: fmt, log: log, def: def, tone: TONES[path] }; }
 function paramKey(p) { return p.id + ':' + p.path; }
 function ParamBtn(p) {
   var d = p.d, c = C(d.id), v = getPath(c, d.path), on = !!M.param && paramKey(M.param) === paramKey(d);
-  return h('button', { type: 'button', className: 'qp', 'aria-pressed': on, disabled: M.locked,
+  return h('button', { type: 'button', className: 'qp' + (d.tone ? ' t-' + d.tone : ''), 'aria-pressed': on, disabled: M.locked,
     'aria-label': d.name + ', ' + d.fmt(v) + (on ? ', on the touchscreen rotary' : '. Select to adjust with the touchscreen rotary'),
     onClick: function () { M.param = on ? null : d; emit(on ? 'Touchscreen rotary released.' : d.name + ' on the touchscreen rotary: turn it, or use the arrow keys on it.'); } },
     h('span', { className: 'n' }, d.name), ' ', h('span', { className: 'v' }, d.fmt(v)));
 }
 function setParam(d, v) { setPath(C(d.id), d.path, v); emit(); }
+var BANDCOL = ['magenta', 'cyan', 'blue', 'red'];   /* LF, LM, HM, HF as on the desk's EQ screen */
+function typeCol(c) { return !c ? '' : c.kind === 'lr' ? 'yellow' : c.kind === 'dca' ? 'red' : c.kind === 'mtx' || (c.kind === 'mix' && c.type === 'grp') ? 'magenta' : c.kind === 'mix' || c.kind === 'fxs' ? 'blue' : 'green'; }
 function Toggle(p) {
-  return h(Key, { pressed: !!p.on, led: true, onClick: p.onClick, aria: p.aria, small: p.small }, p.children);
+  return h(Key, { pressed: !!p.on, led: true, col: p.col || 'green', onClick: p.onClick, aria: p.aria, small: p.small }, p.children);
 }
 
 /* ------------------------------------------------------------------ fader strips */
@@ -1681,7 +1705,7 @@ function Strip(p) {
       view && view.note ? h('span', { className: 's' + (view.assigned ? ' cue' : ' alert') }, view.note) : null),
     h(Pk, { id: lvlId }),
     h(S.Meter, { level: meterDb, label: c.name + ' level', showScale: false }),
-    h(Key, { pressed: on, led: true, col: 'green', onClick: function () { selectCh(id); }, aria: 'SEL ' + c.name + (on ? ', selected' : '') }, 'SEL'),
+    h(Key, { pressed: on, led: true, col: 'green', className: 'sel', onClick: function () { selectCh(id); }, aria: 'SEL ' + c.name + (on ? ', selected' : '') }, 'SEL'),
     h(Key, { pressed: c.pafl, led: true, col: 'yellow', onClick: function () { pafl(id); }, aria: 'PAFL ' + c.name }, 'PAFL'),
     h(S.Fader, { label: c.name + (view && view.mode === 'send' ? ' send to ' + C(M.mix).name : ' fader'), value: view.get(), onChange: function (v) { moveFader(view, v); }, min: -60, max: 10 }),
     h(Key, { pressed: c.mute, led: true, col: 'red', hot: !!alert, onClick: function () { if (M.locked) return; c.mute = !c.mute; emit(c.name + (c.mute ? ' muted.' : ' unmuted.')); }, aria: 'MUTE ' + c.name + (alert ? ', also muted by ' + (dcaMuted(c) ? 'a DCA' : 'a mute group') : '') }, 'MUTE'));
@@ -1693,8 +1717,8 @@ function AllMixStrip(p) {
   return h('li', { className: 'qs-strip' },
     h('div', { className: 'qs-scrib' }, h('span', { className: 't' }, dest.name), h('span', { className: 's' }, 'from ' + src.name),
       h('span', { className: 's' + (s.on ? ' cue' : ' alert') }, !s.on ? 'NOT ASSIGNED' : grp ? 'GROUP' : dest.kind === 'mix' ? (s.pre ? 'PRE' : 'POST') : 'POST')),
-    h(Key, { pressed: s.on, led: true, onClick: function () { s.on = !s.on; emit(src.name + (s.on ? ' assigned to ' : ' unassigned from ') + dest.name + '.'); }, aria: 'ON, assign ' + src.name + ' to ' + dest.name }, 'ON'),
-    h(Key, { pressed: s.pre && dest.kind === 'mix' && !grp, led: true, disabled: dest.kind !== 'mix' || grp, onClick: function () { s.pre = !s.pre; emit(src.name + ' to ' + dest.name + (s.pre ? ' pre-fade.' : ' post-fade.')); }, aria: 'Pre-fade send from ' + src.name + ' to ' + dest.name }, 'PRE'),
+    h(Key, { pressed: s.on, led: true, col: 'blue', onClick: function () { s.on = !s.on; emit(src.name + (s.on ? ' assigned to ' : ' unassigned from ') + dest.name + '.'); }, aria: 'ON, assign ' + src.name + ' to ' + dest.name }, 'ON'),
+    h(Key, { pressed: s.pre && dest.kind === 'mix' && !grp, led: true, col: 'green', disabled: dest.kind !== 'mix' || grp, onClick: function () { s.pre = !s.pre; emit(src.name + ' to ' + dest.name + (s.pre ? ' pre-fade.' : ' post-fade.')); }, aria: 'Pre-fade send from ' + src.name + ' to ' + dest.name }, 'PRE'),
     h(S.Fader, { label: 'Send from ' + src.name + ' to ' + dest.name, value: grp ? 0 : s.lvl, onChange: function (v) { if (!grp) { s.lvl = v; emit(); } }, min: -60, max: 10 }));
 }
 function MasterStrip() {
@@ -1704,7 +1728,7 @@ function MasterStrip() {
     h('div', { className: 'qs-scrib' }, h('span', { className: 't' }, c.name), h('span', { className: 's' }, M.mix === 'lr' ? 'Main mix' : c.kind === 'fxs' ? 'FX send' : (c.type === 'grp' ? 'Group' : 'Aux') + (c.stereo ? ', stereo' : ', mono'))),
     h(Pk, { id: M.mix }),
     h(S.Meter, { level: clamp(lv(M.mix).db, -60, 6), label: c.name + ' output level', showScale: false }),
-    h(Key, { pressed: M.sel === M.mix, led: true, col: 'green', onClick: function () { selectCh(M.mix); }, aria: 'SEL ' + c.name }, 'SEL'),
+    h(Key, { pressed: M.sel === M.mix, led: true, col: 'green', className: 'sel', onClick: function () { selectCh(M.mix); }, aria: 'SEL ' + c.name }, 'SEL'),
     h(Key, { pressed: c.pafl, led: true, col: 'yellow', onClick: function () { pafl(M.mix); }, aria: 'PAFL ' + c.name }, 'PAFL'),
     h(S.Fader, { label: c.name + ' master fader', value: c.fader, onChange: function (v) { moveFader({ get: function () { return c.fader; }, set: function (x) { c.fader = x; } }, v); }, min: -60, max: 10 }),
     h(Key, { pressed: c.mute, led: true, col: 'red', onClick: function () { c.mute = !c.mute; emit(c.name + (c.mute ? ' muted.' : ' unmuted.')); }, aria: 'MUTE ' + c.name }, 'MUTE'));
@@ -1719,7 +1743,7 @@ function Strips() {
   return h('div', { className: 'qs-bottom' },
     h('div', { className: 'qs-layers', role: 'group', 'aria-label': 'Fader layers' },
       h('h3', null, 'Layer'),
-      M.layers.map(function (L, i) { return h(Key, { key: i, pressed: M.layer === i && !M.spill, hot: layerPeak[i], onClick: function () { M.layer = i; M.spill = null; emit('Layer ' + LAYER_NAMES[i] + (layerPeak[i] ? '. A channel on it was peaking.' : '.')); }, aria: 'Layer ' + LAYER_NAMES[i] + (layerPeak[i] ? ' PEAK, a channel here is peaking' : '') },
+      M.layers.map(function (L, i) { return h(Key, { key: i, col: 'green', pressed: M.layer === i && !M.spill, hot: layerPeak[i], onClick: function () { M.layer = i; M.spill = null; emit('Layer ' + LAYER_NAMES[i] + (layerPeak[i] ? '. A channel on it was peaking.' : '.')); }, aria: 'Layer ' + LAYER_NAMES[i] + (layerPeak[i] ? ' PEAK, a channel here is peaking' : '') },
         h('span', { className: 'stack' }, LAYER_NAMES[i], ' ', layerPeak[i] ? h('span', { className: 'sub' }, 'PEAK') : null)); }),
       M.spill ? h(Key, { arm: true, onClick: function () { M.spill = null; emit('Spill ended.'); } }, 'End spill') : null),
     h('ul', { className: 'qs-strips', 'aria-label': allMix ? 'Sends from ' + C(M.sel).name + ' to every mix' : M.spill ? 'DCA ' + M.spill + ' spilled' : 'Layer ' + LAYER_NAMES[M.layer] + ' fader strips' },
@@ -1737,7 +1761,7 @@ function Controls() {
     return h(Rot, { label: label, aria: (c ? c.name + ' ' : '') + blk + label, value: proc && getPath(c, path) != null ? getPath(c, path) : null, min: min, max: max, step: step, fmt: fmt, log: log, def: def,
       onChange: function (v) { setPath(c, path, v); procFollow(path); emit(); } });
   }
-  function inK(block, label) { var on = proc && c[block] && c[block].on; return h(Key, { pressed: !!on, led: true, small: true, arm: !!M.mod && ['copy', 'paste', 'reset'].indexOf(M.mod) >= 0, disabled: !proc || !c[block], onClick: function () { inKey(block); }, aria: (label || blockName(block)) + ' IN' + (M.mod ? ', ' + M.mod + ' armed' : '') }, 'IN'); }
+  function inK(block, label) { var on = proc && c[block] && c[block].on; return h(Key, { pressed: !!on, led: true, col: 'green', small: true, arm: !!M.mod && ['copy', 'paste', 'reset'].indexOf(M.mod) >= 0, disabled: !proc || !c[block], onClick: function () { inKey(block); }, aria: (label || blockName(block)) + ' IN' + (M.mod ? ', ' + M.mod + ' armed' : '') }, 'IN'); }
   return h('section', { className: 'qs-panel qs-ctrl', 'aria-label': 'Channel processing controls' },
     h('h2', null, c ? 'Controls: ' + c.name : 'Controls (select a channel)'),
     h('div', { className: 'qs-blk' }, h('div', { className: 'qs-blk-h' }, h('h3', null, 'Preamp'), h(Pk, { id: src && Engine.audible(id) ? id : null })),
@@ -1750,7 +1774,7 @@ function Controls() {
     h('div', { className: 'qs-blk' }, h('div', { className: 'qs-blk-h' }, h('h3', null, 'Gate'), inK('gate')),
       h('div', { className: 'qs-row center' }, rot('Thresh', 'gate.thr', -72, 18, 1, function (v) { return sgn(v, 0) + ' dB'; }, false, -50))),
     h('div', { className: 'qs-blk' }, h('div', { className: 'qs-blk-h' }, h('h3', null, 'PEQ'), h('span', { className: 'qs-row' }, h(Pk, { id: proc && (Engine.audible(id) || isMixLike(c)) ? id : null }), inK('peq'))),
-      h('div', { className: 'qs-row', role: 'group', 'aria-label': 'PEQ band' }, ['LF', 'LM', 'HM', 'HF'].map(function (n, i) { return h(Key, { key: n, small: true, pressed: M.band === i, onClick: function () { M.band = i; emit(n + ' band on the PEQ controls.'); }, aria: n + ' band' }, n); })),
+      h('div', { className: 'qs-row', role: 'group', 'aria-label': 'PEQ band' }, ['LF', 'LM', 'HM', 'HF'].map(function (n, i) { return h(Key, { key: n, small: true, col: BANDCOL[i], pressed: M.band === i, onClick: function () { M.band = i; emit(n + ' band on the PEQ controls.'); }, aria: n + ' band' }, n); })),
       h('div', { className: 'qs-row center' },
         rot('Freq', 'peq.bands.' + M.band + '.f', 20, 20000, 0, hz, true),
         rot('Width', 'peq.bands.' + M.band + '.w', 0.11, 1.5, 0.01, function (v) { return v.toFixed(2) + ' oct'; }, false, 1),
@@ -1907,7 +1931,8 @@ function CompView(p) {
     h('svg', { className: 'qs-graph', viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': compModel(cp).name + ' curve: threshold ' + cp.thr + ' dB, ' + (cp.allb ? 'all-buttons mode' : 'ratio ' + (+rr).toFixed(1) + ' to 1') },
       h('line', { className: 'zero', x1: 0, y1: H, x2: W, y2: 0 }),
       h('line', { className: 'thr', x1: x(cp.thr), y1: 0, x2: x(cp.thr), y2: H }),
-      h('polyline', { className: 'curve' + (cp.on ? '' : ' off'), points: pts.join(' ') })),
+      cp.on ? h('polygon', { className: 'area b2', points: x(-60) + ',' + H + ' ' + pts.join(' ') + ' ' + W + ',' + H }) : null,
+      h('polyline', { className: 'curve dyn' + (cp.on ? '' : ' off'), points: pts.join(' ') })),
     h('div', { className: 'qs-gr' }, h('span', null, 'Gain reduction'), h('div', { className: 'bar', role: 'meter', 'aria-label': 'Gain reduction', 'aria-valuemin': 0, 'aria-valuemax': 24, 'aria-valuenow': gr, 'aria-valuetext': gr.toFixed(1) + ' dB' },
       h('div', { className: 'fill', style: { width: clamp(gr / 24 * 100, 0, 100) + '%' } })), h('span', null, gr.toFixed(1) + ' dB'),
       h('span', { className: 'qs-hint' }, Engine.audible(c.id) || isMixLike(c) ? (Engine.on ? '' : 'Turn the sound on to see it work.') : 'No signal on this channel.')));
@@ -1920,8 +1945,18 @@ function yg(y) { return clamp((EQH / 2 - y) / (EQH / 2 - 10) * GMAX, -15, 15); }
 function EqGraph(p) {
   useModel(); useMeters();
   var c = p.c, drag = useRef(null);
-  var pts = [];
-  for (var i = 0; i <= 160; i++) { var f = FLO * Math.pow(FHI / FLO, i / 160); pts.push(fx(f).toFixed(1) + ',' + gy(clamp(eqCurve(c, f), -GMAX - 6, GMAX + 6)).toFixed(1)); }
+  /* As on the desk: the PEQ is the yellow curve, the HPF a green one, and each band's own share is tinted in its colour. Redrawn only when the EQ changes, not on every meter tick. */
+  var memo = useRef({}), key = JSON.stringify([c.hpf, c.peq.on, c.peq.bands]);
+  if (memo.current.key !== key) {
+    var P0 = [], H0 = [], B0 = [[], [], [], []], at = function (f, g) { return fx(f).toFixed(1) + ',' + gy(clamp(g, -GMAX - 6, GMAX + 6)).toFixed(1); };
+    for (var i = 0; i <= 160; i++) {
+      var f = FLO * Math.pow(FHI / FLO, i / 160), t = 0;
+      if (c.peq.on) c.peq.bands.forEach(function (b, k) { var g = bandCurve(b, k, f); t += g; B0[k].push(at(f, g)); });
+      P0.push(at(f, t)); if (c.hpf && c.hpf.on) H0.push(at(f, hpfCurve(c, f)));
+    }
+    memo.current = { key: key, peq: P0.join(' '), hpf: H0.join(' '), bands: B0.map(function (x) { return x.join(' '); }) };
+  }
+  var cv = memo.current, base = '0,' + gy(0) + ' ', end = ' ' + EQW + ',' + gy(0);
   var rta = null;
   if (c.peq.rta) { var d = Engine.rta(c.id); if (d) { var sr = Engine.sampleRate(), bins = d.length, rp = []; for (var k = 1; k < bins; k += Math.max(1, Math.floor(k / 24))) { var fq = k * sr / 2 / bins; if (fq < FLO || fq > FHI) continue; rp.push(fx(fq).toFixed(1) + ',' + clamp(EQH - (d[k] + 100) / 80 * EQH, 0, EQH).toFixed(1)); } rta = rp.join(' '); } }
   /* On touch, hold a band point and then drag it; a swipe across the graph scrolls the page. */
@@ -1940,7 +1975,10 @@ function EqGraph(p) {
     [12, 6, -6, -12].map(function (g) { return h('g', { key: g }, h('line', { className: 'grid', x1: 0, y1: gy(g), x2: EQW, y2: gy(g) }), h('text', { className: 'lbl', x: 3, y: gy(g) - 3 }, (g > 0 ? '+' : '') + g)); }),
     h('line', { className: 'zero', x1: 0, y1: gy(0), x2: EQW, y2: gy(0) }),
     rta ? h('polyline', { className: 'rta', points: rta }) : null,
-    h('polyline', { className: 'curve' + (c.peq.on ? '' : ' off'), points: pts.join(' ') }),
+    cv.hpf ? h('polygon', { className: 'area b-hpf', points: base + cv.hpf + end }) : null,
+    cv.bands.map(function (x, k) { return x ? h('polygon', { key: 'a' + k, className: 'area b' + k, points: base + x + end }) : null; }),
+    cv.hpf ? h('polyline', { className: 'curve hpf', points: cv.hpf }) : null,
+    h('polyline', { className: 'curve' + (c.peq.on ? '' : ' off'), points: cv.peq }),
     c.peq.bands.map(function (b, i) {
       var cx = fx(b.f), cy = gy(b.type === 'hpf' || b.type === 'lpf' ? 0 : b.g), nm = ['LF', 'LM', 'HM', 'HF'][i];
       return h('g', { key: i, tabIndex: M.locked ? -1 : 0, role: 'slider', 'aria-label': nm + ' band point on the graph', 'aria-valuetext': hz(b.f) + ', ' + sgn(b.g) + ' dB, ' + b.type,
@@ -1952,7 +1990,8 @@ function EqGraph(p) {
             else b.f = Math.round(clamp(b.f * Math.pow(2, (k === 'ArrowRight' ? 1 : -1) / 12), 20, 20000)); emit();
           },
           onPointerDown: function (e) { if (M.locked) return; if (S.isTouch(e)) return touch.down(e, i); drag.current = { i: i }; M.band = i; e.currentTarget.parentNode.setPointerCapture && svg.current.setPointerCapture(e.pointerId); emit(); } },
-        h('circle', { className: 'pt' + (M.band === i ? ' on' : ''), cx: cx, cy: cy, r: 13 }),
+        M.band === i ? h('circle', { className: 'halo', cx: cx, cy: cy, r: 20 }) : null,
+        h('circle', { className: 'pt p' + i, cx: cx, cy: cy, r: 13 }),
         h('text', { className: 'ptl', x: cx - 9, y: cy + 4 }, nm));
     }));
 }
@@ -1965,7 +2004,7 @@ function EqParams(p) {
     c.hpf ? h(ParamBtn, { d: P(id, 'hpf.f', 'HPF freq', 20, 2000, 0, hz, true) }) : null,
     c.hpf ? h(Key, { onClick: function () { c.hpf.slope = { 12: 18, 18: 24, 24: 12 }[c.hpf.slope]; emit('HPF slope ' + c.hpf.slope + ' dB per octave.'); }, aria: c.hpf.slope + ' dB/oct, HPF slope. Press to change' }, c.hpf.slope + ' dB/oct') : null,
     h(Toggle, { on: c.peq.on, onClick: function () { inKey('peq'); }, aria: (c.peq.on ? 'PEQ In' : 'PEQ Out') + ', parametric EQ' }, c.peq.on ? 'PEQ In' : 'PEQ Out'),
-    ['LF', 'LM', 'HM', 'HF'].map(function (n, k) { return h(Key, { key: n, small: true, pressed: i === k, onClick: function () { M.band = k; M.param = null; emit(); } }, n); }),
+    ['LF', 'LM', 'HM', 'HF'].map(function (n, k) { return h(Key, { key: n, small: true, col: BANDCOL[k], pressed: i === k, onClick: function () { M.band = k; M.param = null; emit(); } }, n); }),
     types ? h(Key, { onClick: function () { b.type = types[(types.indexOf(b.type) + 1) % 3]; emit(nm + ' type: ' + b.type + '.'); }, aria: 'Type: ' + BANDTYPES[b.type] + ', ' + nm + ' band. Press to change' }, 'Type: ' + BANDTYPES[b.type]) : null,
     h(ParamBtn, { d: P(id, 'peq.bands.' + i + '.f', nm + ' freq', 20, 20000, 0, hz, true) }),
     b.type === 'bell' ? h(ParamBtn, { d: P(id, 'peq.bands.' + i + '.w', nm + ' width', 0.11, 1.5, 0.01, function (v) { return v.toFixed(2) + ' oct'; }) }) : null,
@@ -2023,7 +2062,7 @@ function RouteBody(c) {
       h('p', { key: 'n', className: 'qs-hint' }, 'Direct outs are patched to sockets on the I/O screen. Their settings are kept here.')];
   }
   if (t === 'lr') return [h('div', { key: 'r', className: 'qs-params' },
-    h(Toggle, { on: c.lrOn, onClick: function () { c.lrOn = !c.lrOn; emit(c.name + (c.lrOn ? ' assigned to Main LR.' : ' unassigned from Main LR.')); } }, c.lrOn ? 'Assigned' : 'Not assigned'),
+    h(Toggle, { col: 'blue', on: c.lrOn, onClick: function () { c.lrOn = !c.lrOn; emit(c.name + (c.lrOn ? ' assigned to Main LR.' : ' unassigned from Main LR.')); } }, c.lrOn ? 'Assigned' : 'Not assigned'),
     h(ParamBtn, { d: P(id, 'fader', 'Level (fader)', -60, 10, 0.5, dbTxt) }),
     h(ParamBtn, { d: P(id, 'pan', 'Pan', -100, 100, 1, panTxt, false, 0) }))];
   if (t === 'mix' || t === 'fx') {
@@ -2034,17 +2073,17 @@ function RouteBody(c) {
         var s = c.sends[mid], d = C(mid), grp = d.kind === 'mix' && d.type === 'grp', aux = d.kind === 'mix' && !grp;
         return h('tr', { key: mid },
           h('th', { scope: 'row' }, mixLabel(mid)),
-          h('td', null, h(Toggle, { on: s.on, onClick: function () { s.on = !s.on; emit(c.name + (s.on ? ' assigned to ' : ' unassigned from ') + d.name + '.'); }, aria: 'Assign to ' + d.name + ': ' + (s.on ? 'On' : 'Off') }, s.on ? 'On' : 'Off')),
-          h('td', null, aux ? h(Key, { onClick: function () { s.pre = !s.pre; emit(c.name + ' to ' + d.name + (s.pre ? ' pre-fade.' : ' post-fade.')); }, aria: d.name + ' send: ' + (s.pre ? 'pre-fade' : 'post-fade') + '. Press to change' }, s.pre ? 'Pre' : 'Post') : h('span', null, grp ? 'Post (group)' : 'Post')),
+          h('td', null, h(Toggle, { col: 'blue', on: s.on, onClick: function () { s.on = !s.on; emit(c.name + (s.on ? ' assigned to ' : ' unassigned from ') + d.name + '.'); }, aria: 'Assign to ' + d.name + ': ' + (s.on ? 'On' : 'Off') }, s.on ? 'On' : 'Off')),
+          h('td', null, aux ? h(Key, { col: s.pre ? 'green' : 'magenta', className: 'lit', onClick: function () { s.pre = !s.pre; emit(c.name + ' to ' + d.name + (s.pre ? ' pre-fade.' : ' post-fade.')); }, aria: d.name + ' send: ' + (s.pre ? 'pre-fade' : 'post-fade') + '. Press to change' }, s.pre ? 'Pre' : 'Post') : h('span', null, grp ? 'Post (group)' : 'Post')),
           h('td', null, grp ? h('span', null, 'Follows fader') : h(ParamBtn, { d: P(id, 'sends.' + mid + '.lvl', d.name + ' level', -60, 10, 0.5, dbTxt) })),
           h('td', null, d.kind === 'mix' && d.stereo && !grp ? h(ParamBtn, { d: P(id, 'sends.' + mid + '.pan', d.name + ' pan', -100, 100, 1, panTxt, false, 0) }) : h('span', null, grp && d.stereo ? 'Follows pan' : '\u2014')));
       }))));
   }
   if (t === 'dcamg') {
     return [h('h3', { key: 'd' }, 'DCAs'),
-      h('div', { key: 'dr', className: 'qs-params' }, range(1, DCAN).map(function (n) { var on = (c.dca || []).indexOf(n) >= 0; return h(Toggle, { key: n, on: on, onClick: function () { if (on) c.dca = c.dca.filter(function (x) { return x !== n; }); else c.dca.push(n); emit(c.name + (on ? ' left ' : ' joined ') + C('dca' + n).name + '.'); }, aria: 'Assign to ' + C('dca' + n).name }, C('dca' + n).name); })),
+      h('div', { key: 'dr', className: 'qs-params' }, range(1, DCAN).map(function (n) { var on = (c.dca || []).indexOf(n) >= 0; return h(Toggle, { col: 'blue', key: n, on: on, onClick: function () { if (on) c.dca = c.dca.filter(function (x) { return x !== n; }); else c.dca.push(n); emit(c.name + (on ? ' left ' : ' joined ') + C('dca' + n).name + '.'); }, aria: 'Assign to ' + C('dca' + n).name }, C('dca' + n).name); })),
       h('h3', { key: 'm' }, 'Mute groups'),
-      h('div', { key: 'mr', className: 'qs-params' }, range(1, MGN).map(function (n) { var on = (c.mg || []).indexOf(n) >= 0; return h(Toggle, { key: n, on: on, onClick: function () { if (on) c.mg = c.mg.filter(function (x) { return x !== n; }); else c.mg.push(n); emit(c.name + (on ? ' left ' : ' joined ') + M.mgName[n - 1] + '.'); }, aria: 'Assign to ' + M.mgName[n - 1] }, M.mgName[n - 1]); })),
+      h('div', { key: 'mr', className: 'qs-params' }, range(1, MGN).map(function (n) { var on = (c.mg || []).indexOf(n) >= 0; return h(Toggle, { col: 'blue', key: n, on: on, onClick: function () { if (on) c.mg = c.mg.filter(function (x) { return x !== n; }); else c.mg.push(n); emit(c.name + (on ? ' left ' : ' joined ') + M.mgName[n - 1] + '.'); }, aria: 'Assign to ' + M.mgName[n - 1] }, M.mgName[n - 1]); })),
       h('p', { key: 'n', className: 'qs-hint' }, 'A DCA moves the members\u2019 main level and mutes; it carries no audio. Mute groups are switched with the 8 soft keys on the right (set to mute groups 1\u20138 here).')];
   }
   if (t === 'members') {
@@ -2054,7 +2093,7 @@ function RouteBody(c) {
       h(ParamBtn, { d: P(id, 'fader', c.name + ' level', -60, 10, 0.5, dbTxt) }),
       h(Key, { onClick: function () { M.spill = dn; emit(c.name + ' spilled: its ' + mem.length + ' members are on the strips, with the DCA on the last strip.'); } }, 'Spill ' + c.name)),
       h('p', { key: 'c', className: 'qs-hint' }, mem.length ? 'Members: ' + mem.map(function (k) { return C(k).name; }).join(', ') + '.' : 'No members yet.'),
-      h('div', { key: 'l', className: 'qs-scroll' }, h('div', { className: 'qs-params' }, cands.map(function (k) { var x = C(k), on = (x.dca || []).indexOf(dn) >= 0; return h(Toggle, { key: k, small: true, on: on, onClick: function () { if (on) x.dca = x.dca.filter(function (y) { return y !== dn; }); else x.dca.push(dn); emit(x.name + (on ? ' left ' : ' joined ') + c.name + '.'); } }, x.name); })))];
+      h('div', { key: 'l', className: 'qs-scroll' }, h('div', { className: 'qs-params' }, cands.map(function (k) { var x = C(k), on = (x.dca || []).indexOf(dn) >= 0; return h(Toggle, { col: 'blue', key: k, small: true, on: on, onClick: function () { if (on) x.dca = x.dca.filter(function (y) { return y !== dn; }); else x.dca.push(dn); emit(x.name + (on ? ' left ' : ' joined ') + c.name + '.'); } }, x.name); })))];
   }
   if (t === 'settings') {
     var out = [];
@@ -2159,7 +2198,11 @@ function GeqGraph(p) {
     h('line', { className: 'zero', x1: 0, y1: gy(0), x2: EQW, y2: gy(0) }),
     rta ? h('polyline', { className: 'rta', points: rta }) : null,
     h('polyline', { className: 'curve' + (G.on ? '' : ' off'), points: pts.join(' ') }),
-    marks.map(function (x, k) { return h('text', { key: k, className: 'ptl', x: fx(x.f) - 5, y: EQH - 6 }, x.mode === 'fixed' ? '\u25A0' : '\u25B3'); }));
+    marks.map(function (x, k) {
+      var mx = fx(x.f), my = EQH - 14, cls = M.fbaTab === 'adjust' && k === G.fba.sel ? 'mk-on' : x.mode === 'fixed' ? 'mk-fixed' : 'mk-live';
+      /* Fixed is a square and Live a circle, so the shape says it as well as the colour. */
+      return h('g', { key: k }, x.mode === 'fixed' ? h('rect', { className: cls, x: mx - 9, y: my - 9, width: 18, height: 18, rx: 3 }) : h('circle', { className: cls, cx: mx, cy: my, r: 10 }), h('text', { className: 'mkl', x: mx, y: my + 4 }, k + 1));
+    }));
 }
 function fbaDetectors() { return Object.keys(M.ch).filter(function (k) { var G = M.ch[k].geq; return G && G.mode === 'fba' && G.fba.det; }).length; }
 function RingState(p) {
@@ -2184,7 +2227,7 @@ function GeqBody(c) {
     [['detect', 'Detect'], ['adjust', 'Adjust']].map(function (x) { return h(Key, { key: x[0], pressed: tab === x[0], onClick: function () { M.fbaTab = x[0]; M.param = null; emit(); } }, x[1]); }));
   if (tab === 'detect') return [head, tabs, h(GeqGraph, { key: 'g', c: c }),
     h('div', { key: 'd', className: 'qs-params' },
-      h(Toggle, { on: F.det, onClick: function () { if (!F.det && fbaDetectors() >= 8) return emit('Up to 8 detectors can run at once. Turn detection off on another mix first.'); F.det = !F.det; emit('Feedback detection ' + (F.det ? 'on' : 'off') + ' for ' + c.name + '.'); }, aria: (F.det ? 'Detection On' : 'Detection Off') + ', feedback detection' }, F.det ? 'Detection On' : 'Detection Off'),
+      h(Toggle, { col: 'magenta', on: F.det, onClick: function () { if (!F.det && fbaDetectors() >= 8) return emit('Up to 8 detectors can run at once. Turn detection off on another mix first.'); F.det = !F.det; emit('Feedback detection ' + (F.det ? 'on' : 'off') + ' for ' + c.name + '.'); }, aria: (F.det ? 'Detection On' : 'Detection Off') + ', feedback detection' }, F.det ? 'Detection On' : 'Detection Off'),
       h(Key, { onClick: function () { F.auto = F.auto === 'fixed' ? 'live' : 'fixed'; emit('Auto apply: ' + (F.auto === 'fixed' ? 'Fixed. New filters stay put, for ringing out before the show.' : 'Live. New filters recover over time, for use during the show.')); }, aria: 'Auto apply: ' + F.auto + '. Press to change' }, 'Auto apply: ' + (F.auto === 'fixed' ? 'Fixed' : 'Live')),
       F.auto === 'live' ? h(ParamBtn, { d: P(id, 'geq.fba.resp', 'Live response', 0, 100, 1, pct) }) : null,
       F.auto === 'live' ? h(ParamBtn, { d: P(id, 'geq.fba.rec', 'Live recovery', 0, 100, 1, function (v) { return v === 0 ? 'Off' : pct(v); }) }) : null),
@@ -2196,7 +2239,7 @@ function GeqBody(c) {
   return [head, tabs, h(GeqGraph, { key: 'g', c: c }),
     h('div', { key: 'b', className: 'qs-fbag', role: 'group', 'aria-label': '16 filters' }, range(0, 15).map(function (i) {
       var y = F.filters[i], on = !!y && i === F.sel;
-      return h('button', { key: i, type: 'button', className: 'qs-fbf', disabled: M.locked || !y, 'aria-pressed': on,
+      return h('button', { key: i, type: 'button', className: 'qs-fbf' + (y ? ' ' + y.mode : ''), disabled: M.locked || !y, 'aria-pressed': on,
           'aria-label': 'Filter ' + (i + 1) + ' ' + (y ? hz(y.f) + ' \u2212' + f1(y.cut) + ' dB ' + (y.mode === 'fixed' ? 'Fixed' : 'Live') + ' cut' + (on ? ', selected' : '') : 'Empty'),
           onClick: function () { F.sel = i; M.param = null; emit(); } },
         h('span', { className: 'n' }, (on ? '\u25B6 ' : '') + (i + 1)), ' ',
@@ -2390,7 +2433,7 @@ function MtxTable(p) {
       var src = C(pr[0]), d = C(pr[1]), s = src.msends[pr[1]];
       return h('tr', { key: pr.join('-') },
         h('th', { scope: 'row' }, p.row === 'src' ? src.name : d.name),
-        h('td', null, h(Toggle, { on: s.on, onClick: function () { s.on = !s.on; emit(src.name + (s.on ? ' assigned to ' : ' unassigned from ') + d.name + '.'); }, aria: 'Assign ' + src.name + ' to ' + d.name + ': ' + (s.on ? 'On' : 'Off') }, s.on ? 'On' : 'Off')),
+        h('td', null, h(Toggle, { col: 'blue', on: s.on, onClick: function () { s.on = !s.on; emit(src.name + (s.on ? ' assigned to ' : ' unassigned from ') + d.name + '.'); }, aria: 'Assign ' + src.name + ' to ' + d.name + ': ' + (s.on ? 'On' : 'Off') }, s.on ? 'On' : 'Off')),
         h('td', null, h(ParamBtn, { d: P(src.id, 'msends.' + pr[1] + '.lvl', src.name + ' to ' + d.name, -60, 10, 0.5, dbTxt) })));
     }))));
 }
@@ -2474,7 +2517,7 @@ function tbList() { var L = MIXDEST.filter(function (m) { return M.tb.to[m]; }).
 function DestToggles(p) {
   return h('div', { className: 'qs-params', role: 'group', 'aria-label': p.label }, MIXDEST.map(function (mid) {
     var on = !!p.obj[mid];
-    return h(Toggle, { key: mid, small: true, on: on, onClick: function () { p.obj[mid] = !on; emit(p.what + (on ? ' removed from ' : ' sent to ') + C(mid).name + '.'); }, aria: p.what + ' to ' + C(mid).name }, C(mid).name);
+    return h(Toggle, { col: 'blue', key: mid, small: true, on: on, onClick: function () { p.obj[mid] = !on; emit(p.what + (on ? ' removed from ' : ' sent to ') + C(mid).name + '.'); }, aria: p.what + ' to ' + C(mid).name }, C(mid).name);
   }));
 }
 var STABS = [['surf', 'Surface'], ['soft', 'Soft keys'], ['strip', 'Strip assign'], ['cfg', 'Mixer config'], ['fbacfg', 'FBA/GEQ config'], ['audio', 'Sync & USB'], ['pafl', 'PAFL'], ['tb', 'Talkback'], ['sg', 'Signal generator'], ['users', 'Users'], ['net', 'Network']];
@@ -3388,13 +3431,13 @@ function Screen() {
   else body = h(RouteScreen);
   return h('section', { className: 'qs-screen', 'aria-label': 'Touchscreen' },
     h('div', { className: 'qs-north' },
-      h('div', { className: 'chan' }, h('span', { className: 'lab' }, 'Channel'), c ? c.short + ' ' + c.name : '\u2014'),
-      h('div', { className: 'mid' }, h('span', null, h('span', { className: 'lab' }, 'Current scene'), M.scenes.cur != null && M.scenes.list[M.scenes.cur] ? pad3(M.scenes.cur + 1) + ' ' + M.scenes.list[M.scenes.cur].name : 'No Scene'), h('span', null, h('span', { className: 'lab' }, 'Copy/Paste'), M.clip ? 'Clipboard: ' + (M.clip.block ? blockName(M.clip.block) : M.clip.kind === 'sends' ? 'sends' : M.clip.kind === 'geq' ? 'FBA/GEQ' : 'processing') : 'Empty'),
+      h('div', { className: 'chan' + (c ? ' ty-' + typeCol(c) : '') }, h('span', { className: 'lab' }, 'Channel'), c ? c.short + ' ' + c.name : '\u2014'),
+      h('div', { className: 'mid' }, h('span', null, h('span', { className: 'lab' }, 'Current scene'), M.scenes.cur != null && M.scenes.list[M.scenes.cur] ? pad3(M.scenes.cur + 1) + ' ' + M.scenes.list[M.scenes.cur].name : 'No Scene'), h('span', null, h('span', { className: 'lab' }, 'Next scene'), M.scenes.list[M.scenes.sel] ? pad3(M.scenes.sel + 1) + ' ' + M.scenes.list[M.scenes.sel].name : 'No Scene'), M.clip ? h('span', null, h('span', { className: 'lab' }, 'Copy/Paste'), 'Clipboard: ' + (M.clip.block ? blockName(M.clip.block) : M.clip.kind === 'sends' ? 'sends' : M.clip.kind === 'geq' ? 'FBA/GEQ' : 'processing')) : null,
         M.mod ? h('span', null, h('span', { className: 'lab' }, 'Armed'), M.mod.toUpperCase()) : null),
-      h('div', { className: 'mix' }, h('span', { className: 'lab' }, 'Mix'), C(M.mix).name)),
+      h('div', { className: 'mix ty-' + typeCol(C(M.mix)) }, h('span', { className: 'lab' }, 'Mix'), C(M.mix).name)),
     body,
     h('div', { className: 'qs-keys', role: 'group', 'aria-label': 'Screen keys' }, SCREENS.map(function (s) {
-      return h(Key, { key: s[0], small: true, pressed: M.screen === s[0], onClick: function () {
+      return h(Key, { key: s[0], small: true, col: 'green', className: (s[0] === 'proc' || s[0] === 'route') && M.sel ? 'ring-teal' : '', pressed: M.screen === s[0], onClick: function () {
         if ((s[0] === 'proc' || s[0] === 'route') && M.screen === s[0] && M.sel) { M.sel = null; return emit('Home screen.'); }
         M.screen = s[0]; M.param = null; emit(s[1] + ' screen.'); } }, s[1]);
     })));
@@ -3403,11 +3446,11 @@ function Screen() {
 /* ------------------------------------------------------------------ right-hand side */
 function LedMeter() {
   useMeters(); useModel();
-  /* The desk has a dual 12-segment meter that follows PAFL (datasheet). Segment marks here are illustrative. */
-  var marks = [6, 3, 0, -3, -6, -9, -12, -15, -18, -24, -30, -40];
+  /* The desk's dual 12-segment meter follows PAFL. Its panel reads Pk, +12 to -40 with 0 at -18 dBFS and Pk at -3 dBFS (guide and photos). */
+  var marks = [15, 12, 6, 3, 0, -3, -6, -9, -12, -16, -20, -40];
   function col(side) {
     var db = lv('mon' + side).db, segs = [];
-    for (var i = 0; i < 12; i++) { var lo = marks[i]; segs.push(h('span', { key: i, className: (db > lo ? 'on' : '') + (lo >= 0 ? ' clip' : lo >= -12 ? ' sig' : '') })); }
+    for (var i = 0; i < 12; i++) { var lo = marks[i]; segs.push(h('span', { key: i, className: (db + 18 > lo ? 'on' : '') + (lo === 15 ? ' clip' : lo > 0 ? ' sig' : '') })); }
     return h('div', { className: 'qs-led', role: 'meter', 'aria-label': 'PAFL meter, ' + (side === 'L' ? 'left' : 'right'), 'aria-valuemin': -60, 'aria-valuemax': 6, 'aria-valuenow': clamp(db, -60, 6), 'aria-valuetext': db < -60 ? 'silent' : f1(db) + ' dBFS' }, segs);
   }
   var any = Object.keys(M.ch).some(function (k) { return M.ch[k].pafl; });
@@ -3420,7 +3463,7 @@ function LedMeter() {
 }
 function RightSide() {
   useModel();
-  function fn(k, label) { return h(Key, { key: k, arm: M.mod === k, pressed: M.mod === k, onClick: function () { setMod(k); }, aria: label + (M.mod === k ? ', armed. Press again to cancel' : '') }, label); }
+  function fn(k, label) { return h(Key, { key: k, className: k === 'paste' || k === 'reset' ? 'ring-red' : '', arm: M.mod === k, pressed: M.mod === k, onClick: function () { setMod(k); }, aria: label + (M.mod === k ? ', armed. Press again to cancel' : '') }, label); }
   return h('section', { className: 'qs-panel', 'aria-label': 'Mix keys and function keys' },
     h('h2', null, 'Mix select'),
     h('div', { className: 'qs-mixkeys', role: 'group', 'aria-label': 'Mix keys' }, MIXKEYS.map(function (id) {
@@ -3436,9 +3479,9 @@ function RightSide() {
     h('h2', null, 'Keys'),
     h('div', { className: 'qs-fn' },
       fn('copy', 'COPY'), fn('paste', 'PASTE'), fn('reset', 'RESET'), fn('assign', 'ASSIGN'), fn('pre', 'PRE FADE'),
-      h(Key, { pressed: M.chAll, onClick: function () { if (!M.sel || !isSource(C(M.sel))) return emit('Select an input or FX return first, then CH TO ALL MIX.'); M.chAll = !M.chAll; emit(M.chAll ? 'The strips show ' + C(M.sel).name + '\u2019s sends to all 12 mixes and 4 FX sends.' : 'Strips back to the layer.'); }, aria: 'CH TO ALL MIX, channel to all mixes' }, 'CH TO ALL MIX'),
+      h(Key, { col: 'blue', className: 'ring-blue', pressed: M.chAll, onClick: function () { if (!M.sel || !isSource(C(M.sel))) return emit('Select an input or FX return first, then CH TO ALL MIX.'); M.chAll = !M.chAll; emit(M.chAll ? 'The strips show ' + C(M.sel).name + '\u2019s sends to all 12 mixes and 4 FX sends.' : 'Strips back to the layer.'); }, aria: 'CH TO ALL MIX, channel to all mixes' }, 'CH TO ALL MIX'),
       h(Key, { onClick: function () { M.view++; emit('Strip displays: ' + ['channel number', 'socket', 'type'][M.view % 3] + '.'); } }, 'VIEW'),
-      h(Key, { pressed: (M.screen === 'fx' && M.fxLib) || (M.screen === 'proc' && M.lib.open), onClick: function () { if (M.screen !== 'fx') return libKey(); M.fxLib = !M.fxLib; M.fxLibType = M.fx[M.fxSel].type; M.fxLibSel = 0; emit(M.fxLib ? 'FX Library open for FX unit ' + (M.fxSel + 1) + '.' : 'FX Library closed.'); } }, 'LIBRARY'),
+      h(Key, { col: 'violet', className: 'ring-violet', pressed: (M.screen === 'fx' && M.fxLib) || (M.screen === 'proc' && M.lib.open), onClick: function () { if (M.screen !== 'fx') return libKey(); M.fxLib = !M.fxLib; M.fxLibType = M.fx[M.fxSel].type; M.fxLibSel = 0; emit(M.fxLib ? 'FX Library open for FX unit ' + (M.fxSel + 1) + '.' : 'FX Library closed.'); } }, 'LIBRARY'),
       h(Key, { pressed: !!M.flip, arm: ['copy', 'paste', 'reset'].indexOf(M.mod) >= 0, onClick: flipKey, aria: 'GEQ FLIP, graphic EQ on the faders' + (M.flip ? ', on' : '') }, 'GEQ FLIP'),
       h(TalkKey),
       h(Key, { pressed: M.pafl.additive, onClick: function () { M.pafl.additive = !M.pafl.additive; emit('PAFL ' + (M.pafl.additive ? 'additive: several channels at once.' : 'exclusive: one at a time.')); } }, 'PAFL ADD')),
@@ -3540,13 +3583,13 @@ function FxSendReturn(n) {
   var ret = C('fxr' + n), snd = n <= FXN ? C('fx' + n) : null, row = [];
   if (snd) row.push(h('h3', { key: 'sh' }, 'Send ' + n),
     h(ParamBtn, { key: 'sf', d: P('fx' + n, 'fader', 'FX send ' + n + ' level', -60, 10, 0.5, dbTxt) }),
-    h(Toggle, { key: 'sm', on: snd.mute, onClick: function () { snd.mute = !snd.mute; emit('FX send ' + n + (snd.mute ? ' muted.' : ' unmuted.')); }, aria: 'Mute FX send ' + n }, 'Mute'),
-    h(Toggle, { key: 'sp', on: snd.pafl, onClick: function () { pafl(snd.id); }, aria: 'PAFL FX send ' + n }, 'PAFL'));
+    h(Toggle, { col: 'red', key: 'sm', on: snd.mute, onClick: function () { snd.mute = !snd.mute; emit('FX send ' + n + (snd.mute ? ' muted.' : ' unmuted.')); }, aria: 'Mute FX send ' + n }, 'Mute'),
+    h(Toggle, { col: 'yellow', key: 'sp', on: snd.pafl, onClick: function () { pafl(snd.id); }, aria: 'PAFL FX send ' + n }, 'PAFL'));
   row.push(h('h3', { key: 'rh' }, 'Return ' + n),
     h(ParamBtn, { key: 'rf', d: P(ret.id, 'fader', ret.name + ' return level', -60, 10, 0.5, dbTxt) }),
     h(ParamBtn, { key: 'rp', d: P(ret.id, 'pan', ret.name + ' balance', -100, 100, 1, panTxt, false, 0) }),
-    h(Toggle, { key: 'rm', on: ret.mute, onClick: function () { ret.mute = !ret.mute; emit(ret.name + (ret.mute ? ' muted.' : ' unmuted.')); }, aria: 'Mute ' + ret.name + ' return' }, 'Mute'),
-    h(Toggle, { key: 'rq', on: ret.pafl, onClick: function () { pafl(ret.id); }, aria: 'PAFL ' + ret.name + ' return' }, 'PAFL'));
+    h(Toggle, { col: 'red', key: 'rm', on: ret.mute, onClick: function () { ret.mute = !ret.mute; emit(ret.name + (ret.mute ? ' muted.' : ' unmuted.')); }, aria: 'Mute ' + ret.name + ' return' }, 'Mute'),
+    h(Toggle, { col: 'yellow', key: 'rq', on: ret.pafl, onClick: function () { pafl(ret.id); }, aria: 'PAFL ' + ret.name + ' return' }, 'PAFL'));
   return h('div', { className: 'qs-params', role: 'group', 'aria-label': 'FX send and return controls' }, row);
 }
 function FxScreen() {
@@ -3775,7 +3818,7 @@ function SceneManager() {
   var acts = [];
   if (s) acts.push(h(Rename, { key: 'rn', value: s.name, onSave: function (v) { s.name = v; emit('Renamed scene ' + pad3(idx + 1) + ' to ' + v + '.'); } }));
   acts.push(h('div', { key: 'a', className: 'qs-params' },
-    h(Key, { disabled: !s, onClick: function () { recallScene(idx); } }, 'Go'),
+    h(Key, { className: 'ring-green', disabled: !s, onClick: function () { recallScene(idx); } }, 'Go'),
     h(Toggle, { on: S0.auto, onClick: function () { S0.auto = !S0.auto; emit('Auto Increment ' + (S0.auto ? 'on: Go moves on to the next ' + (cue ? 'cue.' : 'stored scene.') : 'off.')); }, aria: 'Auto Increment' }, 'Auto Increment'),
     h(Key, { disabled: !s, arm: !!M.mod && ['copy', 'paste', 'reset'].indexOf(M.mod) >= 0, onClick: function () {
       if (M.mod === 'copy') { M.mod = null; M.clip = { kind: 'filt', data: clone(s.filt) }; return emit('Copied the recall filters of scene ' + sceneName(idx) + '.'); }
@@ -3829,7 +3872,7 @@ function SafesPage() {
     mix: ['lr'].concat(range(1, MIXES).map(function (n) { return 'mx' + n; }), range(1, MTX).map(function (n) { return 'mtx' + n; })) };
   return [h('div', { key: 't', className: 'qs-params', role: 'group', 'aria-label': 'Safe pages' }, [['in', 'Inputs'], ['fx', 'FX'], ['mix', 'Mix']].map(function (x) { return h(Key, { key: x[0], small: true, pressed: t === x[0], onClick: function () { S0.safeTab = x[0]; emit(x[1] + ' safes.'); } }, x[1]); })),
     h('div', { key: 'l', className: 'qs-params' }, lists[t].map(function (id) { var on = !!S0.safes[id], c = C(id);
-      return h(Toggle, { key: id, small: true, on: on, onClick: function () { if (on) delete S0.safes[id]; else S0.safes[id] = true; emit(c.name + (on ? ' is no longer safe.' : ' is safe: scene recalls leave it alone.')); }, aria: c.name + ' Safe' }, h('span', { className: 'stack' }, c.name, ' ', h('span', { className: 'sub' }, on ? 'Safe' : '\u2014'))); })),
+      return h(Toggle, { col: 'blue', key: id, small: true, on: on, onClick: function () { if (on) delete S0.safes[id]; else S0.safes[id] = true; emit(c.name + (on ? ' is no longer safe.' : ' is safe: scene recalls leave it alone.')); }, aria: c.name + ' Safe' }, h('span', { className: 'stack' }, c.name, ' ', h('span', { className: 'sub' }, on ? 'Safe' : '\u2014'))); })),
     h('p', { key: 'n', className: 'qs-hint' }, 'A safe channel ignores every scene recall, which suits an announcement mic or background music. Talkback (input 12 here) starts safe. An FX return marked safe also keeps its FX unit.')];
 }
 
@@ -4709,7 +4752,7 @@ function App() {
     h('div', { className: 'qs-desk' },
       h('div', { className: 'qs-top' }, h(Controls), h(Screen), h(RightSide)),
       h('div', { id: 'qs-strips' }, h(Strips))),
-    h('p', { className: 'qs-foot' }, 'Counts, routing rules and parameter ranges come from the online Qu user guide (firmware 1.2) and the Qu-5 / Qu-5D technical datasheet (issue 1): 32 mono and 3 stereo inputs, 12 mixes, 4 FX sends, 6 FX returns, 4 matrices, 8 DCAs, 8 mute groups, 8 soft keys, 16 + 1 faders on 4 layers; preamp 0 to +60 dB in 1 dB steps, trim \u00B124 dB, HPF 20 Hz\u20132 kHz at 12, 18 or 24 dB/oct, gate, compressor and PEQ ranges, input delay up to 341 ms and mix delay up to 682 ms, 96 kHz, peak at \u22123 dBFS. The strip layout, the layout of the dedicated controls, Tube Stage mode names and the LED meter marks are illustrative; meters here read dBFS (the desk reads 0 dB at \u221218 dBFS). FX types, scene filters and meter scales follow the guide and datasheet; FX parameter sets and ranges, preset names, the meter source choices for mixes, and the sound of each effect are illustrative (simple browser models, not the desk\u2019s algorithms). Allen & Heath and Qu are trademarks of their owner.'));
+    h('p', { className: 'qs-foot' }, 'Counts, routing rules and parameter ranges come from the online Qu user guide (firmware 1.2) and the Qu-5 / Qu-5D technical datasheet (issue 1): 32 mono and 3 stereo inputs, 12 mixes, 4 FX sends, 6 FX returns, 4 matrices, 8 DCAs, 8 mute groups, 8 soft keys, 16 + 1 faders on 4 layers; preamp 0 to +60 dB in 1 dB steps, trim \u00B124 dB, HPF 20 Hz\u20132 kHz at 12, 18 or 24 dB/oct, gate, compressor and PEQ ranges, input delay up to 341 ms and mix delay up to 682 ms, 96 kHz, peak at \u22123 dBFS. The strip layout, the layout of the dedicated controls, and Tube Stage mode names are illustrative; meters here read dBFS (the desk reads 0 dB at \u221218 dBFS). FX types, scene filters and meter scales follow the guide and datasheet; FX parameter sets and ranges, preset names, the meter source choices for mixes, and the sound of each effect are illustrative (simple browser models, not the desk\u2019s algorithms). Allen & Heath and Qu are trademarks of their owner.'));
 }
 ReactDOM.createRoot(document.getElementById('root')).render(h(App));
 </script>

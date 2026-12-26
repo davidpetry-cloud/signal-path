@@ -145,11 +145,18 @@ A timed virtual show, opened from **Lessons > Gig mode**. It is a challenge that
 - **Checks.** Each fix is judged from the desk's own state (a mute is off, a gain is back in range, the loop gain at every room resonance is under 0 dB), so the result doesn't depend on timing. The ring and the Pk light are also real: with sound on, the wedge rings and the kick lights Pk.
 - **Access.** Everything in the gig panel is text as well as colour; the time left is written out and the progress bar is decoration; announcements go to the same polite status line as the lessons, and the countdown is not announced.
 
-## Key colours
+## Key and screen colours
 
-The keys light the way the Qu user guide describes them: SEL green, PAFL yellow, MUTE and mute groups red, LR, aux and FX mix keys blue, group mix keys magenta. A soft key takes the colour the guide's table gives its function, such as red for a mute group, green for talk and yellow for tap tempo. Unlit keys show that colour on their LED ring.
+What lights, and in which colour, follows the Qu user guide (firmware 1.2) and photographs of the desk:
 
-The colour names come from the guide. The exact shades are Signal Path's own `led-` tokens, checked for contrast in all three themes, not the desk's LEDs. Every lit key also says what it is in its label and its pressed state, so no one relies on colour alone.
+- **Keys.** SEL is ringed teal and lights green. PAFL lights yellow, MUTE and mute groups red, LR, aux and FX mix keys blue, and group mix keys magenta. The open layer, the open screen's key and every IN key are green. PASTE and RESET have a red ring, CH TO ALL MIX blue and LIBRARY purple. PROCESSING and ROUTING have a teal ring while a channel is selected. A soft key takes the colour the guide's table gives its function, such as red for a mute group, green for talk and yellow for tap tempo.
+- **Channel and mix badges.** Inputs and FX returns are green, aux mixes and FX sends blue, groups and matrices magenta, Main LR yellow and DCAs red. The bar also shows the next scene.
+- **Touchscreen.** In and On buttons are green, the open tab and assigned sends blue, Pre green and Post magenta. The value on the touchscreen rotary has a yellow outline and the selected scene an orange one.
+- **EQ graph.** The PEQ curve is yellow and the HPF curve green. The bands are LF magenta, LM cyan, HM blue and HF red, each with its own share of the curve tinted. The selected band has a yellow ring.
+- **Dynamics and feedback.** Threshold is green, depth red, ratio blue and make-up gain magenta. Gain reduction is red. Fixed feedback filters are blue squares and Live ones green circles; the selected one turns orange.
+- **PAFL meter.** Pk is red, +3 to +12 yellow and the rest green, at the panel's marks: 0 is −18 dBFS and Pk is −3 dBFS.
+
+FX sends and groups in the badges follow the same rule as their mix keys, which is an assumption. The exact shades are Signal Path's own `led-` tokens, close to the desk's but checked for contrast in all three themes. Every coloured state also has text or a shape, and keys have a pressed state, so no one relies on colour alone.
 
 ## Which figures are verified
 
