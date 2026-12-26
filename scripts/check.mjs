@@ -208,6 +208,8 @@ try {
 // 2h. The same for the shared knob and fader, and for everything on the Qu-5 that acts on a press.
 {
   const css = readFileSync("components/bundle.css", "utf8"), js = readFileSync("components/bundle.js", "utf8"), qu = readFileSync("library/qu-5/preview.html", "utf8");
+  const flows = readdirSync(".github/workflows").map((f) => readFileSync(join(".github/workflows", f), "utf8")).join("\n");
+  check("every workflow action is pinned to an exact commit, and checkouts keep no token", (flows.match(/uses:.*/g) || []).every((u) => /@[0-9a-f]{40} # v/.test(u)) && (flows.match(/uses: actions\/checkout@/g) || []).length === (flows.match(/persist-credentials: false/g) || []).length);
   check("no knob, fader or graph blocks a swipe from scrolling", ![css, ...published.map((d) => readFileSync(join("library", d, "preview.html"), "utf8"))].some((t) => /touch-action:\s*none/.test(t)));
   check("the shared knob and fader wait for a hold on touch", (js.match(/if \(isTouch\(e\)\) return touch\.down\(e\)/g) || []).length === 2);
   check("Qu-5: its rotary and EQ points wait for a hold on touch", (qu.match(/if \(S\.isTouch\(e\)\) return touch\.down\(e/g) || []).length === 2);
