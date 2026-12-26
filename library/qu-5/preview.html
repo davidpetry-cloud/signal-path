@@ -3138,13 +3138,23 @@ function Seg(p) {
     return h(Key, { key: x[0], small: true, pressed: p.value === x[0], onClick: function () { p.onChange(x[0]); } }, x[1]); }));
 }
 /* A pop-up over the page. The page under it can't be reached until the pop-up closes; Escape or the X closes it and returns to where you were. */
+/* A key that grays out or goes away when it is used (Delete, Apply) would drop the keyboard's place on the page.
+   This moves the focus to the pop-up or panel around it instead. */
+function useKeepFocus(ref) {
+  var last = useRef(null);
+  useEffect(function () {
+    var x = last.current, a = document.activeElement;
+    if (x && ref.current && x !== ref.current && (x.disabled || !document.contains(x)) && (!a || a === document.body || a === x)) ref.current.focus({ preventScroll: true });
+  });
+  return function (e) { last.current = e.target; };
+}
 function Popup(p) {
-  var ref = useRef(null);
+  var ref = useRef(null), keep = useKeepFocus(ref);
   useEffect(function () {
     var was = document.activeElement, el = ref.current; el.focus({ preventScroll: true });
     return function () { if (was && was !== document.body && document.contains(was) && (!document.activeElement || document.activeElement === document.body || el.contains(document.activeElement))) was.focus({ preventScroll: true }); };
   }, []);
-  return h('div', { className: 'shade' }, h('div', { ref: ref, className: 'qs-dlg', role: 'dialog', 'aria-label': p.title, tabIndex: -1, onKeyDown: function (e) { if (e.key === 'Escape') { e.stopPropagation(); p.onClose(); } } },
+  return h('div', { className: 'shade' }, h('div', { ref: ref, className: 'qs-dlg', role: 'dialog', 'aria-label': p.title, tabIndex: -1, onFocus: keep, onKeyDown: function (e) { if (e.key === 'Escape') { e.stopPropagation(); p.onClose(); } } },
     h('header', null, h('h2', null, p.title), h(Key, { small: true, onClick: p.onClose, aria: 'Close ' + p.title }, '\u2715')), h('div', { className: 'in' }, p.children), p.foot ? h('footer', null, p.foot) : null));
 }
 function WithPopup(p) { return h('div', { className: 'qs-pop' }, h('div', { className: 'qs-body under', style: { padding: 0 }, inert: p.pop ? '' : undefined }, p.children), p.pop); }
@@ -4047,6 +4057,7 @@ function insTargets(cat) {
 }
 function insCat(id) { return !id ? 'in' : /^(lr|mx)/.test(id) ? 'mix' : /^mtx/.test(id) ? 'mtx' : 'in'; }
 function FxBack(p) {
+  var ref = useRef(null), keep = useKeepFocus(ref);
   var i = p.i, n = i + 1, D = p.draft, now = fxCable(i), set = p.set;
   var dirty = D.mode !== now.mode || (D.mode === 'mix' ? D.src !== now.src : D.ch !== now.ch), ready = dirty && (D.mode === 'mix' || !!D.ch);
   var srcs = [['none', 'Nothing (unit unused)']].concat(range(1, FXN).map(function (f) { return ['fx' + f, 'FX send ' + f]; }), range(1, MIXES).map(function (m) { return ['mx' + m, 'Mix ' + m + ': ' + C('mx' + m).name]; }));
@@ -4059,7 +4070,7 @@ function FxBack(p) {
     }
     set(null);
   }
-  return h('section', { className: 'fxr fx-' + M.fx[i].type, 'aria-label': 'FX' + n + ' back panel' },
+  return h('section', { ref: ref, tabIndex: -1, onFocus: keep, className: 'fxr fx-' + M.fx[i].type, 'aria-label': 'FX' + n + ' back panel' },
     h('div', { className: 'hd' }, h(FxPlate, { t: M.fx[i].type }), h('div', { className: 'disp' }, h('small', null, 'FX' + n + ' \u00B7 Back panel'), now.ch ? 'Inserted on ' + C(now.ch).name : now.src === 'none' ? 'Unused' : C(now.src).name + ' \u2192 FX return ' + n)),
     h('div', { className: 'back' },
       h('div', { className: 'qs-body', style: { padding: 0 } },
