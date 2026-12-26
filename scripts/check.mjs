@@ -231,6 +231,11 @@ try {
   check("Qu-5: thresholds cover the datasheet's ranges and stop at the digital ceiling",
     (qu.match(/'comp\.thr', (?:'Threshold', )?-64, 0, 1, thrTxt/g) || []).length === 4 && (qu.match(/'gate\.thr', (?:'Threshold', )?-90, 0, 1, thrTxt/g) || []).length === 2);
   check("Qu-5: 0 on the meters is -18 dBFS, and Auto Set aims for it", /\bREF = 18\b/.test(qu) && qu.includes("var target = -REF,"));
+  // The touchscreen: one frame for every screen, and an FX screen laid out like the desk's.
+  check("Qu-5: every screen's tab bar comes from one component, with arrow-key movement", (qu.match(/h\(Tabs, \{/g) || []).length === 6 && qu.includes("role: 'tablist', 'aria-label': p.label, onKeyDown: tabKeys"));
+  check("Qu-5: the FX screen has six units, a Front/Back key, Global Tap, and a send, PEQ and return bar", ["fxCable(i)", "'aria-label': 'FX units', onKeyDown: tabKeys", "'Global Tap '", "side(snd, ", "h(MiniEq, { c: ret })", "side(ret, "].every((t) => qu.includes(t)));
+  check("Qu-5: every FX type has its own nameplate and color", (() => { const types = qu.match(/var FXORDER = \[([^\]]+)\]/)[1].match(/\w+/g); return types.length === 15 && types.every((t) => new RegExp(`\\b${t}: \\['`).test(qu.slice(qu.indexOf("var FXPLATE"))) && new RegExp(`\\.fx-${t}\\b`).test(qu)); })());
+  check("Qu-5: a pop-up closes with Escape, and the page under it can't be reached", qu.includes("role: 'dialog'") && qu.includes("if (e.key === 'Escape') { e.stopPropagation(); p.onClose(); }") && qu.includes("inert: p.pop ? '' : undefined"));
   // Part 2: the desk is laid out as in the user guide and photographs.
   const strip = qu.slice(qu.indexOf("function Strip(p)"), qu.indexOf("function AllMixStrip"));
   const at = (t) => strip.indexOf(t);
