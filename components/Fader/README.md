@@ -6,3 +6,5 @@ Consumer provides: `label` (the channel name, used as the accessible name); `val
 
 - Do: keep the typed readout; it is the precise path for everyone, including switch and voice users.
 - Don't: scale the fader with CSS transforms; keep the 44px cap.
+
+On touch, a swipe that starts on it scrolls the page. A tap opens a bar with − and + buttons, Reset where there is a default, and Done; holding for a moment and then dragging moves it. A page that draws its own control gets the same behaviour from `SignalPath.useTouch` and `SignalPath.AdjustBar`.

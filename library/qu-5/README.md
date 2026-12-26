@@ -1,6 +1,6 @@
-# Qu-5 digital mixer simulator (Library mock-up, Phase 7)
+# Qu-5 digital mixer simulator (Library mock-up)
 
-This is a training simulator matched to the Allen & Heath Qu-5 and built from the Signal Path components. It follows the Qu user guide for firmware 1.1 and the Qu-5 / Qu-5D technical datasheet (issue 1). It is unofficial and is not made or endorsed by Allen & Heath. It copies no logo, photo, panel artwork or text from the guide.
+This is a training simulator matched to the Allen & Heath Qu-5 and built from the Signal Path components. It follows the online Qu user guide, which covers firmware 1.2 (read 2026-12-19), and the Qu-5 / Qu-5D technical datasheet (issue 1). It is unofficial and is not made or endorsed by Allen & Heath. It copies no logo, photo, panel artwork or text from the guide.
 
 Sound starts only when a person presses **Start sound**. A short band, synthesised in the browser, plays into inputs 1 to 11, 6 dB below full level so the default mix stays clear of the Pk point. Every processing block and FX unit on the page really processes that sound. The headphones (the PAFL bus) start at −12 dB and pass through a safety limiter.
 
@@ -52,6 +52,7 @@ Sound starts only when a person presses **Start sound**. A short band, synthesis
 - **Libraries.** LIBRARY on the Processing screen opens the Channel library (the whole channel) or the Processing library (the block on screen: Preamp, Gate, PEQ, Compressor or FBA/GEQ). Each has Factory and User items, with Recall, Store New, Overwrite, Delete and Rename, and up to 128 user items. Channel recall can include the preamp and the name.
 - **Matrices.** Matrices 1–4 are fed from Main LR and the 12 mixes. Each source's Routing screen has a Matrix sends page, and each matrix has a Sources page. Main LR feeds Matrix 1, "Stream", as a starting point.
 - **AMM** (UTILITY screen): AMM In/Out, plus per-input On, priority and a live gain readout.
+- **Touch.** A swipe scrolls, even when it starts on a knob, a fader, the EQ graph or a press-and-hold key such as TALK or a soft key. Tap a knob or fader for a bar with − and + buttons, Reset and Done, or hold it for a moment and then drag. Hold an EQ point to drag it.
 - **Talkback** (SETUP screen, and the TALK key): gain, trim, HPF, mix assigns, and Momentary + latch (a quick press latches, holding talks only while held). It works with a pointer or the keyboard.
 - **Signal generator** (SETUP screen): Sine, White, Pink or Band-pass, frequency, level, mute and mix assigns. It starts muted and sent nowhere. Talkback has priority over it.
 - **Scenes.** The Phase 3a recall filters now work: input AMM and insert, and each mix type's insert, FBA/GEQ and matrix sends. The Global Filter blocks FBA/GEQ by default, and a recall keeps the Live FBA filters that are on the mix now.

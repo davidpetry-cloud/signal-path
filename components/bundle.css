@@ -47,7 +47,7 @@ body { margin: 0; background: var(--console); color: var(--ink); font-family: va
 .sp-fader-scale { position: relative; width: 36px; height: 216px; }
 .sp-fader-tick { position: absolute; right: var(--space-2); transform: translateY(50%); font: 400 12px/1 var(--font-mono); color: var(--muted); }
 .sp-fader-tick.is-unity { color: var(--ink); font-weight: 500; }
-.sp-fader-track { position: relative; width: 64px; height: 216px; touch-action: none; cursor: pointer; }
+.sp-fader-track { position: relative; width: 64px; height: 216px; touch-action: manipulation; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; cursor: pointer; }
 .sp-fader-slot { position: absolute; left: 50%; top: 22px; bottom: 22px; width: 4px; margin-left: -2px; border-radius: var(--radius-sm); background: var(--hairline); }
 .sp-fader-unity { position: absolute; left: 4px; right: 4px; height: 2px; background: var(--muted); }
 .sp-fader-cap { position: absolute; left: 8px; width: 48px; height: 44px; box-sizing: border-box; border-radius: var(--radius-md); background: var(--ink); cursor: grab; }
@@ -55,12 +55,25 @@ body { margin: 0; background: var(--console); color: var(--ink); font-family: va
 
 /* Knob */
 .sp-knob-wrap { display: inline-flex; flex-direction: column; align-items: center; gap: var(--space-2); }
-.sp-knob { width: 56px; height: 56px; border-radius: var(--radius-pill); touch-action: none; cursor: ns-resize; }
+.sp-knob { width: 56px; height: 56px; border-radius: var(--radius-pill); touch-action: manipulation; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; cursor: ns-resize; }
 .sp-knob svg { display: block; }
 .sp-knob-track { stroke: var(--hairline); }
 .sp-knob-value { stroke: var(--ink); }
 .sp-knob-body { fill: var(--console); stroke: var(--edge); }
 .sp-knob-pointer { stroke: var(--ink); }
+
+/* Touch: a tap opens the adjust bar (solid ring), a hold turns the control (dashed ring). */
+.sp-knob.is-picked, .sp-fader-track.is-picked { outline: 3px solid var(--cue); outline-offset: 3px; }
+.sp-knob.is-held, .sp-fader-track.is-held { outline: 3px dashed var(--cue); outline-offset: 3px; }
+.sp-adj { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; box-sizing: border-box; display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-2) 12px; padding-bottom: calc(var(--space-2) + env(safe-area-inset-bottom)); background: var(--rack); color: var(--ink); border-top: 2px solid var(--edge); font: 400 16px/22px var(--font-sans); }
+.sp-adj:focus-visible { outline: 3px solid var(--cue); outline-offset: -5px; }
+.sp-adj-who { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; margin: 0; font-weight: 700; }
+.sp-adj output { font-variant-numeric: tabular-nums; }
+.sp-adj-btns { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.sp-adj .sp-btn { min-height: 48px; min-width: 56px; }
+.sp-adj .sp-adj-step { flex: 1 1 64px; font-size: 24px; }
+html.sp-adjusting { scroll-padding-bottom: calc(var(--sp-adj-h, 170px) + 12px); }
+html.sp-adjusting body { padding-bottom: calc(var(--sp-adj-h, 170px) + 12px); }
 
 /* shared typed readout */
 .sp-readout-wrap { display: inline-flex; align-items: baseline; gap: var(--space-1); }
