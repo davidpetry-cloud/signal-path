@@ -121,7 +121,7 @@ export function checkSimulator(file) {
         draw(run("h(App)"), found);
         return found.some((f) => !f.inLessons && re.test((f.name || f.text).trim()));
       };
-      if (!["", "ip1", "ip7", "ip8", "mx1"].some(finds)) lost.push(`lesson ${l + 1} step ${s + 1}: ${re}`);
+      if (!["", "ip1", "ip7", "ip8", "ip9", "mx1"].some(finds)) lost.push(`lesson ${l + 1} step ${s + 1}: ${re}`);
     }
   });
   return { views, controls: seen.size, pressed: pressed.size, wrong: [...wrong.values()], lost };
