@@ -1947,7 +1947,7 @@ function RouteBody(c) {
       c.kind === 'mix' ? h('p', { key: 'n', className: 'qs-hint' }, 'Post-fade send level = send level to the mix + the channel\u2019s level to Main LR (manual). Pairing mixes 1\u20136 into stereo, and Aux/Group mode for all 12, live in SETUP > Config on the desk; the shortcut is here. ' + (c.type === 'aux' ? 'The source point is shown but every pre-fade send is taken after delay in this simulator.' : '')) : null,
       c.kind === 'fxs' ? h('p', { key: 'f', className: 'qs-hint' }, 'FX sends 1\u20134 feed FX units 1\u20134 by default. Change what feeds a unit on the FX screen, Back panel.') : null];
   }
-  if (t === 'mtxsrc') return [h('p', { key: 'h', className: 'qs-hint' }, c.name + ' is a mix of mixes: Main LR, groups and auxes feed it. Here sends are taken after each source\u2019s fader (illustrative). Pairing matrices into stereo is in SETUP > Config (Phase 3b).'),
+  if (t === 'mtxsrc') return [h('p', { key: 'h', className: 'qs-hint' }, c.name + ' is a mix of mixes: Main LR, groups and auxes feed it. Here sends are taken after each source\u2019s fader (illustrative). Pairing matrices into stereo is in SETUP > Config.'),
     h(MtxTable, { key: 't', first: 'Source', row: 'src', pairs: MIXDEST.map(function (m) { return [m, id]; }) })];
   if (t === 'mtxs') return [h('p', { key: 'h', className: 'qs-hint' }, 'Sends from ' + c.name + ' to the 4 matrices. Main LR feeds Matrix 1 (Stream) at 0 dB as a starting point.'),
     h(MtxTable, { key: 't', first: 'Matrix', row: 'dest', pairs: range(1, MTX).map(function (n) { return [id, 'mtx' + n]; }) })];
@@ -2361,7 +2361,7 @@ function SetupScreen() {
       h(Toggle, { on: T.latch, onClick: function () { T.latch = !T.latch; emit(T.latch ? 'TALK: momentary and latching.' : 'TALK: momentary only.'); }, aria: (T.latch ? 'Momentary + latch' : 'Momentary only') + ', TALK key action' }, T.latch ? 'Momentary + latch' : 'Momentary only')),
     h('h3', { key: 'h' }, 'Talk to'),
     h(DestToggles, { key: 'd', obj: T.to, label: 'Talkback assigns', what: 'Talkback' }),
-    h('p', { key: 'n', className: 'qs-hint' }, 'A quick press of TALK latches it on; holding it talks only while held. Talkback has priority over the signal generator, which goes quiet in the same mixes while you talk. The voice here is a synthesised tone pattern, not a recording. Its source socket is patched on the I/O screen (Phase 3b).')];
+    h('p', { key: 'n', className: 'qs-hint' }, 'A quick press of TALK latches it on; holding it talks only while held. Talkback has priority over the signal generator, which goes quiet in the same mixes while you talk. The voice here is a synthesised tone pattern, not a recording. Its source socket is patched on the I/O screen.')];
   else if (t === 'sg') body = [
     h('div', { key: 't', className: 'qs-params', role: 'group', 'aria-label': 'Signal type' }, ['Sine', 'White', 'Pink', 'Band-pass'].map(function (x) {
       return h(Key, { key: x, pressed: G.type === x, onClick: function () { G.type = x; emit('Signal generator: ' + x + (x === 'White' || x === 'Pink' ? ' noise.' : '.')); } }, x); })),
@@ -2371,7 +2371,7 @@ function SetupScreen() {
       G.type === 'Sine' || G.type === 'Band-pass' ? h(ParamBtn, { d: P('__sg', 'f', G.type === 'Sine' ? 'Frequency' : 'Centre', 20, 20000, 0, hz, true) }) : null),
     h('h3', { key: 'h' }, 'Send to'),
     h(DestToggles, { key: 'd', obj: G.to, label: 'Signal generator assigns', what: 'Signal generator' }),
-    h('p', { key: 'n', className: 'qs-hint' }, 'It starts muted and sent nowhere. Pick a mix, turn the headphones down, then switch it on. Pink noise suits checking a speaker and setting a GEQ against the RTA; a sine finds one frequency. It is also offered as an input source on the I/O screen (Phase 3b).')];
+    h('p', { key: 'n', className: 'qs-hint' }, 'It starts muted and sent nowhere. Pick a mix, turn the headphones down, then switch it on. Pink noise suits checking a speaker and setting a GEQ against the RTA; a sine finds one frequency. It is also offered as an input source on the I/O screen.')];
   else if (t === 'fbacfg') body = [
     h('p', { key: 'h', className: 'qs-hint' }, 'Each of these has one FBA/GEQ block: a GEQ or the Feedback Assistant. Changing it recalls a flat GEQ or FBA Reset. Scene recall leaves this block alone unless you clear it from the Global Filter, which blocks it by default.'),
     h('div', { key: 't', className: 'qs-scroll' }, h('table', { className: 'qs-table' },
@@ -3221,7 +3221,7 @@ function generalBody() {
     h('div', { key: 'k', className: 'qs-params', role: 'group', 'aria-label': 'MMC controls' }, ['Rewind', 'Play', 'Pause', 'Stop', 'FFwd', 'Record'].map(function (x) {
       return h(Key, { key: x, small: true, onClick: function () { emit('MMC ' + x + ' sent to all channels (simulated: nothing leaves your browser).'); } }, x); })),
     h('h3', { key: 'f' }, 'Firmware'),
-    h('p', { key: 'v', className: 'qs-hint' }, 'This simulator follows the Qu user guide for firmware 1.1. On the desk, firmware updates come from a USB drive or the Qu-MixPad app; that is not simulated. Keep the desk and apps on the same major version.')]);
+    h('p', { key: 'v', className: 'qs-hint' }, 'This simulator follows the online Qu user guide, which covers firmware 1.2. On the desk, firmware updates come from a USB drive or the Qu-MixPad app; that is not simulated. Keep the desk and apps on the same major version.')]);
 }
 var SETUP3B = { surf: function () {
   var F = M.surf;
@@ -3470,7 +3470,7 @@ function MetersScreen() {
   else if (t === 'inputs') body = [h(Key, { key: 'src', onClick: function () { var L = ['Post Preamp', 'Post PEQ', 'Post Compressor', 'Post Delay']; M.meter.inSrc = L[(L.indexOf(M.meter.inSrc) + 1) % 4]; emit('Input meters (and the strip meters) now read ' + M.meter.inSrc + '.'); }, aria: 'Input meter source: ' + M.meter.inSrc + '. Press to change' }, 'Input Meter Source: ' + M.meter.inSrc), meterSec('Inputs', ins, false)];
   else if (t === 'fx') body = [meterSec('FX sends', fxs.slice(0, FXN), false), meterSec('FX returns', fxs.slice(FXN), false)];
   else if (t === 'mixes') body = [h(Key, { key: 'src', onClick: function () { M.meter.mixSrc = M.meter.mixSrc === 'Post Fader' ? 'Pre Fader' : 'Post Fader'; emit('Mix meters now read ' + M.meter.mixSrc + '.'); }, aria: 'Mix meter source: ' + M.meter.mixSrc + '. Press to change' }, 'Mix Meter Source: ' + M.meter.mixSrc), meterSec('Mixes', mixes, false)];
-  else if (t === 'usb') body = [meterSec('USB input (USB-C or Qu Drive playback)', ['usb'], false), h('p', { key: 'n', className: 'qs-hint' }, 'Qu Drive playback takes priority over USB-C. USB outputs show whatever is patched to them in I/O, which arrives in Phase 3; nothing plays into USB here yet.')];
+  else if (t === 'usb') body = [meterSec('USB input (USB-C or Qu Drive playback)', ['usb'], false), h('p', { key: 'n', className: 'qs-hint' }, 'Qu Drive playback takes priority over USB-C. USB outputs are patched on the I/O screen.')];
   else body = [meterSec('Layer ' + LAYER_NAMES[M.layer] + ' (change it with the layer keys)', layer, false)];
   return h('div', { className: 'qs-body' },
     h('div', { className: 'qs-tabs' }, h('div', { className: 'qs-tabrow', role: 'tablist', 'aria-label': 'Meter pages' }, MTABS.map(function (x) {
@@ -3624,7 +3624,7 @@ function ScenesScreen() {
   var S0 = M.scenes, t = S0.tab, body;
   if (t === 'manager') body = SceneManager();
   else if (t === 'editor') body = CueEditor();
-  else if (t === 'global') body = h(FilterEditor, { target: S0.gfilt, hint: 'Global filters apply to every scene and take precedence over each scene\u2019s own filters. Blocked items are left alone on recall. Many engineers block SoftKeys here. Items marked Ph 3 have nothing to recall until Phase 3.' });
+  else if (t === 'global') body = h(FilterEditor, { target: S0.gfilt, hint: 'Global filters apply to every scene and take precedence over each scene\u2019s own filters. Blocked items are left alone on recall. Many engineers block SoftKeys here.' });
   else body = SafesPage();
   return h('div', { className: 'qs-body' },
     h('div', { className: 'qs-tabs' }, h('div', { className: 'qs-tabrow', role: 'tablist', 'aria-label': 'Scene pages' }, SCTABS.map(function (x) {
@@ -4580,7 +4580,7 @@ function App() {
     h('div', { className: 'qs-desk' },
       h('div', { className: 'qs-top' }, h(Controls), h(Screen), h(RightSide)),
       h('div', { id: 'qs-strips' }, h(Strips))),
-    h('p', { className: 'qs-foot' }, 'Counts, routing rules and parameter ranges come from the Qu user guide (firmware 1.1) and the Qu-5 / Qu-5D technical datasheet (issue 1): 32 mono and 3 stereo inputs, 12 mixes, 4 FX sends, 6 FX returns, 4 matrices, 8 DCAs, 8 mute groups, 8 soft keys, 16 + 1 faders on 4 layers; preamp 0 to +60 dB in 1 dB steps, trim \u00B124 dB, HPF 20 Hz\u20132 kHz at 12, 18 or 24 dB/oct, gate, compressor and PEQ ranges, input delay up to 341 ms and mix delay up to 682 ms, 96 kHz, peak at \u22123 dBFS. The strip layout, the layout of the dedicated controls, Tube Stage mode names and the LED meter marks are illustrative; meters here read dBFS (the desk reads 0 dB at \u221218 dBFS). FX types, scene filters and meter scales follow the guide and datasheet; FX parameter sets and ranges, preset names, the meter source choices for mixes, and the sound of each effect are illustrative (simple browser models, not the desk\u2019s algorithms). Allen & Heath and Qu are trademarks of their owner. Phase 3 adds setup, utility, I/O and the assistants.'));
+    h('p', { className: 'qs-foot' }, 'Counts, routing rules and parameter ranges come from the online Qu user guide (firmware 1.2) and the Qu-5 / Qu-5D technical datasheet (issue 1): 32 mono and 3 stereo inputs, 12 mixes, 4 FX sends, 6 FX returns, 4 matrices, 8 DCAs, 8 mute groups, 8 soft keys, 16 + 1 faders on 4 layers; preamp 0 to +60 dB in 1 dB steps, trim \u00B124 dB, HPF 20 Hz\u20132 kHz at 12, 18 or 24 dB/oct, gate, compressor and PEQ ranges, input delay up to 341 ms and mix delay up to 682 ms, 96 kHz, peak at \u22123 dBFS. The strip layout, the layout of the dedicated controls, Tube Stage mode names and the LED meter marks are illustrative; meters here read dBFS (the desk reads 0 dB at \u221218 dBFS). FX types, scene filters and meter scales follow the guide and datasheet; FX parameter sets and ranges, preset names, the meter source choices for mixes, and the sound of each effect are illustrative (simple browser models, not the desk\u2019s algorithms). Allen & Heath and Qu are trademarks of their owner.'));
 }
 ReactDOM.createRoot(document.getElementById('root')).render(h(App));
 </script>

@@ -1,6 +1,6 @@
 # Qu-5 digital mixer simulator (Library mock-up)
 
-This is a training simulator matched to the Allen & Heath Qu-5 and built from the Signal Path components. It follows the Qu user guide for firmware 1.1 and the Qu-5 / Qu-5D technical datasheet (issue 1). It is unofficial and is not made or endorsed by Allen & Heath. It copies no logo, photo, panel artwork or text from the guide.
+This is a training simulator matched to the Allen & Heath Qu-5 and built from the Signal Path components. It follows the online Qu user guide, which covers firmware 1.2 (read 2026-12-19), and the Qu-5 / Qu-5D technical datasheet (issue 1). It is unofficial and is not made or endorsed by Allen & Heath. It copies no logo, photo, panel artwork or text from the guide.
 
 Sound starts only when a person presses **Start sound**. A short band, synthesised in the browser, plays into inputs 1 to 11, 6 dB below full level so the default mix stays clear of the Pk point. Every processing block and FX unit on the page really processes that sound. The headphones (the PAFL bus) start at −12 dB and pass through a safety limiter.
 
