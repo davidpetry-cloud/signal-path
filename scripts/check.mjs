@@ -228,6 +228,15 @@ try {
     qu.includes("var REF = 18;") && qu.includes("sgn(Math.min(v, 0) + REF, d)"));
   check("Qu-5: thresholds cover the datasheet's ranges and stop at the digital ceiling",
     (qu.match(/'comp\.thr', (?:'Threshold', )?-64, 0, 1, thrTxt/g) || []).length === 4 && (qu.match(/'gate\.thr', (?:'Threshold', )?-90, 0, 1, thrTxt/g) || []).length === 2);
+  check("Qu-5: 0 on the meters is -18 dBFS, and Auto Set aims for it", /\bREF = 18\b/.test(qu) && qu.includes("var target = -REF,"));
+  // Part 2: the desk is laid out as in the user guide and photographs.
+  const strip = qu.slice(qu.indexOf("function Strip(p)"), qu.indexOf("function AllMixStrip"));
+  const at = (t) => strip.indexOf(t);
+  check("Qu-5: a strip runs display, MUTE, SEL, PAFL, lights, fader, as on the desk",
+    at("'qs-scrib' }, h('span', { className: 't' }, c.name)") > 0 && at("}, 'MUTE')") > at("c.name)") && at("}, 'SEL')") > at("}, 'MUTE')") && at("}, 'PAFL')") > at("}, 'SEL')") && at("h(ChanLight") > at("}, 'PAFL')") && at("h(S.Fader") > at("h(ChanLight"));
+  check("Qu-5: the panel has a WIDTH, FREQ and GAIN knob for each of the four EQ bands", ["Width', nm, b + '.w'", "Freq', nm, b + '.f'", "Gain', nm, b + '.g'"].every((t) => qu.includes("rot('" + t)) && qu.includes("var BANDS = ['LF', 'LM', 'HM', 'HF']"));
+  check("Qu-5: the strip light changes at the guide's default levels", qu.includes("var CHROMA = [[12, 'or'], [3, 'oy'], [-20, 'gr'], [-40, 'gb'], [-50, 'bl']];"));
+  check("Qu-5: a lit panel key also fills its light, so colour is never the only sign", /\.qk\.hw:is\(\[aria-pressed="true"\], \.lit, \.is-hot\) \.cap i \{ background:/.test(qu));
   check("Qu-5: every level fader carries the desk's printed scale", (qu.match(/min: -60, max: 10/g) || []).length === (qu.match(/min: -60, max: 10, scale: TAPER/g) || []).length);
 }
 
