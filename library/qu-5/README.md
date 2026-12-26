@@ -30,13 +30,12 @@ Sound starts only when a person presses **Start sound**. A band plays into input
 
 ## What Phase 2 adds
 
-- **FX screen.** There are 6 FX units, each with a key showing its type, and a Global Tap key that sets the tempo for any delay set to follow it.
+- **FX screen.** It is laid out like the desk's: 6 unit tabs with nameplates along the top, a Front/Back Panel key on the left, Global Tap on the right (it sets the tempo for any delay set to follow it), the panel in the middle, and the unit's send, PEQ and return along the bottom.
   - Front panel: the unit's main settings, which change with its type.
-  - Back panel: the unit's input source: an FX send, a mix, or none.
-  - Return PEQ: the 4-band PEQ of the unit's FX return.
-  - Library: factory and user presets. A unit changes type by recalling a preset, as on the desk. You can store the current unit as a user preset.
+  - Back panel: choose **Mix → Return** and what feeds the unit (an FX send, a mix, or nothing), or **Insert** and a channel from the Input, Mix or Matrix list. Nothing changes until Apply; Cancel drops it. A new insert starts Out.
+  - Bottom bar: send PAFL, level, mute and meter; the return's PEQ curve, which opens the PEQ and closes it again; and return PAFL, level, mute and meter. Return balance is on the PAN knob or ROUTING with the return selected. While a unit is inserted, the bar shows Dry/Wet and In/Out instead.
+  - Library: a pop-up with the effect types, their factory and user presets, and Recall, Overwrite, Store New, Rename and Delete. A unit changes type by recalling a preset, as on the desk.
   - The 8 types: SMR Reverb (Classic, Hall, Room, EMT), Stereo Tap Delay, Gated Reverb (with Panned and Powerbox), Double Tracker (Double and Quad), Classic Chorus (Blue), Symphonic Chorus, Electric Flange (Ambient, Vintage, Wild) and 12 Stage Phaser. All 8 make sound.
-  - Send and return: each unit's FX send level, mute and PAFL, and its return level and balance. The 6 FX returns have PEQ, pan, fader, mute and routing, and an FX return can't be sent back into the unit that feeds it.
 - **Meters screen.** Pages for Overview, Inputs, FX, Mixes, USB/SD, Layers and Channel Meters. Channel Meters sets the level, color and intensity of each state of the one light per strip, with the guide's defaults. The input meter source steps through Post Preamp, Post PEQ, Post Compressor and Post Delay, and the strip meters follow it. The mix meter source is Post Fader or Pre Fader. Each meter shows a peak arrow, a filled or hollow square for a closed or open gate, and a gain-reduction bar while the compressor is in. Screen readers hear the same as text.
 - **Scenes screen.** 300 scene slots, in All Scenes or Cue List mode. Go recalls the selected scene and, with Auto Increment on, moves to the next one. Also here: Store New, Overwrite, Rename, Delete and Recall Defaults.
   - Recall filters: a global filter and one per scene. The global filter wins. Items that arrive in a later phase are marked and recall nothing yet.
@@ -201,7 +200,8 @@ What lights, and in which color, follows the Qu user guide (firmware 1.2) and ph
 
 - **Keys.** SEL is ringed teal and lights green. PAFL lights yellow, MUTE and mute groups red, LR, aux and FX mix keys blue, and group mix keys magenta. The open layer, the open screen's key and every IN key are green. PASTE and RESET have a red ring, CH TO ALL MIX blue and LIBRARY purple. PROCESSING and ROUTING have a teal ring while a channel is selected. A soft key takes the color the guide's table gives its function, such as red for a mute group, green for talk and yellow for tap tempo.
 - **Channel and mix badges.** Inputs and FX returns are green, aux mixes and FX sends blue, groups and matrices magenta, Main LR yellow and DCAs red. The bar also shows the next scene.
-- **Touchscreen.** In and On buttons are green, the open tab and assigned sends blue, Pre green and Post magenta. The value on the touchscreen rotary has a yellow outline and the selected scene an orange one.
+- **Touchscreen.** In and On buttons are green, the open tab and assigned sends blue, Pre green and Post magenta, and blocked filter items red. The value on the touchscreen rotary has a yellow outline and the selected list row is amber.
+- **Touchscreen frame.** Every screen shares the desk's frame: a badge at each end of the top bar with the channel's or mix's short name over its name, USB and SD marks, a tab bar with a blue line and icons, settings as a name over a value box with a bar for how far it is turned up, titled cards, and pop-ups over a dimmed page. The icons, nameplates and lettering are drawn for this simulator, and the desk's own artwork isn't copied.
 - **EQ graph.** The PEQ curve is yellow and the HPF curve green. The bands are LF magenta, LM cyan, HM blue and HF red, each with its own share of the curve tinted. The selected band has a yellow ring.
 - **Dynamics and feedback.** Threshold is green, depth red, ratio blue and make-up gain magenta. Gain reduction is red. Fixed feedback filters are blue squares and Live ones green circles; the selected one turns orange.
 - **Level scale.** Meters, thresholds and level readings use Allen & Heath's own scale, where 0 dB is −18 dBFS (datasheet). Underneath, levels are digital: the ceiling, 0 dBFS, is +18 on this scale, and nothing reads above it. The simulator doesn't add the harsh distortion a real clip makes; a limiter on the output keeps it safe to listen to.

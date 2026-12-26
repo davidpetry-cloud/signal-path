@@ -149,6 +149,8 @@
 .qs-north .ty-blue { background: var(--led-blue); color: var(--on-led); } .qs-north .ty-magenta { background: var(--led-magenta); color: var(--on-led); }
 .qs-north .ty-red { background: var(--clip); color: var(--on-signal); }
 .qs-north [class*="ty-"] .lab { color: inherit; } .qs-north [class*="ty-"] { font-weight: 700; }
+.qs-north .cards { display: flex; gap: 6px; margin-left: auto; } .qs-north .cards span { padding: 1px 6px; border: 1px solid var(--edge); border-radius: 3px; font: 700 11px/16px var(--font-sans); }
+.qs-north .chan .lab, .qs-north .mix .lab { text-transform: none; letter-spacing: 0; font-size: 11px; }
 .qs-north .mid { display: flex; gap: var(--space-4); align-items: center; flex-wrap: wrap; }
 .qs-body { padding: var(--space-2); display: grid; gap: var(--space-2); align-content: start; min-width: 0; }
 @container (max-width: 700px) { .qs-keys.qs-keys { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
@@ -156,11 +158,15 @@
 @container (max-width: 290px) { .qs-keys.qs-keys { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @container (max-width: 480px) { .qs-north.qs-north { grid-template-columns: 1fr 1fr; } .qs-north > .mid { grid-column: 1 / -1; grid-row: 2; } }
 .qs-keys { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; padding: var(--space-1); border-top: 1px solid var(--hairline); background: var(--rack); }
-.qs-tabs { display: flex; flex-wrap: wrap; gap: 4px; }
-.qs-tabrow { display: flex; flex-wrap: wrap; gap: 4px; }
-.qs-tab { flex: 1 1 96px; display: grid; gap: 2px; justify-items: start; text-align: left; min-height: 56px; padding: 6px 8px; border: 1px solid var(--edge); border-radius: var(--radius-sm); background: var(--rack); color: var(--ink); font: 600 13px/16px var(--font-sans); cursor: pointer; }
+/* The touchscreen's frame, as on the desk: a gray tab bar with a blue line, and the open tab joined to the page under it. */
+.qs-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.qs-screen > .qs-body { padding-top: 0; }
+.qs-tabs { display: flex; flex-wrap: wrap; gap: 4px; margin: 0 calc(-1 * var(--space-2)); padding: 6px 6px 0; border-bottom: 2px solid var(--led-blue); background: color-mix(in srgb, var(--ink) 7%, var(--rack)); }
+.qs-tabrow { display: flex; flex-wrap: wrap; gap: 4px; flex: 1 1 480px; min-width: 0; }
+.qs-tabs > .qk { margin-bottom: 6px; }
+.qs-tab { flex: 1 1 84px; min-width: 0; display: grid; gap: 2px; align-content: start; justify-items: start; text-align: left; min-height: 56px; margin-bottom: 4px; padding: 6px 8px; border: 1px solid var(--edge); border-radius: 10px 10px var(--radius-sm) var(--radius-sm); background: var(--rack); color: var(--ink); font: 600 13px/16px var(--font-sans); cursor: pointer; }
 .qs-tab:focus-visible { outline: 2px solid var(--cue); outline-offset: 2px; }
-.qs-tab[aria-selected="true"] { border: 2px solid var(--led-blue); box-shadow: inset 0 -4px 0 var(--led-blue); background: color-mix(in srgb, var(--led-blue) 30%, var(--rack)); }
+.qs-tab[aria-selected="true"] { margin-bottom: -2px; border: 2px solid var(--led-blue); border-bottom-color: var(--console); border-radius: 10px 10px 0 0; background: linear-gradient(color-mix(in srgb, var(--led-blue) 38%, var(--rack)), var(--console)); }
 .qs-tab[aria-selected="true"] .st { color: var(--ink); }
 .qs-tab .st { font: 500 11px/14px var(--font-mono); color: var(--muted); }
 .qs-tab .st.in { color: var(--ink); }
@@ -172,15 +178,32 @@
 .qs-fbf.fixed { box-shadow: inset 0 5px 0 var(--led-blue); } .qs-fbf.live { box-shadow: inset 0 5px 0 var(--led-green); }
 .qs-fbf[aria-pressed="true"] { border-color: var(--signal); box-shadow: inset 0 0 0 3px var(--signal); }
 .qs-fbf:focus-visible { outline: 2px solid var(--cue); outline-offset: 2px; }
-.qs-tab.one { min-height: 44px; align-content: center; }
+.qs-tab.one { flex: 1 1 auto; display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; margin-bottom: 0; padding: 6px 7px; border: 0; border-bottom: 4px solid transparent; border-radius: 0; background: none; color: var(--muted); }
+.qs-tab.one + .one { box-shadow: -1px 0 0 var(--hairline); }
+.qs-tab.one:hover { color: var(--ink); }
+.qs-tab.one[aria-selected="true"] { margin-bottom: 0; border-bottom-color: var(--led-blue); background: color-mix(in srgb, var(--led-blue) 14%, var(--console)); color: var(--ink); }
+.qs-tab.one svg { flex: 0 0 auto; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+/* Pages inside a tab: plain words, the open one underlined. */
+.qs-sub { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 20px; }
+.qs-sub .qk, .qs-sub .qk[aria-pressed="true"] { border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: none; color: var(--muted); font-size: 13px; }
+.qs-sub .hot { width: 9px; height: 9px; border-radius: 50%; background: var(--clip); }
+.qs-sub .qk:hover { color: var(--ink); }
+.qs-sub .qk[aria-pressed="true"] { border-bottom-color: var(--ink); color: var(--ink); }
+/* Two or three choices in one box, such as Factory and User. */
+.qs-seg { display: inline-flex; gap: 2px; padding: 3px; border: 1px solid var(--edge); border-radius: 8px; background: var(--console); }
+.qs-seg .qk { flex: 1 1 auto; border-color: transparent; background: none; }
+.qs-seg .qk[aria-pressed="true"] { border-color: var(--ink); background: color-mix(in srgb, var(--ink) 18%, var(--rack)); color: var(--ink); }
 .qs-msec > .qk { justify-self: start; }
 .qs-tab.mod { border-style: dashed; border-color: var(--signal); }
 .qs-params { display: flex; flex-wrap: wrap; gap: 4px; align-items: stretch; }
-.qp { display: grid; align-content: center; justify-items: start; gap: 2px; min-height: 52px; min-width: 92px; padding: 4px 8px; border: 1px solid var(--edge); border-radius: var(--radius-sm); background: var(--rack); color: var(--ink); cursor: pointer; text-align: left; font: inherit; }
-.qp .n { font: 600 11px/14px var(--font-sans); color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
-.qp .v { font: 500 15px/20px var(--font-mono); }
+/* A setting, as on the desk: its name, its value in a dark box, and a bar under the value for how far it is turned up. */
+.qp { display: grid; align-content: start; justify-items: center; gap: 3px; min-height: 52px; min-width: 88px; padding: 2px 3px; border: 0; border-radius: var(--radius-sm); background: none; color: var(--ink); cursor: pointer; text-align: center; font: inherit; }
+.qp .n { font: 600 12px/15px var(--font-sans); color: var(--muted); }
+.qp .v { position: relative; box-sizing: border-box; width: 100%; padding: 6px 8px 9px; border: 1px solid var(--edge); border-radius: 5px; background: var(--console); font: 600 15px/18px var(--font-mono); white-space: nowrap; }
+.qp .v::after { content: ""; position: absolute; left: 3px; bottom: 3px; width: calc((100% - 6px) * var(--at, 0)); height: 3px; border-radius: 1px; background: var(--ink); }
+.qp:hover .v { border-color: var(--ink); }
 .qp:focus-visible { outline: 2px solid var(--cue); outline-offset: 2px; }
-.qp[aria-pressed="true"] { box-shadow: inset 0 0 0 3px var(--led-yellow); }
+.qp[aria-pressed="true"] .v { border-color: var(--led-yellow); box-shadow: 0 0 0 2px var(--led-yellow); }
 .qp.t-green .n { border-bottom: 3px solid var(--led-green); } .qp.t-red .n { border-bottom: 3px solid var(--clip); }
 .qp.t-blue .n { border-bottom: 3px solid var(--led-blue); } .qp.t-magenta .n { border-bottom: 3px solid var(--led-magenta); }
 .qs-split { display: grid; grid-template-columns: minmax(0, 1fr); }
@@ -214,10 +237,82 @@
 .qs-table { width: 100%; border-collapse: collapse; font: 500 13px/18px var(--font-sans); }
 .qs-table th { text-align: left; font: 600 11px/14px var(--font-sans); color: var(--muted); text-transform: uppercase; letter-spacing: .06em; padding: 4px 6px; border-bottom: 1px solid var(--hairline); }
 .qs-table td { padding: 2px 6px; border-bottom: 1px solid var(--hairline); vertical-align: middle; }
-.qs-table td .qp { min-height: 44px; min-width: 84px; }
+.qs-table td .qp { align-content: center; min-height: 44px; min-width: 84px; }
 .qs-scroll { max-height: 420px; overflow: auto; border: 1px solid var(--hairline); border-radius: var(--radius-sm); }
 .qs-users { display: grid; grid-template-columns: minmax(0, 220px) minmax(0, 1fr); gap: var(--space-2); align-items: start; }
 .qs-dm { display: grid; gap: 2px; font: 500 13px/18px var(--font-sans); }
+/* Cards: a centered title over a thin rule. Keys have a soft top light. */
+.qs-screen .qs-body h3 { width: 100%; padding-bottom: 5px; border-bottom: 1px solid var(--hairline); font: 600 13px/18px var(--font-sans); letter-spacing: 0; text-transform: none; text-align: center; }
+.qs-screen .qs-blk, .qs-screen .qs-msec { border-radius: var(--radius-md); background: var(--rack); }
+.qs-screen .qs-body .qk:not([aria-pressed="true"]):not(.is-arm) { background-image: linear-gradient(color-mix(in srgb, var(--ink) 9%, transparent), transparent 60%); }
+.qs-screen .qs-seg .qk:not([aria-pressed="true"]):not(.is-arm), .qs-screen .qs-sub .qk:not([aria-pressed="true"]):not(.is-arm) { background-image: none; }
+/* Pop-ups cover the page under the top bar; the screen keys stay in reach. */
+.qs-pop { display: grid; }
+.qs-pop > * { grid-area: 1 / 1; min-width: 0; }
+.qs-pop > .under { align-content: start; }
+.qs-pop > .shade { z-index: 2; display: grid; align-items: start; justify-items: center; margin: 0 calc(-1 * var(--space-2)) calc(-1 * var(--space-2)); padding: var(--space-2); background: color-mix(in srgb, var(--console) 78%, transparent); }
+.qs-dlg { box-sizing: border-box; width: 100%; max-width: 680px; border: 1px solid var(--edge); border-radius: 14px; background: var(--rack); overflow: hidden; }
+.qs-dlg:focus-visible { outline: 2px solid var(--cue); outline-offset: 2px; }
+.qs-dlg > header { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); padding: 6px 8px 6px 16px; border-bottom: 1px solid var(--hairline); }
+.qs-dlg > header h2 { flex: 1 1 auto; text-align: center; }
+.qs-dlg .in { display: grid; gap: var(--space-2); padding: var(--space-2); }
+.qs-dlg footer { display: flex; justify-content: center; gap: var(--space-2); padding: var(--space-2); border-top: 1px solid var(--hairline); }
+.qs-lib3 { display: grid; grid-template-columns: 132px minmax(0, 1fr) 150px; gap: var(--space-2); align-items: start; }
+.qs-lib3 .col { display: grid; gap: 4px; align-content: start; }
+.qs-lib3 .col > .qk { width: 100%; }
+.qs-lib3 .cats { max-height: 372px; overflow: auto; padding: 2px; }
+.qk.go { color: var(--led-green); } .qk.no { color: var(--clip); }
+[data-theme="daylight"] .qk.go:not(.is-arm) { color: var(--ink); }
+/* FX screen: the bar stays at the bottom, however tall the panel is. */
+.fx-page { align-content: stretch; } .fx-page .under { grid-template-rows: auto 1fr auto; }
+.fx-top { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 6px; align-items: start; margin: 0 calc(-1 * var(--space-2)); padding: 6px 6px 0; border-bottom: 2px solid var(--led-blue); background: color-mix(in srgb, var(--ink) 7%, var(--rack)); }
+.fx-top > .qk { min-height: 52px; min-width: 72px; }
+.fx-units { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
+.fx-units .qs-tab { justify-items: center; padding: 4px 4px 8px; text-align: center; }
+.fxp { box-sizing: border-box; display: grid; place-content: center; width: 100%; min-height: 32px; padding: 2px; border: 1px solid var(--edge); border-radius: 4px; font: 800 13px/13px var(--font-sans); text-align: center; background: var(--fp, var(--cap-black)); color: var(--fi, var(--cap-white)); overflow: hidden; }
+.fxp small { display: block; font: 600 11px/12px var(--font-sans); }
+.fx-smr { --fp: var(--cap-white); --fi: color-mix(in srgb, var(--led-violet) 45%, var(--cap-black)); --ft: var(--led-violet); }
+.fx-tap { --fp: color-mix(in srgb, var(--cap-blue) 82%, var(--cap-black)); --ft: var(--cap-blue); font-style: italic; }
+.fx-gated { --fp: var(--cap-black); --ft: var(--cap-black); }
+.fx-adt { --fp: color-mix(in srgb, var(--cap-grey) 42%, var(--cap-black)); --ft: var(--cap-grey); letter-spacing: .12em; }
+.fx-chorus { --fp: var(--cap-pale-blue); --fi: var(--cap-black); --ft: var(--cap-pale-blue); }
+.fx-symph { --fp: color-mix(in srgb, var(--cap-grey) 24%, var(--cap-black)); --ft: var(--cap-black); font-style: italic; }
+.fx-flange { --fp: color-mix(in srgb, var(--led-magenta) 48%, var(--cap-black)); --ft: var(--led-magenta); }
+.fx-phaser { --fp: var(--cap-grey); --fi: var(--cap-black); --ft: var(--cap-grey); }
+.fx-mb3, .fx-mb4 { --fi: var(--cap-yellow); --ft: var(--cap-yellow); }
+.fx-deq4 { --fp: color-mix(in srgb, var(--cap-green) 55%, var(--cap-black)); --ft: var(--cap-green); }
+.fx-deess { --fp: var(--cap-white); --fi: var(--cap-black); --ft: var(--cap-white); }
+.fx-bbd { --fp: color-mix(in srgb, var(--cap-brown) 80%, var(--cap-black)); --ft: var(--cap-brown); }
+.fx-tape { --fp: var(--cap-yellow); --fi: var(--cap-black); --ft: var(--cap-yellow); }
+.fx-sub { --fp: color-mix(in srgb, var(--cap-red) 60%, var(--cap-black)); --ft: var(--cap-red); }
+.fxr { display: grid; gap: var(--space-2); padding: var(--space-2); border: 1px solid var(--edge); border-radius: 6px; border-top: 6px solid var(--ft, var(--edge)); background: color-mix(in srgb, var(--ft, var(--rack)) 14%, var(--rack)); font-style: normal; letter-spacing: 0; }
+.fxr .hd { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: var(--space-2); align-items: stretch; }
+.fxr .hd .fxp { min-height: 48px; font-size: 20px; line-height: 20px; }
+.fxr .disp { display: grid; align-content: center; padding: 4px 12px; border: 1px solid var(--edge); border-radius: 4px; background: var(--panel-slot); color: var(--panel-led-green); font: 600 15px/20px var(--font-mono); overflow-wrap: anywhere; }
+.fxr .disp small { font: 500 12px/16px var(--font-sans); color: var(--on-panel); }
+.fxr .qp .n, .fxr .qs-hint { color: var(--ink); }
+.fxr .back { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-4); align-items: start; }
+.fxr .back .acts { display: grid; gap: var(--space-2); }
+.fx-bar { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .8fr) minmax(0, 1fr); margin: 0 calc(-1 * var(--space-2)) calc(-1 * var(--space-2)); border-top: 1px solid var(--hairline); background: var(--rack); }
+.fx-bar > * { min-width: 0; padding: 6px 8px; border: 0; border-left: 1px solid var(--hairline); }
+.fx-bar > *:first-child { border-left: 0; }
+.fx-bar .t { display: block; margin-bottom: 2px; font: 700 12px/16px var(--font-sans); text-align: left; color: var(--ink); }
+.fx-bar .r { display: flex; gap: 6px; align-items: flex-end; }
+.fx-bar .r .qk { flex: 1 1 0; padding: 4px; font-size: 12px; } .fx-bar .r .qp { flex: 1.7 1 0; min-width: 72px; padding: 2px 0; } .fx-bar .qp .v { padding: 7px 2px 10px; font-size: 13px; }
+.fx-eq { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 8px; align-items: center; background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.fx-eq:hover svg { border-color: var(--ink); } .fx-eq:focus-visible { outline: 2px solid var(--cue); outline-offset: -3px; }
+.fx-eq[aria-pressed="true"] { box-shadow: inset 0 3px 0 var(--led-blue); }
+.fx-eq .on { font: 600 11px/14px var(--font-sans); }
+.fx-eq .on i { display: block; box-sizing: border-box; width: 22px; height: 9px; border: 1px solid var(--edge); border-radius: 5px; } .fx-eq .on.lit i { border-color: var(--led-green); background: var(--led-green); }
+.fx-eq svg { display: block; width: 100%; height: 52px; border: 1px solid var(--edge); border-radius: 4px; background: var(--console); }
+.fx-eq path { fill: none; stroke: var(--led-yellow); stroke-width: 2; vector-effect: non-scaling-stroke; } .fx-eq path.off { stroke: var(--muted); stroke-dasharray: 5 4; }
+.fx-vu { position: relative; flex: 0 0 9px; height: 52px; border: 1px solid var(--edge); border-radius: 2px; background: var(--console); overflow: hidden; }
+@container (max-width: 560px) {
+  .fx-units { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-column: 1 / -1; grid-row: 2; } .fx-top { grid-template-columns: 1fr 1fr; }
+  .fx-bar { grid-template-columns: minmax(0, 1fr); } .fx-bar > * { border-left: 0; border-top: 1px solid var(--hairline); }
+  .qs-lib3 { grid-template-columns: minmax(0, 1fr); } .qs-lib3 .cats { grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); max-height: none; }
+  .fxr .hd, .fxr .back { grid-template-columns: minmax(0, 1fr); }
+}
 .qs-home { display: grid; place-items: center; gap: var(--space-4); min-height: 380px; text-align: center; }
 .qs-dyn { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: var(--space-2); align-items: start; }
 .qs-gr { display: grid; gap: 4px; font: 500 12px/16px var(--font-mono); }
@@ -287,7 +382,7 @@
 .qs-chm { border-collapse: collapse; width: 100%; font: 500 14px/20px var(--font-sans); }
 .qs-chm th, .qs-chm td { padding: 2px var(--space-2); text-align: left; border-bottom: 1px solid var(--hairline); }
 .qs-chm td { white-space: nowrap; }
-.qs-chm .qp { display: inline-grid; min-height: 44px; padding: 4px 12px; }
+.qs-chm .qp { display: inline-grid; align-content: center; min-height: 44px; min-width: 76px; }
 .qs-chm td > * { vertical-align: middle; }
 .qs-chm .gt { color: var(--muted); margin-right: 8px; }
 .qs-chm .sw { display: inline-block; box-sizing: border-box; width: 24px; height: 24px; margin-right: 8px; border: 1px solid var(--edge); border-radius: var(--radius-sm); background: var(--lc); }
@@ -307,7 +402,7 @@
 .qs-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-2); align-items: start; }
 .qs-list { max-height: 340px; overflow: auto; border: 1px solid var(--edge); border-radius: var(--radius-sm); background: var(--rack); }
 .qs-opt { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; gap: 6px; align-items: center; min-height: 44px; padding: 2px 8px; border-bottom: 1px solid var(--hairline); font: 500 13px/18px var(--font-mono); color: var(--ink); cursor: pointer; }
-.qs-opt[aria-selected="true"] { box-shadow: inset 5px 0 0 var(--signal), inset 0 0 0 1px var(--signal); font-weight: 700; }
+.qs-opt[aria-selected="true"] { border-bottom-color: var(--signal); box-shadow: inset 5px 0 0 var(--signal), inset 0 1px 0 var(--signal); background: color-mix(in srgb, var(--signal) 12%, var(--rack)); color: var(--signal); font-weight: 700; }
 .qs-opt:focus-visible { outline: 2px solid var(--cue); outline-offset: -3px; }
 .qs-opt .empty { color: var(--muted); }
 .qs-opt .tag { font: 700 11px/14px var(--font-sans); text-transform: uppercase; letter-spacing: .06em; border: 1px solid var(--edge); border-radius: var(--radius-sm); padding: 1px 4px; }
@@ -492,7 +587,7 @@ function peqDefault() { return { on: true, rta: false, bands: [
 function compDefault() { return { model: 'std', allb: false, relAuto: false, on: false, rms: true, soft: true, thr: -12, ratio: 3, att: 10, rel: 150, gain: 0, par: false, dry: -6, wet: 0, sc: 'self', scf: 'off', scfreq: 1000 }; }
 function gateDefault() { return { on: false, type: 'gate', ratio: 2, thr: -50, att: 1, hold: 50, rel: 200, depth: 40, sc: 'self', scf: 'off', scfreq: 1000 }; }
 /* Insert point: send and return are an FX unit (fxu1-6), a socket ('sock') or nothing. */
-function insDefault() { return { on: false, send: 'none', ret: 'none', level: 'Digital' }; }
+function insDefault() { return { on: false, send: 'none', ret: 'none', level: 'Digital', wet: 100 }; }
 /* GEQ bands: 28 third-octave bands. The guide gives the range (+/-12 dB) but not the band count, so the count is illustrative. */
 var GEQF = [31.5, 40, 50, 63, 80, 100, 125, 160, 200, 250, 315, 400, 500, 630, 800, 1000, 1250, 1600, 2000, 2500, 3150, 4000, 5000, 6300, 8000, 10000, 12500, 16000];
 var GEQQ = 4.32;   /* constant-Q, one third of an octave */
@@ -663,7 +758,7 @@ function mkModel() {
     dout: { source: 'Post-Delay', followMute: true, followFader: false, followDcaMute: true, followDcaFader: false, followMg: true },
     softKeys: range(1, 8).map(function (g) { return { type: 'mg', sub: null, val: g }; }), spill: null, temp: 20, unit: 'ms', armed48: null,
     fx: [fxUnit('smr', 0, 'fx1'), fxUnit('smr', 1, 'fx2'), fxUnit('tap', 0, 'fx3'), fxUnit('chorus', 0, 'fx4'), fxUnit('adt', 0, 'none'), fxUnit('gated', 0, 'none')],
-    fxSel: 0, fxPanel: 'front', fxLib: false, fxLibType: 'smr', fxLibSel: 0, fxUser: [], tap: 500,
+    fxSel: 0, fxPanel: 'front', fxLib: false, fxLibType: 'smr', fxLibSel: 0, fxLibSrc: 'factory', fxUser: [], tap: 500,
     amm: amm, fbSim: false, flip: null, flipPage: 0, fbaCfg: false,
     tb: { gain: 30, trim: 0, hpf: true, hpff: 120, latch: true, on: false, to: { mx1: true, mx2: true } },
     sg: { type: 'Pink', f: 1000, lvl: -30, mute: true, to: {} },
@@ -1241,7 +1336,8 @@ var Engine = (function () {
   function insSync(n, c) {
     var I = c.ins; if (!I || !n.insDry) return;
     var on = I.on && I.ret !== 'none', fx = /^fxu/.test(I.ret);
-    setP(n.insDry.gain, on ? 0 : 1); setP(n.insSend.gain, I.on && /^fxu/.test(I.send) ? 1 : 0); setP(n.insRet.gain, on && fx ? 1 : 0);
+    var wet = fx && I.wet != null ? I.wet / 100 : 1;   /* Dry/Wet belongs to an inserted FX unit; older saves have none */
+    setP(n.insDry.gain, on ? 1 - wet : 1); setP(n.insSend.gain, I.on && /^fxu/.test(I.send) ? 1 : 0); setP(n.insRet.gain, on && fx ? wet : 0);
   }
   var KEYF = { off: 'allpass', hpf: 'highpass', bpf: 'bandpass', lpf: 'lowpass' };
   function keyWire(n, inName, want, tapName) {
@@ -1906,12 +2002,14 @@ function P(id, path, name, min, max, step, fmt, log, def) { return { id: id, pat
 function paramKey(p) { return p.id + ':' + p.path; }
 /* Most settings live on a channel; a few (METERS > Channel Meters) bring their own get and set. */
 function paramVal(d) { return d.get ? d.get() : getPath(C(d.id), d.path); }
+/* Where a value sits between its lowest and highest setting, 0 to 1, for the bar under it. */
+function paramAt(d, v) { if (typeof v !== 'number' || !(d.max > d.min)) return 0; return clamp(d.log && d.min > 0 ? Math.log(v / d.min) / Math.log(d.max / d.min) : (v - d.min) / (d.max - d.min), 0, 1); }
 function ParamBtn(p) {
   var d = p.d, v = paramVal(d), on = !!M.param && paramKey(M.param) === paramKey(d);
   return h('button', { type: 'button', className: 'qp' + (d.tone ? ' t-' + d.tone : ''), 'aria-pressed': on, disabled: M.locked,
     'aria-label': d.name + ', ' + d.fmt(v) + (on ? ', on the touchscreen rotary' : '. Select to adjust with the touchscreen rotary'),
     onClick: function () { M.param = on ? null : d; emit(on ? 'Touchscreen rotary released.' : d.name + ' on the touchscreen rotary: turn it, or use the arrow keys on it.'); } },
-    d.bare ? null : h('span', { className: 'n' }, d.name), d.bare ? null : ' ', h('span', { className: 'v' }, d.fmt(v)));
+    d.bare ? null : h('span', { className: 'n' }, p.label || d.name), d.bare ? null : ' ', h('span', { className: 'v', style: { '--at': paramAt(d, v).toFixed(3) } }, d.fmt(v)));
 }
 function setParam(d, v) { if (d.set) d.set(v); else setPath(C(d.id), d.path, v); emit(); }
 var BANDCOL = ['magenta', 'cyan', 'blue', 'red'];   /* LF, LM, HM, HF as on the desk's EQ screen */
@@ -2122,7 +2220,7 @@ function ProcScreen() {
   if (!tabs.some(function (t) { return t[0] === M.procTab; })) M.procTab = tabs.some(function (t) { return t[0] === 'eq'; }) ? 'eq' : tabs[0][0];
   var mod = M.mod === 'copy' || M.mod === 'paste' || M.mod === 'reset';
   return h('div', { className: 'qs-body' },
-    h('div', { className: 'qs-tabs' }, h('div', { className: 'qs-tabrow', role: 'tablist', 'aria-label': 'Processing blocks, in signal order' },
+    h('div', { className: 'qs-tabs' }, h('div', { className: 'qs-tabrow', role: 'tablist', 'aria-label': 'Processing blocks, in signal order', onKeyDown: tabKeys },
       tabs.map(function (t) {
         var sel = M.procTab === t[0], st = tabState(c, t[0]), blk = blockOfTab(t[0]);
         return h('button', { key: t[0], type: 'button', role: 'tab', 'aria-selected': sel, className: 'qs-tab' + (mod && blk ? ' mod' : ''),
@@ -2367,9 +2465,7 @@ function RouteScreen() {
   if (c.kind === 'mtx') tabs = [['settings', 'Settings'], ['mtxsrc', 'Sources']];
   if (!tabs.some(function (t) { return t[0] === M.routeTab; })) M.routeTab = tabs[0][0];
   return h('div', { className: 'qs-body' },
-    h('div', { className: 'qs-tabs', role: 'tablist', 'aria-label': 'Routing' }, tabs.map(function (t) {
-      return h('button', { key: t[0], type: 'button', role: 'tab', 'aria-selected': M.routeTab === t[0], className: 'qs-tab one', onClick: function () { M.routeTab = t[0]; M.param = null; emit(); } }, h('span', null, t[1]));
-    })),
+    h(Tabs, { label: 'Routing', value: M.routeTab, tabs: tabs.map(function (t) { return [t[0], t[1], { members: 'dca', dout: 'output', lr: 'main', mix: 'mix', fx: 'wave', dcamg: 'dca', settings: 'gear', mtxs: 'net', mtxsrc: 'input' }[t[0]]]; }), onPick: function (k) { M.routeTab = k; M.param = null; emit(); } }),
     h('div', { className: 'qs-split' }, h('div', { className: 'qs-body', role: 'tabpanel' }, RouteBody(c))));
 }
 function RouteBody(c) {
@@ -2783,14 +2879,13 @@ function AmmPage() {
           h('td', null, h(AmmGain, { id: id })));
       }))))];
 }
-var UTABS = [['amm', 'AMM'], ['drive', 'Qu Drive'], ['data', 'Data'], ['usb', 'USB Utility'], ['general', 'General'], ['assist', 'Assistants']];
+/* In the desk's order. */
+var UTABS = [['general', 'General', 'gear'], ['data', 'Data', 'disk'], ['usb', 'USB Utility', 'stick'], ['drive', 'Qu Drive', 'card'], ['amm', 'AMM', 'mic'], ['assist', 'Assistants', 'help']];
 function UtilityScreen() {
   useModel();
   var t = M.utilTab;
   return h('div', { className: 'qs-body' },
-    h('div', { className: 'qs-tabs', role: 'tablist', 'aria-label': 'Utility' }, UTABS.map(function (x) {
-      return h('button', { key: x[0], type: 'button', role: 'tab', 'aria-selected': t === x[0], className: 'qs-tab one', onClick: function () { M.utilTab = x[0]; M.param = null; emit(); } }, h('span', null, x[1]));
-    })),
+    h(Tabs, { label: 'Utility', value: t, tabs: UTABS, onPick: function (k) { M.utilTab = k; M.param = null; emit(); } }),
     h('div', { className: 'qs-split' }, h('div', { className: 'qs-body', role: 'tabpanel', 'aria-label': t },
       t === 'amm' ? AmmPage()
         : t === 'assist' ? h('p', { className: 'qs-hint' }, 'The Gain Assistant is the Auto Set key on each input\u2019s Source tab. The Feedback Assistant is the FBA/GEQ tab of Main LR and each mix.')
@@ -2855,7 +2950,7 @@ function DestToggles(p) {
     return h(Toggle, { col: 'blue', key: mid, small: true, on: on, onClick: function () { p.obj[mid] = !on; emit(p.what + (on ? ' removed from ' : ' sent to ') + C(mid).name + '.'); }, aria: p.what + ' to ' + C(mid).name }, C(mid).name);
   }));
 }
-var STABS = [['surf', 'Surface'], ['soft', 'Soft keys'], ['strip', 'Strip assign'], ['cfg', 'Mixer config'], ['fbacfg', 'FBA/GEQ config'], ['audio', 'Sync & USB'], ['pafl', 'PAFL'], ['tb', 'Talkback'], ['sg', 'Signal generator'], ['users', 'Users'], ['net', 'Network']];
+var STABS = [['surf', 'Surface', 'light'], ['soft', 'Soft keys', 'keys'], ['strip', 'Strip assign', 'strips'], ['cfg', 'Mixer config', 'gear'], ['fbacfg', 'FBA/GEQ config', 'geq'], ['audio', 'Sync & USB', 'sync'], ['pafl', 'PAFL', 'phones'], ['tb', 'Talkback', 'mic'], ['sg', 'Signal generator', 'wave'], ['users', 'Users', 'user'], ['net', 'Network', 'net']];
 function SetupScreen() {
   useModel();
   var t = M.setupTab, T = M.tb, G = M.sg, body;
@@ -2890,9 +2985,7 @@ function SetupScreen() {
       }))))];
   else body = SETUP3B[t] ? SETUP3B[t]() : null;
   return h('div', { className: 'qs-body' },
-    h('div', { className: 'qs-tabs', role: 'tablist', 'aria-label': 'Setup' }, STABS.map(function (x) {
-      return h('button', { key: x[0], type: 'button', role: 'tab', 'aria-selected': t === x[0], className: 'qs-tab one', onClick: function () { M.setupTab = x[0]; M.param = null; emit(); } }, h('span', null, x[1]));
-    })),
+    h(Tabs, { label: 'Setup', value: t, tabs: STABS, onPick: function (k) { M.setupTab = k; M.param = null; emit(); } }),
     h('div', { className: 'qs-split' }, h('div', { className: 'qs-body', role: 'tabpanel', 'aria-label': t }, body)));
 }
 
@@ -3014,11 +3107,47 @@ function Sel(p) {
         : p.options.map(function (o) { return h('option', { key: o[0], value: String(o[0]) }, o[1]); })));
 }
 function opts(list) { return list.map(function (x) { return [x, x]; }); }
-function SubTabs(p) {
-  return h('div', { className: 'qs-params', role: 'group', 'aria-label': p.label }, p.tabs.map(function (x) {
-    return h(Key, { key: x[0], small: true, pressed: p.value === x[0], disabled: x[2], onClick: function () { p.onChange(x[0]); emit(x[1] + '.'); } }, x[1]);
+/* Tab icons, drawn for this simulator: 20 x 20 line drawings. */
+var ICONS = {
+  tree: 'M8 3h4v4H8zM3 13h4v4H3zM13 13h4v4h-4zM10 7v3M5 13v-3h10v3', funnel: 'M3 4h14l-5.5 6.500V16l-3 1.500v-7z', lock: 'M4.5 9h11v8h-11zM7 9V6.500a3 3 0 0 1 6 0', list: 'M7 5h10M7 10h10M7 15h10M3 5h.500M3 10h.500M3 15h.5',
+  bars: 'M4 17V9M8 17V4M12 17v-6M16 17V7', input: 'M3 10h9M9 6.5 12.5 10 9 13.500M12 3h5v14h-5', output: 'M8 3H3v14h5M8 10h9M13.5 6.5 17 10l-3.5 3.5', wave: 'M2.5 10h2.500l2-5 3 10 2.5-7 1.5 2h3.5', mix: 'M5 3v14M10 3v14M15 3v14M3 7h4M8 12h4M13 6h4',
+  card: 'M5 3h7l3 3v11H5zM8 3v4M11 3v4', layers: 'M10 3l7 4-7 4-7-4zM3 11l7 4 7-4', light: 'M10 3a4.5 4.5 0 0 1 2.5 8.200V13h-5v-1.800A4.5 4.5 0 0 1 10 3zM8 16h4', keys: 'M3 4h6v5H3zM11 4h6v5h-6zM3 11h6v5H3zM11 11h6v5h-6z',
+  strips: 'M3 3h14v14H3zM7.7 3v14M12.3 3v14', gear: 'M10 7a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM10 2.500V5M10 15v2.500M2.5 10H5M15 10h2.500M4.7 4.700l1.8 1.800M13.5 13.500l1.8 1.800M4.7 15.300l1.8-1.800M13.5 6.500l1.8-1.8', geq: 'M3 16h14M5 13V6M8.3 13V9M11.7 13V4M15 13V8',
+  sync: 'M4 8a6.5 6.5 0 0 1 12-1M16 3v4h-4M16 12a6.5 6.5 0 0 1-12 1M4 17v-4h4', phones: 'M4 13v-3a6 6 0 0 1 12 0v3M3 12h3v5H3zM14 12h3v5h-3z', mic: 'M8 3h4v8H8zM5 9a5 5 0 0 0 10 0M10 14v3', user: 'M10 3a3.3 3.3 0 1 0 0 6.600A3.3 3.3 0 0 0 10 3zM3.5 17a6.5 6.5 0 0 1 13 0', net: 'M7 3h6v4H7zM2.5 13h5v4h-5zM12.5 13h5v4h-5zM10 7v3M5 13v-3h10v3',
+  disk: 'M10 3c4 0 6 1 6 2.300S14 7.7 10 7.7 4 6.6 4 5.3 6 3 10 3zM4 5.300v9.400C4 16 6 17 10 17s6-1 6-2.300V5.3', stick: 'M7 8h6v9H7zM8 3h4v5H8z', help: 'M10 3a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM8 8a2 2 0 1 1 2.5 2c-.4.2-.5.5-.5 1.200M10 14v.2', link: 'M3 10h14M6 6l-3 4 3 4M14 6l3 4-3 4', dca: 'M3 5h6v4H3zM3 12h6v4H3zM12 7h5M12 14h5', main: 'M4 4h12v12H4zM8 8v4M12 8v4' };
+function Icon(p) { return ICONS[p.k] ? h('svg', { viewBox: '0 0 20 20', 'aria-hidden': 'true', focusable: 'false' }, h('path', { d: ICONS[p.k] })) : null; }
+/* Left and right arrows, Home and End move between the tabs of a bar. */
+function tabKeys(e) {
+  var m = { ArrowRight: 1, ArrowLeft: -1, Home: 'a', End: 'z' }[e.key]; if (!m) return;
+  var L = Array.prototype.slice.call(e.currentTarget.querySelectorAll('[role="tab"]:not(:disabled)')), k = L.indexOf(document.activeElement); if (k < 0) return;
+  e.preventDefault(); L[m === 'a' ? 0 : m === 'z' ? L.length - 1 : (k + m + L.length) % L.length].focus();
+}
+/* The tab bar of a screen: p.tabs is [key, label, icon]. */
+function Tabs(p) {
+  return h('div', { className: 'qs-tabs', role: 'tablist', 'aria-label': p.label, onKeyDown: tabKeys }, p.tabs.map(function (x) {
+    return h('button', { key: x[0], type: 'button', role: 'tab', 'aria-selected': p.value === x[0], className: 'qs-tab one', onClick: function () { p.onPick(x[0], x[1]); } }, h(Icon, { k: x[2] }), h('span', null, x[1]));
   }));
 }
+function SubTabs(p) {
+  return h('div', { className: 'qs-sub', role: 'group', 'aria-label': p.label }, p.tabs.map(function (x) {
+    return h(Key, { key: x[0], small: true, pressed: p.value === x[0], disabled: x[2], onClick: function () { p.onChange(x[0]); emit(x[1] + '.'); } }, x[3] ? h('span', { className: 'hot' }, h('span', { className: 'qs-sr' }, x[3])) : null, x[3] ? ' ' : null, x[1]);
+  }));
+}
+function Seg(p) {
+  return h('div', { className: 'qs-seg', role: 'group', 'aria-label': p.label }, p.options.map(function (x) {
+    return h(Key, { key: x[0], small: true, pressed: p.value === x[0], onClick: function () { p.onChange(x[0]); } }, x[1]); }));
+}
+/* A pop-up over the page. The page under it can't be reached until the pop-up closes; Escape or the X closes it and returns to where you were. */
+function Popup(p) {
+  var ref = useRef(null);
+  useEffect(function () {
+    var was = document.activeElement, el = ref.current; el.focus({ preventScroll: true });
+    return function () { if (was && was !== document.body && document.contains(was) && (!document.activeElement || document.activeElement === document.body || el.contains(document.activeElement))) was.focus({ preventScroll: true }); };
+  }, []);
+  return h('div', { className: 'shade' }, h('div', { ref: ref, className: 'qs-dlg', role: 'dialog', 'aria-label': p.title, tabIndex: -1, onKeyDown: function (e) { if (e.key === 'Escape') { e.stopPropagation(); p.onClose(); } } },
+    h('header', null, h('h2', null, p.title), h(Key, { small: true, onClick: p.onClose, aria: 'Close ' + p.title }, '\u2715')), h('div', { className: 'in' }, p.children), p.foot ? h('footer', null, p.foot) : null));
+}
+function WithPopup(p) { return h('div', { className: 'qs-pop' }, h('div', { className: 'qs-body under', style: { padding: 0 }, inert: p.pop ? '' : undefined }, p.children), p.pop); }
 function ApplyBar(p) {
   return h('div', { className: 'qs-params', role: 'group', 'aria-label': 'Apply or cancel' },
     h(Key, { arm: p.dirty, disabled: !p.dirty, onClick: p.onApply }, 'Apply'),
@@ -3135,12 +3264,10 @@ function IoScreen() {
         : o === 'local' ? 'Each socket takes one source; one source can feed several sockets. The default here is illustrative.' : o === 'slink' ? 'SLink sockets feed an expander; how many exist depends on the expander (32 here is illustrative).' : 'The patch here is between the mixer and its Dante port; further patching happens in Dante Controller on a computer.')];
   }
   return h('div', { className: 'qs-body' },
+    h(Tabs, { label: 'I/O', value: t, tabs: [['in', 'Inputs', 'input'], ['out', 'Outputs', 'output']], onPick: function (k, n) { M.ioTab = k; M.ioLib = false; emit(n + ' patching.'); } }),
     h('div', { className: 'qs-params', role: 'group', 'aria-label': 'Console model' },
       ['Qu-5', 'Qu-5D'].map(function (x) { return h(Key, { key: x, small: true, pressed: M.model === x, onClick: function () { setModel(x); } }, x); }),
       h('span', { className: 'qs-hint' }, d5 ? 'Qu-5D: with a ' + danteN() + '\u00D7' + danteN() + ' Dante port' + (danteN() === 32 ? ' (the Dante upgrade add-on is on).' : '.') : 'Qu-5: no Dante port.')),
-    h('div', { className: 'qs-tabs', role: 'tablist', 'aria-label': 'I/O' }, [['in', 'Inputs'], ['out', 'Outputs']].map(function (x) {
-      return h('button', { key: x[0], type: 'button', role: 'tab', 'aria-selected': t === x[0], className: 'qs-tab one', onClick: function () { M.ioTab = x[0]; M.ioLib = false; emit(x[1] + ' patching.'); } }, h('span', null, x[1]));
-    })),
     h('div', { className: 'qs-body', role: 'tabpanel', 'aria-label': t === 'in' ? 'Inputs' : 'Outputs' }, body));
 }
 function setModel(x) {
@@ -3790,10 +3917,11 @@ function Screen() {
   else body = h(RouteScreen);
   return h('section', { className: 'qs-screen', 'aria-label': 'Touchscreen' },
     h('div', { className: 'qs-north' },
-      h('div', { className: 'chan' + (c ? ' ty-' + typeCol(c) : '') }, h('span', { className: 'lab' }, 'Channel'), c ? c.short + ' ' + c.name : '\u2014'),
+      h('div', { className: 'chan' + (c ? ' ty-' + typeCol(c) : '') }, h('span', { className: 'lab' }, h('span', { className: c ? 'qs-sr' : '' }, 'Channel '), c ? c.short : ''), c ? c.name : '\u2014'),
       h('div', { className: 'mid' }, h('span', null, h('span', { className: 'lab' }, 'Current scene'), M.scenes.cur != null && M.scenes.list[M.scenes.cur] ? pad3(M.scenes.cur + 1) + ' ' + M.scenes.list[M.scenes.cur].name : 'No Scene'), h('span', null, h('span', { className: 'lab' }, 'Next scene'), M.scenes.list[M.scenes.sel] ? pad3(M.scenes.sel + 1) + ' ' + M.scenes.list[M.scenes.sel].name : 'No Scene'), M.clip ? h('span', null, h('span', { className: 'lab' }, 'Copy/Paste'), 'Clipboard: ' + (M.clip.block ? blockName(M.clip.block) : M.clip.kind === 'sends' ? 'sends' : M.clip.kind === 'geq' ? 'FBA/GEQ' : 'processing')) : null,
-        M.mod ? h('span', null, h('span', { className: 'lab' }, 'Armed'), M.mod.toUpperCase()) : null),
-      h('div', { className: 'mix ty-' + typeCol(C(M.mix)) }, h('span', { className: 'lab' }, 'Mix'), C(M.mix).name)),
+        M.mod ? h('span', null, h('span', { className: 'lab' }, 'Armed'), M.mod.toUpperCase()) : null,
+        M.usbA.on || M.sd.on ? h('span', { className: 'cards' }, M.usbA.on ? h('span', { role: 'img', 'aria-label': 'USB drive inserted' }, 'USB') : null, M.sd.on ? h('span', { role: 'img', 'aria-label': 'SD card inserted' }, 'SD') : null) : null),
+      h('div', { className: 'mix ty-' + typeCol(C(M.mix)) }, h('span', { className: 'lab' }, h('span', { className: 'qs-sr' }, 'Mix '), C(M.mix).short), C(M.mix).name)),
     body,
     h('div', { className: 'qs-keys', role: 'group', 'aria-label': 'Screen keys' }, SCREENS.map(function (s) {
       return h(Key, { key: s[0], small: true, col: 'green', className: (s[0] === 'proc' || s[0] === 'route') && M.sel ? 'ring-teal' : '', pressed: M.screen === s[0], onClick: function () {
@@ -3816,7 +3944,7 @@ function LedMeter() {
 function MeterSide() {
   useModel();
   return h('section', { className: 'qs-side', 'aria-label': 'Library, main meter, talkback and rotary' },
-    h(Key, { hw: 'ov', col: 'violet', className: 'ring-violet', pressed: (M.screen === 'fx' && M.fxLib) || (M.screen === 'proc' && M.lib.open), onClick: function () { if (M.screen !== 'fx') return libKey(); M.fxLib = !M.fxLib; M.fxLibType = M.fx[M.fxSel].type; M.fxLibSel = 0; emit(M.fxLib ? 'FX Library open for FX unit ' + (M.fxSel + 1) + '.' : 'FX Library closed.'); } }, 'LIBRARY'),
+    h(Key, { hw: 'ov', col: 'violet', className: 'ring-violet', pressed: (M.screen === 'fx' && M.fxLib) || (M.screen === 'proc' && M.lib.open), onClick: function () { if (M.screen !== 'fx') return libKey(); fxLibToggle(); } }, 'LIBRARY'),
     h(LedMeter), h(TalkKey), h(TouchRotary));
 }
 function MixKey(p) {
@@ -3882,6 +4010,10 @@ function tapIn(list, set) {
   var ms = clamp(Math.round((list[list.length - 1] - list[0]) / (list.length - 1)), 10, 2000); set(ms); return ms;
 }
 function bpmTxt(ms) { return (60000 / ms).toFixed(1) + ' BPM'; }
+/* Nameplates: plain lettering on each effect's own color, not the maker's artwork. */
+var FXPLATE = { smr: ['SMR', 'reverb'], tap: ['Tap', 'delay'], gated: ['GATED', 'reverb'], adt: ['ADT', 'doubler'], chorus: ['Chorus'], symph: ['Symph', 'chorus'], flange: ['Flange'], phaser: ['12 Stage', 'phaser'],
+  mb3: ['MB3', 'multiband'], mb4: ['MB4', 'multiband'], deq4: ['DynEQ', '4-band'], deess: ['De-ess'], bbd: ['BBD', 'delay'], tape: ['Tape', 'echo'], sub: ['Sub', 'synth'] };
+function FxPlate(p) { var t = FXPLATE[p.t]; return h('span', { className: 'fxp fx-' + p.t, 'aria-hidden': 'true' }, t[0], t[1] ? h('small', null, t[1]) : null); }
 function FxFront(i) {
   var fu = M.fx[i], defs = FXP[fu.type], out = [];
   defs.forEach(function (d) {
@@ -3900,69 +4032,135 @@ function FxFront(i) {
   });
   if (fu.type === 'tap' && fu.p.sync === 'Local') out.push(h(Key, { key: 'tap', onClick: function () { var ms = tapIn(TAPS.l, function (x) { fu.p.l = x; if (fu.p.link) fu.p.r = x; }); emit(ms ? 'Local tap: ' + msTxt(ms) + ' (' + bpmTxt(ms) + ').' : 'Tap again, in time.'); }, aria: 'Tap the delay time for this unit' }, 'Tap'));
   var T = FXTYPES[fu.type], ins = fu.src.indexOf('ins:') === 0;
-  return [h('h3', { key: 'h' }, 'FX' + (i + 1) + ': ' + T.name + ' \u00B7 ' + fu.preset),
+  return h('section', { key: 'fxr', className: 'fxr fx-' + fu.type, 'aria-label': 'FX' + (i + 1) + ' front panel: ' + T.name },
+    h('div', { key: 'h', className: 'hd' }, h(FxPlate, { t: fu.type }), h('div', { className: 'disp' }, h('small', null, 'FX' + (i + 1) + ' \u00B7 ' + T.name), fu.preset)),
     !fxOn(fu.type) ? h('p', { key: 'off', className: 'qs-hint' }, 'Add-on off: this unit ' + (ins ? 'passes its insert straight through' : 'is silent') + '. Turn it on in UTILITY > General > Add-Ons.') : null,
     h('div', { key: 'p', className: 'qs-params' }, out),
     /^(mb3|mb4|deq4|deess)$/.test(fu.type) ? h(FxGr, { key: 'gr', i: i }) : null,
-    T.ins && !ins ? h('p', { key: 'in', className: 'qs-hint' }, 'This add-on is meant to be inserted: use a channel\u2019s Insert tab on the Processing screen to put FX' + (i + 1) + ' in its path.') : null];
+    T.ins && !ins ? h('p', { key: 'in', className: 'qs-hint' }, 'This add-on is meant to be inserted: use a channel\u2019s Insert tab on the Processing screen, or this unit\u2019s back panel, to put FX' + (i + 1) + ' in its path.') : null);
 }
-function FxBack(i) {
-  var fu = M.fx[i], n = i + 1;
-  var ins = fu.src.indexOf('ins:') === 0, opts = [['none', 'Nothing (unit unused)']].concat(ins ? [[fu.src, 'Inserted on ' + C(fu.src.slice(4)).name]] : []).concat(range(1, FXN).map(function (f) { return ['fx' + f, 'FX send ' + f]; }), range(1, MIXES).map(function (m) { return ['mx' + m, 'Mix ' + m + ': ' + C('mx' + m).name]; }));
-  return [h('h3', { key: 'h' }, 'FX' + n + ' back panel'),
-    h('label', { key: 's', className: 'qs-sel' }, h('span', null, 'Input source (Mix \u2192 Return)'),
-      h('select', { value: fu.src, disabled: M.locked, onChange: function (e) { if (ins) { var o = C(fu.src.slice(4)); o.ins.send = o.ins.ret = 'none'; o.ins.on = false; } fu.src = e.target.value; emit('FX unit ' + n + ' now takes its input from ' + (fu.src === 'none' ? 'nothing.' : C(fu.src).name + '.')); } },
-        opts.map(function (o) { return h('option', { key: o[0], value: o[0] }, o[1]); }))),
-    h('p', { key: 'r', className: 'qs-hint' }, ins ? 'Output: back into ' + C(fu.src.slice(4)).name + '\u2019s insert return, so FX return ' + n + ' is quiet.' : 'Output: FX return ' + n + ' (' + C('fxr' + n).name + '), a stereo channel with PEQ, pan and sends to every mix. It sits on layer C.'),
-    h('p', { key: 'i', className: 'qs-hint' }, 'To insert a unit into an input or a mix, use that channel\u2019s Insert tab on the Processing screen.')];
+/* The back panel: feed the unit from a mix and hear it on its FX return, or insert it into one channel. Nothing changes until Apply, as on the desk. */
+function fxCable(i) { var fu = M.fx[i], ins = fu.src.indexOf('ins:') === 0; return { i: i, mode: ins ? 'ins' : 'mix', src: ins ? 'none' : fu.src, ch: ins ? fu.src.slice(4) : null, pick: null }; }
+function insTargets(cat) {
+  var L = cat === 'mix' ? ['lr'].concat(range(1, MIXES).map(function (n) { return 'mx' + n; })) : cat === 'mtx' ? range(1, MTX).map(function (n) { return 'mtx' + n; }) : INS().concat(['st1', 'st2', 'usb']);
+  return L.filter(function (id) { return C(id) && C(id).ins; });
 }
+function insCat(id) { return !id ? 'in' : /^(lr|mx)/.test(id) ? 'mix' : /^mtx/.test(id) ? 'mtx' : 'in'; }
+function FxBack(p) {
+  var i = p.i, n = i + 1, D = p.draft, now = fxCable(i), set = p.set;
+  var dirty = D.mode !== now.mode || (D.mode === 'mix' ? D.src !== now.src : D.ch !== now.ch), ready = dirty && (D.mode === 'mix' || !!D.ch);
+  var srcs = [['none', 'Nothing (unit unused)']].concat(range(1, FXN).map(function (f) { return ['fx' + f, 'FX send ' + f]; }), range(1, MIXES).map(function (m) { return ['mx' + m, 'Mix ' + m + ': ' + C('mx' + m).name]; }));
+  function apply() {
+    var fu = M.fx[i];
+    if (D.mode === 'ins') insSet(C(D.ch), 'send', 'fxu' + n);
+    else {
+      if (now.ch) { var o = C(now.ch); o.ins.send = o.ins.ret = 'none'; o.ins.on = false; }
+      fu.src = D.src; emit('FX unit ' + n + ' now takes its input from ' + (D.src === 'none' ? 'nothing.' : C(D.src).name + '.'));
+    }
+    set(null);
+  }
+  return h('section', { className: 'fxr fx-' + M.fx[i].type, 'aria-label': 'FX' + n + ' back panel' },
+    h('div', { className: 'hd' }, h(FxPlate, { t: M.fx[i].type }), h('div', { className: 'disp' }, h('small', null, 'FX' + n + ' \u00B7 Back panel'), now.ch ? 'Inserted on ' + C(now.ch).name : now.src === 'none' ? 'Unused' : C(now.src).name + ' \u2192 FX return ' + n)),
+    h('div', { className: 'back' },
+      h('div', { className: 'qs-body', style: { padding: 0 } },
+        h(Seg, { label: 'How FX unit ' + n + ' is connected', value: D.mode, options: [['ins', 'Insert'], ['mix', 'Mix \u2192 Return']], onChange: function (v) { set(Object.assign({}, D, { mode: v })); } }),
+        D.mode === 'mix' ? h(Sel, { label: 'Input source', value: D.src, options: srcs, onChange: function (v) { set(Object.assign({}, D, { src: v })); } })
+          : h(Key, { onClick: function () { set(Object.assign({}, D, { pick: insCat(D.ch), was: D.ch, ch: D.ch || 'ip1' })); } }, 'Insert Source/Destination: ' + (D.ch ? C(D.ch).short + ' ' + C(D.ch).name : 'choose')),
+        h('p', { className: 'qs-hint' }, D.mode === 'ins' ? 'The whole channel passes through the unit, so FX return ' + n + ' isn\u2019t used. A new insert starts Out: press Out at the bottom of this screen to switch it In.'
+          : 'Output: FX return ' + n + ' (' + C('fxr' + n).name + '), a stereo channel with PEQ, pan and sends to every mix. It sits on layer C.')),
+      h('div', { className: 'acts', role: 'group', 'aria-label': 'Apply or cancel' },
+        h(Key, { className: 'go', arm: ready, disabled: !ready, onClick: apply }, 'Apply'), h(Key, { className: 'no', disabled: !dirty, onClick: function () { set(null); emit('Back panel changes dropped.'); } }, 'Cancel'))));
+}
+function InsPick(p) {
+  var D = p.draft, L = insTargets(D.pick), ch = L.indexOf(D.ch) < 0 ? L[0] : D.ch;
+  function close() { p.set(Object.assign({}, D, { pick: null, ch: D.was })); }
+  return h(Popup, { title: 'Insert Source/Destination', onClose: close, foot: h(Key, { className: 'go', onClick: function () { p.set(Object.assign({}, D, { pick: null, ch: ch })); emit(C(ch).name + ' chosen. Press Apply to insert FX unit ' + (D.i + 1) + '.'); } }, 'OK') },
+    h(Seg, { label: 'Channel type', value: D.pick, options: [['in', 'Input'], ['mix', 'Mix'], ['mtx', 'Matrix']], onChange: function (v) { p.set(Object.assign({}, D, { pick: v })); } }),
+    h(ListBox, { label: 'Channels for FX unit ' + (D.i + 1), items: L.map(function (id) { var c = C(id); return { num: c.short, text: c.name, tag: c.ins.send !== 'none' ? 'Insert in use' : '', sel: id === ch }; }), onSelect: function (k) { p.set(Object.assign({}, D, { ch: L[k] })); } }));
+}
+function fxLibToggle() { M.fxLib = !M.fxLib; M.fxLibType = M.fx[M.fxSel].type; M.fxLibSel = 0; emit(M.fxLib ? 'FX Library open for FX unit ' + (M.fxSel + 1) + '.' : 'FX Library closed.'); }
 function FxLibrary() {
-  var t = M.fxLibType, fu = M.fx[M.fxSel];
-  var list = FXPRE[t].map(function (x) { return { name: x[0], p: x[1], user: false }; }).concat(M.fxUser.filter(function (u) { return u.type === t; }).map(function (u) { return { name: u.name, p: u.p, user: true }; }));
-  var sel = list[clamp(M.fxLibSel, 0, list.length - 1)];
-  return [h('h3', { key: 'h' }, 'FX Library \u00B7 recalling into FX' + (M.fxSel + 1)),
-    h('div', { key: 't', className: 'qs-params', role: 'group', 'aria-label': 'FX types' }, FXORDER.map(function (k) { return h(Key, { key: k, small: true, pressed: k === t, onClick: function () { M.fxLibType = k; M.fxLibSel = 0; emit(FXTYPES[k].name + ' presets.'); } }, FXTYPES[k].short); })),
-    h('div', { key: 'l', className: 'qs-params', role: 'group', 'aria-label': FXTYPES[t].name + ' presets' }, list.map(function (x, k) { return h(Key, { key: k, pressed: x === sel, onClick: function () { M.fxLibSel = k; emit(x.name + (x.user ? ' (user preset).' : ' (factory preset).')); } }, h('span', { className: 'stack' }, x.name, h('span', { className: 'sub' }, x.user ? 'User' : 'Factory'))); })),
-    h('div', { key: 'a', className: 'qs-params' },
-      h(Key, { onClick: function () { if (!fxOn(t)) return emit(FXTYPES[t].name + ' is an add-on that is switched off. Turn it on in UTILITY > General > Add-Ons.');
-        fu.type = t; fu.p = clone(sel.p); fu.preset = sel.name; M.fxLib = false; emit('Recalled ' + sel.name + ' (' + FXTYPES[t].name + ') into FX unit ' + (M.fxSel + 1) + '.'); } }, 'Recall'),
-      h(Key, { onClick: function () { var nm = 'User ' + (M.fxUser.length + 1) + ': ' + fu.preset; M.fxUser.push({ type: fu.type, name: nm, p: clone(fu.p) }); M.fxLibType = fu.type; emit('Stored FX unit ' + (M.fxSel + 1) + ' as "' + nm + '" in the User library.'); } }, 'Store user preset')),
-    h('p', { key: 'n', className: 'qs-hint' }, 'To change an FX unit\u2019s type, recall a preset that uses the type you want. Preset names here are the simulator\u2019s own. The last seven types stand in for the desk\u2019s optional FX add-ons' + (FXTYPES[t].addon && !fxOn(t) ? '; this one is switched off in UTILITY > General > Add-Ons.' : '.'))];
+  var t = M.fxLibType, fu = M.fx[M.fxSel], user = M.fxLibSrc === 'user', on = fxOn(t);
+  var list = user ? M.fxUser.filter(function (u) { return u.type === t; }) : FXPRE[t].map(function (x) { return { name: x[0], p: x[1] }; });
+  M.fxLibSel = clamp(M.fxLibSel, 0, Math.max(0, list.length - 1));
+  var it = list[M.fxLibSel];
+  function store() {
+    if (M.fxUser.length >= 128) return emit('The FX user library is full (128 presets). Delete one first.');
+    var x = { type: fu.type, name: 'User ' + (M.fxUser.length + 1) + ': ' + fu.preset.replace(/^User \d+: /, ''), p: clone(fu.p) };
+    M.fxUser.push(x); M.fxLibType = fu.type; M.fxLibSrc = 'user'; M.fxLibSel = M.fxUser.filter(function (u) { return u.type === fu.type; }).length - 1;
+    emit('Stored FX unit ' + (M.fxSel + 1) + ' as "' + x.name + '" in the User library.');
+  }
+  return h(Popup, { title: 'FX Library: FX' + (M.fxSel + 1), onClose: fxLibToggle },
+    h('div', { className: 'qs-lib3' },
+      h('div', { className: 'col cats', role: 'group', 'aria-label': 'FX types' }, FXORDER.map(function (k) { return h(Key, { key: k, small: true, pressed: k === t, aria: FXTYPES[k].short + ', ' + FXTYPES[k].name + (fxOn(k) ? '' : ', add-on off'), onClick: function () { M.fxLibType = k; M.fxLibSel = 0; emit(FXTYPES[k].name + ' presets.'); } }, FXTYPES[k].short); })),
+      h('div', { className: 'col' }, h(FxPlate, { t: t }),
+        h(ListBox, { label: FXTYPES[t].name + (user ? ' user' : ' factory') + ' presets', empty: 'No user presets of this type yet. Store New keeps the settings of FX' + (M.fxSel + 1) + '.', items: list.map(function (x, k) { return { num: pad3(k + 1), text: x.name, sel: k === M.fxLibSel }; }), onSelect: function (k) { M.fxLibSel = k; emit(); } }),
+        user && it ? h(Rename, { label: 'Preset name', value: it.name, onSave: function (v) { it.name = v; emit('Renamed to ' + v + '.'); } }) : null),
+      h('div', { className: 'col' },
+        h(Seg, { label: 'Factory or user presets', value: user ? 'user' : 'factory', options: [['factory', 'Factory'], ['user', 'User']], onChange: function (v) { M.fxLibSrc = v; M.fxLibSel = 0; emit(v === 'user' ? 'User presets.' : 'Factory presets.'); } }),
+        h(Key, { className: 'go', disabled: !it, onClick: function () { if (!on) return emit(FXTYPES[t].name + ' is an add-on that is switched off. Turn it on in UTILITY > General > Add-Ons.');
+          fu.type = t; fu.p = clone(it.p); fu.preset = it.name; M.param = null; M.fxLib = false; if (M.fxPanel === 'peq') M.fxPanel = 'front'; emit('Recalled ' + it.name + ' (' + FXTYPES[t].name + ') into FX unit ' + (M.fxSel + 1) + '.'); } }, 'Recall'),
+        user && it && fu.type === t ? confirmOp('fxl-ow', 'Overwrite', function () { it.p = clone(fu.p); emit('Overwrote ' + it.name + ' with the settings of FX unit ' + (M.fxSel + 1) + '.'); }) : h(Key, { key: 'fxl-ow', disabled: true }, 'Overwrite'),
+        h(Key, { key: 'st', onClick: store }, 'Store New'),
+        user && it ? confirmOp('fxl-del', 'Delete', function () { M.fxUser.splice(M.fxUser.indexOf(it), 1); M.fxLibSel = 0; emit('Deleted ' + it.name + '.'); }) : h(Key, { key: 'fxl-del', disabled: true }, 'Delete'))),
+    h('p', { className: 'qs-hint' }, 'Recalling a preset also changes the unit\u2019s type. Preset names are the simulator\u2019s own. The last seven types stand in for the desk\u2019s optional FX add-ons' + (FXTYPES[t].addon && !on ? '; this one is switched off in UTILITY > General > Add-Ons.' : '.')));
 }
-function FxSendReturn(n) {
-  var ret = C('fxr' + n), snd = n <= FXN ? C('fx' + n) : null, row = [];
-  if (snd) row.push(h('h3', { key: 'sh' }, 'Send ' + n),
-    h(ParamBtn, { key: 'sf', d: P('fx' + n, 'fader', 'FX send ' + n + ' level', -60, 10, 0.5, dbTxt) }),
-    h(Toggle, { col: 'red', key: 'sm', on: snd.mute, onClick: function () { snd.mute = !snd.mute; emit('FX send ' + n + (snd.mute ? ' muted.' : ' unmuted.')); }, aria: 'Mute FX send ' + n }, 'Mute'),
-    h(Toggle, { col: 'yellow', key: 'sp', on: snd.pafl, onClick: function () { pafl(snd.id); }, aria: 'PAFL FX send ' + n }, 'PAFL'));
-  row.push(h('h3', { key: 'rh' }, 'Return ' + n),
-    h(ParamBtn, { key: 'rf', d: P(ret.id, 'fader', ret.name + ' return level', -60, 10, 0.5, dbTxt) }),
-    h(ParamBtn, { key: 'rp', d: P(ret.id, 'pan', ret.name + ' balance', -100, 100, 1, panTxt, false, 0) }),
-    h(Toggle, { col: 'red', key: 'rm', on: ret.mute, onClick: function () { ret.mute = !ret.mute; emit(ret.name + (ret.mute ? ' muted.' : ' unmuted.')); }, aria: 'Mute ' + ret.name + ' return' }, 'Mute'),
-    h(Toggle, { col: 'yellow', key: 'rq', on: ret.pafl, onClick: function () { pafl(ret.id); }, aria: 'PAFL ' + ret.name + ' return' }, 'PAFL'));
-  return h('div', { className: 'qs-params', role: 'group', 'aria-label': 'FX send and return controls' }, row);
+/* A small level meter, -40 to +10 dB like the METERS screen. */
+function FxVu(p) {
+  useMeters(); var st = lv(p.id), silent = st.db < -100, d = clamp(st.db + REF, -40, 10);
+  return h('div', { className: 'fx-vu', role: 'meter', 'aria-label': p.name + ' meter', 'aria-valuemin': -40, 'aria-valuemax': 10, 'aria-valuenow': Math.round(d), 'aria-valuetext': silent ? 'no signal' : mdb(st.db) + ' dB' },
+    h('span', { className: 'qm-fill' + (st.db > -3 ? ' clip' : d > 0 ? ' hot' : ''), style: { height: (silent ? 0 : (d + 40) / 50 * 100) + '%' } }));
+}
+function MiniEq(p) {
+  var c = p.c, d = '';
+  for (var k = 0; k <= 60; k++) { var f = FLO * Math.pow(FHI / FLO, k / 60), g = 0; if (c.peq.on) c.peq.bands.forEach(function (b, j) { g += bandCurve(b, j, f); }); d += (k ? 'L' : 'M') + (k * 2) + ' ' + (25 - clamp(g, -15, 15) * 1.5).toFixed(1); }
+  return h('svg', { viewBox: '0 0 120 50', preserveAspectRatio: 'none', 'aria-hidden': 'true' }, h('path', { className: c.peq.on ? '' : 'off', d: d }));
+}
+/* Along the bottom: the unit's send, its return PEQ and its return. An inserted unit has Dry/Wet and In/Out instead. */
+function FxBar(p) {
+  var n = p.n, fu = M.fx[n - 1], ins = fu.src.indexOf('ins:') === 0 ? C(fu.src.slice(4)) : null, ret = C('fxr' + n), snd = n <= FXN ? C('fx' + n) : null;
+  if (ins) return h('div', { className: 'fx-bar', role: 'group', 'aria-label': 'FX' + n + ' insert controls' },
+    h('div', null, h('span', { className: 't' }, 'Inserted on ' + ins.short), h('p', { className: 'qs-hint' }, ins.name)),
+    h('div', null, h('div', { className: 'r' }, h(ParamBtn, { label: 'Dry/Wet', d: Object.assign(P(ins.id, 'ins.wet', 'FX' + n + ' Dry/Wet', 0, 100, 1, pct, false, 100), { get: function () { return ins.ins.wet == null ? 100 : ins.ins.wet; }, set: function (v) { ins.ins.wet = v; } }) }))),
+    h('div', null, h('span', { className: 't' }, 'Insert'), h('div', { className: 'r' }, h(Toggle, { on: ins.ins.on, aria: (ins.ins.on ? 'In' : 'Out') + ': FX' + n + ' insert on ' + ins.name, onClick: function () { ins.ins.on = !ins.ins.on; emit('Insert ' + (ins.ins.on ? 'in' : 'out') + ' on ' + ins.name + '.'); } }, ins.ins.on ? 'In' : 'Out'))));
+  function side(c, title, what) {
+    return h('div', { role: 'group', 'aria-label': what }, h('span', { className: 't' }, title), h('div', { className: 'r' },
+      h(Key, { pressed: c.pafl, col: 'yellow', onClick: function () { pafl(c.id); }, aria: 'PAFL ' + what }, 'PAFL'),
+      h(ParamBtn, { label: 'Level', d: P(c.id, 'fader', what + ' level', -60, 10, 0.5, dbTxt) }),
+      h(Key, { pressed: c.mute, col: 'red', onClick: function () { c.mute = !c.mute; emit(what + (c.mute ? ' muted.' : ' unmuted.')); }, aria: 'Mute ' + what }, 'Mute'),
+      h(FxVu, { id: c.id, name: what })));
+  }
+  return h('div', { className: 'fx-bar', role: 'group', 'aria-label': 'FX send and return controls' },
+    snd ? side(snd, 'Fx' + n + 'Snd', 'FX send ' + n) : h('div', null, h('span', { className: 't' }, 'Fx' + n + 'Snd'), h('p', { className: 'qs-hint' }, 'FX units 5 and 6 have no send of their own. Feed them from a mix, or insert them, on the back panel.')),
+    h('button', { type: 'button', className: 'fx-eq', disabled: M.locked, 'aria-pressed': M.fxPanel === 'peq', 'aria-label': 'PEQ ' + (ret.peq.on ? 'in' : 'out') + ', FX return ' + n + ': ' + (M.fxPanel === 'peq' ? 'back to the FX panel' : 'show and adjust'),
+      onClick: function () { var on = M.fxPanel !== 'peq'; M.fxPanel = on ? 'peq' : 'front'; M.param = null; if (on) M.sel = ret.id; emit(on ? 'Return PEQ of FX unit ' + n + '. Touch the PEQ again to go back.' : 'Front panel of FX unit ' + n + '.'); } },
+      h('span', { className: 'on' + (ret.peq.on ? ' lit' : '') }, 'PEQ', h('i', { 'aria-hidden': 'true' })), h(MiniEq, { c: ret })),
+    side(ret, 'Fx' + n + 'Rtn', 'FX return ' + n));
 }
 function FxScreen() {
-  var i = M.fxSel, n = i + 1, ret = C('fxr' + n);
-  function panel(k, label) { return h(Key, { key: k, small: true, pressed: !M.fxLib && M.fxPanel === k, onClick: function () { M.fxPanel = k; M.fxLib = false; M.param = null; if (k === 'peq') { M.sel = ret.id; } emit(label + ' of FX unit ' + n + '.'); } }, label); }
-  var body = M.fxLib ? FxLibrary() : M.fxPanel === 'back' ? FxBack(i) : M.fxPanel === 'peq'
+  useModel();
+  var i = M.fxSel, n = i + 1, ret = C('fxr' + n), st = useState(null), back = M.fxPanel === 'back';
+  var draft = st[0] && st[0].i === i && back ? st[0] : fxCable(i);
+  var body = back ? h(FxBack, { i: i, draft: draft, set: st[1] }) : M.fxPanel === 'peq'
     ? [h('h3', { key: 'h' }, 'Return PEQ: ' + ret.name), h(EqGraph, { key: 'g', c: ret }), h(EqParams, { key: 'p', c: ret })] : FxFront(i);
-  return h('div', { className: 'qs-body' },
-    h('div', { className: 'qs-params', role: 'group', 'aria-label': 'FX units' }, M.fx.map(function (u, k) {
-      return h(Key, { key: k, small: true, pressed: k === i, onClick: function () { M.fxSel = k; M.param = null; if (M.fxPanel === 'peq') M.sel = 'fxr' + (k + 1); emit('FX unit ' + (k + 1) + ': ' + u.preset + ' (' + FXTYPES[u.type].name + ').'); }, aria: 'FX' + (k + 1) + ' ' + FXTYPES[u.type].short + ', ' + FXTYPES[u.type].name + ', ' + u.preset },
-        h('span', { className: 'stack' }, 'FX' + (k + 1), ' ', h('span', { className: 'sub' }, FXTYPES[u.type].short)));
-    }),
-      h(Key, { small: true, onClick: function () { var ms = tapIn(TAPS.g, function (x) { M.tap = x; }); emit(ms ? 'Global tap: ' + msTxt(ms) + ' (' + bpmTxt(ms) + '). Delays set to Global follow it.' : 'Tap again, in time.'); }, aria: 'Global Tap ' + Math.round(M.tap) + ' ms, tap tempo' },
+  return h('div', { className: 'qs-body fx-page' }, h(WithPopup, { pop: M.fxLib ? FxLibrary() : back && draft.pick ? h(InsPick, { draft: draft, set: st[1] }) : null },
+    h('div', { className: 'fx-top' },
+      h(Key, { onClick: function () { M.fxPanel = back ? 'front' : 'back'; M.param = null; st[1](null); emit((back ? 'Front' : 'Back') + ' panel of FX unit ' + n + '.'); }, aria: (back ? 'Back Panel' : 'Front Panel') + ' shown. Press for the ' + (back ? 'front' : 'back') + ' panel' },
+        h('span', { className: 'stack' }, back ? 'Back' : 'Front', ' ', h('span', { className: 'sub' }, 'Panel'))),
+      h('div', { className: 'fx-units', role: 'tablist', 'aria-label': 'FX units', onKeyDown: tabKeys }, M.fx.map(function (u, k) {
+        return h('button', { key: k, type: 'button', role: 'tab', className: 'qs-tab', disabled: M.locked, 'aria-selected': k === i, 'aria-label': 'FX' + (k + 1) + ' ' + FXPLATE[u.type].join(' ') + ', ' + FXTYPES[u.type].name + ', ' + u.preset,
+          onClick: function () { M.fxSel = k; M.param = null; st[1](null); if (M.fxPanel === 'peq') M.sel = 'fxr' + (k + 1); emit('FX unit ' + (k + 1) + ': ' + u.preset + ' (' + FXTYPES[u.type].name + ').'); } },
+          h('span', null, 'FX' + (k + 1)), h(FxPlate, { t: u.type }));
+      })),
+      h(Key, { onClick: function () { var ms = tapIn(TAPS.g, function (x) { M.tap = x; }); emit(ms ? 'Global tap: ' + msTxt(ms) + ' (' + bpmTxt(ms) + '). Delays set to Global follow it.' : 'Tap again, in time.'); }, aria: 'Global Tap ' + Math.round(M.tap) + ' ms, tap tempo' },
         h('span', { className: 'stack' }, 'Global Tap', ' ', h('span', { className: 'sub' }, Math.round(M.tap) + ' ms')))),
-    h('div', { className: 'qs-params' }, panel('front', 'Front panel'), panel('back', 'Back panel'), panel('peq', 'Return PEQ'),
-      h(Key, { small: true, pressed: M.fxLib, onClick: function () { M.fxLib = !M.fxLib; M.fxLibType = M.fx[i].type; M.fxLibSel = 0; emit(M.fxLib ? 'FX Library open.' : 'FX Library closed.'); } }, 'Library')),
-    h('div', { className: 'qs-split' }, h('div', { className: 'qs-body' }, body)),
-    FxSendReturn(n));
+    h('div', { className: 'qs-body', role: 'tabpanel', 'aria-label': 'FX' + n + (M.fxPanel === 'peq' ? ' return PEQ' : back ? ' back panel' : ' front panel'), style: { padding: 0 } }, body),
+    h(FxBar, { n: n })));
 }
 
 /* ------------------------------------------------------------------ screen: meters */
 /* Meters here read like the desk: -40 to +10 dB, with 0 dB = -18 dBFS (guide and datasheet). */
-var MTABS = [['overview', 'Overview'], ['inputs', 'Inputs'], ['fx', 'FX'], ['mixes', 'Mixes'], ['usb', 'USB/SD'], ['layers', 'Layers'], ['chan', 'Channel Meters']];
+var MTABS = [['overview', 'Overview', 'bars'], ['inputs', 'Inputs', 'input'], ['fx', 'FX', 'wave'], ['mixes', 'Mixes', 'mix'], ['usb', 'USB/SD', 'card'], ['layers', 'Layers', 'layers'], ['chan', 'Channel Meters', 'light']];
 function meterCell(id, small) {
   var c = C(id); if (!c) return null;
   var st = lv(id), d = clamp(st.db + REF, -40, 10), fill = (d + 40) / 50 * 100, silent = st.db < -100;
@@ -4013,9 +4211,7 @@ function MetersScreen() {
   else if (t === 'chan') body = h(ChannelMeters);
   else body = [meterSec('Layer ' + LAYER_NAMES[M.layer] + ' (change it with the layer keys)', layer, false)];
   return h('div', { className: 'qs-body' },
-    h('div', { className: 'qs-tabs' }, h('div', { className: 'qs-tabrow', role: 'tablist', 'aria-label': 'Meter pages' }, MTABS.map(function (x) {
-      return h('button', { key: x[0], type: 'button', role: 'tab', 'aria-selected': t === x[0], className: 'qs-tab one', onClick: function () { M.meter.tab = x[0]; M.param = null; emit(x[0] === 'chan' ? 'Channel Meters.' : x[1] + ' meters.'); } }, h('span', null, x[1]));
-    }))),
+    h(Tabs, { label: 'Meter pages', value: t, tabs: MTABS, onPick: function (k, n) { M.meter.tab = k; M.param = null; emit(k === 'chan' ? 'Channel Meters.' : n + ' meters.'); } }),
     h('div', { className: 'qs-body', role: 'tabpanel', 'aria-label': t }, body),
     t === 'chan' ? null : h('p', { className: 'qs-hint' }, 'Scale \u221240 to +10 dB, with 0 dB at the dashed line, as on the desk. \u25B2 marks a peak. Beside a meter, a second bar shows compressor gain reduction (0 to \u221230 dB) when the compressor is in. Under it, \u25A1 means the gate is in and open, \u25A0 that it is closing the channel. ' + (Engine.on ? '' : 'Start sound to see levels.')));
 }
@@ -4162,18 +4358,23 @@ function FilterEditor(p) {
   var S0 = M.scenes, tgt = p.target, scene = p.scene;
   var groups = [['if', 'Input/FX'], ['mix', 'Mix'], ['other', 'Other']];
   return h('div', { className: 'qs-body' },
-    h('div', { className: 'qs-params', role: 'group', 'aria-label': 'Filter pages' }, groups.map(function (g) { return h(Key, { key: g[0], small: true, pressed: S0.filtTab === g[0], onClick: function () { S0.filtTab = g[0]; emit(g[1] + ' filters.'); } }, g[1] + ' filters'); })),
+    h(SubTabs, { label: 'Filter pages', value: S0.filtTab, onChange: function (k) { S0.filtTab = k; }, tabs: groups.map(function (g) {
+      /* A red dot marks a page with something blocked, as on the desk. */
+      var hot = FILT.some(function (c) { return c[2] === g[0] && c[3].some(function (x) { return tgt[c[0] + '.' + x[0]] || (scene && S0.gfilt[c[0] + '.' + x[0]]); }); });
+      return [g[0], g[1] + ' filters', false, hot ? 'has blocked items' : ''];
+    }) }),
     FILT.filter(function (c) { return c[2] === S0.filtTab; }).map(function (c) {
       return h('div', { key: c[0], className: 'qs-msec' }, h('h3', null, c[1]),
         h('div', { className: 'qs-params' }, c[3].map(function (x) {
           var k = c[0] + '.' + x[0], gb = scene && S0.gfilt[k], b = !!tgt[k];
-          return h(Key, { key: k, small: true, pressed: b || !!gb, disabled: !!gb, onClick: function () { if (b) delete tgt[k]; else tgt[k] = true; emit(c[1] + ' ' + x[1] + ': ' + (b ? 'Allow' : 'Block') + '.'); }, aria: c[1] + ': ' + x[1] + ' ' + (gb ? 'Global block' : b ? 'Block' : 'Allow') + (x[2] === 0 ? ', not simulated' : '') },
+          return h(Key, { key: k, small: true, col: 'red', pressed: b || !!gb, disabled: !!gb, onClick: function () { if (b) delete tgt[k]; else tgt[k] = true; emit(c[1] + ' ' + x[1] + ': ' + (b ? 'Allow' : 'Block') + '.'); }, aria: c[1] + ': ' + x[1] + ' ' + (gb ? 'Global block' : b ? 'Block' : 'Allow') + (x[2] === 0 ? ', not simulated' : '') },
             h('span', { className: 'stack' }, x[1], ' ', h('span', { className: 'sub' }, (gb ? 'Global block' : b ? 'Block' : 'Allow') + (x[2] === 0 ? ' \u00B7 not simulated' : ''))));
         })));
     }),
     h('p', { className: 'qs-hint' }, p.hint));
 }
-var SCTABS = [['manager', 'Scene Manager'], ['editor', 'Cue List Editor'], ['global', 'Global Filter'], ['safes', 'Safes']];
+/* In the desk's order. */
+var SCTABS = [['manager', 'Scene Manager', 'tree'], ['global', 'Global Filter', 'funnel'], ['safes', 'Safes', 'lock'], ['editor', 'Cue List Editor', 'list']];
 function ScenesScreen() {
   var S0 = M.scenes, t = S0.tab, body;
   if (t === 'manager') body = SceneManager();
@@ -4181,9 +4382,7 @@ function ScenesScreen() {
   else if (t === 'global') body = h(FilterEditor, { target: S0.gfilt, hint: 'Global filters apply to every scene and take precedence over each scene\u2019s own filters. Blocked items are left alone on recall. Many engineers block SoftKeys here.' });
   else body = SafesPage();
   return h('div', { className: 'qs-body' },
-    h('div', { className: 'qs-tabs' }, h('div', { className: 'qs-tabrow', role: 'tablist', 'aria-label': 'Scene pages' }, SCTABS.map(function (x) {
-      return h('button', { key: x[0], type: 'button', role: 'tab', 'aria-selected': t === x[0], className: 'qs-tab one', onClick: function () { S0.tab = x[0]; S0.filtFor = null; S0.pending = null; emit(x[1] + '.'); } }, h('span', null, x[1]));
-    }))),
+    h(Tabs, { label: 'Scene pages', value: t, tabs: SCTABS, onPick: function (k, n) { S0.tab = k; S0.filtFor = null; S0.pending = null; emit(n + '.'); } }),
     h('div', { className: 'qs-body', role: 'tabpanel', 'aria-label': t }, body));
 }
 function SceneManager() {
@@ -4223,7 +4422,7 @@ function SceneManager() {
   acts.push(h('div', { key: 'p', className: 'qs-params' },
     h(Toggle, { on: S0.confirm, onClick: function () { S0.confirm = !S0.confirm; emit('Confirm Scene Operations ' + (S0.confirm ? 'on.' : 'off: overwrite, delete and Recall Defaults act on the first press.')); }, aria: 'Confirm Scene Operations' }, 'Confirm Scene Operations')),
     h('p', { key: 'n', className: 'qs-hint' }, 'Storing saves every mix setting. Recall changes everything except what the global or scene filters block and the channels marked safe. On the desk, Confirm Scene Operations lives in Surface Preferences.'));
-  return [h('div', { key: 'm', className: 'qs-params' }, h(Key, { small: true, pressed: !cue, onClick: function () { S0.mode = 'all'; emit('All Scenes: the 300 scene slots.'); } }, 'All Scenes'), h(Key, { small: true, pressed: cue, onClick: function () { S0.mode = 'cue'; emit('Cue List: cues in show order, each pointing at a scene.'); } }, 'Cue List')),
+  return [h('div', { key: 'm' }, h(Seg, { label: 'Scene list', value: cue ? 'cue' : 'all', options: [['all', 'All Scenes'], ['cue', 'Cue List']], onChange: function (v) { S0.mode = v; emit(v === 'cue' ? 'Cue List: cues in show order, each pointing at a scene.' : 'All Scenes: the 300 scene slots.'); } })),
     h('div', { key: 'cols', className: 'qs-cols' },
       h(ListBox, { label: cue ? 'Cue list' : 'All scenes', items: items, empty: 'The cue list is empty. Use Add New, or the Cue List Editor.', onMod: cue ? null : sceneMod, onSelect: function (k) { if (cue) S0.cueSel = k; else S0.sel = k; S0.pending = null; emit(); } }),
       h('div', { className: 'qs-body' }, acts))];
@@ -4252,7 +4451,7 @@ function SafesPage() {
   var S0 = M.scenes, t = S0.safeTab;
   var lists = { in: range(1, 32).map(function (n) { return 'ip' + n; }).concat(['st1', 'st2', 'usb']), fx: range(1, FXN).map(function (n) { return 'fx' + n; }).concat(range(1, FXR).map(function (n) { return 'fxr' + n; })),
     mix: ['lr'].concat(range(1, MIXES).map(function (n) { return 'mx' + n; }), range(1, MTX).map(function (n) { return 'mtx' + n; })) };
-  return [h('div', { key: 't', className: 'qs-params', role: 'group', 'aria-label': 'Safe pages' }, [['in', 'Inputs'], ['fx', 'FX'], ['mix', 'Mix']].map(function (x) { return h(Key, { key: x[0], small: true, pressed: t === x[0], onClick: function () { S0.safeTab = x[0]; emit(x[1] + ' safes.'); } }, x[1]); })),
+  return [h(SubTabs, { key: 't', label: 'Safe pages', value: t, tabs: [['in', 'Inputs'], ['fx', 'FX'], ['mix', 'Mix']], onChange: function (k) { S0.safeTab = k; } }),
     h('div', { key: 'l', className: 'qs-params' }, lists[t].map(function (id) { var on = !!S0.safes[id], c = C(id);
       return h(Toggle, { col: 'blue', key: id, small: true, on: on, onClick: function () { if (on) delete S0.safes[id]; else S0.safes[id] = true; emit(c.name + (on ? ' is no longer safe.' : ' is safe: scene recalls leave it alone.')); }, aria: c.name + ' Safe' }, h('span', { className: 'stack' }, c.name, ' ', h('span', { className: 'sub' }, on ? 'Safe' : '\u2014'))); })),
     h('p', { key: 'n', className: 'qs-hint' }, 'A safe channel ignores every scene recall, which suits an announcement mic or background music. Talkback (input 12 here) starts safe. An FX return marked safe also keeps its FX unit.')];
