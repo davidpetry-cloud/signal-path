@@ -1158,15 +1158,30 @@ var Engine = (function () {
     });
   }
 
-  /* -------- the demo band: 4 bars, 96 BPM, Am - F - C - G */
-  var BPM = 96, SPB = 60 / BPM / 4;
-  var ROOTS = [45, 41, 48, 43];
-  var CHORDS = [[57, 60, 64], [53, 57, 60], [55, 60, 64], [55, 59, 62]];
-  var MEL = [[69, -1, 72, -1, 71, -1, 69, -1, 67, -1, -1, -1, 64, -1, -1, -1], [65, -1, 67, -1, 69, -1, 72, -1, 69, -1, -1, -1, -1, -1, -1, -1],
-             [67, -1, 64, -1, 67, -1, 72, -1, 71, -1, 67, -1, 64, -1, -1, -1], [62, -1, 64, -1, 67, -1, 71, -1, 74, -1, -1, -1, 71, -1, -1, -1]];
+  /* -------- the demo band: an original 16-bar song at 96 BPM, 8 bars of verse and 8 of chorus.
+     Every sound is worked out here from scratch: no recordings or samples. Notes are rendered into buffers once, when
+     sound first starts, then played. Peaks are set by PEAK, so the gain lesson's numbers don't depend on the sounds. */
+  var BPM = 96, SPB = 60 / BPM / 4, BARS = 16, LEAD = 0.14;
+  var ROOTS = [45, 41, 48, 43, 45, 41, 48, 43, 41, 48, 43, 45, 41, 48, 43, 43];          /* Am F C G twice, then F C G Am, F C G G */
+  var TRIAD = { 45: [57, 60, 64], 41: [53, 57, 60], 48: [55, 60, 64], 43: [55, 59, 62] };
+  /* The singer's lines, 2 bars each, sung an octave lower: [step, length in steps, note, opening sound, vowel, closing sound]. */
+  var LINES = [
+    [[0, 3, 64, 't', 'er', ''], [3, 1, 64, 'dh', 'uh', ''], [4, 4, 67, 'l', 'ai', 't'], [8, 4, 69, 'd', 'au', 'n'], [12, 8, 67, 'l', 'oh', '']],
+    [[0, 3, 65, 'h', 'ee', ''], [3, 1, 65, 'dh', 'uh', ''], [4, 4, 69, 'k', 'au', 'd'], [8, 2, 67, 'b', 'ee', ''], [10, 9, 64, 'g', 'ih', 'n']],
+    [[0, 2, 64, '', 'eh', ''], [2, 2, 64, 'v', 'ee', ''], [4, 4, 67, 's', 'au', 'n'], [8, 3, 72, 'w', 'ee', ''], [12, 8, 71, 'n', 'oh', '']],
+    [[0, 3, 69, 'l', 'eh', 't'], [3, 1, 67, 'dh', 'uh', ''], [4, 3, 67, 'm', 'oo', ''], [7, 3, 65, 's', 'ih', 'k'], [12, 10, 67, '', 'ih', 'n']],
+    [[0, 4, 72, 's', 'ih', 'n'], [4, 2, 72, '', 'ih', 't'], [6, 5, 69, 'b', 'ah', 'k'], [12, 3, 67, 't', 'oo', ''], [16, 11, 67, 'm', 'ee', '']],
+    [[0, 4, 71, 'l', 'au', 'd'], [4, 2, 71, '', 'ah', 'n'], [6, 5, 74, 'k', 'ee', ''], [12, 3, 72, '', 'ah', 'n'], [16, 11, 69, 'f', 'ee', '']],
+    [[0, 4, 72, 's', 'ih', 'n'], [4, 2, 72, '', 'ih', 't'], [6, 5, 69, 'b', 'ah', 'k'], [12, 3, 72, 't', 'oo', ''], [16, 11, 76, 'm', 'ee', '']],
+    [[0, 4, 74, 's', 'oh', ''], [4, 4, 74, 'w', 'ee', ''], [8, 4, 71, 'k', 'ah', 'n'], [12, 4, 69, 'b', 'ee', ''], [16, 12, 71, 'f', 'ee', '']]];
+  /* First four formants in Hz (textbook adult averages, rounded), then how loud each is. Two sets make a glide. */
+  var VOW = { ah: [[740, 1180, 2650, 3700]], eh: [[560, 1850, 2650, 3700]], ih: [[430, 2050, 2700, 3700]], ee: [[330, 2350, 3050, 3800]], oh: [[540, 950, 2550, 3600], [430, 820, 2500, 3600]],
+    oo: [[340, 900, 2400, 3500]], uh: [[620, 1230, 2600, 3700]], er: [[500, 1350, 1750, 3500]], ai: [[720, 1200, 2600, 3700], [400, 2100, 2800, 3700]], au: [[740, 1250, 2600, 3700], [430, 950, 2500, 3600]] };
+  /* Highest peak each instrument sends its socket, before the socket's own 6 dB trim. */
+  var PEAK = { ip1: 0.88, ip2: 0.76, ip3: 0.47, ip4: 0.62, ip5: 0.48, ip6: 0.37, ip7: 0.5, ip8: 0.22, ip9: 0.48, ip10: 0.15, ip11: 0.13 };
   function mtof(m) { return 440 * Math.pow(2, (m - 69) / 12); }
-  // The band enters each channel 6 dB down, so the default mix peaks well below the Pk point.
-  /* The band plays into the Local sockets (instrument n into Local n); each channel takes the socket it is patched to. */
+  /* The band plays into the Local sockets (instrument n into Local n), 6 dB down, so the default mix peaks well below the
+     Pk point; each channel takes the socket it is patched to. */
   function out(id) { return sockNode('Local ' + id.slice(2)); }
   function sockNode(sk) { E.sock = E.sock || {}; if (!E.sock[sk]) E.sock[sk] = mkGain(0.5); return E.sock[sk]; }
   function srcFor(sk) { if (/^Local \d+$/.test(sk)) return sockNode(sk); if (sk === 'Talkbk') return E.tbIn; if (sk === 'SigGen') return E.sgLvl; return null; }
@@ -1180,22 +1195,175 @@ var Engine = (function () {
       if (want) { var g = mkGain(1); want.connect(g); g.connect(E.n[id].in); E.patch[id] = { src: want, g: g }; }
     });
   }
+
+  /* Rendering. rnd() is a seeded noise source, so the band is the same every time. */
+  var seed = 1, TAU = 2 * Math.PI;
+  function rnd() { seed = (seed * 16807) % 2147483647; return seed / 1073741823.5 - 1; }
+  function biq(type, f, q, sr) {   /* one filter as a function of one sample; set() retunes it */
+    var b0, b1, b2, a1, a2, x1 = 0, x2 = 0, y1 = 0, y2 = 0;
+    function run(x) { var y = b0 * x + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2; x2 = x1; x1 = x; y2 = y1; y1 = y; return y; }
+    run.set = function (fr, qq) {
+      var w = TAU * Math.min(fr, sr * 0.45) / sr, c = Math.cos(w), al = Math.sin(w) / (2 * qq), a0 = 1 + al;
+      if (type === 'bp') { b0 = al / a0; b1 = 0; b2 = -b0; } else if (type === 'lp') { b1 = (1 - c) / a0; b0 = b2 = b1 / 2; } else { b1 = -(1 + c) / a0; b0 = b2 = -b1 / 2; }
+      a1 = -2 * c / a0; a2 = (1 - al) / a0;
+    };
+    run.set(f, q); return run;
+  }
+  /* A buffer worked out a slice at a time: call it until it returns the finished buffer. fn(sr) returns a function of
+     time and sample number. */
+  function render(sec, peak, fn, rate) {
+    var sr = Math.min(A().sampleRate, rate || 48000), n = Math.floor(sec * sr), b = A().createBuffer(1, n, sr), d = b.getChannelData(0), f = fn(sr), mx = 0, i = 0, fade = Math.floor(0.008 * sr);
+    return function () {
+      for (var to = Math.min(n, i + 1024); i < to; i++) { d[i] = f(i / sr, i); if (n - i < fade) d[i] *= (n - i) / fade; var a = Math.abs(d[i]); if (a > mx) mx = a; }
+      if (i < n) return null;
+      for (var k = 0; k < n; k++) d[k] *= peak / (mx || 1);
+      return b;
+    };
+  }
+  function ex(t, tau) { return Math.exp(-t / tau); }
+  function rKick() { return render(0.5, PEAK.ip1, function (sr) {
+    var ph = 0, click = biq('bp', 3400, 0.8, sr), box = biq('bp', 380, 3, sr);
+    return function (t) { ph += (47 + 95 * ex(t, 0.022) + 260 * ex(t, 0.004)) / sr; var n = rnd();
+      return Math.tanh(1.5 * Math.sin(TAU * ph) * Math.min(1, t / 0.0008) * ex(t, 0.1)) + 1.1 * click(n * ex(t, 0.005)) + 0.9 * box(n * ex(t, 0.03)); };
+  }, 24000); }
+  function rSnare() { return render(0.45, PEAK.ip2, function (sr) {
+    var wire = biq('hp', 1700, 0.7, sr), top = biq('lp', 9500, 0.7, sr), crack = biq('bp', 3000, 0.9, sr), p1 = 0, p2 = 0;
+    return function (t) { p1 += (186 + 70 * ex(t, 0.012)) / sr; p2 += (332 + 60 * ex(t, 0.01)) / sr; var n = rnd();
+      return 0.75 * Math.sin(TAU * p1) * ex(t, 0.07) + 0.4 * Math.sin(TAU * p2) * ex(t, 0.045) + 0.13 * Math.sin(TAU * 915 * t) * ex(t, 0.11)
+        + 0.62 * top(wire(n)) * (0.7 * ex(t, 0.035) + 0.45 * ex(t, 0.11)) + 1.3 * crack(n * ex(t, 0.006)); };
+  }); }
+  function rHat(tau, sec) { return function () { return render(sec, PEAK.ip3, function (sr) {
+    var R = [2, 3, 4.16, 5.43, 6.79, 8.21], hp = biq('hp', 7200, 0.8, sr), h2 = biq('hp', 6000, 0.7, sr), bell = biq('bp', 9800, 1.5, sr);
+    return function (t) { var m = 0; for (var k = 0; k < 6; k++) m += (R[k] * 418 * t) % 1 < 0.5 ? 1 : -1; var x = h2(hp(m * 0.16 + rnd() * 0.45));
+      return (x + 0.5 * bell(x)) * Math.min(1, t / 0.0006) * (0.65 * ex(t, tau) + 0.35 * ex(t, tau / 5)); };
+  }); }; }
+  function rTom(f) { return function () { return render(0.6, PEAK.ip4, function (sr) {
+    var ph = 0, p2 = 0, st = biq('bp', 2300, 0.8, sr);
+    return function (t) { var bend = 1 + 0.45 * ex(t, 0.03); ph += f * bend / sr; p2 += f * 1.59 * bend / sr;
+      return Math.sin(TAU * ph) * ex(t, 0.17) + 0.35 * Math.sin(TAU * p2) * ex(t, 0.07) + 0.9 * st(rnd() * ex(t, 0.008)); };
+  }, 24000); }; }
+  function rBass(m) { return function () { return render(1.1, PEAK.ip5, function (sr) {   /* fingered bass: harmonics that die away from the top down */
+    var f = mtof(m), H = [1, 0.75, 0.42, 0.3, 0.16, 0.1, 0.07, 0.04], thumb = biq('bp', 750, 1, sr);
+    return function (t) { var y = 0; for (var k = 0; k < 8; k++) y += H[k] * Math.sin(TAU * f * (k + 1) * t * (1 + 0.0002 * k * k)) * ex(t, 0.45 / (1 + 0.7 * k));
+      return Math.tanh(0.9 * y) * Math.min(1, t / 0.004) + 0.5 * thumb(rnd() * ex(t, 0.01)); };
+  }, 12000); }; }
+  function rGtr(m) { return function () { return render(1.5, 1, function (sr) {   /* a plucked string (Karplus-Strong) in a small body, a little harsh near 3 kHz */
+    var N = sr / mtof(m) - 0.5, L = Math.floor(N), fr = N - L, w = Math.max(3, Math.floor(L * 0.17)), line = new Float32Array(L + 2), i, j = 0, y1 = 0, prev = 0;
+    for (i = 0; i < L + 2; i++) { var x = rnd(); prev += 0.72 * (x - prev); line[i] = prev; }
+    for (i = L + 1; i >= w; i--) line[i] -= 0.85 * line[i - w];
+    var b1 = biq('bp', 205, 2.5, sr), b2 = biq('bp', 410, 3, sr), hz = biq('bp', 3100, 1.6, sr), hp = biq('hp', 90, 0.7, sr), damp = Math.pow(0.001, 1 / (mtof(m) * 3.2)), P = L + 1;
+    return function (t) { var a = line[j], b = line[(j + 1) % P], v = a + (1 - fr) * (b - a), y = damp * (0.62 * v + 0.38 * y1); y1 = v; line[j] = y; j = (j + 1) % P;
+      return hp(v + 0.9 * b1(v) + 0.7 * b2(v) + 1.4 * hz(v)); };
+  }, 32000); }; }
+  function rKeys(m) { return function () { return render(1.8, 1, function () {   /* electric piano: a soft tine and a warm body, by FM */
+    var f = mtof(m);
+    return function (t) { return Math.min(1, t / 0.002) * (Math.sin(TAU * f * t + (1.5 * ex(t, 0.28) + 0.25) * Math.sin(TAU * f * t)) * ex(t, 0.8) + 0.32 * Math.sin(TAU * f * 1.003 * t + 0.9 * ex(t, 0.05) * Math.sin(TAU * f * 14 * t)) * ex(t, 0.35)); };
+  }, 24000); }; }
+  function rPad(root) { return function () { return render(SPB * 16 + 0.7, PEAK.ip8, function (sr) {
+    var P = []; TRIAD[root].forEach(function (m) { [0.9965, 1.0035].forEach(function (d) { P.push([mtof(m) * d / sr, (rnd() + 1) / 2]); }); });
+    var lp = biq('lp', 1000, 0.7, sr), l2 = biq('lp', 1500, 0.7, sr), len = SPB * 16;
+    return function (t, i) { if (i % 64 === 0) lp.set(900 + 350 * Math.sin(TAU * 0.2 * t), 0.7); var y = 0; for (var k = 0; k < 6; k++) { var p = P[k]; p[1] += p[0]; if (p[1] >= 1) p[1] -= 1; y += 2 * p[1] - 1; }
+      return l2(lp(y)) * Math.min(1, t / 0.5) * (t > len ? Math.max(0, 1 - (t - len) / 0.7) : 1); };
+  }, 12000); }; }
+  function rShaker() { return render(0.11, PEAK.ip11, function (sr) {
+    var a = biq('bp', 6200, 1.1, sr), h = biq('hp', 3200, 0.7, sr);
+    return function (t) { return h(a(rnd())) * Math.min(1, t / 0.018) * (t > 0.018 ? ex(t - 0.018, 0.02) : 1); };
+  }); }
+  /* A sung line. A buzzing source like vocal folds goes through four moving formants, with breath, vibrato that grows on
+     held notes, consonants, and the closeness of a mic at the lips (a boom near 200 Hz, popped "b" sounds and strong "s" sounds). */
+  var STOPS = { t: [4200, 0.02, 0.9], k: [2100, 0.03, 0.9], d: [3300, 0.012, 0.45], b: [500, 0.012, 0.5], g: [1700, 0.016, 0.45] };
+  var FRIC = { s: [6800, 0.13, 1.5], f: [5000, 0.1, 0.4], h: [1500, 0.07, 0.35], v: [3000, 0.05, 0.15], dh: [3600, 0.04, 0.15] }, MURM = { m: [900], n: [1500], l: [1150], w: [700], v: [1100], dh: [1300] };
+  function rSing(line, peak, size, soft) { return function () {
+    var last = line[line.length - 1];
+    return render((last[0] + last[1]) * SPB + 0.45, peak, function (sr) {
+      var S = line.map(function (n) { var t0 = LEAD + n[0] * SPB; return { t0: t0, t1: t0 + n[1] * SPB * 0.94, f: mtof(n[2] - (soft ? 0 : 12)), on: n[3], V: VOW[n[4]], off: n[5] }; });
+      var F = [0, 1, 2, 3].map(function (k) { return biq('bp', 500 * (k + 1), 6, sr); }), G = soft ? [1, 0.5, 0.3, 0.2] : [1, 0.85, 1, 0.8], fz = [600, 1200, 2600, 3700], cur = 0, ph = 0, f0 = S[0].f * 0.94, amp = 0, amT = 0, frAmp = 0, frT = 0, jit = 0;
+      var hiss = biq('bp', 5000, 1.2, sr), warm = biq('bp', 210, 1.1, sr), air = biq('hp', 100, 0.7, sr), popK = ex(1 / sr, 0.05), tilt = 0, c4 = 1 - Math.exp(-1 / (0.012 * sr)), cr = 1 - Math.exp(-1 / (0.004 * sr)), gl = 1 - Math.exp(-1 / (0.028 * sr)), fc = 5000, murm = 0, pop = 0;
+      return function (t, i) {
+        while (cur < S.length - 1 && t > S[cur + 1].t0 - 0.12) cur++;
+        var s = S[cur], u = t - s.t0, dur = s.t1 - s.t0;
+        if (i % 32 === 0) {
+          var st = STOPS[s.on], fr = FRIC[s.on], mu = MURM[s.on], late = t - s.t1, x = clamp(u / dur, 0, 1), V = s.V, tg = V[0];
+          if (V.length > 1) { var mix = clamp((x - 0.45) / 0.4, 0, 1); tg = V[0].map(function (a, k) { return a + (V[1][k] - a) * mix; }); }
+          murm = 0; amT = 0; frT = 0;
+          if (u < 0) {   /* the opening sound leads into the beat */
+            if (mu && u > -0.07) { murm = 1; amT = 0.4; } if (fr && u > -fr[1]) { frT = fr[2]; fc = fr[0]; } if (st && u > -st[1]) { frT = st[2]; fc = st[0]; if (s.on === 'b') pop = 1; }
+          } else if (late < 0) { amT = (0.82 + 0.18 * Math.sin(Math.PI * Math.min(1, x * 1.2))) * (s.off === 'n' && late > -0.09 ? 0.45 : 1); if (s.off === 'n' && late > -0.09) murm = 1; }
+          else { var end = STOPS[s.off]; if (end && late > 0.03 && late < 0.03 + end[1]) { frT = end[2] * 0.7; fc = end[0]; } }
+          if (murm) tg = [270, (mu || [1500])[0], 2300, 3400];
+          for (var k = 0; k < 4; k++) { fz[k] += 0.09 * (tg[k] * size - fz[k]); F[k].set(fz[k], [7, 9, 11, 12][k]); }
+          hiss.set(fc, fc > 6000 ? 1.6 : 1);
+        }
+        amp += (amT > amp ? c4 : c4 * 0.45) * (amT - amp); frAmp += cr * (frT - frAmp); jit += 0.0008 * (rnd() - jit);
+        f0 += gl * (s.f * (u < 0.05 && u > -0.12 ? 0.985 : 1) - f0);
+        var vib = 1 + 0.011 * clamp((u - 0.28) / 0.35, 0, 1) * Math.sin(TAU * 5.4 * t) + jit * 0.25, inc = f0 * vib / sr;
+        ph += inc; if (ph >= 1) ph -= 1;
+        var saw = 2 * ph - 1; if (ph < inc) { var a = ph / inc; saw -= a + a - a * a - 1; } else if (ph > 1 - inc) { var b = (ph - 1) / inc; saw -= b * b + b + b + 1; }
+        var n = rnd(), src = saw + n * (soft ? 0.12 : 0.07) * (1 - ph); tilt += (soft ? 0.4 : 0.8) * (src - tilt);
+        var y = 0; for (var q = 0; q < 4; q++) y += G[q] * F[q](tilt);
+        y = y * amp * 3; pop *= popK; return air(y + 0.75 * warm(y) + frAmp * 0.5 * hiss(n)) + (soft ? 0 : 0.35 * pop * Math.sin(TAU * 62 * t));
+      };
+    }, soft ? 16000 : 24000);
+  }; }
+
+  var BASSN = [42, 47], GTRN = [55, 59, 62, 65, 69, 72, 76], KEYN = [55, 60, 64], band = { buf: {}, ready: false };
+  function bandJobs() {
+    var J = [['kick', rKick], ['snare', rSnare], ['hat', rHat(0.035, 0.16)], ['open', rHat(0.16, 0.6)], ['tom0', rTom(172)], ['tom1', rTom(128)], ['tom2', rTom(92)], ['shaker', rShaker]];
+    BASSN.forEach(function (m) { J.push(['b' + m, rBass(m)]); }); GTRN.forEach(function (m) { J.push(['g' + m, rGtr(m)]); }); KEYN.forEach(function (m) { J.push(['k' + m, rKeys(m)]); });
+    Object.keys(TRIAD).forEach(function (r) { J.push(['p' + r, rPad(+r)]); });
+    LINES.forEach(function (l, i) {
+      J.push(['v' + i, rSing(l, PEAK.ip9 * (i < 4 ? 0.84 : 1), 1, false)]);   /* backing: soft "oo" under the verse, "ah" harmony in the chorus */
+      var a = TRIAD[ROOTS[i * 2]], b = TRIAD[ROOTS[i * 2 + 1]], vw = i < 4 ? 'oo' : 'ah'; J.push(['h' + i, rSing([[0, 15.5, a[1] + (i < 4 ? 0 : 12), i < 4 ? '' : 'h', vw, ''], [16, 15, b[1] + (i < 4 ? 0 : 12), '', vw, '']], PEAK.ip10 * (i < 4 ? 0.75 : 1), 1.14, true)]);
+    });
+    return J;
+  }
+  /* Works through the jobs in short turns, so the page stays responsive. The band starts once every instrument and the
+     first sung line are ready; the later lines are finished, in shorter turns, while it plays. */
+  function bandBuild() {
+    if (band.J) return; band.J = bandJobs(); seed = 1; var now = null, name = '';
+    (function turn() {
+      var t0 = performance.now();
+      while (performance.now() - t0 < (band.ready ? 18 : 60)) {
+        if (!now) { if (!band.J.length) return; var j = band.J.shift(); name = j[0]; now = j[1](); }
+        var b = now(); if (b) { band.buf[name] = b; now = null; if (name === 'h0') { band.ready = true; bandCue(); if (E.on) emit(soundOn()); } }
+      }
+      setTimeout(turn, 0);
+    })();
+  }
+  /* Back to the start of the line, from the step before it, with nothing left over from before. */
+  function bandCue() {
+    (E.live || []).forEach(function (s) { try { s.stop(); } catch (e) {} }); E.live = [];
+    E.step = Math.floor((E.step || 0) / 32) * 32 + 16 * BARS - 1; E.nextT = A().currentTime + 0.1;
+  }
+  /* Real mics also hear their neighbours: a little drum bleed, in dB, between the kit's mics and into the vocal mics. */
+  var BLEED = [['ip1', 'ip2', -28], ['ip2', 'ip1', -30], ['ip2', 'ip3', -24], ['ip3', 'ip2', -26], ['ip1', 'ip4', -30], ['ip2', 'ip4', -28]];
+  function inst(id) {
+    if (E.inst) return E.inst[id];
+    E.inst = {}; for (var i = 1; i <= 11; i++) { E.inst['ip' + i] = mkGain(1); E.inst['ip' + i].connect(out('ip' + i)); }
+    BLEED.forEach(function (b) { var g = mkGain(dbLin(b[2])); E.inst[b[0]].connect(g); g.connect(out(b[1])); });
+    var room = mkGain(1), far = A().createDelay(0.05), dull = mkBq('lowpass'); far.delayTime.value = 0.007; dull.frequency.value = 5000;
+    ['ip1', 'ip2', 'ip3', 'ip4'].forEach(function (d) { E.inst[d].connect(room); }); room.connect(far); far.connect(dull);
+    [['ip9', -34], ['ip10', -36]].forEach(function (v) { var g = mkGain(dbLin(v[1])); dull.connect(g); g.connect(out(v[0])); });
+    var floor = A().createBufferSource(), low = mkBq('lowpass'), lg = mkGain(0.2);   /* stage rumble in the lead vocal's mic, for the HPF to remove */
+    floor.buffer = E.noise; floor.loop = true; low.frequency.value = 70; floor.connect(low); low.connect(lg); lg.connect(out('ip9')); floor.start();
+    return E.inst[id];
+  }
+  function hit(name, id, t, v, rate, len) {
+    var b = band.buf[name]; if (!b) return;
+    var s = A().createBufferSource(), g = mkGain(v == null ? 1 : v); s.buffer = b; if (rate) s.playbackRate.value = rate;
+    s.connect(g); g.connect(inst(id)); s.start(t);
+    if (len) { g.gain.setValueAtTime(v == null ? 1 : v, t + len); g.gain.setTargetAtTime(0, t + len, 0.025); s.stop(t + len + 0.2); }
+    E.live = E.live || []; E.live.push(s); s.onended = function () { var i = E.live.indexOf(s); if (i >= 0) E.live.splice(i, 1); g.disconnect(); };
+  }
+  function near(set, pre, m, id, t, v, len) {   /* the closest rendered note, retuned */
+    var n = set.reduce(function (a, b) { return Math.abs(b - m) < Math.abs(a - m) ? b : a; }); hit(pre + n, id, t, v, Math.pow(2, (m - n) / 12), len);
+  }
   function env(g, t, a, peak, d, sus, r) {
     g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(peak, t + a);
     g.gain.exponentialRampToValueAtTime(Math.max(sus, 0.0001), t + a + d);
     if (r) g.gain.exponentialRampToValueAtTime(0.0001, t + a + d + r);
   }
-  function noise(t, dur, dest, type, f, q, peak, decay) {
-    var s = A().createBufferSource(); s.buffer = E.noise; var b = mkBq(type); b.frequency.value = f; b.Q.value = q || 0.7; var g = mkGain(0);
-    s.connect(b); b.connect(g); g.connect(dest); env(g, t, 0.001, peak, decay, 0.0001); s.start(t, Math.random() * 0.5); s.stop(t + dur);
-  }
-  function tone(t, type, f, dest, peak, a, d, sus, r, len, f2, filt) {
-    var o = A().createOscillator(); o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + 0.12);
-    var g = mkGain(0), node = o;
-    if (filt) { var lp = mkBq('lowpass'); lp.frequency.setValueAtTime(filt[0], t); lp.frequency.exponentialRampToValueAtTime(filt[1], t + (filt[2] || 0.3)); lp.Q.value = filt[3] || 1; o.connect(lp); node = lp; }
-    node.connect(g); g.connect(dest); env(g, t, a, peak, d, sus, r); o.start(t); o.stop(t + len);
-  }
-  function voice(t, m, dest, vowel, peak, len) {
+  function voice(t, m, dest, vowel, peak, len) {   /* the talkback mic's stand-in speech */
     var o = A().createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(mtof(m), t);
     var lfo = A().createOscillator(), lg = mkGain(mtof(m) * 0.012); lfo.frequency.value = 5.2; lfo.connect(lg); lg.connect(o.frequency);
     var F = vowel === 'ah' ? [[750, 8, 1], [1200, 10, 0.5], [2600, 12, 0.25]] : [[320, 8, 1], [800, 10, 0.35], [2300, 12, 0.12]];
@@ -1203,23 +1371,25 @@ var Engine = (function () {
     g.connect(dest); env(g, t, 0.04, peak, 0.1, peak * 0.8, null); g.gain.setTargetAtTime(0.0001, t + len, 0.06);
     o.start(t); lfo.start(t); o.stop(t + len + 0.4); lfo.stop(t + len + 0.4);
   }
-  function play(st, t) {
-    var bar = Math.floor(st / 16) % 4, s = st % 16;
-    if (s === 0 || s === 10 || (s === 8 && bar !== 3)) tone(t, 'sine', 130, out('ip1'), 0.9, 0.001, 0.25, 0.0001, null, 0.4, 42);
-    if (s === 4 || s === 12) { noise(t, 0.25, out('ip2'), 'bandpass', 1900, 0.6, 0.7, 0.18); tone(t, 'triangle', 190, out('ip2'), 0.4, 0.001, 0.08, 0.0001, null, 0.15); }
-    if (s % 2 === 0) noise(t, 0.12, out('ip3'), 'highpass', 7500, 0.7, s === 14 ? 0.35 : 0.22, s === 14 ? 0.22 : 0.05);
-    if (bar === 3 && s >= 12) tone(t, 'sine', [190, 160, 130, 105][s - 12], out('ip4'), 0.8, 0.001, 0.3, 0.0001, null, 0.4, [150, 125, 100, 80][s - 12]);
-    if ([0, 3, 6, 8, 11, 14].indexOf(s) >= 0) { var bn = ROOTS[bar] + (s === 6 ? 12 : 0); tone(t, 'sawtooth', mtof(bn), out('ip5'), 0.5, 0.005, 0.18, 0.25, 0.08, SPB * 2.2, null, [900, 260, 0.2, 2]); }
-    if (s % 2 === 1) { var cn = CHORDS[bar][(s >> 1) % 3] + 12; tone(t, 'sawtooth', mtof(cn), out('ip6'), 0.32, 0.002, 0.2, 0.0001, null, 0.35, null, [3200, 700, 0.25, 3]); }
-    if (s === 2 || s === 6 || s === 10 || s === 14) CHORDS[bar].forEach(function (cn) { tone(t, 'triangle', mtof(cn), out('ip7'), 0.2, 0.004, 0.25, 0.05, 0.08, SPB * 1.6); });
-    if (s === 0) CHORDS[bar].forEach(function (cn, k) { tone(t, 'sawtooth', mtof(cn) * (k ? 1.003 : 0.997), out('ip8'), 0.08, 0.6, 0.5, 0.07, 0.4, SPB * 16, null, [1400, 1200, 1, 0.7]); });
-    var mn = MEL[bar][s]; if (mn > 0) voice(t, mn, out('ip9'), 'ah', 0.35, SPB * (s === 8 || s === 12 ? 3.5 : 1.8));
-    if (s === 0) voice(t, CHORDS[bar][1] + 12, out('ip10'), 'oo', 0.25, SPB * 14);
-    noise(t, 0.08, out('ip11'), 'bandpass', 5200, 1.2, s % 4 === 2 ? 0.18 : 0.09, 0.04);
-    if (M.tb.on && s % 4 !== 3) voice(t, 48 + (st * 5) % 7, E.tbIn, (st >> 1) % 2 ? 'ah' : 'oo', 0.3, SPB * 0.8);   /* talkback "speech" */
+  function play(st, t0) {
+    var bar = Math.floor(st / 16) % BARS, s = st % 16, ch = bar >= 8, last = bar % 4 === 3, root = ROOTS[bar], tri = TRIAD[root];
+    var t = t0 + ((st * 7) % 5 - 2) * 0.0012, on = function (L) { return L.indexOf(s) >= 0; };   /* a few ms of human timing */
+    if (on(ch ? [0, 6, 8, 10] : [0, 8, 10]) && !(last && s > 8)) hit('kick', 'ip1', t0, s === 0 || s === 8 ? 1 : 0.88);
+    if (s === 4 || s === 12) hit('snare', 'ip2', t, ch ? 1 : 0.86); else if (on([7, 9]) && !ch) hit('snare', 'ip2', t, 0.1);
+    if (s % 2 === 0) { if (s === 14 && !last) hit('open', 'ip3', t, 0.9, 1, SPB * 1.8); else hit('hat', 'ip3', t, (s % 4 === 0 ? 0.75 : 0.5) * (ch ? 1.2 : 1), 1 + 0.01 * (st % 3)); }
+    if (last && s >= 12) hit('tom' + [0, 0, 1, 2][s - 12], 'ip4', t, s === 13 ? 0.7 : 1);
+    if (on(ch ? [0, 2, 4, 6, 8, 10, 12, 14] : [0, 3, 6, 8, 11, 14])) near(BASSN, 'b', root - (root > 45 ? 12 : 0) + (s === 6 ? 7 : s === 14 ? 12 : 0), 'ip5', t, s === 0 || s === 8 ? 1 : 0.85, SPB * 1.55);
+    if (!ch && s % 2 === 1) near(GTRN, 'g', tri[(s >> 1) % 3] + (s > 8 ? 12 : 0), 'ip6', t, PEAK.ip6 * (s % 4 === 1 ? 1 : 0.8), SPB * 5);
+    if (ch && on([0, 3, 6, 8, 11, 14])) [tri[0], tri[1], tri[2], tri[0] + 12].forEach(function (m, k, L) { var i = s % 4 === 2 ? 3 - k : k; near(GTRN, 'g', L[i], 'ip6', t + k * 0.011, PEAK.ip6 * 0.38 * (s === 0 || s === 8 ? 1 : 0.8), SPB * 2.6); });   /* down and up strums */
+    if (on(ch ? [2, 6, 10, 14] : [0, 6, 10])) tri.forEach(function (m, k) { near(KEYN, 'k', m, 'ip7', t + k * 0.004, PEAK.ip7 * 0.36, SPB * (ch ? 1.6 : 3.6)); });
+    if (s === 0) hit('p' + root, 'ip8', t0, ch ? 1 : 0.85);
+    if (st % 32 === 31) { var ln = ((st + 1) % (16 * BARS)) / 32; hit('v' + ln, 'ip9', t0 + SPB - LEAD); hit('h' + ln, 'ip10', t0 + SPB - LEAD); }   /* a line starts just before its first beat */
+    if (ch || s % 4 === 2) hit('shaker', 'ip11', t, s % 4 === 2 ? 1 : s % 2 ? 0.45 : 0.6);
+    if (M.tb.on && s % 4 !== 3) voice(t0, 48 + (st * 5) % 7, E.tbIn, (st >> 1) % 2 ? 'ah' : 'oo', 0.3, SPB * 0.8);   /* talkback "speech" */
   }
+  function soundOn() { return 'Sound on. The band plays into inputs 1 to 11; headphones (PAFL) start at ' + dbTxt(M.phones) + ' with a safety limiter.'; }
   function schedule() {
-    var ctx = A();
+    var ctx = A(); if (!band.ready) return;
     while (E.nextT < ctx.currentTime + 0.12) { play(E.step, E.nextT); E.nextT += SPB; E.step++; }
   }
 
@@ -1341,9 +1511,9 @@ var Engine = (function () {
       var AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) { emit('This browser has no Web Audio, so the simulator runs without sound.'); return; }
       if (!E.ctx) { E.ctx = new AC({ latencyHint: 'interactive' }); FS = E.ctx.sampleRate; build(); }
-      E.ctx.resume(); E.on = true; E.nextT = E.ctx.currentTime + 0.1;
+      E.ctx.resume(); E.on = true; if (band.ready) bandCue(); else bandBuild();
       E.timer = setInterval(schedule, 25); E.gateTimer = setInterval(gateTick, 8);
-      sync(); loop(); emit('Sound on. The band plays into inputs 1 to 11; headphones (PAFL) start at ' + dbTxt(M.phones) + ' with a safety limiter.');
+      sync(); loop(); emit(band.ready ? soundOn() : 'Getting the band ready\u2026');
     },
     stop: function () {
       E.on = false; clearInterval(E.timer); clearInterval(E.gateTimer); cancelAnimationFrame(E.rafId);
@@ -4046,7 +4216,7 @@ var GIGPROBS = [
     hint: 'Clipping happens at the preamp, so the fader cannot fix it. Turn the Kick\u2019s Gain down until the Pk light stays dark, but not so far that the kick gets weak.',
     learn: 'Clipping at the preamp is fixed at the preamp: set gain first, balance with the fader after.' },
   { id: 'nowedge', name: 'The singer cannot hear herself', lesson: 3,
-    say: 'The singer points at her ear: she hears nothing of herself in Wedge 1.',
+    say: 'The singer points at their ear: they hear nothing of themselves in Wedge 1.',
     inject: function () { var v = vox1(); v.on = true; v.pre = true; v.lvl = -60; sendTo('ip10', 'mx1').lvl = -60; var w = C('mx1'); w.mute = false; w.fader = 0; w.geq = geqDefault('fba'); w.pafl = false; M.fbSim = false; C('ip9').mute = false; },
     fix: function () { vox1().lvl = -6; },
     ok: function () { var v = vox1(); return v.on && v.lvl >= -20 && v.lvl <= 8 && !effMuted(C('mx1')) && !effMuted(C('ip9')); },

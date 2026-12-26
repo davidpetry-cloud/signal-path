@@ -2,7 +2,7 @@
 
 This is a training simulator matched to the Allen & Heath Qu-5 and built from the Signal Path components. It follows the Qu user guide for firmware 1.1 and the Qu-5 / Qu-5D technical datasheet (issue 1). It is unofficial and is not made or endorsed by Allen & Heath. It copies no logo, photo, panel artwork or text from the guide.
 
-Sound starts only when a person presses **Start sound**. A short band, synthesised in the browser, plays into inputs 1 to 11, 6 dB below full level so the default mix stays clear of the Pk point. Every processing block and FX unit on the page really processes that sound. The headphones (the PAFL bus) start at −12 dB and pass through a safety limiter.
+Sound starts only when a person presses **Start sound**. A band plays into inputs 1 to 11, 6 dB below full level so the default mix stays clear of the Pk point. It plays an original 16-bar song, 8 bars of verse and 8 of chorus, with drums, bass, guitar, electric piano, pad, a lead singer, backing vocals and shaker. Every sound is worked out in the browser when sound first starts, which takes a second or two (longer on an older phone) and shows "Getting the band ready…"; there are no recordings or samples. It has problems worth fixing: a boomy, close-miked lead vocal with popped "b" sounds, strong "s" sounds and some stage rumble, a guitar that is harsh near 3 kHz, a boxy kick near 380 Hz, a ring in the snare near 900 Hz, and drum bleed in the kit and vocal mics. It is still a synthetic band, not a recording. Every processing block and FX unit on the page really processes that sound. The headphones (the PAFL bus) start at −12 dB and pass through a safety limiter.
 
 ## What Phase 1 covers
 

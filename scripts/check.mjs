@@ -205,6 +205,14 @@ try {
   check("WZ4: a tap offers − and + buttons", /className: 'wz-adj'/.test(src) && /turn down/.test(src) && /turn up/.test(src));
 }
 
+// 2i. The Qu-5's band is synthesised in the page: no recordings, and levels fixed by a table the gain lesson relies on.
+{
+  const qu = readFileSync("library/qu-5/preview.html", "utf8");
+  check("Qu-5: the band uses no recordings", !/decodeAudioData|<audio|new Audio\b|data:audio/i.test(qu));
+  check("Qu-5: the kick keeps the peak the gain lesson is set for", /var PEAK = \{ ip1: 0\.88,/.test(qu));
+  check("Qu-5: the page says when the band is still being prepared", qu.includes("Getting the band ready"));
+}
+
 // 3. Licences travel with the code and the fonts.
 for (const f of [
   "LICENSE", "LICENSES/PolyForm-Noncommercial-1.0.0.txt", "LICENSES/CC-BY-NC-4.0.txt",
