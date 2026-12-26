@@ -1267,7 +1267,7 @@ var Engine = (function () {
   }, 12000); }; }
   function rShaker() { return render(0.11, PEAK.ip11, function (sr) {
     var a = biq('bp', 6200, 1.1, sr), h = biq('hp', 3200, 0.7, sr);
-    return function (t) { return h(a(rnd())) * Math.min(1, t / 0.018) * (t > 0.018 ? ex(t - 0.018, 0.02) : 1); };
+    return function (t) { return h(a(rnd())) * Math.min(1, t / 0.018) * (t > 0.018 ? ex(t - 0.018, 0.009) : 1); };
   }); }
 
   var BASSN = [42, 47], GTRN = [55, 59, 62, 65, 69, 72, 76], KEYN = [55, 60, 64], band = { buf: {}, ready: false };
