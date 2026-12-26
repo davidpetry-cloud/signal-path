@@ -223,9 +223,8 @@ try {
   check("Qu-5: the page says when the band is still being prepared", qu.includes("Getting the band ready"));
   check("Qu-5: a channel that has never peaked shows no peak light", /return t > 0 && performance\.now\(\) - t < 1500/.test(qu));
   check("Qu-5: the EQ bands keep the desk's colours (LF magenta, LM cyan, HM blue, HF red)", qu.includes("var BANDCOL = ['magenta', 'cyan', 'blue', 'red'];"));
-  check("Qu-5: every light meter has the 12 marks printed on the desk", qu.includes("var MARKS = [15, 12, 6, 3, 0, -3, -6, -9, -12, -16, -20, -40];") && !/h\(S\.Meter, \{ level: (meterDb|clamp\(lv)/.test(qu));
-  check("Qu-5: levels use the desk's scale (0 dB = -18 dBFS), and no reading goes above the digital ceiling",
-    qu.includes("var REF = 18;") && qu.includes("sgn(Math.min(v, 0) + REF, d)"));
+  check("Qu-5: every light meter comes on at the desk's 12 points, numbered in dBFS under a 0", qu.includes("var MARKS = [-3, -6, -12, -15, -18, -21, -24, -27, -30, -34, -38, -58];") && qu.includes("h('b', null, 'dBFS'), h('span', { className: 'z' }, '0')") && !/h\(S\.Meter, \{ level: (meterDb|clamp\(lv)/.test(qu));
+  check("Qu-5: levels are digital: no reading goes above 0 dBFS", qu.includes("sgn(Math.min(v, 0), d)") && !/'aria-valuemax': (6|10),/.test(qu));
   check("Qu-5: thresholds cover the datasheet's ranges and stop at the digital ceiling",
     (qu.match(/'comp\.thr', (?:'Threshold', )?-64, 0, 1, thrTxt/g) || []).length === 4 && (qu.match(/'gate\.thr', (?:'Threshold', )?-90, 0, 1, thrTxt/g) || []).length === 2);
   check("Qu-5: every level fader carries the desk's printed scale", (qu.match(/min: -60, max: 10/g) || []).length === (qu.match(/min: -60, max: 10, scale: TAPER/g) || []).length);
