@@ -291,6 +291,49 @@
 .fxr .disp { display: grid; align-content: center; padding: 4px 12px; border: 1px solid var(--edge); border-radius: 4px; background: var(--panel-slot); color: var(--panel-led-green); font: 600 15px/20px var(--font-mono); overflow-wrap: anywhere; }
 .fxr .disp small { font: 500 12px/16px var(--font-sans); color: var(--on-panel); }
 .fxr .qp .n, .fxr .qs-hint { color: var(--ink); }
+/* Panels drawn after the desk's. They keep their own dark faces in every theme, so the colors inside them are set here. */
+.fxu { --ink: var(--cap-white); --muted: var(--cap-white); --console: var(--panel-slot); --rack: var(--cap-black); --edge: var(--cap-grey); --hairline: var(--cap-grey); --cue: var(--panel-focus); --led-yellow: var(--cap-yellow);
+  container: fxu / inline-size; padding: 0; border: 1px solid var(--cap-grey); background: var(--pb); color: var(--cap-white); }
+.fxu.fx-smr { --pb: color-mix(in srgb, color-mix(in oklch, var(--cap-blue) 68%, var(--cap-red)) 58%, var(--cap-black)); }
+.fxu.fx-tap { --pb: color-mix(in srgb, var(--cap-blue) 62%, var(--cap-black)); }
+.fxu.fx-gated { --pb: var(--cap-black); } .fxu.fx-adt { --pb: color-mix(in srgb, var(--cap-grey) 36%, var(--cap-black)); }
+[data-theme="high-contrast"] .fxu.fxu { --pb: var(--panel-slot); --edge: var(--cap-white); --hairline: var(--cap-white); }
+.fxg { display: grid; gap: 8px; padding: 8px; align-items: stretch; }
+.fx-smr .fxg { grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); } .fx-tap .fxg { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.fx-gated .fxg { grid-template-columns: 210px minmax(0, 1fr) 126px; } .fx-adt .fxg { grid-template-columns: minmax(0, 4fr) minmax(0, 4fr) minmax(0, 2fr); }
+.fxc { display: grid; gap: 8px; align-content: space-between; min-width: 0; } .fxc.mid { align-content: space-around; }
+.fxb { display: grid; gap: 6px; justify-items: center; align-content: space-evenly; min-width: 0; padding: 6px 4px; border: 1.5px solid var(--cap-white); border-radius: 8px; }
+.fxu .t { font: 700 12px/16px var(--font-sans); } .fxb > .t { grid-column: 1 / -1; }
+.fxu .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; justify-items: center; align-items: center; } .fxu .four { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; justify-items: center; }
+.fxu .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; width: 100%; padding: 0 6px; box-sizing: border-box; }
+.fxu .fxp { min-height: 44px; font-size: 19px; line-height: 19px; } .fxu .fxp small { font-size: 12px; }
+.nmp { display: grid; gap: 6px; }
+.fxn { padding: 4px 8px; border: 1px solid var(--cap-white); border-radius: 5px; background: var(--panel-slot); font: 600 13px/18px var(--font-sans); text-align: center; overflow-wrap: anywhere; } .fxn.pre { color: var(--panel-led-green); }
+.fxu .qp { width: 100%; min-width: 0; } .fxu .qp .v { padding: 7px 2px 10px; font-size: 13px; }
+.fx-smr .qp .n { order: 2; } .fx-smr .qp .v { background: linear-gradient(160deg, color-mix(in srgb, var(--cap-white) 26%, var(--pb)), var(--panel-slot) 72%); }
+[data-theme="high-contrast"] .fx-smr .qp .v { background: var(--panel-slot); }
+.qp.ro { cursor: default; } .qp.ro .v { border-style: dashed; } .qp.ro .v::after { display: none; }
+.fk { display: grid; justify-items: center; min-width: 44px; padding: 2px 0; border: 0; border-radius: 6px; background: none; color: var(--cap-white); font: inherit; cursor: pointer; }
+.fk svg { display: block; max-width: 100%; overflow: visible; } .fk text, .env text { fill: var(--cap-white); font: 600 11px var(--font-sans); } .fk .tick { stroke: var(--cap-white); stroke-width: 1.5; }
+.fk .dial { fill: var(--kf, color-mix(in srgb, var(--cap-grey) 24%, var(--cap-black))); stroke: var(--cap-grey); stroke-width: 2; } .fk .ptr { stroke: var(--cap-white); stroke-width: 3; stroke-linecap: round; }
+.fx-gated .fk { --kf: var(--cap-grey); } .fx-gated .fk .ptr { stroke: var(--cap-black); } .fk.k-red.k-red { --kf: color-mix(in srgb, var(--cap-red) 85%, var(--cap-black)); } .fk.k-blue.k-blue { --kf: color-mix(in srgb, var(--cap-blue) 80%, var(--cap-black)); }
+.fk .n { font: 600 12px/15px var(--font-sans); text-align: center; } .fk.top .n { order: -1; } .fk .v { font: 600 12px/16px var(--font-mono); }
+.fk:hover .dial { stroke: var(--cap-white); } .fk:focus-visible, .fsw:focus-visible { outline: 2px solid var(--cue); outline-offset: 2px; }
+.fk[aria-pressed="true"] .dial { stroke: var(--cap-yellow); stroke-width: 4; } .fk[aria-pressed="true"] .v { text-decoration: underline; text-decoration-color: var(--cap-yellow); text-decoration-thickness: 3px; text-underline-offset: 3px; }
+.fk:disabled, .fsw:disabled { cursor: default; opacity: .6; }
+.fsw { position: relative; display: grid; gap: 6px 8px; align-items: center; align-content: center; justify-items: start; min-height: 60px; min-width: 44px; padding: 4px 4px 4px 28px; border: 0; border-radius: 6px; background: none; color: var(--cap-white); font: 600 12px/15px var(--font-sans); text-align: left; cursor: pointer; }
+.fsw .slot { position: absolute; left: 6px; top: 8px; bottom: 8px; width: 14px; box-sizing: border-box; border: 1px solid var(--cap-white); border-radius: 3px; background: var(--panel-slot); }
+.fsw .slot::after { content: ""; position: absolute; left: 1px; right: 1px; height: 14px; top: calc((100% - 14px) * var(--k)); border-radius: 2px; background: var(--cap-white); }
+.fsw .o.on { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; } .fsw:hover { background: color-mix(in srgb, var(--cap-white) 12%, transparent); }
+.fsw.across { grid-template-columns: 1fr auto 1fr; justify-items: center; min-height: 44px; padding: 4px; text-align: center; } .fsw.across .o0 { order: 1; } .fsw.across .slot { position: relative; inset: auto; order: 2; width: 44px; height: 18px; } .fsw.across .o1 { order: 3; }
+.fsw.across .slot::after { top: 1px; bottom: 1px; height: auto; right: auto; width: 16px; left: calc(1px + (100% - 18px) * var(--k)); }
+.fx-adt .fsw .slot::after { background: var(--panel-led-red); }
+.fsw.lamps { padding: 4px 6px; width: 100%; gap: 4px; } .fsw.lamps .o { display: flex; gap: 6px; align-items: center; } .fsw.lamps i { flex: none; box-sizing: border-box; width: 11px; height: 11px; border: 2px solid var(--cap-grey); border-radius: 50%; } .fsw.lamps .on i { border-color: var(--cap-white); background: var(--panel-led-red); }
+.fx-smr .fsw.lamps { grid-template-columns: repeat(4, auto); justify-content: space-between; min-height: 44px; padding: 4px 2px; font-size: 11px; } .fx-smr .fsw.lamps .o { gap: 3px; }
+.env { display: block; width: 100%; box-sizing: border-box; border: 3px solid var(--cap-grey); border-radius: 3px; background: var(--panel-display); } .env .sh { fill: var(--cap-pale-blue); } .env .ax { stroke: var(--cap-white); stroke-width: 1.5; } .env text { font-size: 12px; }
+.fxu .lim { margin: 0; padding-top: 3px; border-top: 1.5px solid var(--cap-white); font: 600 12px/16px var(--font-sans); text-align: center; }
+@container fxu (max-width: 520px) { .fxu .fxg.fxg { grid-template-columns: minmax(0, 1fr); } .fsw.lamps.lamps { grid-auto-flow: column; justify-content: space-around; min-height: 44px; } }
+@container fxu (max-width: 340px) { .fx-smr .four.four { grid-template-columns: repeat(2, minmax(0, 1fr)); } .fsw.lamps.lamps { grid-auto-flow: row; justify-content: start; } .fx-smr .fsw.lamps.lamps { grid-template-columns: repeat(2, auto); justify-content: space-around; } }
 .fxr .back { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-4); align-items: start; }
 .fxr .back .acts { display: grid; gap: var(--space-2); }
 .fx-bar { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .8fr) minmax(0, 1fr); margin: 0 calc(-1 * var(--space-2)) calc(-1 * var(--space-2)); border-top: 1px solid var(--hairline); background: var(--rack); }
@@ -696,13 +739,17 @@ var FXTYPES = {
 var FXORDER = ['smr', 'tap', 'gated', 'adt', 'chorus', 'symph', 'flange', 'phaser', 'mb3', 'mb4', 'deq4', 'deess', 'bbd', 'tape', 'sub'];
 function fxOn(type) { return addonOn(FXTYPES[type] && FXTYPES[type].addon); }
 var FXPRE = {
-  smr: [['Bright hall', { model: 'Hall', decay: 2.4, pre: 25, hpf: 150, lpf: 11000, damp: 30 }], ['Vocal plate', { model: 'EMT', decay: 1.6, pre: 10, hpf: 200, lpf: 9000, damp: 35 }],
-        ['Small room', { model: 'Room', decay: 0.8, pre: 5, hpf: 100, lpf: 8000, damp: 50 }], ['Classic space', { model: 'Classic', decay: 1.4, pre: 15, hpf: 120, lpf: 9000, damp: 40 }]],
-  tap: [['Tempo delay', { link: true, sync: 'Global', show: 'BPM', l: 500, r: 500, fb: 30, hpf: 150, lpf: 6000 }], ['Slapback', { link: true, sync: 'Local', show: 'ms', l: 110, r: 110, fb: 0, hpf: 200, lpf: 5000 }],
-        ['Wide repeats', { link: false, sync: 'Local', show: 'ms', l: 375, r: 250, fb: 40, hpf: 180, lpf: 5500 }]],
-  gated: [['Big snare', { variant: 'Classic', gate: 300, pre: 0, lpf: 9000, density: 85 }], ['Wide gate', { variant: 'Panned', gate: 380, pre: 5, lpf: 10000, density: 80 }],
-          ['Power gate', { variant: 'Powerbox', gate: 260, pre: 0, lpf: 12000, density: 95 }]],
-  adt: [['Double track', { mode: 'Double', sep: 22, thick: 40, rate: 0.6, autopan: false }], ['Quad track', { mode: 'Quad', sep: 28, thick: 55, rate: 0.5, autopan: true }]],
+  smr: [['Bright hall', { model: 'Hall', decay: 2.4, pre: 25, hpf: 150, lpf: 11000, hfd: 6000, hfs: 3, expert: true, body: 14, tail: 17, mdep: 6, mspd: 7 }],
+        ['Vocal plate', { model: 'EMT', decay: 1.6, pre: 10, hpf: 200, lpf: 9000, hfd: 5000, hfs: 3.5, expert: false, body: 18, tail: 18, mdep: 3, mspd: 5 }],
+        ['Small room', { model: 'Room', decay: 0.8, pre: 5, hpf: 100, lpf: 8000, hfd: 4000, hfs: 5, expert: false, body: 10, tail: 14, mdep: 0, mspd: 5 }],
+        ['Classic space', { model: 'Classic', decay: 1.4, pre: 15, hpf: 120, lpf: 9000, hfd: 4500, hfs: 4, expert: false, body: 8, tail: 12, mdep: 8, mspd: 9 }]],
+  tap: [['Tempo delay', { link: true, sync: 'Global', show: 'BPM', l: 500, r: 500, fb: 3, hpf: 150, lpf: 6000, ff: 6000, slope: 3, scatter: false, width: 100 }],
+        ['Slapback', { link: true, sync: 'Local', show: 'ms', l: 110, r: 110, fb: 0, hpf: 200, lpf: 5000, ff: 7000, slope: 2, scatter: false, width: 40 }],
+        ['Wide repeats', { link: false, sync: 'Local', show: 'ms', l: 375, r: 250, fb: 4, hpf: 180, lpf: 5500, ff: 3000, slope: 4, scatter: true, width: 100 }]],
+  gated: [['Big snare', { variant: 'Classic', field: 'Stereo', pre: 0, att: 5, hold: 235, rel: 60, hpf: 100, lpf: 9000, diff: 8 }],
+          ['Wide gate', { variant: 'Panned', field: 'Wide', pre: 5, att: 10, hold: 290, rel: 80, hpf: 80, lpf: 10000, diff: 7 }],
+          ['Power gate', { variant: 'Powerbox', field: 'Stereo', pre: 0, att: 2, hold: 238, rel: 20, hpf: 60, lpf: 12000, diff: 9 }]],
+  adt: [['Double track', { mode: 'Double', sep: 22, thick: 40, wide: false, rate: 0.6, pdep: 0 }], ['Quad track', { mode: 'Quad', sep: 28, thick: 55, wide: true, rate: 0.5, pdep: 40 }]],
   chorus: [['Wide chorus', { field: 'Wide', rate: 0.7, depth: 60, delay: 14, autopan: false }], ['Gentle chorus', { field: 'Stereo', rate: 0.4, depth: 30, delay: 10, autopan: false }]],
   symph: [['Ensemble', { rate: 0.5, depth: 60 }], ['Shimmer', { rate: 1.2, depth: 40 }]],
   flange: [['Ambient flange', { mode: 'Ambient', rate: 0.12, depth: 80, regen: 30, manual: 4 }], ['Vintage flange', { mode: 'Vintage', rate: 0.3, depth: 70, regen: 50, manual: 3 }],
@@ -1091,30 +1138,32 @@ var Engine = (function () {
   function monoIn(L) { var g = mkGain(1); g.channelCount = 1; g.channelCountMode = 'explicit'; return tr(L, g); }
   function mkLfo(L) { var o = A().createOscillator(); o.frequency.value = 0.5; o.start(); return tr(L, o); }
   function killAll(L) { L.forEach(function (n) { try { if (n.stop) n.stop(); } catch (e) {} try { n.disconnect(); } catch (e) {} }); }
-  function irReverb(sec, model, damp) {
-    var sr = A().sampleRate, len = Math.max(1, Math.floor(sr * Math.min(sec * 1.2, 8))), b = A().createBuffer(2, len, sr);
+  /* A diffusion of 20 (or 9) is a smooth wash; lower settings thin the echoes out until they can be heard one by one. */
+  function echo(pr) { return Math.random() < pr ? (Math.random() * 2 - 1) / Math.sqrt(pr) : 0; }
+  function irReverb(p) {
+    var sec = p.decay, model = p.model, sr = A().sampleRate, len = Math.max(1, Math.floor(sr * Math.min(sec * 1.2, 8))), b = A().createBuffer(2, len, sr);
     var er = model === 'Room' ? [0.007, 0.011, 0.017, 0.023, 0.031] : model === 'Classic' ? [0.012, 0.019, 0.029] : [];
-    var att = model === 'Hall' ? 0.03 : model === 'EMT' ? 0.002 : 0.008, dmp = (model === 'EMT' ? 0.6 : 1) * damp / 100;
+    var att = model === 'Hall' ? 0.03 : model === 'EMT' ? 0.002 : 0.008, k = (model === 'EMT' ? 0.6 : 1) * p.hfs / 2, cut = 1 - Math.exp(-2 * Math.PI * p.hfd / sr);
+    var prB = 0.02 + 0.98 * Math.pow(p.body / 20, 2), prT = 0.02 + 0.98 * Math.pow(p.tail / 20, 2);
     for (var ch = 0; ch < 2; ch++) {
-      var d = b.getChannelData(ch), y = 0;
+      var d = b.getChannelData(ch), y0 = 0, y = 0;
       for (var i = 0; i < len; i++) {
-        var t = i / sr, a = 0.95 - 0.85 * dmp * Math.min(1, t / sec);
-        y += a * ((Math.random() * 2 - 1) - y);
-        d[i] = y * Math.exp(-6.9 * t / sec) * Math.min(1, t / att);
+        /* Above HF Decay the tail fades faster than the rest; HF Slope sets how much faster. */
+        var t = i / sr, e = echo(t < 0.08 ? prB : prT); y0 += cut * (e - y0); y += cut * (y0 - y);
+        d[i] = (y + (e - y) * Math.exp(-6.9 * t / sec * k)) * Math.exp(-6.9 * t / sec) * Math.min(1, t / att);
       }
-      er.forEach(function (et, k) { var j = Math.floor((et + ch * 0.0013 * (k + 1)) * sr); if (j < len) d[j] += 0.5 / (k + 1); });
+      er.forEach(function (et, n) { var j = Math.floor((et + ch * 0.0013 * (n + 1)) * sr); if (j < len) d[j] += 0.5 / (n + 1); });
     }
     return b;
   }
-  function irGated(ms, variant, density) {
-    var sr = A().sampleRate, gl = ms / 1000, len = Math.floor(sr * (gl + 0.03)), b = A().createBuffer(2, len, sr), pr = 0.1 + 0.9 * density / 100;
-    for (var ch = 0; ch < 2; ch++) {
-      var d = b.getChannelData(ch);
-      for (var i = 0; i < len; i++) {
-        var t = i / sr, x = Math.min(1, t / gl), env = t < gl ? (variant === 'Powerbox' ? 1 : 1 - 0.3 * x) : Math.max(0, 1 - (t - gl) / 0.01);
-        if (variant === 'Panned') env *= ch === 0 ? 1 - 0.8 * x : 0.2 + 0.8 * x;
-        d[i] = Math.random() < pr ? (Math.random() * 2 - 1) * env : 0;
-      }
+  function irGated(p) {
+    var sr = A().sampleRate, at = p.att / 1000, ho = p.hold / 1000, re = p.rel / 1000, gl = at + ho + re, len = Math.max(64, Math.floor(sr * (gl + 0.005))), b = A().createBuffer(2, len, sr);
+    var pr = 0.02 + 0.98 * Math.pow(p.diff / 9, 2), l = b.getChannelData(0), r = b.getChannelData(1);
+    for (var i = 0; i < len; i++) {
+      var t = i / sr, x = Math.min(1, t / gl), env = t < at ? t / at : t < at + ho ? 1 : t < gl ? 1 - (t - at - ho) / re : 0;
+      if (p.variant === 'Classic') env *= 1 - 0.3 * x;
+      var n = echo(pr), m = p.field === 'Mono' ? n : p.field === 'Wide' ? 0.35 * echo(pr) - 0.9 * n : echo(pr), pan = p.variant === 'Panned';
+      l[i] = n * env * (pan ? 1 - 0.8 * x : 1); r[i] = m * env * (pan ? 0.2 + 0.8 * x : 1);
     }
     return b;
   }
@@ -1145,35 +1194,51 @@ var Engine = (function () {
       setP(mk.gain, dbLin(p.gain)); } };
   }
   var FXB = {
-    smr: function (inp, out) { return convFx(inp, out, function (p) { return irReverb(p.decay, p.model, p.damp); }, function (p) { return p.model + p.decay.toFixed(1) + Math.round(p.damp / 5); }); },
-    gated: function (inp, out) { return convFx(inp, out, function (p) { return irGated(p.gate, p.variant, p.density); }, function (p) { return p.variant + Math.round(p.gate / 5) + Math.round(p.density / 5); }); },
+    smr: function (inp, out) {
+      var L = [], md = tr(L, A().createDelay(0.05)), o = mkLfo(L), g = tr(L, mkGain(0));
+      o.connect(g); g.connect(md.delayTime); md.connect(out);
+      var c = convFx(inp, md, irReverb, function (p) { return [p.model, p.decay.toFixed(2), Math.round(p.hfd / 50), p.hfs.toFixed(1), p.body, p.tail].join(); });
+      return { kill: function () { c.kill(); killAll(L); }, set: function (p) { c.set(p); setP(md.delayTime, 0.004); setP(g.gain, p.mdep / 20 * 0.003); setP(o.frequency, 0.1 + p.mspd / 20 * 3.9); } };
+    },
+    gated: function (inp, out) { return convFx(inp, out, irGated, function (p) { return [p.variant, p.field, p.att, p.hold, p.rel, p.diff].join(); }); },
     tap: function (inp, out) {
-      var L = [], m = monoIn(L), mg = tr(L, A().createChannelMerger(2));
-      inp.connect(m); mg.connect(out);
+      var L = [], m = monoIn(L), hp = tr(L, mkBq('highpass')), lp = tr(L, mkBq('lowpass')), mg = tr(L, A().createChannelMerger(2)), blur = null;
+      inp.connect(m); m.connect(hp); hp.connect(lp); mg.connect(out);
       var side = [0, 1].map(function (i) {
-        var d = tr(L, A().createDelay(2.5)), hp = tr(L, mkBq('highpass')), lp = tr(L, mkBq('lowpass')), fb = tr(L, mkGain(0));
-        m.connect(d); d.connect(hp); hp.connect(lp); lp.connect(mg, 0, i); lp.connect(fb); fb.connect(d);
-        return { d: d, hp: hp, lp: lp, fb: fb };
+        var d = tr(L, A().createDelay(2.5)), sh = tr(L, mkBq('highshelf')), fb = tr(L, mkGain(0)), dry = tr(L, mkGain(1)), wet = tr(L, mkGain(0)), same = tr(L, mkGain(1)), cross = tr(L, mkGain(0));
+        lp.connect(d); d.connect(sh); sh.connect(fb); fb.connect(d); d.connect(dry); d.connect(wet);
+        [dry].forEach(function (x) { x.connect(same); x.connect(cross); }); same.connect(mg, 0, i); cross.connect(mg, 0, 1 - i);
+        return { d: d, sh: sh, fb: fb, dry: dry, wet: wet, same: same, cross: cross };
       });
-      return { kill: function () { killAll(L); }, set: function (p) { var t = fxTimes(p);
-        side.forEach(function (x, i) { setP(x.d.delayTime, t[i] / 1000); setP(x.hp.frequency, p.hpf); setP(x.lp.frequency, p.lpf); setP(x.fb.gain, p.fb / 100); }); } };
+      /* Scatter smears each repeat over about 60 ms. */
+      function scatter() {
+        blur = side.map(function (x) {
+          var sr = A().sampleRate, n = Math.floor(sr * 0.06), b = A().createBuffer(1, n, sr), v = b.getChannelData(0), c = tr(L, A().createConvolver());
+          for (var k = 0; k < n; k++) v[k] = echo(0.01) * Math.exp(-4 * k / n);
+          c.buffer = b; x.wet.connect(c); c.connect(x.same); c.connect(x.cross); return c;
+        });
+      }
+      return { kill: function () { killAll(L); }, set: function (p) { var t = fxTimes(p), w = p.width / 100; if (p.scatter && !blur) scatter();
+        setP(hp.frequency, p.hpf); setP(lp.frequency, p.lpf);
+        side.forEach(function (x, i) { setP(x.d.delayTime, t[i] / 1000); setP(x.sh.frequency, p.ff); setP(x.sh.gain, -2.4 * p.slope); setP(x.fb.gain, clamp(p.fb, 0, 10) * 0.095);
+          setP(x.dry.gain, p.scatter ? 0 : 1); setP(x.wet.gain, p.scatter ? 1 : 0); setP(x.same.gain, (1 + w) / 2); setP(x.cross.gain, (1 - w) / 2); }); } };
     },
     adt: function (inp, out) {
-      var L = [], m = monoIn(L), o = mkLfo(L), vs = [];
-      inp.connect(m);
+      var L = [], m = monoIn(L), o = mkLfo(L), po = mkLfo(L), vs = [];
+      inp.connect(m); o.frequency.value = 0.6;
       function build(n) {
-        vs.forEach(function (v) { try { m.disconnect(v.d); o.disconnect(v.dg); o.disconnect(v.pg); } catch (e) {} [v.d, v.dg, v.p, v.pg].forEach(function (x) { x.disconnect(); }); });
+        vs.forEach(function (v) { try { m.disconnect(v.d); o.disconnect(v.dg); po.disconnect(v.pg); } catch (e) {} [v.d, v.dg, v.p, v.pg].forEach(function (x) { x.disconnect(); }); });
         vs = range(1, n).map(function () {
           var v = { d: tr(L, A().createDelay(0.2)), dg: tr(L, mkGain(0)), p: tr(L, A().createStereoPanner()), pg: tr(L, mkGain(0)) };
-          m.connect(v.d); o.connect(v.dg); v.dg.connect(v.d.delayTime); v.d.connect(v.p); o.connect(v.pg); v.pg.connect(v.p.pan); v.p.connect(out);
+          m.connect(v.d); o.connect(v.dg); v.dg.connect(v.d.delayTime); v.d.connect(v.p); po.connect(v.pg); v.pg.connect(v.p.pan); v.p.connect(out);
           return v;
         });
       }
       return { kill: function () { killAll(L); }, set: function (p) {
-        var n = p.mode === 'Quad' ? 4 : 2; if (n !== vs.length) build(n); setP(o.frequency, p.rate);
+        var n = p.mode === 'Quad' ? 4 : 2; if (n !== vs.length) build(n); setP(po.frequency, p.rate);
         vs.forEach(function (v, i) { var side = i % 2 ? 1 : -1;
           setP(v.d.delayTime, i === 0 ? 0.002 : p.sep / 1000 * (n === 4 ? i / 1.5 : 1)); setP(v.dg.gain, (i ? 1 : 0.5) * p.thick / 100 * 0.0015);
-          v.p.pan.value = side * (n === 4 ? 0.45 + 0.3 * (i >> 1) : 0.7); setP(v.pg.gain, p.autopan ? 0.3 * side : 0); }); } };
+          v.p.pan.value = side * (p.wide ? 1 : 0.4) * (n === 4 ? 0.6 + 0.35 * (i >> 1) : 0.9); setP(v.pg.gain, p.pdep / 100 * 0.6); }); } };
     },
     chorus: function (inp, out) {
       var L = [], m = monoIn(L), o = mkLfo(L), ap = mkLfo(L), apg = tr(L, mkGain(0)), pan = tr(L, A().createStereoPanner()), mg = tr(L, A().createChannelMerger(2));
@@ -3985,10 +4050,6 @@ function secTxt(v) { return v.toFixed(1) + ' s'; }
 function rateTxt(v) { return (v < 1 ? v.toFixed(2) : v.toFixed(1)) + ' Hz'; }
 /* Parameter sets per type: [key, label, min, max, step, format, log], or [key, label, [options]], or [key, label, 'bool']. Illustrative. */
 var FXP = {
-  smr: [['model', 'Model', ['Classic', 'Hall', 'Room', 'EMT']], ['decay', 'Decay', 0.2, 10, 0.1, secTxt, true], ['pre', 'Pre-delay', 0, 200, 1, msTxt], ['hpf', 'HPF', 20, 1000, 0, hz, true], ['lpf', 'LPF', 1000, 20000, 0, hz, true], ['damp', 'HF damping', 0, 100, 1, pct]],
-  tap: [['link', 'Link L/R', 'bool'], ['sync', 'Tap', ['Local', 'Global']], ['show', 'Show', ['ms', 'BPM']], ['l', 'Time L', 10, 2000, 1], ['r', 'Time R', 10, 2000, 1], ['fb', 'Feedback', 0, 95, 1, pct], ['hpf', 'HPF', 20, 2000, 0, hz, true], ['lpf', 'LPF', 1000, 20000, 0, hz, true]],
-  gated: [['variant', 'Variant', ['Classic', 'Panned', 'Powerbox']], ['gate', 'Gate time', 100, 1000, 5, msTxt], ['pre', 'Pre-delay', 0, 100, 1, msTxt], ['lpf', 'LPF', 1000, 20000, 0, hz, true], ['density', 'Density', 0, 100, 1, pct]],
-  adt: [['mode', 'Mode', ['Double', 'Quad']], ['sep', 'Separation', 5, 60, 1, msTxt], ['thick', 'Thickness', 0, 100, 1, pct], ['rate', 'Rate', 0.1, 3, 0.01, rateTxt, true], ['autopan', 'Autopan', 'bool']],
   chorus: [['field', 'Stereo field', ['Mono', 'Stereo', 'Wide']], ['rate', 'Rate', 0.05, 5, 0.01, rateTxt, true], ['depth', 'Depth', 0, 100, 1, pct], ['delay', 'Delay', 5, 30, 0.5, msTxt], ['autopan', 'Auto panner', 'bool']],
   symph: [['rate', 'Rate', 0.05, 5, 0.01, rateTxt, true], ['depth', 'Depth', 0, 100, 1, pct]],
   flange: [['mode', 'Mode', ['Ambient', 'Vintage', 'Wild']], ['rate', 'Rate', 0.05, 5, 0.01, rateTxt, true], ['depth', 'Depth', 0, 100, 1, pct], ['regen', 'Regeneration', -90, 90, 1, pct], ['manual', 'Manual', 0.5, 10, 0.1, msTxt]],
@@ -4024,7 +4085,112 @@ function bpmTxt(ms) { return (60000 / ms).toFixed(1) + ' BPM'; }
 var FXPLATE = { smr: ['SMR', 'reverb'], tap: ['Tap', 'delay'], gated: ['GATED', 'reverb'], adt: ['ADT', 'doubler'], chorus: ['Chorus'], symph: ['Symph', 'chorus'], flange: ['Flange'], phaser: ['12 Stage', 'phaser'],
   mb3: ['MB3', 'multiband'], mb4: ['MB4', 'multiband'], deq4: ['DynEQ', '4-band'], deess: ['De-ess'], bbd: ['BBD', 'delay'], tape: ['Tape', 'echo'], sub: ['Sub', 'synth'] };
 function FxPlate(p) { var t = FXPLATE[p.t]; return h('span', { className: 'fxp fx-' + p.t, 'aria-hidden': 'true' }, t[0], t[1] ? h('small', null, t[1]) : null); }
+/* ------------------------------------------------------------------ FX front panels drawn after the desk's: the same controls in
+   the same places, with the desk's printed numbers, but this simulator's own lettering and artwork. */
+/* A knob on a panel is touched to select it, then turned with the touchscreen rotary, as on the desk. The printed numbers sit
+   at the angle the pointer reaches for that value. */
+function FxKnob(p) {
+  var d = p.d, v = paramVal(d), on = !!M.param && paramKey(M.param) === paramKey(d), marks = p.marks || [], big = marks.length > 0 && !p.snug, w = big ? 100 : 72, tall = big ? 72 : p.snug ? 56 : 52, x = w / 2, y = big ? 40 : 28;
+  function at(a, r) { var q = (a - 90) * Math.PI / 180; return [x + r * Math.cos(q), y + r * Math.sin(q)]; }
+  function ang(z) { return -135 + 270 * paramAt(d, z); }
+  function line(a, r1, r2) { var s = at(a, r1), e = at(a, r2); return 'M' + s[0].toFixed(1) + ' ' + s[1].toFixed(1) + 'L' + e[0].toFixed(1) + ' ' + e[1].toFixed(1); }
+  return h('button', { type: 'button', className: 'fk' + (p.tone ? ' k-' + p.tone : '') + (p.top ? ' top' : ''), 'aria-pressed': on, disabled: M.locked,
+    'aria-label': d.name + ', ' + d.fmt(v) + (on ? ', on the touchscreen rotary' : '. Select to adjust with the touchscreen rotary'),
+    onClick: function () { M.param = on ? null : d; emit(on ? 'Touchscreen rotary released.' : d.name + ' on the touchscreen rotary: turn it, or use the arrow keys on it.'); } },
+    h('svg', { viewBox: '0 0 ' + w + ' ' + tall, width: w, height: tall, 'aria-hidden': 'true' },
+      (marks.length ? marks : [[d.min], [d.max]]).map(function (m, i) { return h('path', { key: 't' + i, className: 'tick', d: line(ang(m[0]), 20.5, 24) }); }),
+      marks.map(function (m, i) { var a = ang(m[0]), q = at(a, 28), side = Math.sin(a * Math.PI / 180);
+        return h('text', { key: 'm' + i, x: q[0].toFixed(1), y: (q[1] + (Math.cos(a * Math.PI / 180) > 0.8 ? 0 : 4)).toFixed(1), textAnchor: side < -0.3 ? 'end' : side > 0.3 ? 'start' : 'middle' }, m[1]); }),
+      h('circle', { className: 'dial', cx: x, cy: y, r: 17 }), h('path', { className: 'ptr', d: line(ang(v), 6, 15) })),
+    h('span', { className: 'n' }, p.label || d.name), ' ', h('span', { className: 'v' }, d.fmt(v)));
+}
+/* A slide switch (lever) or a stepping switch with lamps: each press moves to the next setting. */
+function FxSwitch(p) {
+  var k = Math.max(0, p.opts.findIndex(function (o) { return o[0] === p.value; })), n = p.opts.length;
+  return h('button', { type: 'button', className: 'fsw' + (p.lamps ? ' lamps' : '') + (p.across ? ' across' : ''), disabled: M.locked, style: { '--k': n > 1 ? k / (n - 1) : 0 },
+    'aria-label': p.opts.map(function (o) { return o[1]; }).join(' ') + ': ' + p.name + ' switch, set to ' + p.opts[k][1] + '. Press to change',
+    onClick: function () { var o = p.opts[(k + 1) % n]; p.onPick(o[0]); emit(p.name.charAt(0).toUpperCase() + p.name.slice(1) + ': ' + o[1] + '.'); } },
+    p.lamps ? null : h('span', { className: 'slot', 'aria-hidden': 'true' }),
+    p.opts.map(function (o, i) { return h(React.Fragment, { key: i }, i ? ' ' : null, h('span', { className: 'o o' + i + (i === k ? ' on' : '') }, p.lamps ? h('i', { 'aria-hidden': 'true' }) : null, o[1])); }));
+}
+function fxHead(i) {
+  return [h(FxPlate, { key: 'pl', t: M.fx[i].type }), h('div', { key: 'nm', className: 'nmp' }, h('div', { className: 'fxn' }, h('span', { className: 'qs-sr' }, 'Unit: '), 'FX' + (i + 1) + ' ' + C('fxr' + (i + 1)).name), h('div', { className: 'fxn pre' }, h('span', { className: 'qs-sr' }, 'Preset: '), M.fx[i].preset))];
+}
+function fxPar(i, k, name, min, max, step, fmt, log) { return P('__temp', 'fx.' + i + '.p.' + k, name, min, max, step, fmt, log); }
+function ten(v) { return v.toFixed(1); }
+var FXPANEL = {
+  smr: function (i, p, set) {
+    var B = function (k, n, a, z, st, f, lg) { return h(ParamBtn, { key: k, d: fxPar(i, k, n, a, z, st, f, lg) }); }, whole = function (v) { return String(Math.round(v)); };
+    return [h('div', { key: 'l', className: 'fxc' }, fxHead(i),
+        h(FxSwitch, { key: 'md', name: 'model', lamps: true, value: p.model, opts: [['Classic', 'Classic'], ['Hall', 'Hall'], ['Room', 'Room'], ['EMT', 'EMT']], onPick: set('model') }),
+        h('div', { key: 'cut', className: 'fxb two' }, B('hpf', 'LF Cut', 20, 1000, 0, hz, true), B('lpf', 'HF Cut', 1000, 20000, 0, hz, true))),
+      h('div', { key: 'r', className: 'fxc' },
+        h('div', { className: 'four' }, B('pre', 'Predelay', 0, 200, 1, msTxt), B('decay', 'Delay Time', 0.2, 10, 0.01, function (v) { return v.toFixed(2) + ' s'; }, true), B('hfd', 'HF Decay', 1000, 20000, 0, hz, true), B('hfs', 'HF Slope', 0, 10, 0.1, ten)),
+        h('div', { className: 'fxb', role: 'group', 'aria-label': 'Decay Texture' },
+          h('div', { className: 'bar' }, h(Toggle, { on: p.expert, col: 'violet', onClick: function () { set('expert')(!p.expert); if (p.expert && M.param) M.param = null; emit('Expert ' + (M.fx[i].p.expert ? 'on: the Decay Texture controls are shown.' : 'off. The Decay Texture settings still apply.')); } }, 'Expert'), h('span', { className: 't' }, 'Decay Texture')),
+          p.expert ? h('div', { className: 'four' }, B('body', 'Body Diffusion', 0, 20, 1, whole), B('tail', 'Tail Diffusion', 0, 20, 1, whole), B('mdep', 'Mod Depth', 0, 20, 1, whole), B('mspd', 'Mod Speed', 0, 20, 1, whole))
+            : h('p', { className: 'qs-hint' }, 'Turn on Expert to set diffusion and modulation.')))];
+  },
+  tap: function (i, p, set) {
+    var fu = M.fx[i], t = fxTimes(p), fmt = function (x) { return p.show === 'BPM' ? bpmTxt(x) : msTxt(x); };
+    function time(k, n) {
+      var fixed = p.sync === 'Global' ? 'Global Tap' : k === 'r' && p.link ? 'linked' : '';
+      return fixed ? h('div', { key: k, className: 'qp ro' }, h('span', { className: 'n' }, n), ' ', h('span', { className: 'v' }, fmt(t[k === 'l' ? 0 : 1])), ' ', h('span', { className: 'n' }, k === 'r' && p.link ? 'linked' : fixed))
+        : h(ParamBtn, { key: k, label: n, d: fxPar(i, k, n, 10, 2000, 1, fmt) });
+    }
+    return [h('div', { key: 'l', className: 'fxc' },
+        h('div', { className: 'fxb two', role: 'group', 'aria-label': 'Input Filters' }, h('span', { className: 't' }, 'Input Filters'),
+          h(FxKnob, { label: 'Low cut', marks: [[20, '20'], [150, '150'], [1000, '1k'], [8000, '8k']], d: fxPar(i, 'hpf', 'Low cut', 20, 8000, 0, hz, true) }),
+          h(FxKnob, { label: 'High cut', marks: [[400, '400'], [1600, '1k6'], [5000, '5k'], [20000, '20k']], d: fxPar(i, 'lpf', 'High cut', 400, 20000, 0, hz, true) })), fxHead(i).slice(1)),
+      h('div', { key: 'c', className: 'fxc mid' }, fxHead(i)[0],
+        h('div', { className: 'two' }, time('l', 'Time L'), time('r', 'Time R')),
+        h('div', { className: 'two' }, h(Toggle, { on: p.link, col: 'yellow', onClick: function () { if (!p.link) fu.p.r = fu.p.l; set('link')(!p.link); M.param = null; emit('Link L/R ' + (fu.p.link ? 'on.' : 'off.')); } }, 'Link L/R'),
+          p.sync === 'Local' ? h(Key, { onClick: function () { var ms = tapIn(TAPS.l, function (x) { fu.p.l = x; if (fu.p.link) fu.p.r = x; }); emit(ms ? 'Local tap: ' + msTxt(ms) + ' (' + bpmTxt(ms) + ').' : 'Tap again, in time.'); }, aria: 'Tap the delay time for this unit' }, 'Tap') : null),
+        h('div', { className: 'two' },
+          h(FxSwitch, { name: 'tap source', value: p.sync, opts: [['Local', 'Local Tap'], ['Global', 'Global Tap']], onPick: function (v) { set('sync')(v); M.param = null; } }),
+          h(FxSwitch, { name: 'time display', value: p.show, opts: [['BPM', 'BPM'], ['ms', 'ms']], onPick: set('show') }))),
+      h('div', { key: 'r', className: 'fxc' },
+        h('div', { className: 'fxb two', role: 'group', 'aria-label': 'Feedback Filter' }, h('span', { className: 't' }, 'Feedback Filter'),
+          h(FxKnob, { top: true, label: 'Frequency', marks: [[1000, '1k'], [3000, '3k'], [7000, '7k'], [20000, '20k']], d: fxPar(i, 'ff', 'Feedback filter Frequency', 1000, 20000, 0, hz, true) }),
+          h(FxKnob, { top: true, label: 'Slope', marks: [[0, '0'], [10, '10']], d: fxPar(i, 'slope', 'Feedback filter Slope', 0, 10, 0.1, ten) })),
+        h(Toggle, { on: p.scatter, col: 'yellow', onClick: function () { set('scatter')(!p.scatter); emit('Scatter ' + (fu.p.scatter ? 'on.' : 'off.')); } }, 'Scatter'),
+        h('div', { className: 'fxb two' },
+          h(FxKnob, { top: true, marks: [[0, '0'], [10, '10']], d: fxPar(i, 'fb', 'Feedback', 0, 10, 0.1, ten) }),
+          h(FxKnob, { top: true, marks: [[0, 'Mono'], [100, 'LR']], d: fxPar(i, 'width', 'Width', 0, 100, 1, function (v) { return v <= 0 ? 'Mono' : v >= 100 ? 'LR' : pct(v); }) })))];
+  },
+  gated: function (i, p, set) {
+    var total = p.att + p.hold + p.rel;
+    /* Attack, hold and release share 500 ms: a knob stops when the three add up to it. */
+    function lim(k, n, lo) { return Object.assign(fxPar(i, k, n, lo, 500, 1, msTxt), { get: function () { return M.fx[i].p[k]; }, set: function (v) { var q = M.fx[i].p, rest = q.att + q.hold + q.rel - q[k]; q[k] = clamp(v, lo, Math.max(lo, 500 - rest)); } }); }
+    var X = function (ms) { return 14 + ms * 0.45; }, a = p.pre + p.att, b = a + p.hold, z = b + p.rel;
+    return [h('div', { key: 'l', className: 'fxc' }, fxHead(i),
+        h('div', { className: 'fxb two', role: 'group', 'aria-label': 'Decay filters' }, h('span', { className: 't' }, 'decay filters'),
+          h(FxKnob, { label: 'lo cut', marks: [[20, '20'], [100, '100'], [350, '350'], [2100, '2K1'], [6000, '6K']], d: fxPar(i, 'hpf', 'lo cut', 20, 6000, 0, hz, true) }),
+          h(FxKnob, { label: 'hi cut', marks: [[400, '400'], [1000, '1K'], [3000, '3K'], [8000, '8K'], [20000, '20K']], d: fxPar(i, 'lpf', 'hi cut', 400, 20000, 0, hz, true) }))),
+      h('div', { key: 'c', className: 'fxc mid' },
+        h('svg', { className: 'env', viewBox: '0 0 300 112', role: 'img', 'aria-label': 'Envelope: ' + msTxt(p.pre) + ' predelay, then ' + msTxt(p.att) + ' attack, ' + msTxt(p.hold) + ' hold and ' + msTxt(p.rel) + ' release' },
+          h('path', { className: 'sh', d: 'M' + X(p.pre) + ' 88L' + X(a) + ' 18L' + X(b) + ' 18L' + X(z) + ' 88Z' }), h('path', { className: 'ax', d: 'M10 90H292' }),
+          [0, 150, 300, 450, 600].map(function (m) { return h('text', { key: m, x: X(m), y: 106, textAnchor: m === 600 ? 'end' : m ? 'middle' : 'start' }, m); })),
+        h('div', { className: 'four' }, h(FxKnob, { snug: true, marks: [[0, '0'], [170, '170']], d: fxPar(i, 'pre', 'predelay', 0, 170, 1, msTxt) }), h(FxKnob, { snug: true, d: lim('att', 'attack', 0) }), h(FxKnob, { snug: true, d: lim('hold', 'hold', 10) }), h(FxKnob, { snug: true, d: lim('rel', 'release', 0) })),
+        h('p', { className: 'lim' }, 'attack + hold + release: ' + Math.round(total) + ' ms of 500 ms max limit' + (total >= 500 ? ' (reached)' : ''))),
+      h('div', { key: 'r', className: 'fxc' }, h('div', { className: 'fxb' },
+        h(FxSwitch, { name: 'type', lamps: true, value: p.variant, opts: [['Classic', 'classic nonlinear'], ['Panned', 'panner'], ['Powerbox', 'powerbox']], onPick: set('variant') }),
+        h(FxSwitch, { name: 'stereo image', lamps: true, value: p.field, opts: [['Mono', 'mono'], ['Stereo', 'stereo'], ['Wide', 'wide']], onPick: set('field') }),
+        h(FxKnob, { marks: range(0, 9).map(function (n) { return [n, String(n)]; }), d: fxPar(i, 'diff', 'diffusion', 0, 9, 1, function (v) { return String(Math.round(v)); }) })))];
+  },
+  adt: function (i, p, set) {
+    return [h('div', { key: 'l', className: 'fxc' }, fxHead(i), h(FxSwitch, { key: 'm', across: true, name: 'mode', value: p.mode, opts: [['Double', 'Double Track'], ['Quad', 'Quad Track']], onPick: set('mode') })),
+      h('div', { key: 'c', className: 'fxb' }, h('div', { className: 'two' }, h(FxKnob, { tone: 'red', d: fxPar(i, 'sep', 'Delay Separation', 5, 60, 1, msTxt) }), h(FxKnob, { tone: 'red', d: fxPar(i, 'thick', 'Thickness', 0, 100, 1, pct) })),
+        h('span', { className: 't' }, 'Wide'), h(FxSwitch, { across: true, name: 'wide', value: p.wide, opts: [[false, 'Off'], [true, 'On']], onPick: set('wide') })),
+      h('div', { key: 'r', className: 'fxb', role: 'group', 'aria-label': 'Autopan' }, h('span', { className: 't' }, 'Autopan'),
+        h(FxKnob, { tone: 'red', label: 'Speed', d: fxPar(i, 'rate', 'Autopan Speed', 0.1, 3, 0.01, rateTxt, true) }),
+        h(FxKnob, { tone: 'blue', label: 'Depth', marks: [[0, 'Off']], d: fxPar(i, 'pdep', 'Autopan Depth', 0, 100, 1, function (v) { return v <= 0 ? 'Off' : pct(v); }) }))];
+  }
+};
 function FxFront(i) {
+  var pt = M.fx[i].type;
+  if (FXPANEL[pt]) return h('section', { key: 'fxr', className: 'fxr fxu fx-' + pt, 'aria-label': 'FX' + (i + 1) + ' front panel: ' + FXTYPES[pt].name },
+    h('div', { className: 'fxg' }, FXPANEL[pt](i, M.fx[i].p, function (k) { return function (v) { M.fx[i].p[k] = v; }; })));
   var fu = M.fx[i], defs = FXP[fu.type], out = [];
   defs.forEach(function (d) {
     var k = d[0], v = fu.p[k];
@@ -4033,14 +4199,8 @@ function FxFront(i) {
         var L = d[2]; fu.p[k] = L[(L.indexOf(v) + 1) % L.length];
         if (fu.type === 'flange' && k === 'mode') FXPRE.flange.forEach(function (x) { if (x[1].mode === fu.p.mode) Object.assign(fu.p, clone(x[1])); });
         emit(d[1] + ': ' + fu.p[k] + '.'); }, aria: d[1] + ': ' + v + '. Press to change' }, d[1] + ': ' + v));
-    if (fu.type === 'tap' && (k === 'l' || k === 'r')) {
-      var t = fxTimes(fu.p)[k === 'l' ? 0 : 1], fmt = function (x) { return fu.p.show === 'BPM' ? bpmTxt(x) : msTxt(x); };
-      if ((k === 'l' && fu.p.sync === 'Global') || (k === 'r' && fu.p.link)) return out.push(h('p', { key: k, className: 'qs-hint' }, d[1] + ': ' + fmt(t) + (k === 'l' ? ', from the Global Tap.' : ', linked to Time L.')));
-      return out.push(h(ParamBtn, { key: k, d: P('__temp', 'fx.' + i + '.p.' + k, d[1], d[2], d[3], d[4], fmt) }));
-    }
     out.push(h(ParamBtn, { key: k, d: P('__temp', 'fx.' + i + '.p.' + k, d[1], d[2], d[3], d[4], d[5], d[6]) }));
   });
-  if (fu.type === 'tap' && fu.p.sync === 'Local') out.push(h(Key, { key: 'tap', onClick: function () { var ms = tapIn(TAPS.l, function (x) { fu.p.l = x; if (fu.p.link) fu.p.r = x; }); emit(ms ? 'Local tap: ' + msTxt(ms) + ' (' + bpmTxt(ms) + ').' : 'Tap again, in time.'); }, aria: 'Tap the delay time for this unit' }, 'Tap'));
   var T = FXTYPES[fu.type], ins = fu.src.indexOf('ins:') === 0;
   return h('section', { key: 'fxr', className: 'fxr fx-' + fu.type, 'aria-label': 'FX' + (i + 1) + ' front panel: ' + T.name },
     h('div', { key: 'h', className: 'hd' }, h(FxPlate, { t: fu.type }), h('div', { className: 'disp' }, h('small', null, 'FX' + (i + 1) + ' \u00B7 ' + T.name), fu.preset)),
