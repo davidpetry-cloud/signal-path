@@ -108,7 +108,7 @@
 .qs-addons li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; padding: 8px 10px; border: 1px solid var(--hairline); border-radius: var(--radius-sm); }
 .qs-addons .nm { font: 600 14px/20px var(--font-sans); color: var(--ink); }
 .qs-addons .ds { grid-column: 1; font: 400 13px/18px var(--font-sans); color: var(--muted); }
-.qs-graph { width: 100%; height: auto; display: block; border: 1px solid var(--hairline); border-radius: var(--radius-sm); background: var(--rack); touch-action: none; }
+.qs-graph { width: 100%; height: auto; display: block; border: 1px solid var(--hairline); border-radius: var(--radius-sm); background: var(--rack); touch-action: manipulation; }
 .qs-graph .grid { stroke: var(--hairline); stroke-width: 1; }
 .qs-graph .zero { stroke: var(--edge); stroke-width: 1; }
 .qs-graph .lbl { fill: var(--muted); font: 500 11px var(--font-mono); }
@@ -200,6 +200,9 @@
 .qs.has-les { padding-bottom: 50vh; }
 .qs-lessons { position: fixed; right: var(--space-4); bottom: var(--space-4); z-index: 20; width: min(420px, calc(100vw - 2 * var(--space-4))); max-height: 46vh; overflow: auto; display: grid; gap: var(--space-2); align-content: start; padding: 0 var(--space-4) var(--space-4); border: 2px solid var(--cue); border-radius: var(--radius-md); background: var(--rack); color: var(--ink); }
 .qs-lessons.min { max-height: none; }
+.qs-touchtip { display: none; }
+@media (pointer: coarse) { .qs-touchtip { display: block; } }
+html.sp-adjusting .qs-lessons { bottom: var(--sp-adj-h, 170px); max-height: 36vh; }   /* the lesson stays readable above the adjust bar */
 .qs-les-h { position: sticky; top: 0; z-index: 1; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-2); padding: var(--space-2) 0; background: var(--rack); border-bottom: 1px solid var(--hairline); }
 .qs-les-h h2:focus-visible { outline: 2px solid var(--cue); outline-offset: 2px; }
 .qs-les-say { margin: 0; min-height: 20px; font: 500 13px/20px var(--font-mono); color: var(--ink); }
@@ -1468,12 +1471,16 @@ function Rot(p) {
   function fromN(n) { n = clamp(n, 0, 1); var x = lg ? lo * Math.pow(hi / lo, n) : lo + n * (hi - lo); var st = p.step || (lg ? 0 : 1); return st ? Math.round(x / st) * st : (x >= 1000 ? Math.round(x / 10) * 10 : x >= 100 ? Math.round(x) : Math.round(x * 10) / 10); }
   var drag = useRef(null);
   function put(x) { if (!idle && p.onChange) p.onChange(clamp(x, lo, hi)); }
+  var touch = S.useTouch({ start: function () { return idle || M.locked ? null : toN(v); }, move: function (from, up) { put(fromN(from + up / 160)); } });
+  useEffect(function () { if (touch.open && (idle || M.locked)) touch.hide(); });   /* so it doesn't come back on unlock */
+  /* One press of the adjust bar: a fiftieth of the range, and never less than the value can show. */
+  function nudge(d) { for (var k = 1, x = v; k <= 20 && x === v; k++) x = clamp(fromN(toN(v) + d * k / 50), lo, hi); put(x); }
   var n = toN(v), ang = -135 + n * 270, text = idle ? '\u2014' : (p.fmt ? p.fmt(v) : String(v));
   function polar(a, r) { var t = (a - 90) * Math.PI / 180; return [28 + r * Math.cos(t), 28 + r * Math.sin(t)]; }
   function arc(a0, a1, r) { var s = polar(a0, r), e = polar(a1, r), big = a1 - a0 > 180 ? 1 : 0; return 'M' + s[0] + ' ' + s[1] + ' A' + r + ' ' + r + ' 0 ' + big + ' 1 ' + e[0] + ' ' + e[1]; }
   return h('div', { className: 'qr' + (p.big ? ' big' : '') + (idle ? ' is-idle' : '') },
     p.label ? h('span', { className: 'qr-lab', 'aria-hidden': 'true' }, p.label) : null,
-    h('div', { className: 'sp-knob', role: 'slider', tabIndex: idle || M.locked ? -1 : 0, 'aria-label': p.aria || p.label, 'aria-disabled': idle || M.locked ? 'true' : undefined,
+    h('div', { className: 'sp-knob' + (touch.held ? ' is-held' : '') + (touch.open ? ' is-picked' : ''), ref: touch.ref, role: 'slider', tabIndex: idle || M.locked ? -1 : 0, 'aria-label': p.aria || p.label, 'aria-disabled': idle || M.locked ? 'true' : undefined,
       'aria-valuemin': lo, 'aria-valuemax': hi, 'aria-valuenow': v, 'aria-valuetext': text,
       onKeyDown: function (e) {
         if (M.locked) return;
@@ -1483,16 +1490,19 @@ function Rot(p) {
         if (!d) return; e.preventDefault();
         if (lg) put(fromN(n + d / 120)); else put(v + d * (p.step || 1) * (Math.abs(d) === 10 ? 1 : 1));
       },
-      onPointerDown: function (e) { if (idle || M.locked) return; drag.current = { y: e.clientY, n: n }; e.currentTarget.setPointerCapture(e.pointerId); e.currentTarget.focus(); e.preventDefault(); },
-      onPointerMove: function (e) { if (!drag.current) return; put(fromN(drag.current.n + (drag.current.y - e.clientY) / (e.shiftKey ? 600 : 160))); },
-      onPointerUp: function () { drag.current = null; }, onPointerCancel: function () { drag.current = null; },
+      onClick: function (e) { if (touch.tapped(e) && !idle && !M.locked) touch.show(); }, onContextMenu: touch.menu,
+      onPointerDown: function (e) { if (idle || M.locked) return; if (S.isTouch(e)) return touch.down(e); drag.current = { y: e.clientY, n: n }; e.currentTarget.setPointerCapture(e.pointerId); e.currentTarget.focus(); e.preventDefault(); },
+      onPointerMove: function (e) { if (S.isTouch(e)) return touch.move(e); if (!drag.current) return; put(fromN(drag.current.n + (drag.current.y - e.clientY) / (e.shiftKey ? 600 : 160))); },
+      onPointerUp: function () { touch.end(); drag.current = null; }, onPointerCancel: function () { touch.end(); drag.current = null; },
       onDoubleClick: function () { if (p.def != null) put(p.def); } },
       h('svg', { viewBox: '0 0 56 56', width: '100%', height: '100%', 'aria-hidden': 'true', focusable: 'false' },
         h('path', { className: 'sp-knob-track', d: arc(-135, 135, 25), fill: 'none', strokeWidth: 3, strokeLinecap: 'round' }),
         ang > -134 ? h('path', { className: 'sp-knob-value', d: arc(-135, ang, 25), fill: 'none', strokeWidth: 3, strokeLinecap: 'round' }) : null,
         h('circle', { className: 'sp-knob-body', cx: 28, cy: 28, r: 18, strokeWidth: 2 }),
         h('line', { className: 'sp-knob-pointer', x1: polar(ang, 6)[0], y1: polar(ang, 6)[1], x2: polar(ang, 15)[0], y2: polar(ang, 15)[1], strokeWidth: 3, strokeLinecap: 'round' }))),
-    h('span', { className: 'qr-val', 'aria-hidden': 'true' }, text));
+    h('span', { className: 'qr-val', 'aria-hidden': 'true' }, text),
+    touch.open && !idle && !M.locked ? h(S.AdjustBar, { owner: touch.ref, name: p.aria || p.label, text: text, onDone: touch.hide, dec: function () { nudge(-1); }, inc: function () { nudge(1); },
+      reset: p.def != null ? function () { put(p.def); } : null, resetTo: p.def != null ? (p.fmt ? p.fmt(p.def) : String(p.def)) : '' }) : null);
 }
 function Pk(p) { useMeters(); var on = p.id && peaking(p.id); return h('span', { className: 'qs-pk' + (on ? ' on' : ''), 'aria-hidden': 'true' }, 'Pk'); }
 
@@ -1780,19 +1790,23 @@ function gy(g) { return EQH / 2 - g / GMAX * (EQH / 2 - 10); }
 function yg(y) { return clamp((EQH / 2 - y) / (EQH / 2 - 10) * GMAX, -15, 15); }
 function EqGraph(p) {
   useModel(); useMeters();
-  var c = p.c, svg = useRef(null), drag = useRef(null);
+  var c = p.c, drag = useRef(null);
   var pts = [];
   for (var i = 0; i <= 160; i++) { var f = FLO * Math.pow(FHI / FLO, i / 160); pts.push(fx(f).toFixed(1) + ',' + gy(clamp(eqCurve(c, f), -GMAX - 6, GMAX + 6)).toFixed(1)); }
   var rta = null;
   if (c.peq.rta) { var d = Engine.rta(c.id); if (d) { var sr = Engine.sampleRate(), bins = d.length, rp = []; for (var k = 1; k < bins; k += Math.max(1, Math.floor(k / 24))) { var fq = k * sr / 2 / bins; if (fq < FLO || fq > FHI) continue; rp.push(fx(fq).toFixed(1) + ',' + clamp(EQH - (d[k] + 100) / 80 * EQH, 0, EQH).toFixed(1)); } rta = rp.join(' '); } }
-  function onMove(e) {
+  /* On touch, hold a band point and then drag it; a swipe across the graph scrolls the page. */
+  var touch = S.useTouch({ start: function (i) { if (M.locked) return null; M.band = i; drag.current = { i: i }; emit(); return i; }, move: function (i, up, e) { moveBand(e); } }), svg = touch.ref;
+  function onMove(e) { if (S.isTouch(e)) touch.move(e); else moveBand(e); }
+  function stop() { touch.end(); drag.current = null; }
+  function moveBand(e) {
     if (!drag.current || M.locked) return;
     var r = svg.current.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * EQW, y = (e.clientY - r.top) / r.height * EQH;
     var b = c.peq.bands[drag.current.i]; b.f = Math.round(xf(x)); if (b.type !== 'hpf' && b.type !== 'lpf') b.g = Math.round(yg(y) * 2) / 2; emit();
   }
   var grid = [50, 100, 200, 500, 1000, 2000, 5000, 10000];
   return h('svg', { ref: svg, className: 'qs-graph', viewBox: '0 0 ' + EQW + ' ' + EQH, role: 'group', 'aria-label': 'EQ graph for ' + c.name + '. Each band is a draggable point; focus one and use the arrow keys.',
-      onPointerMove: onMove, onPointerUp: function () { drag.current = null; }, onPointerLeave: function () { drag.current = null; } },
+      onPointerMove: onMove, onPointerUp: stop, onPointerCancel: stop, onPointerLeave: stop, onContextMenu: touch.menu },
     grid.map(function (g) { return h('g', { key: g }, h('line', { className: 'grid', x1: fx(g), y1: 0, x2: fx(g), y2: EQH }), h('text', { className: 'lbl', x: fx(g) + 3, y: 12 }, g >= 1000 ? g / 1000 + 'k' : g)); }),
     [12, 6, -6, -12].map(function (g) { return h('g', { key: g }, h('line', { className: 'grid', x1: 0, y1: gy(g), x2: EQW, y2: gy(g) }), h('text', { className: 'lbl', x: 3, y: gy(g) - 3 }, (g > 0 ? '+' : '') + g)); }),
     h('line', { className: 'zero', x1: 0, y1: gy(0), x2: EQW, y2: gy(0) }),
@@ -1808,7 +1822,7 @@ function EqGraph(p) {
             if (k === 'ArrowUp' || k === 'ArrowDown') b.g = clamp(b.g + (k === 'ArrowUp' ? 0.5 : -0.5), -15, 15);
             else b.f = Math.round(clamp(b.f * Math.pow(2, (k === 'ArrowRight' ? 1 : -1) / 12), 20, 20000)); emit();
           },
-          onPointerDown: function (e) { if (M.locked) return; drag.current = { i: i }; M.band = i; e.currentTarget.parentNode.setPointerCapture && svg.current.setPointerCapture(e.pointerId); emit(); } },
+          onPointerDown: function (e) { if (M.locked) return; if (S.isTouch(e)) return touch.down(e, i); drag.current = { i: i }; M.band = i; e.currentTarget.parentNode.setPointerCapture && svg.current.setPointerCapture(e.pointerId); emit(); } },
         h('circle', { className: 'pt' + (M.band === i ? ' on' : ''), cx: cx, cy: cy, r: 13 }),
         h('text', { className: 'ptl', x: cx - 9, y: cy + 4 }, nm));
     }));
@@ -2288,6 +2302,30 @@ function UtilityScreen() {
       h(TouchRotary)));
 }
 
+/* A key that acts on press and on release. On touch it waits to see that the finger isn't scrolling: a tap presses
+   and releases it, a hold keeps it down, and a swipe does nothing. Screen readers and voice control send only a
+   click, which counts as a quick press. */
+function usePress(start, end) {
+  var g = useRef(null), byPointer = useRef(false);
+  function clear() { if (g.current) clearTimeout(g.current.timer); g.current = null; }
+  useEffect(function () { return clear; }, []);
+  return {
+    onPointerDown: function (e) {
+      if (e.button) return;
+      byPointer.current = true;
+      if (!S.isTouch(e)) { e.currentTarget.setPointerCapture && e.currentTarget.setPointerCapture(e.pointerId); return start(); }
+      clear(); var t = g.current = { x: e.clientX, y: e.clientY, on: false };
+      t.timer = setTimeout(function () { t.on = true; start(); }, 180);
+    },
+    onPointerMove: function (e) { var t = g.current; if (t && !t.on && (Math.abs(e.clientX - t.x) > 10 || Math.abs(e.clientY - t.y) > 10)) { clear(); byPointer.current = false; } },
+    onPointerUp: function () { var tap = g.current && !g.current.on; clear(); if (tap) start(); end(); },
+    onPointerCancel: function () { clear(); byPointer.current = false; end(); },
+    onClick: function () { if (byPointer.current) { byPointer.current = false; return; } start(); end(); },
+    onContextMenu: function (e) { e.preventDefault(); },
+    onKeyDown: function (e) { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); start(); } },
+    onKeyUp: function (e) { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); end(); } }
+  };
+}
 /* Talkback and signal generator */
 function TalkKey() {
   useModel();
@@ -2298,12 +2336,9 @@ function TalkKey() {
     var on = M.tb.latch && held < 400 ? !was.current : false;   /* quick press latches; holding talks only while held */
     if (on !== M.tb.on) { M.tb.on = on; emit(on ? 'Talkback latched on. Press TALK again to stop.' : 'Talkback off.'); }
   }
-  return h('button', { type: 'button', className: 'qk' + (M.tb.on ? ' is-hot' : ''), 'aria-pressed': M.tb.on, disabled: M.locked,
-      'aria-label': 'TALK' + (M.tb.on ? ', on' : '') + (M.tb.latch ? '. A quick press latches; hold to talk while held' : '. Hold to talk'),
-      onPointerDown: function (e) { if (e.button) return; e.currentTarget.setPointerCapture && e.currentTarget.setPointerCapture(e.pointerId); start(); },
-      onPointerUp: end, onPointerCancel: end,
-      onKeyDown: function (e) { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); start(); } },
-      onKeyUp: function (e) { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); end(); } } },
+  var press = usePress(start, end);
+  return h('button', Object.assign({ type: 'button', className: 'qk' + (M.tb.on ? ' is-hot' : ''), 'aria-pressed': M.tb.on, disabled: M.locked,
+      'aria-label': 'TALK' + (M.tb.on ? ', on' : '') + (M.tb.latch ? '. A quick press latches; hold to talk while held' : '. Hold to talk') }, press),
     h('span', { className: 'led', 'aria-hidden': 'true' }), 'TALK');
 }
 function tbList() { var L = MIXDEST.filter(function (m) { return M.tb.to[m]; }).map(function (m) { return C(m).name; }); return L.length ? 'talking to ' + L.join(', ') : 'but no mixes are assigned (SETUP > Talkback)'; }
@@ -2714,11 +2749,8 @@ function PressKey(p) {
   var down = useRef(0), was = useRef(false);
   function start() { if (M.locked || down.current) return; down.current = Date.now(); was.current = !!p.state; p.onDown(); }
   function end() { if (!down.current) return; var held = Date.now() - down.current; down.current = 0; if (p.onUp) p.onUp(held, was.current); }
-  return h('button', { type: 'button', className: 'qk' + (p.col ? ' c-' + p.col : '') + (p.hot ? ' is-hot' : ''), 'aria-pressed': p.state == null ? undefined : !!p.state, disabled: M.locked, 'aria-label': p.aria,
-      onPointerDown: function (e) { if (e.button) return; e.currentTarget.setPointerCapture && e.currentTarget.setPointerCapture(e.pointerId); start(); },
-      onPointerUp: end, onPointerCancel: end,
-      onKeyDown: function (e) { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); start(); } },
-      onKeyUp: function (e) { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); end(); } } },
+  var press = usePress(start, end);
+  return h('button', Object.assign({ type: 'button', className: 'qk' + (p.col ? ' c-' + p.col : '') + (p.hot ? ' is-hot' : ''), 'aria-pressed': p.state == null ? undefined : !!p.state, disabled: M.locked, 'aria-label': p.aria }, press),
     p.led ? h('span', { className: 'led', 'aria-hidden': 'true' }) : null, p.children);
 }
 /* A soft key's colour on the desk, from the first colour the guide's table gives its function. */
@@ -4530,8 +4562,9 @@ function App() {
   return h('div', { className: 'qs' + (L.open ? ' has-les' : '') + (L.open && L.cert ? ' cert-open' : ''), style: { '--qs-led': M.surf.ledB / 100 } },
     h('header', { className: 'qs-head' },
       h('div', null,
-        h('h1', null, (M.model === 'Qu-5D' ? 'Qu-5D' : 'Qu-5') + ' simulator \u00B7 Phase 7'),
-        h('p', { className: 'qs-note' }, 'An unofficial training simulator in the Signal Path style, matched to the Qu-5 from its user guide and datasheet. Not made or endorsed by Allen & Heath. Sound is made in your browser: a short band plays into inputs 1\u201311, and the processing you set here really changes it.')),
+        h('h1', null, (M.model === 'Qu-5D' ? 'Qu-5D' : 'Qu-5') + ' simulator'),
+        h('p', { className: 'qs-note' }, 'An unofficial training simulator in the Signal Path style, matched to the Qu-5 from its user guide and datasheet. Not made or endorsed by Allen & Heath. Sound is made in your browser: a short band plays into inputs 1\u201311, and the processing you set here really changes it.'),
+        h('p', { className: 'qs-note qs-touchtip' }, h('b', null, 'On touch: '), 'swipe to scroll. Tap a knob or fader for \u2212 and + buttons, or hold it for a moment and then drag up or down.')),
       h('div', { className: 'qs-audio' },
         h(S.Button, { id: 'qs-les-btn', variant: L.open ? 'primary' : 'quiet', 'aria-expanded': L.open, 'aria-controls': L.open ? 'qs-lessons' : undefined, onClick: toggleLessons }, 'Lessons'),
         h(S.Button, { variant: accOpen ? 'primary' : 'quiet', 'aria-expanded': accOpen, 'aria-controls': accOpen ? 'qs-access' : undefined, onClick: toggleAccess }, 'Sound and access'),

@@ -205,6 +205,16 @@ try {
   check("WZ4: a tap offers − and + buttons", /className: 'wz-adj'/.test(src) && /turn down/.test(src) && /turn up/.test(src));
 }
 
+// 2h. The same for the shared knob and fader, and for everything on the Qu-5 that acts on a press.
+{
+  const css = readFileSync("components/bundle.css", "utf8"), js = readFileSync("components/bundle.js", "utf8"), qu = readFileSync("library/qu-5/preview.html", "utf8");
+  check("no knob, fader or graph blocks a swipe from scrolling", ![css, ...published.map((d) => readFileSync(join("library", d, "preview.html"), "utf8"))].some((t) => /touch-action:\s*none/.test(t)));
+  check("the shared knob and fader wait for a hold on touch", (js.match(/if \(isTouch\(e\)\) return touch\.down\(e\)/g) || []).length === 2);
+  check("Qu-5: its rotary and EQ points wait for a hold on touch", (qu.match(/if \(S\.isTouch\(e\)\) return touch\.down\(e/g) || []).length === 2);
+  check("Qu-5: press-and-hold keys also answer a plain click, as screen readers send", /onClick: function \(\) \{ if \(byPointer\.current\)/.test(qu));
+  check("Qu-5: every press-and-hold key ignores a swipe", (qu.match(/usePress\(start, end\)/g) || []).length === 3 && (qu.match(/onPointerDown:/g) || []).length === 3);
+}
+
 // 3. Licences travel with the code and the fonts.
 for (const f of [
   "LICENSE", "LICENSES/PolyForm-Noncommercial-1.0.0.txt", "LICENSES/CC-BY-NC-4.0.txt",

@@ -6,3 +6,5 @@ Consumer provides: `label` (visible, and the accessible name unless `aria-label`
 
 - Do: use a knob for trim-like values (gain, pan, filter frequency); use a Fader for channel level.
 - Don't: omit the unit, or show a value without the readout.
+
+On touch, a swipe that starts on it scrolls the page. A tap opens a bar with − and + buttons, Reset where there is a default, and Done; holding for a moment and then dragging moves it. A page that draws its own control gets the same behaviour from `SignalPath.useTouch` and `SignalPath.AdjustBar`.
