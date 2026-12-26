@@ -41,7 +41,7 @@ if (tokens) {
       check(`edge on ${ground} in ${theme} is at least 4.5:1`, r >= 4.5, r.toFixed(2) + ":1");
     }
     // Desk LED fills: on-led text at 4.5:1 (7:1 in High contrast), and the fill at 3:1 against both grounds.
-    for (const led of ["led-green", "led-yellow", "led-blue", "led-magenta"]) {
+    for (const led of ["led-green", "led-yellow", "led-blue", "led-magenta", "led-violet"]) {
       const need = theme === "high-contrast" ? 7 : 4.5, tr = ratio(byName["on-led"][theme], byName[led][theme]);
       check(`on-led on ${led} in ${theme} is at least ${need}:1`, tr >= need, tr.toFixed(2) + ":1");
       for (const ground of ["console", "rack"]) {
@@ -221,6 +221,14 @@ try {
   check("Qu-5: the band uses no recordings", !/decodeAudioData|<audio|new Audio\b|data:audio/i.test(qu));
   check("Qu-5: the kick keeps the peak the gain lesson is set for", /var PEAK = \{ ip1: 0\.88,/.test(qu));
   check("Qu-5: the page says when the band is still being prepared", qu.includes("Getting the band ready"));
+  check("Qu-5: a channel that has never peaked shows no peak light", /return t > 0 && performance\.now\(\) - t < 1500/.test(qu));
+  check("Qu-5: the EQ bands keep the desk's colours (LF magenta, LM cyan, HM blue, HF red)", qu.includes("var BANDCOL = ['magenta', 'cyan', 'blue', 'red'];"));
+  check("Qu-5: every light meter has the 12 marks printed on the desk", qu.includes("var MARKS = [15, 12, 6, 3, 0, -3, -6, -9, -12, -16, -20, -40];") && !/h\(S\.Meter, \{ level: (meterDb|clamp\(lv)/.test(qu));
+  check("Qu-5: levels use the desk's scale (0 dB = -18 dBFS), and no reading goes above the digital ceiling",
+    qu.includes("var REF = 18;") && qu.includes("sgn(Math.min(v, 0) + REF, d)"));
+  check("Qu-5: thresholds cover the datasheet's ranges and stop at the digital ceiling",
+    (qu.match(/'comp\.thr', (?:'Threshold', )?-64, 0, 1, thrTxt/g) || []).length === 4 && (qu.match(/'gate\.thr', (?:'Threshold', )?-90, 0, 1, thrTxt/g) || []).length === 2);
+  check("Qu-5: every level fader carries the desk's printed scale", (qu.match(/min: -60, max: 10/g) || []).length === (qu.match(/min: -60, max: 10, scale: TAPER/g) || []).length);
 }
 
 // 3. Licences travel with the code and the fonts.

@@ -145,11 +145,23 @@ A timed virtual show, opened from **Lessons > Gig mode**. It is a challenge that
 - **Checks.** Each fix is judged from the desk's own state (a mute is off, a gain is back in range, the loop gain at every room resonance is under 0 dB), so the result doesn't depend on timing. The ring and the Pk light are also real: with sound on, the wedge rings and the kick lights Pk.
 - **Access.** Everything in the gig panel is text as well as colour; the time left is written out and the progress bar is decoration; announcements go to the same polite status line as the lessons, and the countdown is not announced.
 
-## Key colours
+## Key and screen colours
 
-The keys light the way the Qu user guide describes them: SEL green, PAFL yellow, MUTE and mute groups red, LR, aux and FX mix keys blue, group mix keys magenta. A soft key takes the colour the guide's table gives its function, such as red for a mute group, green for talk and yellow for tap tempo. Unlit keys show that colour on their LED ring.
+What lights, and in which colour, follows the Qu user guide (firmware 1.2) and photographs of the desk:
 
-The colour names come from the guide. The exact shades are Signal Path's own `led-` tokens, checked for contrast in all three themes, not the desk's LEDs. Every lit key also says what it is in its label and its pressed state, so no one relies on colour alone.
+- **Keys.** SEL is ringed teal and lights green. PAFL lights yellow, MUTE and mute groups red, LR, aux and FX mix keys blue, and group mix keys magenta. The open layer, the open screen's key and every IN key are green. PASTE and RESET have a red ring, CH TO ALL MIX blue and LIBRARY purple. PROCESSING and ROUTING have a teal ring while a channel is selected. A soft key takes the colour the guide's table gives its function, such as red for a mute group, green for talk and yellow for tap tempo.
+- **Channel and mix badges.** Inputs and FX returns are green, aux mixes and FX sends blue, groups and matrices magenta, Main LR yellow and DCAs red. The bar also shows the next scene.
+- **Touchscreen.** In and On buttons are green, the open tab and assigned sends blue, Pre green and Post magenta. The value on the touchscreen rotary has a yellow outline and the selected scene an orange one.
+- **EQ graph.** The PEQ curve is yellow and the HPF curve green. The bands are LF magenta, LM cyan, HM blue and HF red, each with its own share of the curve tinted. The selected band has a yellow ring.
+- **Dynamics and feedback.** Threshold is green, depth red, ratio blue and make-up gain magenta. Gain reduction is red. Fixed feedback filters are blue squares and Live ones green circles; the selected one turns orange.
+- **Level scale.** Meters, thresholds and level readings use Allen & Heath's own scale, where 0 dB is −18 dBFS (datasheet). Underneath, levels are digital: the ceiling, 0 dBFS, is +18 on this scale, and nothing reads above it. The simulator doesn't add the harsh distortion a real clip makes; a limiter on the output keeps it safe to listen to.
+- **Light meters.** Every strip, the master and the PAFL meter have the desk's 12 segments at the marks printed beside its main meter: Pk (−3 dBFS), +12, +6, +3, 0, −3, −6, −9, −12, −16, −20 and −40. Pk is red, +3 to +12 yellow and the rest green. The real desk has one light per strip that changes colour; the full meter on each strip is this simulator's addition.
+- **Meters screen.** −40 to +10 dB, as in the guide, with a dashed line at 0.
+- **Thresholds.** Compressor −46 to +18 and gate −72 to +18, as in the datasheet. It gives them in dBu, and +18 dBu is 0 dBFS, so they line up with the meters.
+- **Gain Assistant.** Auto Set brings peaks to around 0 dB on the meters, as the guide describes.
+- **Other printed numbers.** The faders carry the panel's 10, 5, 0, 5, 10, 20, 30, 40 and ∞ at the spacing measured from a photograph, and move along that scale. The phones knob is marked 0 and 10, and gain reduction 0 to −30 dB.
+
+FX sends and groups in the badges follow the same rule as their mix keys, which is an assumption. The exact shades are Signal Path's own `led-` tokens, close to the desk's but checked for contrast in all three themes. Every coloured state also has text or a shape, and keys have a pressed state, so no one relies on colour alone.
 
 ## Which figures are verified
 
@@ -165,7 +177,7 @@ These figures are verified against the user guide or the datasheet:
 - From the guide, for Phase 3a: where the insert sits on inputs and on mixes; insert sends and returns to an FX unit or a socket, matched automatically for an FX unit; the three operating levels; one FBA/GEQ block per mix, switched from the Library or the setup screen; the FBA's 16 filters, Fixed and Live, how each may replace the other, Detect and Adjust settings and the limit of 8 detectors; that scene recall ignores Live filters and the Global Filter blocks FBA/GEQ by default; the COPY, PASTE and RESET shortcuts with GEQ FADER FLIP; gate, expander and compressor side chains with an Off, HPF, BPF or LPF filter; 4 matrices fed from Main LR, groups and auxes; AMM with per-channel On and priority; talkback assigns and Momentary + latch; the signal generator's four types; talkback's priority over the generator; and the Library actions, the 128-item user limit and what channel recall includes.
 - From the guide, for Phase 3b: socket patching for inputs and outputs, with SLink, USB and the Qu-5D's 16 × 16 Dante port; the input patch library; soft key types; footswitch tip and ring, each Momentary, Latching or Soft Latch; strip assign to layers A–D; stereo pairs set in mixer config, with input stereo, mix stereo and soft keys blocked by the Global Filter by default; Internal, SLink and Dante clock sources; Stereo or Multitrack USB; Admin plus 10 users with passwords and permissions; DHCP or a fixed address; Qu Drive stereo and multitrack record and play, 16 tracks at 96 kHz or 32 at 48 kHz, each file up to 4 GB; Shows; and the MIDI channel.
 - Delay units, 96 kHz and the −20 to +40 °C temperature range.
-- From the datasheet: preamp 0 to +60 dB in 1 dB steps; HPF 20 Hz–2 kHz at 12, 18 or 24 dB/oct; gate threshold −72 to +18 dB, depth 0–60 dB, attack 50 µs–300 ms, hold 10 ms–5 s, release 10 ms–1 s; PEQ 20 Hz–20 kHz, ±15 dB, width 1.5 to 1/9 octave; compressor threshold −46 to +18 dB, attack 30 µs–300 ms, release 50 ms–2 s, makeup up to +18 dB; parallel dry and wet −∞ to 0 dB; input delay up to 341 ms and mix delay up to 682 ms; 8 soft keys; a dual 12-segment main meter that follows PAFL.
+- From the datasheet: preamp 0 to +60 dB in 1 dB steps; HPF 20 Hz–2 kHz at 12, 18 or 24 dB/oct; gate threshold −72 to +18 dBu, depth 0–60 dB, attack 50 µs–300 ms, hold 10 ms–5 s, release 10 ms–1 s; PEQ 20 Hz–20 kHz, ±15 dB, width 1.5 to 1/9 octave; compressor threshold −46 to +18 dBu, attack 30 µs–300 ms, release 50 ms–2 s, makeup up to +18 dB; parallel dry and wet −∞ to 0 dB; input delay up to 341 ms and mix delay up to 682 ms; 8 soft keys; a dual 12-segment main meter that follows PAFL.
 
 These are illustrative, because neither document states them, or the browser cannot match them:
 
