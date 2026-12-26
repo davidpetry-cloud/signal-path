@@ -163,6 +163,27 @@ The desk is drawn from above, in the order shown in the user guide and photograp
 
 The shading is made from the system's own colour tokens. No logo, photo or panel artwork is copied.
 
+## Which keys latch and which are momentary
+
+Checked against the Qu user guide (firmware 1.2). The guide doesn't describe every key; the ones marked † are this simulator's choice.
+
+| Key | What it does |
+|---|---|
+| MUTE, PAFL, IN, GEQ FADER FLIP† | Latching: press for on, press again for off |
+| SEL | Selects one channel. Pressing it again keeps it selected; PROCESSING or ROUTING, pressed again, deselects and shows Home |
+| LR, MIX and FX keys | One at a time. Pressing a lit MIX or FX key returns to LR† |
+| COPY, PASTE, RESET, ASSIGN, PRE FADE | Momentary: work while held. A quick press keeps one on for a single action†, for people who can't hold and press together |
+| CH TO ALL MIX, VIEW | Hold to see it, let go to return. A quick press latches CH TO ALL MIX† and steps VIEW through the strip displays |
+| TALK | Momentary while held. With Momentary + Latch on, a quick press toggles it |
+| 48V, Recall Defaults | Touch and hold. Two presses also work† |
+| Layer keys | One at a time. While a DCA is spilled they turn its pages, 15 members to a page |
+
+- **Soft keys.** Mutes, PAFL, AMM, DCA spill and mute groups latch. TALK works like the TALK key. A MIDI note is on while its key is down. Scene, MIDI program, MMC and DAW keys act once and flash red once. Tap tempo keys flash at the tempo; above 150 BPM they flash on every second beat, so nothing flashes more than three times a second.
+- **Spill On Sel.** Turning it off also ends the spill, as the guide says.
+- **Footswitch.** Momentary follows the pedal; Latching and Soft Latch change on each press. In the simulator those two act the same, because its pedal buttons always spring back.
+- **Interrupted presses.** If a press is cut short (a swipe takes over, the window loses focus or the surface locks), the key lets go and nothing latches. The talkback microphone can't be left open by accident.
+- **Steady lights** (Sound and access) and the reduced motion setting stop all flashing. A tap key also gives its tempo in its name for screen readers.
+
 ## Key and screen colours
 
 What lights, and in which colour, follows the Qu user guide (firmware 1.2) and photographs of the desk:

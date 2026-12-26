@@ -268,9 +268,9 @@
 .qs-chl.on { background: var(--lc); border-color: var(--lc); box-shadow: 0 0 8px var(--lc); }
 .qs-gr { display: inline-flex; align-items: center; gap: 3px; font: 600 11px/14px var(--font-mono); color: var(--muted); }
 .qs-gr i { box-sizing: border-box; width: 8px; height: 8px; border-radius: 50%; border: 1px solid var(--edge); } .qs-gr.on { color: var(--ink); } .qs-gr.on i { background: var(--clip); border-color: var(--clip); }
-/* Flashing, once every 1.2 seconds, as the guide describes. The key stays lit all the time when lights are steady. */
+/* Flashing, once every 1.2 seconds, or at the tempo on a tap key (never faster than 2.5 times a second). The key stays lit all the time when lights are steady. */
 .qk.hw.fl { --kr: var(--kc); }
-.qk.hw.fl .cap { background: linear-gradient(color-mix(in srgb, var(--kc) 45%, var(--cap-black)), color-mix(in srgb, var(--kc) 22%, var(--cap-black))); animation: qs-fl 1.2s steps(1) infinite; }
+.qk.hw.fl .cap { background: linear-gradient(color-mix(in srgb, var(--kc) 45%, var(--cap-black)), color-mix(in srgb, var(--kc) 22%, var(--cap-black))); animation: qs-fl var(--beat, 1.2s) steps(1) infinite; }
 .qk.hw.fl-long .cap { animation-name: qs-fl-long; }
 .qk.hw.fl .cap i { background: var(--cap-white); border-color: var(--cap-white); }
 @keyframes qs-fl { 50% { background: linear-gradient(var(--keytop), var(--cap-black) 70%); border-color: var(--edge); } }
@@ -1656,7 +1656,8 @@ function selectCh(id) {
   if (M.mod === 'assign') { endMod(); return toggleAssign(id); }
   if (M.mod === 'pre') { endMod(); return togglePre(id); }
   if (M.spill && id === 'dca' + M.spill) { M.spill = null; return emit('Spill ended.'); }   /* its SEL key flashes while spilled */
-  if (M.sel === id) { M.sel = null; return emit(c.name + ' deselected: the Home screen shows.'); }
+  /* SEL only ever selects. The guide deselects with PROCESSING or ROUTING, pressed again. */
+  if (M.sel === id) { selHooks(c); return emit(c.name + ' is selected.' + (M.screen === 'proc' || M.screen === 'route' ? ' Press ' + (M.screen === 'proc' ? 'PROCESSING' : 'ROUTING') + ' again to deselect.' : '')); }
   M.sel = id; M.param = null;
   selHooks(c);
   if (c.kind === 'dca') { M.screen = 'route'; M.routeTab = 'members'; }
@@ -1767,8 +1768,8 @@ function holdDrop(by, lost) { HELD.slice().forEach(function (x) { if (by == null
 /* Let go of everything when the key can't tell us: the pointer or keyboard key came up elsewhere, or the page lost focus. */
 ['pointerup', 'pointercancel'].forEach(function (t) { document.addEventListener(t, function (e) { holdDrop('p' + e.pointerId, t === 'pointercancel'); }, true); });
 document.addEventListener('keyup', function (e) { holdDrop('k' + String(e.key).toUpperCase()); });
-window.addEventListener('blur', function () { holdDrop(null, true); });
-document.addEventListener('visibilitychange', function () { if (document.hidden) holdDrop(null, true); });
+window.addEventListener('blur', function () { letGo(); });
+document.addEventListener('visibilitychange', function () { if (document.hidden) letGo(); });
 /* While a finger holds a key, keep the page still, and give the second finger its click: browsers don't send one. */
 document.addEventListener('touchmove', function (e) { if (HELD.length && e.cancelable) e.preventDefault(); }, { passive: false });
 var taps = {}, ghost = null;
@@ -1992,7 +1993,7 @@ function MasterStrip() {
 }
 /* A key you hold. Quick press: arms it. by says what is holding it, so letting go anywhere releases it. */
 function HoldKey(p) {
-  var by = useRef('click'), press = usePress(function () { holdDown(p.k, by.current); }, function () { holdUp(p.k); });
+  var by = useRef('click'), press = usePress(function () { holdDown(p.k, by.current); }, function (lost) { holdUp(p.k, lost); });
   function from(name, tag) { return function (e) { by.current = tag(e); press[name](e); }; }
   return h('button', Object.assign({}, press, { type: 'button', className: 'qk hw sh-' + p.hw + (p.className ? ' ' + p.className : '') + (p.arm ? ' is-arm' : ''), 'aria-pressed': p.pressed, 'aria-label': p.aria, title: p.title, disabled: M.locked,
     onPointerDown: from('onPointerDown', function (e) { return 'p' + e.pointerId; }), onKeyDown: from('onKeyDown', function (e) { return 'k' + e.key.toUpperCase(); }) }), keyFace(p.children));
@@ -2002,7 +2003,7 @@ function HoldAct(p) {
   var t = useRef(0), fired = useRef(false), st = useState(false);
   useEffect(function () { return function () { clearTimeout(t.current); }; }, []);
   var press = usePress(function () { fired.current = false; st[1](true); t.current = setTimeout(function () { fired.current = true; st[1](false); p.onHold(); }, 700); },
-    function () { clearTimeout(t.current); st[1](false); if (!fired.current) p.onTap(); fired.current = true; });
+    function (lost) { clearTimeout(t.current); st[1](false); if (!fired.current && !lost) p.onTap(); fired.current = true; });
   return h('button', Object.assign({ type: 'button', className: 'qk hold' + (p.arm ? ' is-arm' : '') + (st[0] ? ' is-holding' : ''), 'aria-pressed': p.pressed, 'aria-label': p.aria, title: 'Hold for a moment, or press twice', disabled: M.locked }, press),
     p.led ? h('span', { className: 'led', 'aria-hidden': 'true' }) : null, p.children);
 }
@@ -2022,13 +2023,13 @@ function Strips() {
   useModel(); useMeters();
   if (M.flip && C(M.flip) && C(M.flip).geq && C(M.flip).geq.mode === 'geq') return FlipStrips();
   var ids = M.layers[M.layer];
-  if (M.spill) { var mem = Object.keys(M.ch).filter(function (k) { return (C(k).dca || []).indexOf(M.spill) >= 0; }); ids = mem.slice(0, 15); while (ids.length < 15) ids.push(null); ids.push('dca' + M.spill); }
+  if (M.spill) { var pg = Math.min(M.spillPage || 0, spillPages() - 1); ids = spillMembers().slice(pg * 15, pg * 15 + 15); while (ids.length < 15) ids.push(null); ids.push('dca' + M.spill); }
   var allMix = M.chAll && M.sel && isSource(C(M.sel));
   var layerPeak = M.layers.map(function (L, i) { return i !== M.layer && L.some(function (id) { return id && peaking(id); }); });
   return h('div', { className: 'qs-bottom' },
     h(LeftKeys, null, h('div', { className: 'qs-layers', role: 'group', 'aria-label': 'Fader layers' },
       h('h3', null, 'Layers'),
-      M.layers.map(function (L, i) { return h(Key, { key: i, hw: 'ov', col: 'green', pressed: M.layer === i && !M.spill, hot: layerPeak[i], onClick: function () { M.layer = i; M.spill = null; emit('Layer ' + LAYER_NAMES[i] + (layerPeak[i] ? '. A channel on it was peaking.' : '.')); }, aria: 'Layer ' + LAYER_NAMES[i] + (layerPeak[i] ? ' PEAK, a channel here is peaking' : '') },
+      M.layers.map(function (L, i) { return h(Key, { key: i, hw: 'ov', col: 'green', pressed: M.spill ? i === pg : M.layer === i, hot: layerPeak[i], onClick: function () { layerKey(i, layerPeak[i] ? '. A channel on it was peaking.' : '.'); }, aria: 'Layer ' + LAYER_NAMES[i] + (M.spill && i < spillPages() ? ', members page ' + (i + 1) : '') + (layerPeak[i] ? ' PEAK, a channel here is peaking' : '') },
         h('span', { className: 'stack' }, LAYER_NAMES[i], ' ', layerPeak[i] ? h('span', { className: 'sub' }, 'PEAK') : null)); }),
       M.spill ? h(Key, { arm: true, onClick: function () { M.spill = null; emit('Spill ended.'); } }, 'End spill') : null)),
     h('ul', { className: 'qs-strips', 'aria-label': allMix ? 'Sends from ' + C(M.sel).name + ' to every mix' : M.spill ? 'DCA ' + M.spill + ' spilled' : 'Layer ' + LAYER_NAMES[M.layer] + ' fader strips' },
@@ -2392,7 +2393,7 @@ function RouteBody(c) {
     var cands = Object.keys(M.ch).filter(function (k) { var x = C(k); return isSource(x) || x.kind === 'mix' || x.kind === 'lr' || x.kind === 'mtx' || x.kind === 'fxs'; });
     return [h('div', { key: 'a', className: 'qs-params' },
       h(ParamBtn, { d: P(id, 'fader', c.name + ' level', -60, 10, 0.5, dbTxt) }),
-      h(Key, { onClick: function () { M.spill = dn; emit(c.name + ' spilled: its ' + mem.length + ' members are on the strips, with the DCA on the last strip.'); } }, 'Spill ' + c.name)),
+      h(Key, { onClick: function () { spillTo(dn); emit(c.name + ' spilled: its ' + mem.length + ' members are on the strips, with the DCA on the last strip.'); } }, 'Spill ' + c.name)),
       h('p', { key: 'c', className: 'qs-hint' }, mem.length ? 'Members: ' + mem.map(function (k) { return C(k).name; }).join(', ') + '.' : 'No members yet.'),
       h('div', { key: 'l', className: 'qs-scroll' }, h('div', { className: 'qs-params' }, cands.map(function (k) { var x = C(k), on = (x.dca || []).indexOf(dn) >= 0; return h(Toggle, { col: 'blue', key: k, small: true, on: on, onClick: function () { if (on) x.dca = x.dca.filter(function (y) { return y !== dn; }); else x.dca.push(dn); emit(x.name + (on ? ' left ' : ' joined ') + c.name + '.'); } }, x.name); })))];
   }
@@ -2778,35 +2779,47 @@ function UtilityScreen() {
 /* A key that acts on press and on release. On touch it waits to see that the finger isn't scrolling: a tap presses
    and releases it, a hold keeps it down, and a swipe does nothing. Screen readers and voice control send only a
    click, which counts as a quick press. */
+/* A press that ends without a real release (a swipe takes over, the page loses focus, the desk locks, the key goes
+   away) calls end(true), so it can never latch or confirm anything: it only lets go. */
+var PRESSED = [];
+function letGo() { holdDrop(null, true); PRESSED.slice().forEach(function (f) { f(true); }); }
 function usePress(start, end) {
-  var g = useRef(null), byPointer = useRef(false);
+  var g = useRef(null), byPointer = useRef(false), live = useRef(null);
   function clear() { if (g.current) clearTimeout(g.current.timer); g.current = null; }
-  useEffect(function () { return clear; }, []);
+  function finish(lost) { var f = live.current; if (f) f(lost); }
+  function begin(key) {
+    if (live.current) return;
+    var f = live.current = function (lost) { live.current = null; PRESSED.splice(PRESSED.indexOf(f), 1); end(lost === true); };
+    f.key = key; PRESSED.push(f); start();
+  }
+  useEffect(function () { return function () { clear(); finish(true); }; }, []);
   return {
     onPointerDown: function (e) {
       if (e.button) return;
       byPointer.current = true;
-      if (!S.isTouch(e)) { e.currentTarget.setPointerCapture && e.currentTarget.setPointerCapture(e.pointerId); return start(); }
+      if (!S.isTouch(e)) { e.currentTarget.setPointerCapture && e.currentTarget.setPointerCapture(e.pointerId); return begin(); }
       clear(); var t = g.current = { x: e.clientX, y: e.clientY, on: false };
-      t.timer = setTimeout(function () { t.on = true; start(); }, 180);
+      t.timer = setTimeout(function () { t.on = true; begin(); }, 180);
     },
     onPointerMove: function (e) { var t = g.current; if (t && !t.on && (Math.abs(e.clientX - t.x) > 10 || Math.abs(e.clientY - t.y) > 10)) { clear(); byPointer.current = false; } },
-    onPointerUp: function () { var tap = g.current && !g.current.on; clear(); if (tap) start(); end(); },
-    onPointerCancel: function () { clear(); byPointer.current = false; end(); },
-    onClick: function () { if (byPointer.current) { byPointer.current = false; return; } start(); end(); },
+    onPointerUp: function () { var tap = g.current && !g.current.on; clear(); if (tap) begin(); finish(); },
+    onPointerCancel: function () { clear(); byPointer.current = false; finish(true); },
+    onClick: function () { if (byPointer.current) { byPointer.current = false; return; } begin(); finish(); },
     onContextMenu: function (e) { e.preventDefault(); },
-    onKeyDown: function (e) { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); start(); } },
-    onKeyUp: function (e) { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); end(); } }
+    onKeyDown: function (e) { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); begin(e.key); } },
+    onKeyUp: function (e) { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); finish(); } }
   };
 }
+/* The keyboard key came up after focus had moved to another control. */
+document.addEventListener('keyup', function (e) { PRESSED.slice().forEach(function (f) { if (f.key === e.key) f(); }); });
 /* Talkback and signal generator */
 function TalkKey() {
   useModel();
   var down = useRef(0), was = useRef(false);
   function start() { if (M.locked || down.current) return; down.current = Date.now(); was.current = M.tb.on; if (!M.tb.on) { M.tb.on = true; emit('Talkback on: ' + tbList() + '.'); } }
-  function end() {
+  function end(lost) {
     if (!down.current) return; var held = Date.now() - down.current; down.current = 0;
-    var on = M.tb.latch && held < 400 ? !was.current : false;   /* quick press latches; holding talks only while held */
+    var on = M.tb.latch && held < 400 && !lost ? !was.current : false;   /* quick press latches; holding talks only while held */
     if (on !== M.tb.on) { M.tb.on = on; emit(on ? 'Talkback latched on. Press TALK again to stop.' : 'Talkback off.'); }
   }
   var press = usePress(start, end);
@@ -2930,13 +2943,25 @@ function paflRules(c, on, mixWas) {
   else if (M.pafl.saved && !Object.keys(M.ch).some(function (k) { return isSource(M.ch[k]) && M.ch[k].pafl; })) { M.pafl.saved.forEach(function (k) { if (C(k)) C(k).pafl = true; }); M.pafl.saved = null; }
 }
 /* Selecting a channel: FX Screen Follow Sel and DCA Spill On Sel. */
+/* A DCA's members on the strips, 15 to a page with the DCA last. The layer keys turn the pages. */
+function spillMembers() { return Object.keys(M.ch).filter(function (k) { return (C(k).dca || []).indexOf(M.spill) >= 0; }); }
+function spillTo(n) { M.spill = n; M.spillPage = 0; }
+function spillPages() { return Math.max(1, Math.ceil(spillMembers().length / 15)); }
+function layerKey(i, note) {
+  if (M.spill) {
+    var n = spillPages(), nm = C('dca' + M.spill).name;
+    if (i >= n) return emit(nm + ' has ' + (n === 1 ? 'one page' : n + ' pages') + ' of members. Press its flashing SEL key to end the spill.');
+    M.spillPage = i; return emit(nm + ' members, page ' + (i + 1) + ' of ' + n + '.');
+  }
+  M.layer = i; emit('Layer ' + LAYER_NAMES[i] + (note || '.'));
+}
 function selHooks(c) {
   if (!c) return;
   if (M.surf.fxFollow) {
     var u = c.kind === 'fxs' ? unitOf(c) : c.kind === 'fxr' ? unitOf(c) : c.ins && /^fxu/.test(c.ins.send) ? +c.ins.send.slice(3) - 1 : -1;
     if (u >= 0 && u < M.fx.length) M.fxSel = u;
   }
-  if (M.spillSel && c.kind === 'dca') M.spill = +c.id.slice(3);
+  if (M.spillSel && c.kind === 'dca') spillTo(+c.id.slice(3));
 }
 function procFollow(path) {
   if (!M.surf.procFollow || M.screen !== 'proc' || M.lib.open) return;
@@ -3168,13 +3193,22 @@ function softOn(f) {
   var v = f.val;
   switch (f.type) {
     case 'mg': return !!M.mg[v - 1]; case 'mute': return !!(C(v) && C(v).mute); case 'pafl': return !!(C(v) && C(v).pafl); case 'dmute': return C('dca' + v).mute;
-    case 'dpafl': return C('dca' + v).pafl; case 'ammio': return M.amm.on; case 'ammch': return !!(M.amm.ch[v] && M.amm.ch[v].on); case 'talk': return M.tb.on;
+    case 'dpafl': return C('dca' + v).pafl; case 'ammio': return M.amm.on; case 'ammch': return !!(M.amm.ch[v] && M.amm.ch[v].on); case 'talk': return M.tb.on; case 'note': return !!NOTES[f.sub + '/' + v];
     case 'mix': return M.mix === v; case 'dspill': return v === 'sel' ? !!M.spillSel : M.spill === v; case 'pclr': return Object.keys(M.ch).some(function (k) { return M.ch[k].pafl; });
     case 'str': return M.drive.rec; case 'stp': return M.drive.play; case 'mt': return M.drive.mtRec || M.drive.mtPlay;
     default: return null;
   }
 }
-var SOFT_STATE = ['mg', 'mute', 'pafl', 'dmute', 'dpafl', 'ammio', 'ammch', 'talk'];
+var SOFT_STATE = ['mg', 'mute', 'pafl', 'dmute', 'dpafl', 'dspill', 'ammio', 'ammch', 'talk', 'note'];
+/* Functions that happen once per press: their key flashes red once. */
+var SOFT_ONCE = ['prog', 'daw', 'mmc', 'scene', 'snext', 'sprev', 'sgo', 'sstore'], NOTES = {}, onceLit = {};
+function flashOnce(i) { clearTimeout(onceLit[i]); onceLit[i] = setTimeout(function () { delete onceLit[i]; emit(); }, 350); }
+/* A tap key flashes at its tempo, or every second beat above 150 BPM so it never flashes more than 2.5 times a second. */
+function tapBeat(f) {
+  var u = f.type === 'tap' && M.fx[f.val - 1]; if (f.type !== 'gtap' && !(u && u.type === 'tap')) return 0;
+  return f.type === 'gtap' ? M.tap : fxTimes(u.p)[f.sub === 'Right' ? 1 : 0];
+}
+function flashBeat(ms) { while (ms < 400) ms *= 2; return ms; }
 /* Run a soft key or footswitch function. set: undefined toggles; true/false sets (a momentary footswitch). Returns a message, or null when the action spoke for itself. */
 function softAct(f, set) {
   var v = f.val, c, x, cur = softOn(f), to = set == null ? !cur : set;
@@ -3187,9 +3221,9 @@ function softAct(f, set) {
     case 'pafl': pafl(v); return null;
     case 'dmute': c = C('dca' + v); c.mute = to; return c.name + (to ? ' muted.' : ' unmuted.');
     case 'dpafl': pafl('dca' + v); return null;
-    case 'dspill': if (v === 'sel') { M.spillSel = !M.spillSel; return M.spillSel ? 'Spill On Sel: selecting a DCA spills its members onto the strips.' : 'Spill On Sel off.'; }
-      M.spill = M.spill === v ? null : v; return M.spill ? C('dca' + v).name + ' spilled.' : 'Spill ended.';
-    case 'note': return 'MIDI note ' + v + ' on/off sent on channel ' + f.sub + ' (simulated: nothing leaves your browser).';
+    case 'dspill': if (v === 'sel') { var sp = M.spill; M.spillSel = to; if (!to) M.spill = null; return to ? 'Spill On Sel: selecting a DCA spills its members onto the strips.' : 'Spill On Sel off' + (sp ? ', and the spill has ended.' : '.'); }
+      spillTo(to ? v : null); return to ? C('dca' + v).name + ' spilled.' : 'Spill ended.';
+    case 'note': NOTES[f.sub + '/' + v] = to; return 'MIDI note ' + v + (to ? ' on' : ' off') + ' sent on channel ' + f.sub + ' (simulated: nothing leaves your browser).';
     case 'prog': return 'MIDI program change ' + v + ' sent on channel ' + f.sub + ' (simulated).';
     case 'daw': return 'DAW Control ' + v + ' sent (simulated).';
     case 'mmc': return 'MMC ' + v + ' sent to all channels (simulated).';
@@ -3221,9 +3255,9 @@ function sceneStep(d) {
 function PressKey(p) {
   var down = useRef(0), was = useRef(false);
   function start() { if (M.locked || down.current) return; down.current = Date.now(); was.current = !!p.state; p.onDown(); }
-  function end() { if (!down.current) return; var held = Date.now() - down.current; down.current = 0; if (p.onUp) p.onUp(held, was.current); }
+  function end(lost) { if (!down.current) return; var held = Date.now() - down.current; down.current = 0; if (p.onUp) p.onUp(held, was.current, lost); }
   var press = usePress(start, end);
-  return h('button', Object.assign({ type: 'button', className: 'qk' + (p.hw ? ' hw sh-' + p.hw : '') + (p.col ? ' c-' + p.col : '') + (p.hot ? ' is-hot' : '') + (p.flash ? ' fl' : ''), 'aria-pressed': p.state == null ? undefined : !!p.state, disabled: M.locked, 'aria-label': p.aria }, press),
+  return h('button', Object.assign({ type: 'button', className: 'qk' + (p.hw ? ' hw sh-' + p.hw : '') + (p.col ? ' c-' + p.col : '') + (p.hot ? ' is-hot' : '') + (p.lit ? ' lit' : '') + (p.flash || p.beat ? ' fl' : ''), style: p.beat ? { '--beat': Math.round(p.beat) + 'ms' } : null, 'aria-pressed': p.state == null ? undefined : !!p.state, disabled: M.locked, 'aria-label': p.aria }, press),
     p.hw ? keyFace(p.children) : p.children);
 }
 /* A soft key's colour on the desk, from the first colour the guide's table gives its function. */
@@ -3236,13 +3270,14 @@ function SoftKeys(p) {
   useModel();
   return h('div', { className: 'qs-fn', role: 'group', 'aria-label': 'Soft keys ' + p.from + ' to ' + p.to }, M.softKeys.map(function (f, i) {
     if (i + 1 < p.from || i + 1 > p.to) return null;
-    var st = softOn(f);
-    return h(PressKey, { key: i, hw: 'sq', state: st, flash: f.type === 'dspill' && f.val !== 'sel' && !!st, col: softCol(f), aria: (i + 1) + ' ' + softShort(f) + ', soft key' + (softName(f) === softShort(f) ? '' : ': ' + softName(f)) + (st ? ', on' : ''),
+    var st = softOn(f), beat = tapBeat(f);
+    return h(PressKey, { key: i, hw: 'sq', state: st, lit: !!onceLit[i], beat: beat ? flashBeat(beat) : 0, flash: f.type === 'dspill' && f.val !== 'sel' && !!st, col: softCol(f), aria: (i + 1) + ' ' + softShort(f) + ', soft key' + (softName(f) === softShort(f) ? '' : ': ' + softName(f)) + (st ? ', on' : '') + (beat ? ', ' + bpmTxt(beat) : ''),
       onDown: function () {
         if (f.type === 'talk') { if (!M.tb.on) { M.tb.on = true; emit('Talkback on: ' + tbList() + '.'); } return; }
-        var m = softAct(f); if (m !== null) emit(m);
+        if (SOFT_ONCE.indexOf(f.type) >= 0) flashOnce(i);
+        var m = f.type === 'note' ? softAct(f, true) : softAct(f); if (m !== null) emit(m);
       },
-      onUp: function (held, was) { if (f.type !== 'talk') return; var on = M.tb.latch && held < 400 ? !was : false; if (on !== M.tb.on) { M.tb.on = on; emit(on ? 'Talkback latched on.' : 'Talkback off.'); } } },
+      onUp: function (held, was, lost) { if (f.type === 'note') { var n = softAct(f, false); return n === null ? undefined : emit(n); } if (f.type !== 'talk') return; var on = M.tb.latch && held < 400 && !lost ? !was : false; if (on !== M.tb.on) { M.tb.on = on; emit(on ? 'Talkback latched on.' : 'Talkback off.'); } } },
       String(i + 1), ' ', h('span', { className: 'sub' }, softShort(f)));
   }));
 }
@@ -3727,7 +3762,7 @@ function Screen() {
   else if (M.screen === 'io') body = h(IoScreen);
   else if (LATER[M.screen]) body = h('div', { className: 'qs-home' }, h('h2', null, SCREENS.filter(function (s) { return s[0] === M.screen; })[0][1]), h('p', { className: 'qs-hint' }, LATER[M.screen][1]), h('p', { className: 'qs-hint' }, 'Coming in ' + LATER[M.screen][0] + ' of this simulator.'));
   else if (!c) body = h('div', { className: 'qs-home' }, h('p', { className: 'qs-hint' }, 'Home screen. Press a SEL key to open that channel\u2019s ' + (M.screen === 'route' ? 'routing.' : 'processing.')),
-    h('div', { className: 'qs-row center' }, h(Key, { onClick: function () { Engine.stop(); } }, 'Shut Down'), h(Key, { onClick: function () { M.locked = true; emit('Surface locked. Use Unlock on the screen.'); } }, 'Lock'), h(Key, { onClick: function () { M.screen = 'setup'; M.setupTab = 'users'; emit('SETUP > Users. Logged in as ' + M.users[M.curUser].name + '.'); } }, 'User'), h(Key, { onClick: function () { M.screen = 'setup'; M.setupTab = 'surf'; emit('SETUP > Surface preferences.'); } }, 'Brightness')),
+    h('div', { className: 'qs-row center' }, h(Key, { onClick: function () { Engine.stop(); } }, 'Shut Down'), h(Key, { onClick: function () { letGo(); M.locked = true; emit('Surface locked. Use Unlock on the screen.'); } }, 'Lock'), h(Key, { onClick: function () { M.screen = 'setup'; M.setupTab = 'users'; emit('SETUP > Users. Logged in as ' + M.users[M.curUser].name + '.'); } }, 'User'), h(Key, { onClick: function () { M.screen = 'setup'; M.setupTab = 'surf'; emit('SETUP > Surface preferences.'); } }, 'Brightness')),
     h('p', { className: 'qs-hint' }, 'Logged in as ' + M.users[M.curUser].name + '.'));
   else if (M.screen === 'proc' && (hasProc(c) || c.kind === 'fxs')) body = h(ProcScreen);
   else if (M.screen === 'proc') body = h('div', { className: 'qs-home' }, h('p', { className: 'qs-hint' }, c.name + ' has no processing. Use ROUTING.'));
@@ -4944,7 +4979,7 @@ document.addEventListener('keydown', function (e) {
   var k = KEYS.filter(function (x) { return x[0] === e.key.toUpperCase(); })[0]; if (!k) return;
   e.preventDefault();
   if (typeof k[2] === 'string') return M.locked ? emit('The desk is locked.') : holdDown(k[2], 'k' + k[0]);
-  if (typeof k[2] === 'number') { if (M.locked) return emit('The desk is locked.'); M.layer = k[2]; M.spill = null; return emit('Layer ' + LAYER_NAMES[k[2]] + '.'); }
+  if (typeof k[2] === 'number') { if (M.locked) return emit('The desk is locked.'); return layerKey(k[2]); }
   k[2]();
 });
 function toggleAccess() { accOpen = !accOpen; if (!accOpen && talking) { talking = false; window.speechSynthesis.cancel(); } emit(); }

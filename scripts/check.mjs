@@ -239,6 +239,7 @@ try {
   check("Qu-5: the panel has a WIDTH, FREQ and GAIN knob for each of the four EQ bands", ["Width', nm, b + '.w'", "Freq', nm, b + '.f'", "Gain', nm, b + '.g'"].every((t) => qu.includes("rot('" + t)) && qu.includes("var BANDS = ['LF', 'LM', 'HM', 'HF']"));
   check("Qu-5: the strip light changes at the guide's default levels", qu.includes("[[12, 'Orange'], [3, 'Orange/Yellow'], [-20, 'Green'], [-40, 'Green/Blue'], [-50, 'Blue']]"));
   check("Qu-5: the hold keys can be held, and each also works with a quick press", ["'pre'", "'assign'", "'copy'", "'paste'", "'reset'"].every((k) => qu.includes("fn(" + k + ",")) && qu.includes("h(HoldKey, { k: k,") && qu.includes("k: 'all'") && qu.includes("k: 'view'") && qu.includes("if (quick && !x.was) return;"));
+  check("Qu-5: an interrupted press only lets go, and never latches or confirms", ["finish(true)", "held < 400 && !lost ? !was.current", "held < 400 && !lost ? !was :", "!fired.current && !lost", "function (lost) { holdUp(p.k, lost); }"].every((x) => qu.includes(x)));
   check("Qu-5: pressing a lit mix or FX key turns it off", qu.includes("id !== 'lr' && M.mix === id && !M.chAll"));
   check("Qu-5: flashing keys hold still for reduced motion and Steady lights", /prefers-reduced-motion: reduce\) \{ \.qs \.qk\.hw\.fl \.cap \{ animation: none/.test(qu) && qu.includes(".still .qk.hw.fl .cap { animation: none; }"));
   check("Qu-5: a lit panel key also fills its light, so colour is never the only sign", /\.qk\.hw:is\(\[aria-pressed="true"\], \.lit, \.is-hot\) \.cap i \{ background:/.test(qu));
