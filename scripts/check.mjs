@@ -237,6 +237,16 @@ try {
   check("Qu-5: every FX type has its own nameplate and color", (() => { const types = qu.match(/var FXORDER = \[([^\]]+)\]/)[1].match(/\w+/g); return types.length === 15 && types.every((t) => new RegExp(`\\b${t}: \\['`).test(qu.slice(qu.indexOf("var FXPLATE"))) && new RegExp(`\\.fx-${t}\\b`).test(qu)); })());
   check("Qu-5: a pop-up closes with Escape, and the page under it can't be reached", qu.includes("role: 'dialog'") && qu.includes("if (e.key === 'Escape') { e.stopPropagation(); p.onClose(); }") && qu.includes("inert: p.pop ? '' : undefined"));
   check("Qu-5: a key that grays out when used hands the keyboard focus to its pop-up or panel", (qu.match(/keep = useKeepFocus\(ref\)/g) || []).length === 2 && (qu.match(/onFocus: keep/g) || []).length === 2);
+  // FX front panels: the desk's controls, its printed numbers at the pointer's own angle, and safe limits.
+  const panel = (t) => { const from = qu.indexOf(`\n  ${t}: function (i, p, set) {`); return from < 0 ? "" : qu.slice(from, qu.indexOf("\n  }", from)); };
+  for (const [t, name, want] of [
+    ["smr", "SMR reverb", ["LF Cut", "HF Cut", "Predelay", "Delay Time", "HF Decay", "HF Slope", "Expert", "Decay Texture", "Body Diffusion", "Tail Diffusion", "Mod Depth", "Mod Speed", "'Classic', 'Classic'", "'EMT', 'EMT'"]],
+    ["tap", "tap delay", ["Input Filters", "Local Tap", "Global Tap", "'BPM', 'BPM'", "Feedback Filter", "'Frequency'", "'Slope'", "Scatter", "'Feedback'", "'Width'", "[150, '150']", "[1600, '1k6']", "[7000, '7k']"]],
+    ["gated", "gated reverb", ["decay filters", "lo cut", "hi cut", "predelay", "attack", "hold", "release", "diffusion", "classic nonlinear", "panner", "powerbox", "mono", "stereo", "wide", "[2100, '2K1']", "500 ms max limit"]],
+    ["adt", "double tracker", ["Double Track", "Quad Track", "Delay Separation", "Thickness", "'wide'", "Autopan Speed", "Autopan Depth"]]])
+    check(`Qu-5: the ${name} panel has the desk's controls`, want.every((w) => panel(t).includes(w)), want.filter((w) => !panel(t).includes(w)).join(", "));
+  check("Qu-5: numbers round an FX knob sit where its pointer reaches that value", qu.includes("function ang(z) { return -135 + 270 * paramAt(d, z); }") && qu.includes("var a = ang(m[0]), q = at(a, 28)") && qu.includes("d: line(ang(v), 6, 15)"));
+  check("Qu-5: the gated reverb stops at 500 ms and the delay's feedback always fades", qu.includes("Math.max(lo, 500 - rest)") && qu.includes("setP(x.fb.gain, clamp(p.fb, 0, 10) * 0.095)"));
   // Part 2: the desk is laid out as in the user guide and photographs.
   const strip = qu.slice(qu.indexOf("function Strip(p)"), qu.indexOf("function AllMixStrip"));
   const at = (t) => strip.indexOf(t);
