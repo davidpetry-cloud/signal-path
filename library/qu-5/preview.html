@@ -4090,14 +4090,14 @@ function FxPlate(p) { var t = FXPLATE[p.t]; return h('span', { className: 'fxp f
 /* A knob on a panel is touched to select it, then turned with the touchscreen rotary, as on the desk. The printed numbers sit
    at the angle the pointer reaches for that value. */
 function FxKnob(p) {
-  var d = p.d, v = paramVal(d), on = !!M.param && paramKey(M.param) === paramKey(d), marks = p.marks || [], w = marks.length ? 100 : 72, x = w / 2, y = marks.length ? 40 : 28;
+  var d = p.d, v = paramVal(d), on = !!M.param && paramKey(M.param) === paramKey(d), marks = p.marks || [], big = marks.length > 0 && !p.snug, w = big ? 100 : 72, tall = big ? 72 : p.snug ? 56 : 52, x = w / 2, y = big ? 40 : 28;
   function at(a, r) { var q = (a - 90) * Math.PI / 180; return [x + r * Math.cos(q), y + r * Math.sin(q)]; }
   function ang(z) { return -135 + 270 * paramAt(d, z); }
   function line(a, r1, r2) { var s = at(a, r1), e = at(a, r2); return 'M' + s[0].toFixed(1) + ' ' + s[1].toFixed(1) + 'L' + e[0].toFixed(1) + ' ' + e[1].toFixed(1); }
   return h('button', { type: 'button', className: 'fk' + (p.tone ? ' k-' + p.tone : '') + (p.top ? ' top' : ''), 'aria-pressed': on, disabled: M.locked,
     'aria-label': d.name + ', ' + d.fmt(v) + (on ? ', on the touchscreen rotary' : '. Select to adjust with the touchscreen rotary'),
     onClick: function () { M.param = on ? null : d; emit(on ? 'Touchscreen rotary released.' : d.name + ' on the touchscreen rotary: turn it, or use the arrow keys on it.'); } },
-    h('svg', { viewBox: '0 0 ' + w + ' ' + (marks.length ? 72 : 52), width: w, height: marks.length ? 72 : 52, 'aria-hidden': 'true' },
+    h('svg', { viewBox: '0 0 ' + w + ' ' + tall, width: w, height: tall, 'aria-hidden': 'true' },
       (marks.length ? marks : [[d.min], [d.max]]).map(function (m, i) { return h('path', { key: 't' + i, className: 'tick', d: line(ang(m[0]), 20.5, 24) }); }),
       marks.map(function (m, i) { var a = ang(m[0]), q = at(a, 28), side = Math.sin(a * Math.PI / 180);
         return h('text', { key: 'm' + i, x: q[0].toFixed(1), y: (q[1] + (Math.cos(a * Math.PI / 180) > 0.8 ? 0 : 4)).toFixed(1), textAnchor: side < -0.3 ? 'end' : side > 0.3 ? 'start' : 'middle' }, m[1]); }),
@@ -4171,7 +4171,7 @@ var FXPANEL = {
         h('svg', { className: 'env', viewBox: '0 0 300 112', role: 'img', 'aria-label': 'Envelope: ' + msTxt(p.pre) + ' predelay, then ' + msTxt(p.att) + ' attack, ' + msTxt(p.hold) + ' hold and ' + msTxt(p.rel) + ' release' },
           h('path', { className: 'sh', d: 'M' + X(p.pre) + ' 88L' + X(a) + ' 18L' + X(b) + ' 18L' + X(z) + ' 88Z' }), h('path', { className: 'ax', d: 'M10 90H292' }),
           [0, 150, 300, 450, 600].map(function (m) { return h('text', { key: m, x: X(m), y: 106, textAnchor: m === 600 ? 'end' : m ? 'middle' : 'start' }, m); })),
-        h('div', { className: 'four' }, h(FxKnob, { d: fxPar(i, 'pre', 'predelay', 0, 170, 1, msTxt) }), h(FxKnob, { d: lim('att', 'attack', 0) }), h(FxKnob, { d: lim('hold', 'hold', 10) }), h(FxKnob, { d: lim('rel', 'release', 0) })),
+        h('div', { className: 'four' }, h(FxKnob, { snug: true, marks: [[0, '0'], [170, '170']], d: fxPar(i, 'pre', 'predelay', 0, 170, 1, msTxt) }), h(FxKnob, { snug: true, d: lim('att', 'attack', 0) }), h(FxKnob, { snug: true, d: lim('hold', 'hold', 10) }), h(FxKnob, { snug: true, d: lim('rel', 'release', 0) })),
         h('p', { className: 'lim' }, 'attack + hold + release: ' + Math.round(total) + ' ms of 500 ms max limit' + (total >= 500 ? ' (reached)' : ''))),
       h('div', { key: 'r', className: 'fxc' }, h('div', { className: 'fxb' },
         h(FxSwitch, { name: 'type', lamps: true, value: p.variant, opts: [['Classic', 'classic nonlinear'], ['Panned', 'panner'], ['Powerbox', 'powerbox']], onPick: set('variant') }),
