@@ -1,5 +1,5 @@
 {
-  "title": "Qu-5 digital mixer simulator (Phase 7)",
+  "title": "Qu-5 digital mixer simulator",
   "summary": "A playable training desk: 16 + 1 faders on 4 layers, mix keys, sends on faders, the Processing, Routing, FX, Meters, Scenes, I/O, Setup and Utility screens, inserts, the GEQ and Feedback Assistant, side chains, libraries, matrices, AMM, talkback, a signal generator, input and output patching, soft keys, users and Qu Drive recording, with a band playing through real processing and effects, guided lessons that check your work on the desk, a scored gig mode, saved progress, captions, mono audio, a desk summary and keyboard shortcuts. Optional add-ons (preamp, compressor and GEQ models, FX add-ons and the Dante 32x32 upgrade) can be tried under generic names.",
   "kind": "Console",
   "tags": [
@@ -13,7 +13,7 @@
     "product": "Allen & Heath Qu-5",
     "maker": "Allen & Heath"
   },
-  "source": "Qu user guide for firmware 1.1 (Section Export of the online guide) and the Qu-5 / Qu-5D Technical Datasheet, issue 1; the Qu add-ons page (Allen & Heath support, read 2026-12-20) for the add-on list; figures none of them states are illustrative and listed in the README; lesson 2's EQ starting points come from the Live Sound EQ SOP",
+  "source": "The online Qu user guide, covering firmware 1.2 (Section Export, 2026-12-19) and the Qu-5 / Qu-5D Technical Datasheet, issue 1; the Qu add-ons page (Allen & Heath support, read 2026-12-20) for the add-on list; figures none of them states are illustrative and listed in the README; lesson 2's EQ starting points come from the Live Sound EQ SOP",
   "verified": "2026-12-20",
   "status": "draft",
   "added": "2026-12-19"

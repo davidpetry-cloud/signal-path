@@ -130,14 +130,98 @@
       h('span', { className: 'sp-sr', role: 'status' }, clip ? label + ' is clipping' : ''));
   }
 
+  /* ---------- Touch ----------
+     A swipe that starts on a knob or fader scrolls the page. A tap opens a bar with minus and plus buttons;
+     holding for a moment, then dragging, turns the control. Mouse and keyboard don't use any of this. */
+  var coarse = window.matchMedia ? window.matchMedia('(pointer: coarse)') : { matches: false };
+  var HOLD_MS = 300, SLOP = 10, closeOpen = null;
+  function isTouch(e) { return e.pointerType === 'touch' || e.pointerType === 'pen'; }
+  /* o.start(arg) gives the value at the hold, or null to refuse; o.move(from, pixelsUp, event) applies the drag. */
+  function useTouch(o) {
+    var ref = React.useRef(null), g = React.useRef(null), skip = React.useRef(false), close = React.useRef(null);
+    var held = React.useState(false), open = React.useState(false);
+    if (!close.current) close.current = function () { open[1](false); };
+    function end() { if (g.current) clearTimeout(g.current.timer); g.current = null; held[1](false); }
+    React.useEffect(function () {
+      var el = ref.current;
+      function block(e) { if (g.current && g.current.armed) e.preventDefault(); }   /* once held, the page stays still */
+      el.addEventListener('touchmove', block, { passive: false });
+      return function () {
+        el.removeEventListener('touchmove', block);
+        if (g.current) clearTimeout(g.current.timer);
+        if (closeOpen === close.current) closeOpen = null;
+      };
+    }, []);
+    return {
+      ref: ref, held: held[0], open: open[0], end: end,
+      down: function (e, arg) {
+        end(); skip.current = false;
+        var t = g.current = { x: e.clientX, y: e.clientY, now: e.clientY, armed: false };
+        t.timer = setTimeout(function () {
+          skip.current = true; t.from = o.start(arg);
+          if (t.from == null) return;
+          t.armed = true; t.y = t.now; held[1](true);
+          if (navigator.vibrate) navigator.vibrate(12);
+        }, HOLD_MS);
+      },
+      move: function (e) {
+        var t = g.current; if (!t) return;
+        t.now = e.clientY;
+        if (t.armed) o.move(t.from, t.y - e.clientY, e);
+        else if (Math.abs(e.clientX - t.x) > SLOP || Math.abs(e.clientY - t.y) > SLOP) end();
+      },
+      /* True for a tap, or for a screen reader's double-tap on a phone; false for a mouse click or after a hold. */
+      tapped: function (e) {
+        if (skip.current) { skip.current = false; return false; }
+        var k = e && e.nativeEvent && e.nativeEvent.pointerType;
+        return k === 'touch' || k === 'pen' || coarse.matches;
+      },
+      show: function () { if (closeOpen && closeOpen !== close.current) closeOpen(); closeOpen = close.current; open[1](true); },
+      hide: function () { if (closeOpen === close.current) closeOpen = null; open[1](false); },
+      menu: function (e) { if (coarse.matches) e.preventDefault(); }
+    };
+  }
+  function AdjustBar(p) {
+    var box = React.useRef(null);
+    React.useEffect(function () {
+      var bar = box.current, root = document.documentElement;
+      root.classList.add('sp-adjusting');
+      function size() { root.style.setProperty('--sp-adj-h', bar.offsetHeight + 'px'); }   /* so the page and any drawer can clear it */
+      var watch = window.ResizeObserver ? new window.ResizeObserver(size) : null;
+      size(); if (watch) watch.observe(bar);
+      bar.focus({ preventScroll: true });
+      var over = p.owner.current.getBoundingClientRect().bottom - bar.getBoundingClientRect().top;
+      if (over > -8) window.scrollBy(0, over + 8);
+      return function () { if (watch) watch.disconnect(); root.classList.remove('sp-adjusting'); root.style.removeProperty('--sp-adj-h'); };
+    }, []);
+    function done() {
+      var el = p.owner.current, to = el.getAttribute('role') === 'slider' ? el : el.querySelector('[role="slider"]') || el;
+      p.onDone(); to.focus({ preventScroll: true });
+    }
+    function btn(cls, label, text, on) { return h('button', { type: 'button', className: cx('sp-btn', cls), 'aria-label': label, onClick: on }, text); }
+    return window.ReactDOM.createPortal(h('div', {
+      className: 'sp-adj', ref: box, tabIndex: -1, role: 'group', 'aria-label': 'Adjust ' + p.name,
+      onKeyDown: function (e) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); done(); } }
+    },
+      h('p', { className: 'sp-adj-who' }, h('span', null, p.name), h('output', { 'aria-live': 'polite' }, p.text)),
+      h('div', { className: 'sp-adj-btns' },
+        btn('sp-adj-step', p.name + ', turn down', MINUS, p.dec),
+        btn('sp-adj-step', p.name + ', turn up', '+', p.inc),
+        p.reset ? btn('', 'Reset to ' + p.resetTo + ', ' + p.name, 'Reset to ' + p.resetTo, p.reset) : null,
+        btn('sp-btn-primary', 'Done adjusting ' + p.name, 'Done', done))), document.body);
+  }
+  /* One press of the bar: the control's own step, or a fiftieth of a long range. */
+  function barStep(min, max, step) { return Math.max(1, Math.round((max - min) / 50 / step)) * step; }
+
   /* ---------- Fader ---------- */
   var FH = 216, FCAP = 44, FUSE = FH - FCAP, FINE = 0.5, COARSE = 3;
   function Fader(p) {
     var min = p.min == null ? -60 : p.min, max = p.max == null ? 10 : p.max;
     var st = useControllable(p.value, p.defaultValue == null ? 0 : p.defaultValue, p.onChange);
     var v = st[0], set = st[1];
-    var track = React.useRef(null), cap = React.useRef(null), drag = React.useRef(false);
+    var cap = React.useRef(null), drag = React.useRef(false);
     function put(n) { set(clamp(snap(n, FINE, min), min, max)); }
+    var touch = useTouch({ start: function () { return v; }, move: function (from, up) { put(from + up / FUSE * (max - min)); } }), track = touch.ref;
     function fromPointer(e) {
       var r = track.current.getBoundingClientRect();
       var y = r.bottom - e.clientY - FCAP / 2;
@@ -153,8 +237,10 @@
             return h('span', { key: t, className: cx('sp-fader-tick', t === 0 && 'is-unity'), style: { bottom: pos(t) + 'px' } }, t <= min ? MINUS + INF : fmt(t, 0, true));
           })),
         h('div', {
-          className: 'sp-fader-track', ref: track,
+          className: cx('sp-fader-track', touch.held && 'is-held', touch.open && 'is-picked'), ref: track,
+          onClick: function (e) { if (touch.tapped(e)) touch.show(); }, onContextMenu: touch.menu,
           onPointerDown: function (e) {
+            if (isTouch(e)) return touch.down(e);
             if (e.pointerType === 'mouse' && e.button !== 0) return;
             drag.current = true;
             track.current.setPointerCapture(e.pointerId);
@@ -162,9 +248,9 @@
             fromPointer(e);
             e.preventDefault();
           },
-          onPointerMove: function (e) { if (drag.current) fromPointer(e); },
-          onPointerUp: function (e) { drag.current = false; try { track.current.releasePointerCapture(e.pointerId); } catch (x) {} },
-          onPointerCancel: function () { drag.current = false; },
+          onPointerMove: function (e) { if (isTouch(e)) return touch.move(e); if (drag.current) fromPointer(e); },
+          onPointerUp: function (e) { touch.end(); drag.current = false; try { track.current.releasePointerCapture(e.pointerId); } catch (x) {} },
+          onPointerCancel: function () { touch.end(); drag.current = false; },
           onDoubleClick: function () { put(0); }
         },
           h('span', { className: 'sp-fader-slot' }),
@@ -185,7 +271,9 @@
         format: name,
         parse: function (s) { return /inf|∞/i.test(s) ? min : parseNum(s); },
         onCommit: put
-      }));
+      }),
+      touch.open ? h(AdjustBar, { owner: track, name: p.label, text: name(v) + ' dB', onDone: touch.hide,
+        dec: function () { put(v - 1); }, inc: function () { put(v + 1); }, reset: function () { put(0); }, resetTo: '0 dB' }) : null);
   }
 
   /* ---------- Knob ---------- */
@@ -201,30 +289,34 @@
     var v = st[0], set = st[1];
     var drag = React.useRef(null);
     function put(n) { set(clamp(snap(n, step, min), min, max)); }
+    var touch = useTouch({ start: function () { return v; }, move: function (from, up) { put(from + up / 160 * (max - min)); } }), by = barStep(min, max, step);
     var ang = -135 + (v - min) / (max - min) * 270;
     var text = fmt(v, dec, p.signed) + (p.unit ? ' ' + p.unit : '');
     var aria = p['aria-label'] || p.label;
     return h('div', { className: cx('sp-knob-wrap', p.className) },
       p.label ? h('span', { className: 'sp-label' }, p.label) : null,
       h('div', {
-        className: 'sp-knob', role: 'slider', tabIndex: 0, 'aria-label': aria,
+        className: cx('sp-knob', touch.held && 'is-held', touch.open && 'is-picked'), ref: touch.ref, role: 'slider', tabIndex: 0, 'aria-label': aria,
         'aria-valuemin': min, 'aria-valuemax': max, 'aria-valuenow': v, 'aria-valuetext': text,
         onKeyDown: function (e) {
           var n = keyValue(e, v, min, max, step, (max - min) / 10);
           if (n !== null) { e.preventDefault(); put(n); }
         },
+        onClick: function (e) { if (touch.tapped(e)) touch.show(); }, onContextMenu: touch.menu,
         onPointerDown: function (e) {
+          if (isTouch(e)) return touch.down(e);
           drag.current = { y: e.clientY, v: v };
           e.currentTarget.setPointerCapture(e.pointerId);
           e.currentTarget.focus();
           e.preventDefault();
         },
         onPointerMove: function (e) {
+          if (isTouch(e)) return touch.move(e);
           if (!drag.current) return;
           put(drag.current.v + (drag.current.y - e.clientY) / (e.shiftKey ? 640 : 160) * (max - min));
         },
-        onPointerUp: function () { drag.current = null; },
-        onPointerCancel: function () { drag.current = null; },
+        onPointerUp: function () { touch.end(); drag.current = null; },
+        onPointerCancel: function () { touch.end(); drag.current = null; },
         onDoubleClick: function () { put(p.defaultValue == null ? min : p.defaultValue); }
       },
         h('svg', { viewBox: '0 0 56 56', width: 56, height: 56, 'aria-hidden': 'true', focusable: 'false' },
@@ -236,7 +328,10 @@
         value: v, label: aria + ' value', unit: p.unit,
         format: function (n) { return fmt(n, dec, p.signed); },
         onCommit: put
-      }));
+      }),
+      touch.open ? h(AdjustBar, { owner: touch.ref, name: aria, text: text, onDone: touch.hide,
+        dec: function () { put(v - by); }, inc: function () { put(v + by); },
+        reset: p.defaultValue == null ? null : function () { put(p.defaultValue); }, resetTo: p.defaultValue == null ? '' : fmt(p.defaultValue, dec, p.signed) + (p.unit ? ' ' + p.unit : '') }) : null);
   }
 
   /* ---------- ChannelStrip ---------- */
@@ -258,6 +353,7 @@
   }
 
   window.SignalPath = Object.assign(window.SignalPath || {}, {
-    Button: Button, ToggleButton: ToggleButton, Meter: Meter, Fader: Fader, Knob: Knob, ChannelStrip: ChannelStrip
+    Button: Button, ToggleButton: ToggleButton, Meter: Meter, Fader: Fader, Knob: Knob, ChannelStrip: ChannelStrip,
+    useTouch: useTouch, isTouch: isTouch, AdjustBar: AdjustBar   /* for a page that draws its own knobs */
   });
 })();

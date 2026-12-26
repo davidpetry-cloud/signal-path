@@ -36,4 +36,18 @@ export interface ChannelStripProps {
 }
 export declare function ChannelStrip(props: ChannelStripProps): React.ReactElement;
 
-declare global { interface Window { SignalPath: { Button: typeof Button; ToggleButton: typeof ToggleButton; Meter: typeof Meter; Fader: typeof Fader; Knob: typeof Knob; ChannelStrip: typeof ChannelStrip } } }
+/** Touch for a page that draws its own knob: a swipe scrolls, a tap opens the adjust bar, a hold then drag turns it. */
+export interface Touch {
+  ref: React.RefObject<any>; held: boolean; open: boolean;
+  down(e: React.PointerEvent, arg?: unknown): void; move(e: React.PointerEvent): void; end(): void;
+  tapped(e: React.MouseEvent): boolean; show(): void; hide(): void; menu(e: React.MouseEvent): void;
+}
+export declare function useTouch(options: { start(arg?: any): any; move(from: any, pixelsUp: number, e: React.PointerEvent): void }): Touch;
+export declare function isTouch(e: React.PointerEvent): boolean;
+export interface AdjustBarProps {
+  owner: React.RefObject<any>; name: string; text: string;
+  dec: () => void; inc: () => void; reset?: (() => void) | null; resetTo?: string; onDone: () => void;
+}
+export declare function AdjustBar(props: AdjustBarProps): React.ReactElement;
+
+declare global { interface Window { SignalPath: { Button: typeof Button; ToggleButton: typeof ToggleButton; Meter: typeof Meter; Fader: typeof Fader; Knob: typeof Knob; ChannelStrip: typeof ChannelStrip; useTouch: typeof useTouch; isTouch: typeof isTouch; AdjustBar: typeof AdjustBar } } }
