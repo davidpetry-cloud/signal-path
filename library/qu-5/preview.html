@@ -1162,26 +1162,23 @@ var Engine = (function () {
   }
 
   /* -------- the demo band: an original 16-bar song at 96 BPM, 8 bars of verse and 8 of chorus.
-     Every sound is worked out here from scratch: no recordings or samples. Notes are rendered into buffers once, when
-     sound first starts, then played. Peaks are set by PEAK, so the gain lesson's numbers don't depend on the sounds. */
-  var BPM = 96, SPB = 60 / BPM / 4, BARS = 16, LEAD = 0.14;
+     Every sound is worked out here from scratch: no recordings or samples. The instruments are rendered into buffers once,
+     when sound first starts, then played; the singers are played live by voice(). Peaks are set by PEAK, so the gain lesson's numbers don't depend on the sounds. */
+  var BPM = 96, SPB = 60 / BPM / 4, BARS = 16;
   var ROOTS = [45, 41, 48, 43, 45, 41, 48, 43, 41, 48, 43, 45, 41, 48, 43, 43];          /* Am F C G twice, then F C G Am, F C G G */
   var TRIAD = { 45: [57, 60, 64], 41: [53, 57, 60], 48: [55, 60, 64], 43: [55, 59, 62] };
-  /* The singer's lines, 2 bars each, sung an octave lower: [step, length in steps, note, opening sound, vowel, closing sound]. */
+  /* The lead vocal's tune, in lines of 2 bars: [step, length in steps, note]. */
   var LINES = [
-    [[0, 3, 64, 't', 'er', ''], [3, 1, 64, 'dh', 'uh', ''], [4, 4, 67, 'l', 'ai', 't'], [8, 4, 69, 'd', 'au', 'n'], [12, 8, 67, 'l', 'oh', '']],
-    [[0, 3, 65, 'h', 'ee', ''], [3, 1, 65, 'dh', 'uh', ''], [4, 4, 69, 'k', 'au', 'd'], [8, 2, 67, 'b', 'ee', ''], [10, 9, 64, 'g', 'ih', 'n']],
-    [[0, 2, 64, '', 'eh', ''], [2, 2, 64, 'v', 'ee', ''], [4, 4, 67, 's', 'au', 'n'], [8, 3, 72, 'w', 'ee', ''], [12, 8, 71, 'n', 'oh', '']],
-    [[0, 3, 69, 'l', 'eh', 't'], [3, 1, 67, 'dh', 'uh', ''], [4, 3, 67, 'm', 'oo', ''], [7, 3, 65, 's', 'ih', 'k'], [12, 10, 67, '', 'ih', 'n']],
-    [[0, 4, 72, 's', 'ih', 'n'], [4, 2, 72, '', 'ih', 't'], [6, 5, 69, 'b', 'ah', 'k'], [12, 3, 67, 't', 'oo', ''], [16, 11, 67, 'm', 'ee', '']],
-    [[0, 4, 71, 'l', 'au', 'd'], [4, 2, 71, '', 'ah', 'n'], [6, 5, 74, 'k', 'ee', ''], [12, 3, 72, '', 'ah', 'n'], [16, 11, 69, 'f', 'ee', '']],
-    [[0, 4, 72, 's', 'ih', 'n'], [4, 2, 72, '', 'ih', 't'], [6, 5, 69, 'b', 'ah', 'k'], [12, 3, 72, 't', 'oo', ''], [16, 11, 76, 'm', 'ee', '']],
-    [[0, 4, 74, 's', 'oh', ''], [4, 4, 74, 'w', 'ee', ''], [8, 4, 71, 'k', 'ah', 'n'], [12, 4, 69, 'b', 'ee', ''], [16, 12, 71, 'f', 'ee', '']]];
-  /* First four formants in Hz (textbook adult averages, rounded), then how loud each is. Two sets make a glide. */
-  var VOW = { ah: [[740, 1180, 2650, 3700]], eh: [[560, 1850, 2650, 3700]], ih: [[430, 2050, 2700, 3700]], ee: [[330, 2350, 3050, 3800]], oh: [[540, 950, 2550, 3600], [430, 820, 2500, 3600]],
-    oo: [[340, 900, 2400, 3500]], uh: [[620, 1230, 2600, 3700]], er: [[500, 1350, 1750, 3500]], ai: [[720, 1200, 2600, 3700], [400, 2100, 2800, 3700]], au: [[740, 1250, 2600, 3700], [430, 950, 2500, 3600]] };
+    [[0, 3, 64], [3, 1, 64], [4, 4, 67], [8, 4, 69], [12, 8, 67]],
+    [[0, 3, 65], [3, 1, 65], [4, 4, 69], [8, 2, 67], [10, 9, 64]],
+    [[0, 2, 64], [2, 2, 64], [4, 4, 67], [8, 3, 72], [12, 8, 71]],
+    [[0, 3, 69], [3, 1, 67], [4, 3, 67], [7, 3, 65], [12, 10, 67]],
+    [[0, 4, 72], [4, 2, 72], [6, 5, 69], [12, 3, 67], [16, 11, 67]],
+    [[0, 4, 71], [4, 2, 71], [6, 5, 74], [12, 3, 72], [16, 11, 69]],
+    [[0, 4, 72], [4, 2, 72], [6, 5, 69], [12, 3, 72], [16, 11, 76]],
+    [[0, 4, 74], [4, 4, 74], [8, 4, 71], [12, 4, 69], [16, 12, 71]]];
   /* Highest peak each instrument sends its socket, before the socket's own 6 dB trim. */
-  var PEAK = { ip1: 0.88, ip2: 0.76, ip3: 0.47, ip4: 0.62, ip5: 0.48, ip6: 0.37, ip7: 0.5, ip8: 0.22, ip9: 0.36, ip10: 0.15, ip11: 0.13 };
+  var PEAK = { ip1: 0.88, ip2: 0.76, ip3: 0.47, ip4: 0.62, ip5: 0.48, ip6: 0.37, ip7: 0.5, ip8: 0.22, ip11: 0.13 }, SING = { lead: 0.23, back: 0.23 };   /* the two voices' levels, set by measuring them */
   function mtof(m) { return 440 * Math.pow(2, (m - 69) / 12); }
   /* The band plays into the Local sockets (instrument n into Local n), 6 dB down, so the default mix peaks well below the
      Pk point; each channel takes the socket it is patched to. */
@@ -1272,71 +1269,31 @@ var Engine = (function () {
     var a = biq('bp', 6200, 1.1, sr), h = biq('hp', 3200, 0.7, sr);
     return function (t) { return h(a(rnd())) * Math.min(1, t / 0.018) * (t > 0.018 ? ex(t - 0.018, 0.02) : 1); };
   }); }
-  /* A sung line. A buzzing source like vocal folds goes through four moving formants, with breath, vibrato that grows on
-     held notes, consonants, and the closeness of a mic at the lips (a boom near 200 Hz, popped "b" sounds and strong "s" sounds). */
-  var STOPS = { t: [4200, 0.02, 0.9], k: [2100, 0.03, 0.9], d: [3300, 0.012, 0.45], b: [500, 0.012, 0.5], g: [1700, 0.016, 0.45] };
-  var FRIC = { s: [6800, 0.13, 1.5], f: [5000, 0.1, 0.4], h: [1500, 0.07, 0.35], v: [3000, 0.05, 0.15], dh: [3600, 0.04, 0.15] }, MURM = { m: [900], n: [1500], l: [1150], w: [700], v: [1100], dh: [1300] };
-  function rSing(line, peak, size, soft) { return function () {
-    var last = line[line.length - 1];
-    return render((last[0] + last[1]) * SPB + 0.45, peak, function (sr) {
-      var S = line.map(function (n) { var t0 = LEAD + n[0] * SPB; return { t0: t0, t1: t0 + n[1] * SPB * 0.94, f: mtof(n[2] - (soft ? 0 : 12)), on: n[3], V: VOW[n[4]], off: n[5] }; });
-      var F = [0, 1, 2, 3].map(function (k) { return biq('bp', 500 * (k + 1), 6, sr); }), G = soft ? [1, 0.5, 0.3, 0.2] : [1, 0.85, 1, 0.8], fz = [600, 1200, 2600, 3700], cur = 0, ph = 0, f0 = S[0].f * 0.94, amp = 0, amT = 0, frAmp = 0, frT = 0, jit = 0;
-      var hiss = biq('bp', 5000, 1.2, sr), warm = biq('bp', 210, 1.1, sr), air = biq('hp', 100, 0.7, sr), popK = ex(1 / sr, 0.05), tilt = 0, c4 = 1 - Math.exp(-1 / (0.02 * sr)), cr = 1 - Math.exp(-1 / (0.004 * sr)), gl = 1 - Math.exp(-1 / (0.028 * sr)), fc = 5000, murm = 0, pop = 0;
-      return function (t, i) {
-        while (cur < S.length - 1 && t > S[cur + 1].t0 - 0.12) cur++;
-        var s = S[cur], u = t - s.t0, dur = s.t1 - s.t0;
-        if (i % 32 === 0) {
-          var st = STOPS[s.on], fr = FRIC[s.on], mu = MURM[s.on], late = t - s.t1, x = clamp(u / dur, 0, 1), V = s.V, tg = V[0];
-          if (V.length > 1) { var mix = clamp((x - 0.45) / 0.4, 0, 1); tg = V[0].map(function (a, k) { return a + (V[1][k] - a) * mix; }); }
-          murm = 0; amT = 0; frT = 0;
-          if (u < 0) {   /* the opening sound leads into the beat */
-            if (mu && u > -0.07) { murm = 1; amT = 0.4; } if (fr && u > -fr[1]) { frT = fr[2]; fc = fr[0]; } if (st && u > -st[1]) { frT = st[2]; fc = st[0]; if (s.on === 'b') pop = 1; }
-          } else if (late < 0) { amT = (0.82 + 0.18 * Math.sin(Math.PI * Math.min(1, x * 1.2))) * (s.off === 'n' && late > -0.09 ? 0.45 : 1); if (s.off === 'n' && late > -0.09) murm = 1; }
-          else { var end = STOPS[s.off]; if (end && late > 0.03 && late < 0.03 + end[1]) { frT = end[2] * 0.7; fc = end[0]; } }
-          if (murm) tg = [270, (mu || [1500])[0], 2300, 3400];
-          for (var k = 0; k < 4; k++) { fz[k] += 0.09 * (tg[k] * size - fz[k]); F[k].set(fz[k], [7, 9, 11, 12][k]); }
-          hiss.set(fc, fc > 6000 ? 1.6 : 1);
-        }
-        amp += (amT > amp ? c4 : c4 * 0.45) * (amT - amp); frAmp += cr * (frT - frAmp); jit += 0.0008 * (rnd() - jit);
-        f0 += gl * (s.f * (u < 0.05 && u > -0.12 ? 0.985 : 1) - f0);
-        var vib = 1 + 0.011 * clamp((u - 0.28) / 0.35, 0, 1) * Math.sin(TAU * 5.4 * t) + jit * 0.25, inc = f0 * vib / sr;
-        ph += inc; if (ph >= 1) ph -= 1;
-        var saw = 2 * ph - 1; if (ph < inc) { var a = ph / inc; saw -= a + a - a * a - 1; } else if (ph > 1 - inc) { var b = (ph - 1) / inc; saw -= b * b + b + b + 1; }
-        var n = rnd(), src = saw + n * (soft ? 0.12 : 0.07) * (1 - ph); tilt += (soft ? 0.4 : 0.8) * (src - tilt);
-        var y = 0; for (var q = 0; q < 4; q++) y += G[q] * F[q](tilt);
-        y = y * amp * 3; pop *= popK; return air(y + 0.75 * warm(y) + frAmp * 0.5 * hiss(n)) + (soft ? 0 : 0.35 * pop * Math.sin(TAU * 62 * t));
-      };
-    }, soft ? 16000 : 24000);
-  }; }
 
   var BASSN = [42, 47], GTRN = [55, 59, 62, 65, 69, 72, 76], KEYN = [55, 60, 64], band = { buf: {}, ready: false };
   function bandJobs() {
     var J = [['kick', rKick], ['snare', rSnare], ['hat', rHat(0.035, 0.16)], ['open', rHat(0.16, 0.6)], ['tom0', rTom(172)], ['tom1', rTom(128)], ['tom2', rTom(92)], ['shaker', rShaker]];
     BASSN.forEach(function (m) { J.push(['b' + m, rBass(m)]); }); GTRN.forEach(function (m) { J.push(['g' + m, rGtr(m)]); }); KEYN.forEach(function (m) { J.push(['k' + m, rKeys(m)]); });
     Object.keys(TRIAD).forEach(function (r) { J.push(['p' + r, rPad(+r)]); });
-    LINES.forEach(function (l, i) {
-      J.push(['v' + i, rSing(l, PEAK.ip9, 1, false)]);   /* backing: soft "oo" under the verse, "ah" harmony in the chorus */
-      var a = TRIAD[ROOTS[i * 2]], b = TRIAD[ROOTS[i * 2 + 1]], vw = i < 4 ? 'oo' : 'ah'; J.push(['h' + i, rSing([[0, 15.5, a[1] + (i < 4 ? 0 : 12), i < 4 ? '' : 'h', vw, ''], [16, 15, b[1] + (i < 4 ? 0 : 12), '', vw, '']], PEAK.ip10 * (i < 4 ? 0.75 : 1), 1.14, true)]);
-    });
     return J;
   }
-  /* Works through the jobs in short turns, so the page stays responsive. The band starts once every instrument and the
-     first sung line are ready; the later lines are finished, in shorter turns, while it plays. */
+  /* Works through the jobs in short turns, so the page stays responsive. The band starts once every instrument is
+     ready. */
   function bandBuild() {
     if (band.J) return; band.J = bandJobs(); seed = 1; var now = null, name = '';
     (function turn() {
       var t0 = performance.now();
-      while (performance.now() - t0 < (band.ready ? 18 : 60)) {
-        if (!now) { if (!band.J.length) return; var j = band.J.shift(); name = j[0]; now = j[1](); }
-        var b = now(); if (b) { band.buf[name] = b; now = null; if (name === 'h0') { band.ready = true; bandCue(); if (E.on) emit(soundOn()); } }
+      while (performance.now() - t0 < 60) {
+        if (!now) { if (!band.J.length) { band.ready = true; bandCue(); if (E.on) emit(soundOn()); return; } var j = band.J.shift(); name = j[0]; now = j[1](); }
+        var b = now(); if (b) { band.buf[name] = b; now = null; }
       }
       setTimeout(turn, 0);
     })();
   }
-  /* Back to the start of the line, from the step before it, with nothing left over from before. */
+  /* Back to the start of the line, with nothing left over from before. */
   function bandCue() {
     (E.live || []).forEach(function (s) { try { s.stop(); } catch (e) {} }); E.live = [];
-    E.step = Math.floor((E.step || 0) / 32) * 32 + 16 * BARS - 1; E.nextT = A().currentTime + 0.1;
+    E.step = Math.floor((E.step || 0) / 32) * 32; E.nextT = A().currentTime + 0.1;
   }
   /* Real mics also hear their neighbours: a little drum bleed, in dB, between the kit's mics and into the vocal mics. */
   var BLEED = [['ip1', 'ip2', -28], ['ip2', 'ip1', -30], ['ip2', 'ip3', -24], ['ip3', 'ip2', -26], ['ip1', 'ip4', -30], ['ip2', 'ip4', -28]];
@@ -1366,13 +1323,14 @@ var Engine = (function () {
     g.gain.exponentialRampToValueAtTime(Math.max(sus, 0.0001), t + a + d);
     if (r) g.gain.exponentialRampToValueAtTime(0.0001, t + a + d + r);
   }
-  function voice(t, m, dest, vowel, peak, len) {   /* the talkback mic's stand-in speech */
+  function voice(t, m, dest, vowel, peak, len) {   /* a simple "ah" or "oo": the singers, and the talkback mic's stand-in speech */
     var o = A().createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(mtof(m), t);
     var lfo = A().createOscillator(), lg = mkGain(mtof(m) * 0.012); lfo.frequency.value = 5.2; lfo.connect(lg); lg.connect(o.frequency);
     var F = vowel === 'ah' ? [[750, 8, 1], [1200, 10, 0.5], [2600, 12, 0.25]] : [[320, 8, 1], [800, 10, 0.35], [2300, 12, 0.12]];
     var g = mkGain(0); F.forEach(function (fm) { var b = mkBq('bandpass'); b.frequency.value = fm[0]; b.Q.value = fm[1]; var bg = mkGain(fm[2] * 4); o.connect(b); b.connect(bg); bg.connect(g); });
     g.connect(dest); env(g, t, 0.04, peak, 0.1, peak * 0.8, null); g.gain.setTargetAtTime(0.0001, t + len, 0.06);
     o.start(t); lfo.start(t); o.stop(t + len + 0.4); lfo.stop(t + len + 0.4);
+    E.live = E.live || []; [o, lfo].forEach(function (x) { E.live.push(x); x.onended = function () { var i = E.live.indexOf(x); if (i >= 0) E.live.splice(i, 1); if (x === o) g.disconnect(); }; });
   }
   function play(st, t0) {
     var bar = Math.floor(st / 16) % BARS, s = st % 16, ch = bar >= 8, last = bar % 4 === 3, root = ROOTS[bar], tri = TRIAD[root];
@@ -1386,7 +1344,8 @@ var Engine = (function () {
     if (ch && on([0, 3, 6, 8, 11, 14])) [tri[0], tri[1], tri[2], tri[0] + 12].forEach(function (m, k, L) { var i = s % 4 === 2 ? 3 - k : k; near(GTRN, 'g', L[i], 'ip6', t + k * 0.011, PEAK.ip6 * 0.33 * (s === 0 || s === 8 ? 1 : 0.8), SPB * 2.6); });   /* down and up strums */
     if (on(ch ? [2, 6, 10, 14] : [0, 6, 10])) tri.forEach(function (m, k) { near(KEYN, 'k', m, 'ip7', t + k * 0.004, PEAK.ip7 * (ch ? 0.3 : 0.36), SPB * (ch ? 1.6 : 3.6)); });
     if (s === 0) hit('p' + root, 'ip8', t0, 0.85);
-    if (st % 32 === 31) { var ln = ((st + 1) % (16 * BARS)) / 32; hit('v' + ln, 'ip9', t0 + SPB - LEAD); hit('h' + ln, 'ip10', t0 + SPB - LEAD); }   /* a line starts just before its first beat */
+    LINES[Math.floor(bar / 2)].forEach(function (n) { if (n[0] === st % 32) voice(t, n[2], inst('ip9'), 'ah', SING.lead, SPB * n[1] * 0.85); });
+    if (s === 0) voice(t0, tri[1] + 12, inst('ip10'), 'oo', SING.back, SPB * 14);
     if (ch || s % 4 === 2) hit('shaker', 'ip11', t, s % 4 === 2 ? 1 : s % 2 ? 0.45 : 0.6);
     if (M.tb.on && s % 4 !== 3) voice(t0, 48 + (st * 5) % 7, E.tbIn, (st >> 1) % 2 ? 'ah' : 'oo', 0.3, SPB * 0.8);   /* talkback "speech" */
   }
