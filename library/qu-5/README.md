@@ -16,15 +16,19 @@ Sound starts only when a person presses **Start sound**. A band plays into input
 - **Mix keys.** Pressing a lit mix or FX key turns it off and brings the main mix back. The Qu-5 guide doesn't say what a second press does; Allen & Heath's Getting Started guide for the earlier Qu desks describes turning the mix key off to return to the main mix.
 - **Flashing keys.** MUTE flashes while a DCA or mute group mutes the channel, and stays lit longer if the channel is muted too. PAFL flashes on the members of a DCA that is on PAFL, and the spilled DCA's SEL and spill keys flash. The flash is once every 1.2 seconds. Steady lights, in Sound and access, keeps the keys lit instead, and they never flash when the device asks for less motion.
 - **Dedicated controls.** Left of the screen are PREAMP Gain (Trim on channels without a preamp), HPF Freq, GATE Thresh, COMP Thresh and a PEQ with its own Width, Freq and Gain knobs for each of LF, LM, HM and HF, then soft keys 1 to 6 and PAN. The gate and compressor have GR lights and each section its IN key. Polarity and compressor ratio are on the Processing screen, as on the desk.
-- **Processing screen.** It has these blocks:
-  - Source: 48V by touch and hold, or two presses; pad; gain (0 to +60 dB in 1 dB steps); trim; polarity; stereo image and width on stereo inputs; Gain Assistant Auto Set; and the Tube Stage add-on.
-  - Gate: threshold, depth, attack, hold and release, with a live open or closed readout.
-  - EQ: the HPF (20 Hz–2 kHz at 12, 18 or 24 dB/oct) and a 4-band PEQ. LF can be Shelf, Bell or HPF; HF can be Shelf, Bell or LPF. The graph has draggable bands and an optional RTA.
-  - Compressor: RMS or Peak, hard or soft knee, threshold, ratio, attack, release, gain, the parallel path with dry and wet levels in dB, a transfer curve and a gain-reduction meter.
-  - Delay: up to 341 ms on inputs and 682 ms on mixes, shown in ms, m, ft or samples, with a temperature setting.
+- **Processing screen.** It is laid out like the desk's. Every tab along the top shows a live picture of its block (its curve, or its gain reduction while it works), an In/Out light and the level after that block. Input tabs also show pan or balance above Delay. The blocks are:
+  - Source: 48V by touch and hold, or two presses; pad; gain (0 to +60 dB in 1 dB steps); trim; polarity; stereo image (8 choices) and width on stereo inputs; Auto Set; Auto Gain, which turns the preamp down as it nears clipping; and the Tube Stage add-on.
+  - Gate: threshold, depth, attack, hold and release, a side chain, and a live open or closed readout.
+  - EQ: the HPF (20 Hz–2 kHz at 12, 18 or 24 dB/oct) and a 4-band PEQ. LF can be Shelf, Bell or HPF; HF can be Shelf, Bell or LPF. The graph has a draggable point for each band and the HPF, and an optional RTA.
+  - Compressor: RMS or Peak, hard or soft knee, threshold, ratio, attack, release, gain, a side chain, and the parallel path with dry and wet levels in dB. On the gate and compressor graphs, each ring is a setting you can drag. An add-on compressor has a front panel of its own, drawn for this simulator.
+  - Delay: up to 341 ms on inputs and 682 ms on mixes, shown in ms, m, ft or samples, with a temperature in °C or °F and an In key.
 
   A touchscreen rotary edits whichever value you touch.
-- **Routing screen.** For inputs it covers the direct out level and the global direct-out settings (seven source points, from post-preamp to post-delay), Main LR assign, level and pan, sends to Mix 1–12 and FX 1–4 (assign, pre/post, level, pan), and DCA and mute group membership. For mixes it covers output balance, All On/Off, All Pre/Post, the source point, Aux/Group mode and mono/stereo. For DCAs it covers members and DCA spill.
+- **Routing screen.** Laid out like the desk's, with small level bars on the tabs. Sends are columns: Pre (green) or Post (magenta), On or Off, pan and level.
+  - Inputs: Direct Out, with the global settings for every direct out (seven source points, from post-preamp to post-delay); DCA and mute group cards, with Assign and View; Main LR; Mix 1–12; and FX 1–4.
+  - Mixes: output balance, the source point, All On/Off, All Pre/Post, DCA and mute group cards, and matrix sends. Aux or group, and mono or stereo, are set in SETUP > Config.
+  - Matrices: their 13 sources, from Main LR and Mix 1–12.
+  - DCAs: members and DCA spill.
 - **DCAs, mute groups and PAFL.** DCAs move and mute their members. Soft keys 1–8 mute mute groups 1–8. PAFL can be exclusive or additive. With nothing on PAFL, the LR mix goes to the headphones. A dual 12-segment LED meter (left and right) shows what you hear.
 - **Home screen.** It has Shut Down, which stops the sound, and Lock.
 
@@ -52,16 +56,16 @@ Sound starts only when a person presses **Start sound**. A band plays into input
 
 ## What Phase 3a adds
 
-- **Insert.** Every input and mix has an insert point: after the gate on inputs, before the FBA/GEQ on mixes. Send and return can be one of the 6 FX units (they pair up automatically) or an output socket, with operating level Digital, Analogue (+4 dBu) or −10 dBV, plus In/Out and Unassign. An inserted FX unit's return channel goes quiet, and the unit's back panel shows where it is inserted. A socket return is silent, because nothing is plugged in.
+- **Insert.** Every input and mix has an insert point: after the gate on inputs, before the FBA/GEQ on mixes. Send and return can be one of the 6 FX units (they pair up automatically) or an output socket, with operating level Digital, Analogue (+4 dBu) or −10 dBV, plus In/Out and Unassign. Nothing is patched until Apply; Cancel drops the change. An inserted FX unit's return channel goes quiet, and the unit's back panel shows where it is inserted. A socket return is silent, because nothing is plugged in.
 - **FBA/GEQ.** Main LR, the 12 mixes and the 4 matrices each have one block, either a GEQ or the Feedback Assistant (FBA). You switch it from the Library (GEQ or FBA Reset) or SETUP > FBA/GEQ config.
-  - GEQ: ±12 dB per band, a curve, an RTA and In/Out. GEQ FADER FLIP puts the bands on the faders in two pages.
-  - FBA Detect page: detection on or off (at most 8 detectors at once), Auto Apply Fixed or Live, Live Response, and Live Recovery (which can be Off).
-  - FBA Adjust page: 16 filters, each marked ■ Fixed or △ Live, with width, cut, type and Remove, plus width and cut for all filters at once.
+  - GEQ: 28 faders on the screen, ±12 dB each, with an RTA behind them and In/Out. GEQ FADER FLIP puts the bands on the faders in two pages.
+  - FBA Detect page: detection on or off (at most 8 detectors at once), a Config pop-up that turns detectors on and off for every mix, Auto Apply Fixed or Live, Live Response, and Live Recovery (which can be Off).
+  - FBA Adjust page: 16 filters, each marked ■ Fixed or ● Live, with width, cut, type and Remove, plus width and cut for all filters at once.
   - A **room feedback simulation** (off by default) makes the wedges and Main LR ring when the vocal mics are loud in them, so the detector has something to catch.
   - COPY, PASTE and RESET held with GEQ FADER FLIP copy, paste and reset the block.
 - **Side chains and the Expander.** The gate and the compressor can be self keyed or keyed from another input, through an Off, HPF, BPF or LPF key filter. The gate has an Expander type with a ratio.
-- **Libraries.** LIBRARY on the Processing screen opens the Channel library (the whole channel) or the Processing library (the block on screen: Preamp, Gate, PEQ, Compressor or FBA/GEQ). Each has Factory and User items, with Recall, Store New, Overwrite, Delete and Rename, and up to 128 user items. Channel recall can include the preamp and the name.
-- **Matrices.** Matrices 1–4 are fed from Main LR and the 12 mixes. Each source's Routing screen has a Matrix sends page, and each matrix has a Sources page. Main LR feeds Matrix 1, "Stream", as a starting point.
+- **Libraries.** LIBRARY opens a pop-up with the Channel library (the whole channel) or the Processing library (the block on screen: Preamp, Gate, PEQ, Compressor or FBA/GEQ). Each has Factory and User items, with Recall, Store New, Overwrite, Delete and Rename, and up to 128 user items. Channel recall can include the preamp and the name.
+- **Matrices.** Matrices 1–4 are fed from Main LR and the 12 mixes. Each source and each matrix has a Matrix page on the Routing screen, where a send can be pre- or post-fade. Main LR feeds Matrix 1, "Stream", as a starting point.
 - **AMM** (UTILITY screen): AMM In/Out, plus per-input On, priority and a live gain readout.
 - **Touch.** A swipe scrolls, even when it starts on a knob, a fader, the EQ graph or a press-and-hold key such as TALK or a soft key. Tap a knob or fader for a bar with − and + buttons, Reset and Done, or hold it for a moment and then drag. Hold an EQ point to drag it.
 - **Talkback** (SETUP screen, and the TALK key): gain, trim, HPF, mix assigns, and Momentary + latch (a quick press latches, holding talks only while held). It works with a pointer or the keyboard.
@@ -116,7 +120,7 @@ The simulator uses generic names. The desk names below come from Allen & Heath's
 
 | In the simulator | Stands in for (on the desk) | Where |
 |---|---|---|
-| Valve preamp stage | Tube Stage Preamp | Input Source tab (+ Tube Stage) |
+| Valve preamp stage | Tube Stage Preamp | Input Source tab (+ Add Tube Stage) |
 | FET limiter, vintage and modern | Peak Limiter 76 | Comp library |
 | VCA RMS compressor, tight | 16T Compressor Limiter | Comp library |
 | VCA RMS compressor, classic | 16VU Compressor Limiter | Comp library |
@@ -237,7 +241,7 @@ These figures are verified against the user guide or the datasheet:
 
 These are illustrative, because neither document states them, or the browser cannot match them:
 
-- Default settings and Tube Stage mode names.
+- Default settings.
 - Each FX type's settings, their ranges and the preset names. The sound of each effect is a simple browser model, not the desk's algorithm.
 - On the FX panels, the guide prints some ranges and the simulator keeps them. On the first four these are the delay's filters, Slope, Feedback and Width; and the gated reverb's filters, predelay, diffusion and 500 ms limit. The rest are the simulator's own: every range on the reverb and the double tracker, and the delay times. So are the names Low cut, High cut and Link L/R, which the delay shows as symbols; the values under the knobs; what HF Slope, diffusion, Scatter and Slope do to the sound; and where the model is chosen on the reverb. The reverb's Page button is left out because the guide doesn't say what it opens.
 - On the other eleven FX panels:
@@ -249,11 +253,11 @@ These are illustrative, because neither document states them, or the browser can
 - The browser's compressor caps release at 1 second, so longer settings act as 1 second. The 18 dB/oct HPF is built from a second-order and a first-order filter.
 - The default strip layout, the exact sizes and spacing of the panel, and the values under each knob, which the real desk shows on its screen instead.
 - In this simulator every pre-fade send is taken after delay, whatever source point is chosen.
-- Phase 3a: the 28-band count and third-octave spacing of the GEQ; the room resonances, how fast they ring, the detector's timing, the 6 dB first cut and 3 dB steps, and the width scaling of the FBA; the AMM's −30 dB floor and smoothing; matrix sends taken after each source's fader; the factory library item names other than GEQ, FBA Reset and Tube Stage; the expander's ratio range; the talkback "voice", a synthesized tone pattern; and the 400 ms boundary between a quick press and a hold on TALK.
+- Phase 3a: the 28-band count and third-octave spacing of the GEQ; the room resonances, how fast they ring, the detector's timing, the 6 dB first cut and 3 dB steps, and the width scaling of the FBA; the AMM's −30 dB floor and smoothing; the factory library item names other than GEQ, FBA Reset and Tube Stage; the expander's ratio range; the talkback "voice", a synthesized tone pattern; and the 400 ms boundary between a quick press and a hold on TALK.
 - Phase 3b: how many SLink channels are offered (32); the default input patch (Ip1–16 on Local 1–16, Ip17–32 on USB 17–32) and the default output patch; the factory permission presets; the PFL trim and monitor delay ranges; the address the desk takes when DHCP finds no server; the drive and SD sizes, the file names and the three sample recordings; how much brightness changes; and the firmware details.
-- Phase 3b, simplified: Users show what a user may do but don't lock the screens, and no real password is ever asked for. Playback from the drive is silent, and only Local 1–11, talkback and the signal generator carry sound when patched. A matrix stereo pair changes labels only.
+- Phase 3b, simplified: Users show what a user may do but don't lock the screens, and no real password is ever asked for. Playback from the drive is silent, and only Local 1–11, talkback and the signal generator carry sound when patched. A matrix stereo pair changes labels only, so matrix sends have no pan.
 - Phase 4a: every accepted range in the lessons is a starting point, not a rule: the −18 to −6 dBFS gain window and its 2.5 seconds, the 80–150 Hz HPF, the tolerances around the EQ SOP's figures (cut 1.5–6 dB at 250–500 Hz, lift 1.5–5 dB at 2.5–6 kHz, HF 0.5–4 dB), the −10 to 0 dB lead send and the 3 dB gap under it. The EQ figures themselves are David Petry's, from the Live Sound EQ SOP.
-- Phase 5a: how every add-on model sounds is illustrative, built from the add-on descriptions and general engineering practice, not measured from the desk: the ratio, attack and release steps, the saturation amounts, the classic VCA's low-mid lift, the optical and Auto release timing, and the GEQ models' Q curves. The Tube Stage keeps its 3 modes; the desk add-on has 6 valve preamp types.
+- Phase 5a: how every add-on model sounds is illustrative, built from the add-on descriptions and general engineering practice, not measured from the desk: the ratio, attack and release steps, the saturation amounts, the classic VCA's low-mid lift, the optical and Auto release timing, and the GEQ models' Q curves. The Tube Stage has the desk's 6 mode names, but how much drive each one adds is this simulator's own. So is how Auto Gain works: it turns the preamp down 1 to 6 dB at a time while the input is within 3 dB of clipping, and never turns it back up. The panels of the add-on compressors and GEQs are drawn for this simulator, not copied.
 - Phase 6: the ranges that count as fixed (the gain within about −14 to +8 dB of the starting kick gain, the keys between −20 and +3 dB, a send between −20 and +8 dB, a high-pass filter of 70 to 200 Hz), the time limits and the point values are teaching choices, not rules from the guide.
 - Phase 5b: the FX add-ons are simple Web Audio sketches of each kind of effect, not the desk's algorithms. Their controls follow the guide's pictures; ranges the guide doesn't print, and the preset names, are the simulator's own. The multiband crossovers add back up flat within about half a dB. The dynamic EQ, the de-esser and the subharmonic synth's pitch tracking run at control rate (every 15–25 ms), so they react more slowly than the desk.
 - A compressor keyed from another channel, or through a key filter, runs at control rate (every 8 ms) in the browser, so its fastest attacks are slower than on the desk. Only inputs 1–12 carry sound, so only they are offered as key sources.

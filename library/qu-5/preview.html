@@ -54,7 +54,6 @@
 .qs-panel { border: 1px solid var(--hairline); border-radius: var(--radius-md); background: var(--rack); padding: var(--space-2) var(--space-2) var(--space-4); display: grid; gap: var(--space-2); align-content: start; min-width: 0; }
 .qs-panel > h2 { padding: 0 var(--space-1); }
 .qs-blk { border: 1px solid var(--hairline); border-radius: var(--radius-sm); padding: var(--space-1) var(--space-2) var(--space-2); display: grid; gap: var(--space-1); }
-.qs-blk-h { display: flex; justify-content: space-between; align-items: center; gap: var(--space-1); }
 .qs-row { display: flex; flex-wrap: wrap; gap: var(--space-1); align-items: center; }
 .qs-row.center { justify-content: center; }
 .qs-pk { display: inline-flex; align-items: center; justify-content: center; min-width: 30px; height: 20px; padding: 0 4px; border: 1px solid var(--edge); border-radius: var(--radius-sm); font: 600 11px/1 var(--font-mono); color: var(--muted); }
@@ -138,7 +137,7 @@
 .qs-ctrl .qr .sp-knob { width: 56px; height: 56px; }
 
 /* The touchscreen. */
-.qs-screen { container-type: inline-size; border: 2px solid var(--edge); border-radius: var(--radius-md); background: var(--console); display: grid; grid-template-rows: auto minmax(420px, auto) auto; min-width: 0; overflow: hidden; }
+.qs-screen { container-type: inline-size; border: 2px solid var(--edge); border-radius: var(--radius-md); background: var(--console); display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(420px, auto) auto; min-width: 0; overflow: hidden; }
 .qs-north { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--space-2); align-items: stretch; border-bottom: 1px solid var(--hairline); background: var(--rack); }
 .qs-north > div { padding: 6px 10px; font: 500 12px/16px var(--font-mono); }
 .qs-north .lab { display: block; color: var(--muted); font: 600 10px/14px var(--font-sans); text-transform: uppercase; letter-spacing: .08em; }
@@ -162,7 +161,6 @@
 .qs-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .qs-screen > .qs-body { padding-top: 0; }
 .qs-tabs { display: flex; flex-wrap: wrap; gap: 4px; margin: 0 calc(-1 * var(--space-2)); padding: 6px 6px 0; border-bottom: 2px solid var(--led-blue); background: color-mix(in srgb, var(--ink) 7%, var(--rack)); }
-.qs-tabrow { display: flex; flex-wrap: wrap; gap: 4px; flex: 1 1 480px; min-width: 0; }
 .qs-tabs > .qk { margin-bottom: 6px; }
 .qs-tab { flex: 1 1 84px; min-width: 0; display: grid; gap: 2px; align-content: start; justify-items: start; text-align: left; min-height: 56px; margin-bottom: 4px; padding: 6px 8px; border: 1px solid var(--edge); border-radius: 10px 10px var(--radius-sm) var(--radius-sm); background: var(--rack); color: var(--ink); font: 600 13px/16px var(--font-sans); cursor: pointer; }
 .qs-tab:focus-visible { outline: 2px solid var(--cue); outline-offset: 2px; }
@@ -171,13 +169,6 @@
 .qs-tab .st { font: 500 11px/14px var(--font-mono); color: var(--muted); }
 .qs-tab .st.in { color: var(--ink); }
 .qs-tab .st.in::before { content: ""; display: inline-block; width: 14px; height: 7px; margin-right: 5px; border-radius: var(--radius-pill); background: var(--led-green); vertical-align: 1px; }
-.qs-fbag { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 4px; }
-.qs-fbf { display: grid; gap: 2px; align-content: start; min-height: 72px; padding: 4px 6px; border: 1px solid var(--edge); border-radius: var(--radius-sm); background: var(--rack); color: var(--ink); font: 500 12px/15px var(--font-sans); text-align: left; cursor: pointer; }
-.qs-fbf .n { font-weight: 700; }
-.qs-fbf:disabled { cursor: default; border-color: var(--hairline); color: var(--muted); }
-.qs-fbf.fixed { box-shadow: inset 0 5px 0 var(--led-blue); } .qs-fbf.live { box-shadow: inset 0 5px 0 var(--led-green); }
-.qs-fbf[aria-pressed="true"] { border-color: var(--signal); box-shadow: inset 0 0 0 3px var(--signal); }
-.qs-fbf:focus-visible { outline: 2px solid var(--cue); outline-offset: 2px; }
 .qs-tab.one { flex: 1 1 auto; display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; margin-bottom: 0; padding: 6px 7px; border: 0; border-bottom: 4px solid transparent; border-radius: 0; background: none; color: var(--muted); }
 .qs-tab.one + .one { box-shadow: -1px 0 0 var(--hairline); }
 .qs-tab.one:hover { color: var(--ink); }
@@ -194,7 +185,6 @@
 .qs-seg .qk { flex: 1 1 auto; border-color: transparent; background: none; }
 .qs-seg .qk[aria-pressed="true"] { border-color: var(--ink); background: color-mix(in srgb, var(--ink) 18%, var(--rack)); color: var(--ink); }
 .qs-msec > .qk { justify-self: start; }
-.qs-tab.mod { border-style: dashed; border-color: var(--signal); }
 .qs-params { display: flex; flex-wrap: wrap; gap: 4px; align-items: stretch; }
 /* A setting, as on the desk: its name, its value in a dark box, and a bar under the value for how far it is turned up. */
 .qp { display: grid; align-content: start; justify-items: center; gap: 3px; min-height: 52px; min-width: 88px; padding: 2px 3px; border: 0; border-radius: var(--radius-sm); background: none; color: var(--ink); cursor: pointer; text-align: center; font: inherit; }
@@ -397,12 +387,91 @@
   .qs-lib3 { grid-template-columns: minmax(0, 1fr); } .qs-lib3 .cats { grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); max-height: none; }
   .fxr .hd, .fxr .back { grid-template-columns: minmax(0, 1fr); }
 }
+/* ---- PROCESSING and ROUTING, laid out like the desk's. Every tab carries a small live picture of its block. */
+.qs-screen > .qs-body.prc { padding: 0; } .prc > .qs-pop > .under { grid-template-columns: minmax(0, 1fr); align-content: stretch; grid-template-rows: auto 1fr; gap: 0; } .prc > .qs-pop > .shade { margin: 0; }
+.pp { padding: var(--space-2); }
+.qs-tabs.pt { position: relative; display: block; margin: 0; padding: 4px 4px 0; }
+.ptr { display: grid; gap: 3px; } .ptr.in { grid-template-columns: 17fr 18fr 12fr 23fr 18fr 12fr; } .ptr.mix { grid-template-columns: 12fr 27fr 27fr 22fr 12fr; } .ptr.few { grid-template-columns: repeat(2, minmax(0, 200px)); }
+.ptr.rin { grid-template-columns: 13fr 21fr 11fr 26fr 14fr 14fr; } .ptr.rout { grid-template-columns: 13fr 21fr 37fr 15fr; } .ptr.rmx { grid-template-columns: 13fr 21fr 66fr; } .rout .t-mtxs { grid-column: 4; }
+.qs-tab.th { display: grid; grid-template-rows: auto 1fr; justify-items: stretch; gap: 3px; min-height: 94px; padding: 5px 5px 4px; border-color: var(--hairline); overflow: hidden; }
+.qs-tab.th[aria-selected="true"] { border-color: var(--led-blue); border-bottom-color: var(--console); }
+.th .hd { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 4px; font: 600 12px/16px var(--font-sans); }
+.th .bd { position: relative; display: flex; gap: 3px; min-width: 0; min-height: 0; align-items: stretch; }
+.lmp { display: inline-flex; gap: 3px; align-items: center; } .lmp .x { font: 600 10px/14px var(--font-sans); }
+.lmp i { box-sizing: border-box; width: 16px; height: 8px; border: 1px solid var(--edge); border-radius: 4px; } .lmp.on i { border-color: var(--led-green); background: var(--led-green); }
+.th .pic { position: relative; flex: 1 1 0; min-width: 0; border: 1px solid var(--hairline); border-radius: 3px; background: var(--console); overflow: hidden; } .th .pic svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.th .pic .w { position: absolute; z-index: 1; left: 4px; top: 2px; font: 700 10px/13px var(--font-sans); } .th .pic.plate { display: grid; place-items: center; background: var(--cap-black); color: var(--cap-white); } .th .pic.plate .w { position: static; padding: 2px; text-align: center; font-size: 11px; }
+.th path { vector-effect: non-scaling-stroke; } .th .cf { fill: var(--muted); opacity: .45; } .th .cf.on { fill: var(--led-blue); opacity: .55; } .th .cl { fill: none; stroke: var(--muted); stroke-width: 1.5; } .th .cl.on { stroke: var(--led-blue); } .th .gh { fill: var(--clip); opacity: .75; }
+.th .eq, .th .hp { fill: none; stroke: var(--muted); stroke-width: 2; stroke-dasharray: 4 3; } .th .eq.on { stroke: var(--led-yellow); stroke-dasharray: none; } .th .hp.on { stroke: var(--led-green); stroke-dasharray: none; }
+.th .gl { stroke: var(--hairline); } .th .gd { fill: none; stroke: var(--muted); stroke-width: 3; } .th .gd.on { stroke: var(--led-yellow); }
+.fbt16 { display: flex; height: 100%; align-items: center; justify-content: space-evenly; } .th .pic .fbt16 .w { position: static; } .fbt16 .gr { display: grid; grid-template-columns: repeat(4, 11px); gap: 2px; } .fbt16 i { height: 10px; box-sizing: border-box; border: 1px solid var(--edge); border-radius: 2px; } .fbt16 .fixed { border-color: var(--led-blue); background: var(--led-blue); } .fbt16 .live { border-color: var(--led-green); border-radius: 50%; background: var(--led-green); }
+.th .sm { font: 500 11px/14px var(--font-sans); color: var(--muted); } .th[aria-selected="true"] .sm { color: var(--ink); } .th .vl { font: 600 12px/15px var(--font-sans); }
+.t-source .bd { display: grid; grid-template-columns: auto minmax(0, 1fr) 6px; grid-template-rows: auto 1fr; gap: 1px 4px; } .t-source .bd > .sm { grid-column: 1 / 3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .t-source .svu { grid-column: 3; grid-row: 1 / 3; } .t-source .vl { display: grid; align-content: start; justify-items: center; }
+.bdgs { display: grid; gap: 1px; align-content: start; } .bdg { padding: 0 3px; border: 1px solid var(--hairline); border-radius: 2px; color: var(--muted); font: normal 600 9px/10px var(--font-sans); text-align: center; } .bdg.on { border-color: var(--ink); background: var(--ink); color: var(--console); }
+.vl.bar { position: relative; align-self: start; width: 100%; padding-bottom: 6px; text-align: center; } .vl.bar::before, .vl.bar::after { content: ""; position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: var(--hairline); } .vl.bar::after { width: calc(100% * var(--at, 0)); background: var(--ink); }
+.t-insert .bd { display: grid; align-content: start; justify-items: center; gap: 4px; } .t-insert .fxp { min-height: 28px; font-size: 11px; line-height: 11px; } .t-insert .fxp small { font-size: 9px; line-height: 10px; }
+.in .t-delay, .mix .t-delay { align-self: end; min-height: 48px; } .pbx { position: absolute; z-index: 1; top: 2px; right: 4px; width: calc((100% - 23px) * .12); min-width: 52px; }
+.svu { position: relative; flex: 0 0 6px; width: 6px; box-sizing: border-box; border-radius: 1px; background: color-mix(in srgb, var(--led-green) 22%, var(--console)); overflow: hidden; }
+.th.mod { place-content: center; min-height: 94px; border: 2px solid; font-weight: 700; } .th.mod .ov { text-align: center; } .th.m-copy { background: var(--led-green); border-color: var(--led-green); color: var(--on-led); } .th.m-paste { background: var(--led-blue); border-color: var(--led-blue); color: var(--on-led); } .th.m-reset { background: var(--clip); border-color: var(--clip); color: var(--on-signal); } .in .t-delay.mod, .mix .t-delay.mod { min-height: 48px; }
+.qs-tabs.pt > .all { margin: 4px 0; }
+.pnl { display: grid; gap: 4px; align-content: center; width: 100%; min-height: 44px; padding: 2px 4px; border: 0; border-radius: 4px; background: none; color: var(--ink); cursor: pointer; } .pnl .lr { display: flex; justify-content: space-between; font: 600 12px/14px var(--font-sans); } .pnl .ln { position: relative; height: 4px; margin: 4px 5px; border-radius: 2px; background: var(--edge); } .pnl .ln i { position: absolute; top: -4px; width: 4px; height: 12px; margin-left: -2px; border-radius: 1px; background: var(--ink); }
+.pnl:hover .ln i { background: var(--led-yellow); } .pnl:focus-visible, .vb:focus-visible, .nmk:focus-visible, .addbox:focus-visible, .f16:focus-visible { outline: 2px solid var(--cue); outline-offset: 1px; } .pnl[aria-pressed="true"] .ln { box-shadow: 0 0 0 2px var(--console), 0 0 0 4px var(--led-yellow); }
+/* Cards and pages. */
+.pc { display: grid; align-content: start; justify-items: center; gap: 8px; min-width: 0; padding: 8px; border-radius: var(--radius-md); background: var(--rack); } .pc h3 { box-sizing: border-box; margin: 0; } .pc .qs-sel, .pc .qs-sel select { width: 100%; min-width: 0; box-sizing: border-box; } .pc.row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-evenly; }
+.prc .qs-sel { text-transform: none; letter-spacing: 0; font: 500 12px/16px var(--font-sans); } .srcg select, .dyn select { padding: 4px 2px; font-size: 13px; } .cap { font: 500 12px/15px var(--font-sans); color: var(--muted); text-align: center; } .ctr { margin: 0; text-align: center; font: 600 14px/20px var(--font-sans); }
+.srcg { display: grid; grid-template-columns: 118px 148px 92px minmax(0, 1fr); grid-template-rows: auto auto 1fr; gap: 8px; grid-template-areas: "src pre gain tube" "img pre gain tube" "img trim trim tube"; } .srcg.nog { grid-template-areas: "src pre pre tube" "img pre pre tube" "img trim trim tube"; }
+.a-src { grid-area: src; } .a-img { grid-area: img; } .a-pre { grid-area: pre; } .a-gain { grid-area: gain; } .a-trim { grid-area: trim; } .a-tube { grid-area: tube; display: grid; min-height: 250px; }
+.side { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 10px; width: 100%; min-height: 190px; } .side .col { display: grid; gap: 5px; align-content: space-between; } .side .col > * { width: 100%; box-sizing: border-box; }
+.pvu { display: grid; grid-template-columns: 24px 9px; gap: 3px; height: 100%; min-height: 150px; } .pvu .svu { width: 9px; } .pvu .sc { position: relative; margin: 0; } .pvu .sc span { position: absolute; right: 0; transform: translateY(50%); font: 500 10px/10px var(--font-sans); color: var(--muted); } .pvu.flip { grid-template-columns: 9px 24px; } .pvu.flip .svu { order: -1; } .pvu.flip .sc span { right: auto; left: 0; } .pvu .sc span:last-child { transform: none; } .pvu .sc span:first-child { transform: translateY(80%); }
+.addbox { display: grid; place-content: center; width: 100%; box-sizing: border-box; min-height: 64px; padding: 12px; border: 1px dashed var(--edge); border-radius: var(--radius-md); background: none; color: var(--ink); font: 600 14px/20px var(--font-sans); text-align: center; } button.addbox { cursor: pointer; } button.addbox:hover { border-style: solid; }
+.dyp { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; align-content: space-between; padding: 8px; } .dyp .np { font: 800 16px/19px var(--font-sans); letter-spacing: .01em; } .dyp .bar { padding: 0; flex-wrap: nowrap; min-width: 0; } .dyp .bar > * { min-width: 0; } .dyp .fvu { flex: 0 1 150px; width: 150px; } .dyp .kn { display: flex; justify-content: space-evenly; gap: 4px; } .dyp .fxb { padding: 4px; } .dyp .fpk.across { grid-auto-flow: row; grid-auto-columns: auto; grid-template-columns: repeat(auto-fit, minmax(60px, 1fr)); } .dyp .fpk.across .fbt { padding: 4px 3px; gap: 3px; } .dyp .fbt { font-size: 12px; gap: 4px; }
+.dy-tube { --pb: color-mix(in srgb, color-mix(in srgb, var(--cap-blue) 34%, var(--cap-grey)) 38%, var(--cap-black)); --ft: var(--cap-grey); } .dy-tube .tb2 { display: grid; grid-template-columns: minmax(0, 1fr) 9px; gap: 6px; } .dy-tube .svu { width: 9px; height: 100%; } .dy-tube .fpk.fpk { grid-template-columns: repeat(2, minmax(0, 1fr)); } .dy-tube .fbt { padding: 4px 5px; }
+.dy-fet { --pb: color-mix(in srgb, var(--cap-blue) 22%, var(--cap-black)); } .dy-fetm { --pb: var(--cap-black); } .dy-vcat { --pb: color-mix(in srgb, var(--cap-grey) 30%, var(--cap-black)); } .dy-vcac { --pb: color-mix(in srgb, var(--cap-brown) 45%, var(--cap-black)); } .dy-trans { --pb: color-mix(in srgb, var(--cap-red) 28%, var(--cap-black)); }
+.dy-opto { --pb: color-mix(in srgb, var(--cap-grey) 45%, var(--cap-black)); } .dy-optt { --pb: color-mix(in srgb, var(--cap-green) 22%, var(--cap-black)); } .dy-bus { --pb: color-mix(in srgb, var(--cap-blue) 45%, var(--cap-black)); }
+.dyn { display: grid; gap: 8px; align-items: stretch; } .dyn.gt { grid-template-columns: 112px 84px minmax(0, 1fr) 96px; } .dyn.cm { grid-template-columns: 104px 80px minmax(0, 1fr) 86px 92px; } .dyn.cm.pnl1 { grid-template-columns: 112px minmax(0, 1fr) 96px; } .dyn .qp, .dlg .qp { width: 100%; min-width: 0; } .dyn .qp .v { padding: 6px 2px 9px; font-size: 13px; } .dyn .pc { padding: 6px; } .dyn .pc .qk { width: 100%; padding: 4px; font-size: 12px; }
+.dcol { display: grid; gap: 8px; align-content: space-between; min-width: 0; } .lk { display: grid; gap: 4px; justify-items: center; } .dcol .lk .qk, .dcol > .qk { width: 100%; } .exl { padding-left: 6px; border-left: 5px solid var(--signal); font: 700 12px/16px var(--font-sans); }
+.inq { min-width: 56px; } .prc .inq { min-height: 44px; }
+.dyr { display: flex; gap: 4px; min-height: 230px; } .dyr .pvu { flex: none; } .dgb { position: relative; flex: 1 1 0; min-width: 0; min-height: 230px; border-radius: 2px; background: var(--console); overflow: hidden; } .dgb .dg { position: absolute; inset: 0; width: 100%; height: 100%; } .grb { position: relative; flex: 0 0 9px; border-radius: 1px; background: color-mix(in srgb, var(--clip) 24%, var(--console)); overflow: hidden; } .grb span { position: absolute; left: 0; right: 0; top: 0; background: var(--clip); }
+.dyf { fill: var(--muted); opacity: .25; } .dyf.on { fill: var(--led-blue); opacity: .5; } .dyl { fill: none; stroke: var(--muted); stroke-width: 2; vector-effect: non-scaling-stroke; } .dyl.on { stroke: var(--led-blue); } .hit { fill: transparent; cursor: grab; }
+.dg .ring { fill: var(--console); stroke-width: 3; vector-effect: non-scaling-stroke; pointer-events: none; } .ring.r-green { stroke: var(--led-green); } .ring.r-red { stroke: var(--clip); } .ring.r-blue { stroke: var(--cue); } .ring.r-magenta { stroke: var(--led-magenta); } .dg .halo, .dg .lbl { pointer-events: none; } .dg g:focus-visible .ring { fill: var(--ink); stroke-width: 5; }
+.qs-graph .lbl { font-size: 13px; } .qs-graph .pt.p4 { stroke: var(--led-green); }
+.eqp { display: grid; grid-template-columns: minmax(0, 1fr) 72px; gap: 8px; } .psd { display: grid; grid-template-rows: 1fr; gap: 6px; justify-items: center; } .psd .qk { width: 100%; padding: 4px 2px; font-size: 12px; }
+.eqb { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 calc(-1 * var(--space-2)); padding: 6px; border-top: 1px solid var(--hairline); background: var(--rack); } .eqb .g { display: flex; gap: 4px; align-items: center; } .eqb .vals { flex: 1 1 236px; justify-content: center; } .eqb .qp { min-width: 64px; } .eqb .inq { min-width: 44px; padding: 4px; line-height: 15px; } .eqb .qk.shp { min-width: 44px; padding: 4px; } .eqb .qp .v { padding: 6px 2px 9px; font-size: 12px; } .eqb .bn { min-width: 44px; font-weight: 800; } .shp { display: inline-flex; gap: 4px; align-items: center; } .shp svg { fill: none; stroke: currentColor; stroke-width: 2; }
+.insp { display: grid; gap: 8px; } .insg { display: grid; grid-template-columns: minmax(0, 1fr) 100px minmax(0, 1fr); gap: 8px; min-height: 150px; } .insg .mid { align-content: center; font: 600 13px/18px var(--font-sans); }
+.pbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; justify-content: space-between; margin: 0 calc(-1 * var(--space-2)); padding: 8px; background: var(--rack); } .pbar .qk { flex: none; width: auto; min-width: 64px; }
+.dlg { display: grid; grid-template-columns: 24fr 28fr 18fr 18fr; gap: 8px; } .dlg .pc { min-height: 60px; gap: 14px; } .dlg .two, .g2 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; width: 100%; } .dlg .two .qk { width: 100%; min-width: 0; padding: 4px; font-size: 13px; } .dlg .dcol { align-content: stretch; } .rd { display: grid; justify-items: center; gap: 2px; font: 600 15px/20px var(--font-sans); } .rd strong { font-weight: 600; white-space: nowrap; }
+/* FBA/GEQ */
+.fbc { display: grid; gap: 8px; align-content: start; min-width: 0; } .fbb { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 10px; } .vt { display: grid; align-content: space-evenly; gap: 6px; border-right: 2px solid var(--led-blue); } .vt .qk { width: 100%; padding: 4px; border-radius: 8px 0 0 8px; } .vt .qk[aria-pressed="true"] { border-color: var(--led-blue); border-right-color: transparent; background: color-mix(in srgb, var(--led-blue) 32%, var(--rack)); color: var(--ink); }
+.box { position: relative; display: grid; gap: 6px; align-content: start; justify-items: stretch; min-width: 0; margin-top: 8px; padding: 14px 8px 8px; border: 2px solid var(--edge); border-radius: 8px; } .box .bt { position: absolute; top: -9px; left: 50%; transform: translateX(-50%); padding: 0 6px; background: var(--console); white-space: nowrap; font: 700 12px/16px var(--font-sans); } .box.mg { border-color: var(--led-magenta); } .box.gn { border-color: var(--led-green); } .box.or { border-color: var(--signal); } .box.no { border-color: transparent; } .box .qp { min-width: 0; } .box .qp .v { font-size: 13px; padding: 6px 2px 9px; } .box .qk { padding: 4px 6px; font-size: 12px; }
+.fbd { display: grid; grid-template-columns: 11fr 17fr 12fr; gap: 8px; } .fba { display: grid; grid-template-columns: 184px minmax(0, 1fr) 90px; gap: 8px; } .fba .or { grid-template-columns: repeat(auto-fit, minmax(74px, 1fr)); align-items: center; } .fba .or .qs-seg { grid-column: span 1; padding: 1px; } .fba .or .qs-hint { grid-column: 1 / -1; }
+.g16 { display: grid; grid-template-columns: repeat(4, 44px); grid-auto-rows: 44px; gap: 2px; } .f16 { position: relative; border: 1px solid var(--edge); border-radius: 4px; background: var(--rack); color: var(--ink); font: 700 13px/1 var(--font-sans); cursor: pointer; } .f16:disabled { cursor: default; color: var(--muted); border-color: var(--hairline); } .f16.fixed { background: var(--led-blue); color: var(--on-led); } .f16.live { background: var(--led-green); color: var(--on-led); } .f16.on { background: var(--signal); color: var(--on-signal); box-shadow: inset 0 0 0 2px var(--on-signal); } .f16 i { position: absolute; right: 4px; bottom: 4px; width: 7px; height: 7px; background: currentColor; } .f16.live i { border-radius: 50%; }
+.gq { gap: 4px; align-content: start; } .prc .qs-lib3 { grid-template-columns: 172px minmax(0, 1fr) 146px; } .prc .qs-lib3 .qs-seg button { padding: 4px; font-size: 12px; } .gq-cq { --pb: color-mix(in srgb, var(--cap-grey) 34%, var(--cap-black)); } .gq-pq { --pb: color-mix(in srgb, var(--cap-brown) 34%, var(--cap-black)); } .gq-hy { --pb: color-mix(in srgb, var(--cap-blue) 52%, var(--cap-black)); } .gq-dg { --pb: color-mix(in srgb, var(--cap-green) 20%, var(--cap-black)); } .gqs { display: flex; flex-wrap: wrap; gap: 4px 0; } .gqh { flex: 1 1 236px; min-width: 0; width: 100%; height: auto; touch-action: manipulation; }
+.gqh .tk { stroke: var(--pi); opacity: .3; } .gqh .gt { fill: var(--pi); font: 600 11px var(--font-sans); } .gqh .sl { stroke: var(--panel-slot); stroke-width: 4; } .gqh .rb { fill: var(--cap-yellow); opacity: .75; } .gqh .cp { fill: var(--cap-grey); stroke: var(--cap-black); stroke-width: 1; } .gqh .cp.sel { fill: var(--cap-white); stroke: var(--cap-yellow); stroke-width: 3; } .gqh .cx { stroke: var(--cap-black); stroke-width: 2; } .gqh g:focus { outline: none; } .gqh g:focus-visible .cp { stroke: var(--panel-focus); stroke-width: 4; }
+.grid4 { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 4px; } .grid4 .qk { width: 100%; }
+/* Routing */
+.mb { display: flex; gap: 3px; width: 100%; justify-content: center; } .mb i { display: grid; grid-template-rows: 6px 1fr; gap: 2px; justify-items: center; flex: 0 1 8px; } .mb i.off { opacity: .45; } .mb b { width: 5px; height: 5px; border-radius: 50%; background: var(--led-magenta); } .mb b.p { background: var(--led-green); } .mb b.g { align-self: end; grid-row: 2; background: var(--led-blue); } .mb em { position: relative; width: 5px; height: 100%; min-height: 34px; background: var(--hairline); } .mb em::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: calc(100% * var(--at)); background: var(--ink); }
+.dm { display: grid; gap: 5px; width: 100%; justify-items: center; font: 600 12px/15px var(--font-sans); } .bx { display: flex; gap: 2px; } .bx i { box-sizing: border-box; width: 9px; height: 7px; border: 1px solid var(--ink); } .bx i.on { background: var(--ink); } .t-dcamg .hd { justify-content: center; }
+.scols { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 3px; margin: 0; padding: 0; list-style: none; } .scols.x13 { grid-template-columns: repeat(13, minmax(0, 1fr)); gap: 1px; } .x13 .scl { padding: 4px 0; } .flat .gap:not(.g) { display: none; } .flat .scl.scl { grid-template-rows: minmax(40px, auto); align-content: start; } .flat .vb .trk { height: 130px; } .scols.four { grid-template-columns: repeat(4, minmax(0, 96px)); justify-content: center; } .scols.one { grid-template-columns: 110px; }
+.scl { display: grid; grid-template-rows: minmax(40px, auto) 44px 44px 44px auto; gap: 5px; min-width: 0; padding: 4px 1px; background: var(--rack); justify-items: stretch; } .scl .hd { display: grid; align-content: center; text-align: center; font: 500 11px/13px var(--font-sans); overflow-wrap: anywhere; } .scl .hd strong { font-weight: 600; } .scl .hd span { color: var(--muted); } .scl .qk { width: 100%; min-width: 0; padding: 2px 0; font-size: 12px; } .scl .pnl { padding: 2px; }
+.vb { display: grid; justify-items: center; gap: 4px; min-height: 104px; padding: 2px 0; border: 0; border-radius: 4px; background: none; color: var(--ink); cursor: pointer; } .vb .trk { position: relative; width: 6px; height: 70px; border-radius: 1px; background: var(--console); box-shadow: 0 0 0 1px var(--edge); } .vb .trk::after { content: ""; position: absolute; inset: auto 0 0; height: calc(100% * var(--at)); background: var(--ink); } .vb .v { font: 600 11px/13px var(--font-mono); text-align: center; } .vb:hover .trk { box-shadow: 0 0 0 1px var(--ink); } .vb[aria-pressed="true"] .trk { box-shadow: 0 0 0 3px var(--led-yellow); } .vb[aria-pressed="true"] .v { text-decoration: underline 3px var(--led-yellow); text-underline-offset: 3px; }
+.asg { display: grid; gap: 8px; } .row8 { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 3px; margin: 0; padding: 0; list-style: none; } .row8 li { display: grid; gap: 6px; padding: 4px; min-width: 0; } .r-red li { background: color-mix(in srgb, var(--clip) 22%, var(--console)); } .r-green li { background: color-mix(in srgb, var(--led-green) 20%, var(--console)); } .row8 .qk { width: 100%; min-width: 0; padding: 4px 2px; } .nmk { min-height: 44px; padding: 2px; border: 0; border-bottom: 1px solid var(--edge); background: none; color: var(--ink); font: 700 12px/15px var(--font-sans); overflow-wrap: anywhere; cursor: pointer; } .nmk:hover { text-decoration: underline; }
+.g2 { display: grid; grid-template-columns: 27fr 72fr; gap: 8px; } .g2 .pc { gap: 12px; } .g2 .pc .qs-sel { max-width: 260px; } .g2 .three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 8px; width: 100%; } .g2 .lk .qk { width: 100%; } .g2 .lk { width: 100%; } .g2 .lk .two { max-width: 240px; }
+@container (max-width: 560px) {
+  .ptr.ptr.ptr { grid-template-columns: repeat(3, minmax(0, 1fr)); } .rout .t-mtxs { grid-column: auto; } .qs-tab.th, .in .t-delay, .mix .t-delay { min-height: 76px; align-self: stretch; } .pbx { position: static; width: auto; max-width: 160px; margin: 0 auto; }
+  .srcg.srcg { grid-template-columns: 1fr 1fr; grid-template-rows: auto; grid-template-areas: "src gain" "img img" "pre pre" "trim trim" "tube tube"; } .srcg.nog { grid-template-areas: "src src" "img img" "pre pre" "trim trim" "tube tube"; }
+  .dyn.dyn.dyn { grid-template-columns: 1fr 1fr; } .dyn .dyr, .dyn .dyp { grid-column: 1 / -1; order: -1; } .prc .qs-lib3 { grid-template-columns: minmax(0, 1fr); } .dyn .a-set { align-content: start; } .dyn .a-par, .dyn.gt .sch { grid-column: auto; }
+  .eqp { grid-template-columns: minmax(0, 1fr); } .psd { grid-template-rows: auto; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-items: center; } .psd .pvu { min-height: 90px; justify-self: center; }
+  .insg, .dlg { grid-template-columns: 1fr 1fr; } .insg .mid { grid-column: 1 / -1; grid-row: 2; } .fbb, .fbd, .fba, .g2 { grid-template-columns: minmax(0, 1fr); } .vt { grid-template-columns: 1fr 1fr; border: 0; } .vt .qk { border-radius: 8px; border-color: var(--edge); }
+  .scols.scols:not(.one) { grid-template-columns: repeat(4, minmax(0, 1fr)); } .row8 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@container (min-width: 800px) { .srcg { grid-template-columns: 200px 170px 120px minmax(0, 1fr); } .dyn.gt { grid-template-columns: 180px 110px minmax(0, 1fr) 120px; } .dyn.cm { grid-template-columns: 180px 100px minmax(0, 1fr) 110px 120px; } .dyn.cm.pnl1 { grid-template-columns: 180px minmax(0, 1fr) 120px; } }
+[data-theme="high-contrast"] .gqh .sl { stroke: var(--cap-grey); }
+@container (max-width: 300px) {
+  .qs-screen .qs-keys { grid-template-columns: repeat(2, minmax(0, 1fr)); } .qs-north.qs-north .chan, .qs-north.qs-north .mix { min-width: 0; } .qs-north .cards { margin-left: 0; }
+  .ptr.ptr.ptr { grid-template-columns: repeat(2, minmax(0, 1fr)); } .dyn.dyn.dyn, .srcg.srcg, .insg, .dlg { grid-template-columns: minmax(0, 1fr); } .srcg.srcg.srcg { grid-template-areas: "src" "img" "pre" "gain" "trim" "tube"; } .srcg.srcg.nog { grid-template-areas: "src" "img" "pre" "trim" "tube"; }
+  .insg .mid { grid-row: auto; } .scols.scols.scols:not(.one), .row8.row8 { grid-template-columns: repeat(3, minmax(0, 1fr)); } .eqb .bands { flex-wrap: wrap; } .g2 .three { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 .qs-home { display: grid; place-items: center; gap: var(--space-4); min-height: 380px; text-align: center; }
-.qs-dyn { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: var(--space-2); align-items: start; }
-.qs-gr { display: grid; gap: 4px; font: 500 12px/16px var(--font-mono); }
-.qs-gr .marks { display: flex; justify-content: space-between; color: var(--muted); font-size: 11px; }
-.qs-gr .bar { height: 12px; border: 1px solid var(--edge); border-radius: var(--radius-sm); position: relative; overflow: hidden; }
-.qs-gr .fill { position: absolute; right: 0; top: 0; bottom: 0; background: var(--clip); }
 
 /* Right-hand side: mix keys and the function keys. */
 .qs-fn { display: grid; gap: 4px; }
@@ -613,7 +682,7 @@ html:has(.qs-cap) { scroll-padding-top: 130px; }
   .qs-soft { grid-template-columns: minmax(0, 1fr) 96px; align-items: start; }
   .qs-soft .qs-fn { grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); }
   .qs-side { grid-template-columns: repeat(auto-fit, minmax(124px, 1fr)); align-items: start; }
-  .qs-dyn, .qs-cols { grid-template-columns: minmax(0, 1fr); }
+  .qs-cols { grid-template-columns: minmax(0, 1fr); }
   .qs-keys { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .qs-bottom { grid-template-columns: minmax(0, 1fr); }
   .qs-left { width: auto; gap: var(--space-2); }
@@ -702,14 +771,14 @@ function addonName(id) { var a = ADDONS.filter(function (x) { return x.id === id
 /* Compressor models. ratios/atts/rels: stepped values ('all' = all-buttons, 'auto' = auto release); null = continuous. */
 var COMPM = {
   std: { name: 'Standard compressor', addon: null },
-  fet: { name: 'FET limiter, vintage', addon: 'fet', ratios: [4, 8, 12, 20, 'all'], atts: [0.02, 0.1, 0.4, 0.8], rels: [50, 150, 400, 1100], knee: 0, drive: 0.35 },
-  fetm: { name: 'FET limiter, modern', addon: 'fet', ratios: [4, 8, 12, 20, 'all'], atts: [0.02, 0.1, 0.4, 0.8], rels: [50, 150, 400, 1100], knee: 0, drive: 0.12 },
-  vcat: { name: 'VCA RMS compressor, tight', addon: 'vcat', knee: 0, rms: true },
-  vcac: { name: 'VCA RMS compressor, classic', addon: 'vcac', knee: 6, rms: true, lowmid: 0.25 },
-  trans: { name: 'Transistor array compressor', addon: 'trans', attMul: 0.5, knee: 3, drive: 0.15 },
-  opto: { name: 'Optical compressor', addon: 'opto', opto: true, knee: 18 },
-  optt: { name: 'Optical leveling amp with tube', addon: 'optt', opto: true, knee: 18, drive: 0.3 },
-  bus: { name: 'Bus compressor', addon: 'bus', ratios: [2, 4, 10], atts: [0.1, 0.3, 1, 3, 10, 30], rels: [100, 300, 600, 1200, 'auto'], knee: 3 } };
+  fet: { name: 'FET limiter, vintage', tag: 'FET Vintage', addon: 'fet', ratios: [4, 8, 12, 20, 'all'], atts: [0.02, 0.1, 0.4, 0.8], rels: [50, 150, 400, 1100], knee: 0, drive: 0.35 },
+  fetm: { name: 'FET limiter, modern', tag: 'FET Modern', addon: 'fet', ratios: [4, 8, 12, 20, 'all'], atts: [0.02, 0.1, 0.4, 0.8], rels: [50, 150, 400, 1100], knee: 0, drive: 0.12 },
+  vcat: { name: 'VCA RMS compressor, tight', tag: 'VCA Tight', addon: 'vcat', knee: 0, rms: true },
+  vcac: { name: 'VCA RMS compressor, classic', tag: 'VCA Classic', addon: 'vcac', knee: 6, rms: true, lowmid: 0.25 },
+  trans: { name: 'Transistor array compressor', tag: 'Transistor', addon: 'trans', attMul: 0.5, knee: 3, drive: 0.15 },
+  opto: { name: 'Optical compressor', tag: 'Optical', addon: 'opto', opto: true, knee: 18 },
+  optt: { name: 'Optical leveling amp with tube', tag: 'Opto Tube', addon: 'optt', opto: true, knee: 18, drive: 0.3 },
+  bus: { name: 'Bus compressor', tag: 'Bus Comp', addon: 'bus', ratios: [2, 4, 10], atts: [0.1, 0.3, 1, 3, 10, 30], rels: [100, 300, 600, 1200, 'auto'], knee: 3 } };
 function compModel(cp) { var m = COMPM[cp && cp.model] || COMPM.std; return addonOn(m.addon) ? m : COMPM.std; }
 function compModelSet(cp, id) {
   var m = COMPM[id] || COMPM.std; cp.model = id; cp.allb = false; cp.relAuto = false;
@@ -728,15 +797,15 @@ function geqQ(t, g) {
 }
 function fbaDefault() { return { det: false, auto: 'fixed', resp: 50, rec: 50, filters: [], sel: 0, allW: 0, allCut: 0 }; }
 function geqDefault(mode, type) { return { mode: mode || 'geq', type: type || 'cq', on: true, rta: false, g: GEQF.map(function () { return 0; }), fba: fbaDefault() }; }
-function msendsDefault() { var o = {}; for (var x = 1; x <= MTX; x++) o['mtx' + x] = { on: true, lvl: -60 }; return o; }
+function msendsDefault() { var o = {}; for (var x = 1; x <= MTX; x++) o['mtx' + x] = { on: true, pre: false, lvl: -60 }; return o; }
 function procDefault(kind, i) {
-  var p = { peq: peqDefault(), comp: compDefault(), delay: { ms: 0 } };
+  var p = { peq: peqDefault(), comp: compDefault(), delay: { ms: 0, on: true } };
   if (kind !== 'fxr') p.ins = insDefault();
   if (kind === 'mix' || kind === 'lr' || kind === 'mtx') p.geq = geqDefault();
   if (kind === 'in' || kind === 'st') {   /* FX returns have PEQ, pan and level only (datasheet) */
     p.hpf = { on: kind === 'in' && HPF0[i] > 0, f: HPF0[i] || 100, slope: 12 };
     p.gate = gateDefault();
-    p.tube = { added: false, on: false, mode: 'Warm', fine: 50, level: 0 };
+    p.tube = { added: false, on: false, mode: 'Warm Pentode', fine: 50, level: 0 };
   }
   return p;
 }
@@ -748,7 +817,7 @@ function sendsDefault() {
 }
 function mkInput(i) {
   var c = { id: 'ip' + (i + 1), kind: 'in', short: 'Ip' + (i + 1), name: SRC[i] || 'Ip' + (i + 1), socket: i < 16 ? 'Local ' + (i + 1) : 'USB ' + (i + 1),
-    gain: GAIN0[i] != null ? GAIN0[i] : 30, pad: false, ph48: i === 8 || i === 9, trim: 0, pol: false,
+    gain: GAIN0[i] != null ? GAIN0[i] : 30, pad: false, ph48: i === 8 || i === 9, ag: false, trim: 0, pol: false,
     fader: FADER0[i] != null ? FADER0[i] : -60, mute: false, pafl: false, lrOn: true, pan: PAN0[i] || 0,
     sends: sendsDefault(), dca: [], mg: [], dout: 0 };
   return Object.assign(c, procDefault('in', i));
@@ -1043,9 +1112,10 @@ var Engine = (function () {
     for (var i = 0; i < n; i++) { var x = i * 2 / n - 1; cv[i] = Math.tanh(k * x) / nm; }
     return (DRV[key] = cv);
   }
+  var TUBEK = { Pentode: [2.5, 1], Triode: [1.5, 0.94], 'Warm Pentode': [4, 0.92], 'Dual Pentode': [6, 1], 'Pentode Triode': [5, 0.88], 'Hi Drive': [10, 1] };
   function tubeCurve(mode, fine) {
-    var k = { Clean: 1.5, Warm: 4, Hot: 10 }[mode] * (0.25 + fine / 66), n = 1024, cv = new Float32Array(n);
-    for (var i = 0; i < n; i++) { var x = i * 2 / n - 1; cv[i] = (1 + k) * x / (1 + k * Math.abs(x)) * (mode === 'Warm' ? (x > 0 ? 1 : 0.92) : 1); }
+    var m = TUBEK[tubeMode(mode)], k = m[0] * (0.25 + fine / 66), n = 1024, cv = new Float32Array(n);   /* [drive, how much lower the negative half is] */
+    for (var i = 0; i < n; i++) { var x = i * 2 / n - 1; cv[i] = (1 + k) * x / (1 + k * Math.abs(x)) * (x > 0 ? 1 : m[1]); }
     return cv;
   }
 
@@ -1063,6 +1133,7 @@ var Engine = (function () {
       n.scTap = mkGain(1); n.hp2.connect(n.scTap);
       n.keyIn = mkGain(1); n.keyBq = mkBq('allpass'); n.gateAn = mkAn(512); n.keyIn.connect(n.keyBq); n.keyBq.connect(n.gateAn);
       n.gate = mkGain(1); n.scTap.connect(n.gate); last = n.gate;
+      n.anTube = mkAn(512); n.tout.connect(n.anTube); n.anGate = mkAn(512); n.gate.connect(n.anGate);
       n.anPre = mkAn(1024); n.pol.connect(n.anPre);   /* meter source points for the Meters screen */
     }
     /* Insert point: after the gate on inputs, first on mixes. An inserted FX unit feeds insRet. */
@@ -1070,11 +1141,11 @@ var Engine = (function () {
     last.connect(n.insDry); n.insDry.connect(n.insOut); last.connect(n.insSend); n.insRet.connect(n.insOut); last = n.insOut;
     if (!isInput) {   /* FBA/GEQ block on mixes: 28 peaking filters, used as GEQ bands or as up to 16 FBA notches */
       n.geq = GEQF.map(function (f) { var b = mkBq('peaking'); b.frequency.value = f; b.Q.value = GEQQ; b.gain.value = 0; return b; });
-      n.geq.forEach(function (b) { last.connect(b); last = b; });
+      n.geq.forEach(function (b) { last.connect(b); last = b; }); n.anGeq = mkAn(512); last.connect(n.anGeq);
     }
     n.eq = [0, 1, 2, 3].map(function () { return mkBq('peaking'); });
     n.eq.forEach(function (b) { last.connect(b); last = b; });
-    if (isInput) { n.anEq = mkAn(1024); last.connect(n.anEq); }
+    n.anEq = mkAn(1024); last.connect(n.anEq);
     /* Compressor side chain: a tap other channels can key from, and this channel's own key input and filter. */
     n.ckTap = mkGain(1); last.connect(n.ckTap);
     n.ckIn = mkGain(1); n.ckBq = mkBq('allpass'); n.ckAn = mkAn(512); n.ckIn.connect(n.ckBq); n.ckBq.connect(n.ckAn);
@@ -1085,7 +1156,7 @@ var Engine = (function () {
     /* Compressor model colour (Phase 5a): drive (soft saturation) and a low-mid lift that follows gain reduction. */
     n.cdrv = A().createWaveShaper(); n.clm = mkBq('peaking'); n.clm.frequency.value = 250; n.clm.Q.value = 0.8; n.clm.gain.value = 0;
     n.mk.connect(n.cdrv); n.cdrv.connect(n.clm); n.clm.connect(n.wet); n.dry.connect(n.cout); n.wet.connect(n.cout);
-    if (isInput) { n.anComp = mkAn(1024); n.cout.connect(n.anComp); }
+    n.anComp = mkAn(1024); n.cout.connect(n.anComp);
     n.delay = A().createDelay(1); n.cout.connect(n.delay);
     n.post = mkGain(1);
     if (isInput) { n.anAmm = mkAn(512); n.delay.connect(n.anAmm); n.amm = mkGain(1); n.delay.connect(n.amm); n.amm.connect(n.post); }   /* AMM gain sharing */
@@ -1132,8 +1203,8 @@ var Engine = (function () {
       mb.pfl = mkGain(0); mb.post.connect(mb.pfl); mb.pfl.connect(E.mon); mb.afl = mkGain(0); mb.bal.connect(mb.afl); mb.afl.connect(E.mon);
       E.bus['mtx' + x] = mb;
     }
-    E.msend = {};
-    MIXDEST.forEach(function (sid) { E.msend[sid] = {}; for (var y = 1; y <= MTX; y++) { var g = mkGain(0); E.bus[sid].bal.connect(g); g.connect(E.bus['mtx' + y].in); E.msend[sid]['mtx' + y] = g; } });
+    E.msend = {}; E.mpre = {};   /* matrix sends, after the fader or before it */
+    MIXDEST.forEach(function (sid) { E.msend[sid] = {}; E.mpre[sid] = {}; for (var y = 1; y <= MTX; y++) { var g = mkGain(0); E.bus[sid].bal.connect(g); g.connect(E.bus['mtx' + y].in); E.msend[sid]['mtx' + y] = g; var q = mkGain(0); E.bus[sid].mute.connect(q); q.connect(E.bus['mtx' + y].in); E.mpre[sid]['mtx' + y] = q; } });
     /* Talkback: a synthesised voice stands in for the talkback mic. Signal generator: sine, white, pink and band-pass noise. */
     E.tbIn = mkGain(1); E.tbPre = mkGain(1); E.tbHp = mkBq('highpass'); E.tbOut = mkGain(0);
     E.tbIn.connect(E.tbPre); E.tbPre.connect(E.tbHp); E.tbHp.connect(E.tbOut);
@@ -1496,7 +1567,7 @@ var Engine = (function () {
     if (!cp.on) { setP(n.dry.gain, 1); setP(n.wet.gain, 0); }
     else if (cp.par) { setP(n.dry.gain, dbLin(cp.dry)); setP(n.wet.gain, dbLin(cp.wet)); }
     else { setP(n.dry.gain, 0); setP(n.wet.gain, 1); }
-    n.delay.delayTime.setTargetAtTime(clamp(c.delay.ms / 1000, 0, 0.99), k.currentTime, 0.02);
+    n.delay.delayTime.setTargetAtTime(clamp(c.delay.on === false ? 0 : c.delay.ms / 1000, 0, 0.99), k.currentTime, 0.02);
   }
   /* Insert: an FX unit's output comes back through insRet; a socket has nothing plugged in, so its return is silent. */
   function insSync(n, c) {
@@ -1561,7 +1632,7 @@ var Engine = (function () {
     }
     MIXDEST.forEach(function (sid) {
       var ms = C(sid).msends; insSync(E.bus[sid], C(sid)); keySync(sid, E.bus[sid], C(sid));
-      for (var y = 1; y <= MTX; y++) { var q = ms['mtx' + y]; setP(E.msend[sid]['mtx' + y].gain, q.on ? dbLin(q.lvl) : 0); }
+      for (var y = 1; y <= MTX; y++) { var q = ms['mtx' + y]; setP(E.msend[sid]['mtx' + y].gain, q.on && !q.pre ? dbLin(q.lvl) : 0); setP(E.mpre[sid]['mtx' + y].gain, q.on && q.pre ? dbLin(q.lvl) : 0); }
       var talk = M.tb.on && M.tb.to[sid];
       setP(E.tbTo[sid].gain, talk ? 1 : 0);
       setP(E.sgTo[sid].gain, M.sg.to[sid] && !talk ? 1 : 0);   /* talkback has priority over the signal generator */
@@ -1867,6 +1938,19 @@ var Engine = (function () {
   }
   var tbuf = new Float32Array(2048);
   function peakOf(an) { an.getFloatTimeDomainData(tbuf); var pk = 0, n = an.fftSize; for (var i = 0; i < n; i++) { var a = Math.abs(tbuf[i]); if (a > pk) pk = a; } return linDb(pk); }
+  /* Auto Gain: turns a preamp down, up to 6 dB at a time, while its input comes within 3 dB of the digital ceiling. */
+  var agAt = {};
+  function autoGain(id) {
+    var c = C(id), now = performance.now(); if (!c.ag || !hasPreamp(c.socket) || c.gain <= 0 || now - (agAt[id] || 0) < 150) return;
+    var pk = peakOf(E.n[id].anPre); if (pk > -3) { agAt[id] = now; c.gain = Math.max(0, c.gain - clamp(Math.ceil(pk + 3), 1, 6)); setTimeout(function () { emit('Auto Gain turned the preamp on ' + c.name + ' down to ' + c.gain + ' dB.'); }, 0); }
+  }
+  /* The level at one point of a channel, for the small meters on the PROCESSING screen. */
+  var STAGE = { pre: 'anPre', tube: 'anTube', gate: 'anGate', geq: 'anGeq', eq: 'anEq', comp: 'anComp' }, stg = {};
+  function stage(id, at) {
+    var n = E.n && E.n[id] || E.bus && E.bus[id]; if (!E.on || !n) return -120; var an = n[STAGE[at]] || n.an, k = id + at, o = stg[k] || (stg[k] = { db: -120, t: 0 }), now = performance.now(); if (!an) return -120;
+    if (now - o.t > 40) { o.db = Math.max(peakOf(an), o.db - (now - o.t) * 0.05); o.t = now; } return o.db;
+  }
+  function gateGr(id) { var n = E.n && E.n[id]; return n && n.gate ? -linDb(n.gate.gain.value) : 0; }
   function meterTick() {
     var now = performance.now();
     function put(id, db, gr, gate) {
@@ -1884,6 +1968,7 @@ var Engine = (function () {
       else if (cm.rels && cp.relAuto) n.comp.release.value = clamp(0.1 + d / 10 * 0.7, 0.1, 1);
       if (cm.lowmid) setP(n.clm.gain, Math.min(cm.lowmid * d, 3));
     }
+    AUDIBLE.forEach(autoGain);
     AUDIBLE.forEach(function (id) { var n = E.n[id]; put(id, peakOf(n[tap]), grOf(n, C(id)), n.gs ? n.gs.open : true); });
     for (var r = 1; r <= FXR; r++) put('fxr' + r, peakOf(E.n['fxr' + r].an));
     for (var m = 1; m <= MIXES; m++) { var b = E.bus['mx' + m]; put('mx' + m, peakOf(pre ? b.an : b.outAn), grOf(b, C('mx' + m))); }
@@ -1920,6 +2005,7 @@ var Engine = (function () {
     rta: function (id) { var n = E.n[id] || E.bus[id]; if (!E.on || !n || !n.an) return null; var d = new Float32Array(n.an.frequencyBinCount); n.an.getFloatFrequencyData(d); return d; },
     sampleRate: function () { return E.ctx ? E.ctx.sampleRate : 48000; },
     fxGr: function (i) { return E.on ? fxGr(i) : null; }, fxLv: function (i) { return E.on ? fxLv(i) : null; },
+    stage: stage, gateGr: gateGr,
     audible: function (id) { return AUDIBLE.indexOf(id) >= 0; },
     mono: applyMono,
     chatter: function (id) { var st = E.n && E.n[id] && E.n[id].gs; if (!E.on || !st || !st.chat || !C(id).gate.on) return false; var now = E.ctx.currentTime; return st.chat.filter(function (t) { return now - t < 2; }).length >= 3; },
@@ -1980,7 +2066,7 @@ function inKey(block) {
   if (M.mod === 'copy') { M.clip = { kind: 'block', block: block, data: (function () { var o = {}; o[block] = clone(c[block]); return o; })() }; endMod(); return emit('Copied ' + blockName(block) + ' from ' + c.name + '.'); }
   if (M.mod === 'paste') { endMod(); if (!M.clip || !M.clip.data[block]) return emit('The clipboard has no ' + blockName(block) + '.'); c[block] = clone(M.clip.data[block]); return emit('Pasted ' + blockName(block) + ' onto ' + c.name + '.'); }
   if (M.mod === 'reset') { endMod(); return resetProc(c.id, block); }
-  c[block].on = !c[block].on; emit(blockName(block) + ' ' + (c[block].on ? 'in' : 'out') + ' on ' + c.name + '.');
+  c[block].on = c[block].on === false || (block !== 'delay' && !c[block].on); emit(blockName(block) + ' ' + (c[block].on ? 'in' : 'out') + ' on ' + c.name + '.');
 }
 function sendTarget() { return M.mix; }
 function toggleAssign(id) {
@@ -2067,7 +2153,6 @@ document.addEventListener('pointerup', function (e) {
   t.b.click(); ghost = { b: t.b, at: Date.now() };
 });
 document.addEventListener('click', function (e) { if (ghost && e.isTrusted && Date.now() - ghost.at < 500 && ghost.b.contains(e.target)) { e.stopPropagation(); e.preventDefault(); } ghost = e.isTrusted ? null : ghost; }, true);
-function setMod(k) { if (M.locked) return; M.mod = M.mod === k ? null : k; emit(M.mod ? modHelp(k) : 'Canceled.'); }
 function modHelp(k) {
   return { copy: 'COPY armed: press a SEL key (all processing, or a DCA\u2019s members), an IN key (one block), a mix key (its sends) or a scene in the list.',
     paste: 'PASTE armed: press a SEL key, an IN key, a mix key or a scene in the list to paste.',
@@ -2172,7 +2257,7 @@ function paramVal(d) { return d.get ? d.get() : getPath(C(d.id), d.path); }
 function paramAt(d, v) { if (typeof v !== 'number' || !(d.max > d.min)) return 0; return clamp(d.log && d.min > 0 ? Math.log(v / d.min) / Math.log(d.max / d.min) : (v - d.min) / (d.max - d.min), 0, 1); }
 function ParamBtn(p) {
   var d = p.d, v = paramVal(d), on = !!M.param && paramKey(M.param) === paramKey(d);
-  return h('button', { type: 'button', className: 'qp' + (d.tone ? ' t-' + d.tone : ''), 'aria-pressed': on, disabled: M.locked,
+  return h('button', { type: 'button', className: 'qp' + (d.tone ? ' t-' + d.tone : ''), 'aria-pressed': on, disabled: M.locked || p.off,
     'aria-label': d.name + ', ' + d.fmt(v) + (on ? ', on the touchscreen rotary' : '. Select to adjust with the touchscreen rotary'),
     onClick: function () { M.param = on ? null : d; emit(on ? 'Touchscreen rotary released.' : d.name + ' on the touchscreen rotary: turn it, or use the arrow keys on it.'); } },
     d.bare ? null : h('span', { className: 'n' }, p.label || d.name), d.bare ? null : ' ', h('span', { className: 'v', style: { '--at': paramAt(d, v).toFixed(3) } }, d.fmt(v)));
@@ -2369,118 +2454,288 @@ var TABS_IN = [['source', 'Source'], ['gate', 'Gate'], ['insert', 'Insert'], ['e
 var TABS_MIX = [['insert', 'Insert'], ['geq', 'FBA/GEQ'], ['eq', 'PEQ'], ['comp', 'Comp'], ['delay', 'Delay']];
 var TABS_FXR = [['eq', 'PEQ'], ['fxunit', 'FX unit']], TABS_FXS = [['fxunit', 'FX unit']];
 function unitOf(c) { var n = +c.id.replace(/\D/g, ''); if (c.kind === 'fxs') { var k = M.fx.map(function (u) { return u.src; }).indexOf(c.id); return k >= 0 ? k : n - 1; } return n - 1; }
-function tabState(c, k) {
-  if (k === 'source') return c.kind === 'in' ? c.gain + ' dB' + (c.ph48 ? ' \u00B7 48V' : '') : 'Trim ' + sgn(c.trim);
-  if (k === 'gate') return c.gate.on ? (c.gate.type === 'exp' ? 'Expander in' : 'In') : 'Out';
-  if (k === 'eq') return (c.hpf ? 'HPF ' + (c.hpf.on ? 'in' : 'out') + ' \u00B7 ' : '') + 'PEQ ' + (c.peq.on ? 'in' : 'out');
-  if (k === 'comp') return c.comp.on ? 'In' : 'Out';
-  if (k === 'delay') return msTxt(c.delay.ms);
-  if (k === 'insert') return c.ins.send === 'none' && c.ins.ret === 'none' ? 'None' : c.ins.on ? 'In' : 'Out';
-  if (k === 'geq') return (c.geq.mode === 'fba' ? 'FBA ' : 'GEQ ') + (c.geq.on ? 'in' : 'out');
-  if (k === 'fxunit') { var u = M.fx[unitOf(c)]; return FXTYPES[u.type].short; }
-  return '';
-}
+function delayOn(c) { return c.delay.on !== false; }
+function delayMax(c) { return isSource(c) ? 341 : 682; }
+function soundSpeed() { return 331.3 * Math.sqrt(1 + M.temp / 273.15); }
+function delayTxt(ms) { var m = soundSpeed() * ms / 1000; return { ms: msTxt(ms), m: m.toFixed(2) + ' m', ft: (m * 3.28084).toFixed(2) + ' ft', samples: Math.round(ms * 96) + ' samples' }[M.unit]; }
+function delayP(c) { return P(c.id, 'delay.ms', 'Delay', 0, delayMax(c), 0.1, delayTxt); }
 function blockOfTab(k) { return { gate: 'gate', eq: 'peq', comp: 'comp', delay: 'delay' }[k]; }
+/* A block's light: lit when it is in. The word goes with it for screen readers. */
+function Lamp(p) { return h('span', { className: 'lmp' + (p.on ? ' on' : '') }, p.label ? h('span', { className: 'x' }, p.label) : null, p.label ? ' ' : null, h('i', { 'aria-hidden': 'true' }), h('span', { className: 'qs-sr' }, p.on ? 'in' : 'out')); }
+/* The level between two blocks. Each stage has its own reading, so the tabs show where a level changes. */
+function StageVu(p) {
+  useMeters(); var db = Engine.stage(p.id, p.at), d = clamp(db + REF, p.lo || -40, 18), lo = p.lo || -40, silent = db < -100;
+  var bar = h('span', { className: 'svu', 'aria-hidden': p.name ? undefined : 'true', role: p.name ? 'meter' : undefined, 'aria-label': p.name, 'aria-valuemin': p.name ? lo : undefined, 'aria-valuemax': p.name ? 18 : undefined, 'aria-valuenow': p.name ? Math.round(d) : undefined, 'aria-valuetext': p.name ? (silent ? 'no signal' : mdb(db) + ' dB') : undefined },
+    h('span', { className: 'qm-fill' + (db > -3 ? ' clip' : d > 0 ? ' hot' : ''), style: { height: (silent ? 0 : (d - lo) / (18 - lo) * 100).toFixed(1) + '%' } }));
+  if (!p.marks) return bar;
+  return h('div', { className: 'pvu' + (p.flip ? ' flip' : '') }, h('div', { className: 'sc', 'aria-hidden': 'true' }, [[15, 'Pk']].concat((lo === -40 ? [10, 0, -10, -20, -30, -40] : [10, 0, -10, -20, -30, -40, -50, -60, -72]).map(function (x) { return [x, String(x).replace('-', '\u2212')]; })).map(function (m) { return h('span', { key: m[1], style: { bottom: ((m[0] - lo) / (18 - lo) * 100).toFixed(1) + '%' } }, m[1]); })), bar);
+}
+/* How far a block is turning the signal down right now, from the top. */
+function reduction(id, block) { return Math.min(60, Math.max(0, Engine.on ? (block === 'gate' ? Engine.gateGr(id) : Math.abs(lv(id).gr || 0)) : 0)); }
+function GrBar(p) {
+  useMeters(); var g = reduction(p.id, p.block), what = p.block === 'gate' ? 'Gate reduction' : 'Gain reduction';
+  return h('span', { className: 'grb', role: 'meter', 'aria-label': what, 'aria-valuemin': 0, 'aria-valuemax': p.span, 'aria-valuenow': Math.round(g), 'aria-valuetext': g.toFixed(1) + ' dB' }, h('span', { style: { height: clamp(g / p.span * 100, 0, 100).toFixed(1) + '%' } }));
+}
+/* Output for a given input through the gate or the compressor, in dBFS. */
+function dynOut(c, block, x) {
+  if (block === 'gate') { var g = c.gate; return x >= g.thr ? x : g.type === 'exp' ? g.thr - (g.thr - x) * g.ratio : x - g.depth; }
+  var cp = c.comp; return (x < cp.thr ? x : cp.thr + (x - cp.thr) / compRatio(cp)) + cp.gain;
+}
+/* The small picture on a tab: the block's curve, or its last few seconds of gain reduction while it works. */
+function DynThumb(p) {
+  useMeters(); var c = p.c, b = p.block, on = c[b].on, hist = useRef([]), now = performance.now(), last = useRef(0);
+  var still = ACC.still || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  if (Engine.on && on && !still) { if (now - last.current > 90) { last.current = now; hist.current.push(reduction(c.id, b)); if (hist.current.length > 48) hist.current.shift(); } } else hist.current = [];
+  var H = hist.current, top = b === 'gate' ? 30 : 20;
+  if (H.some(function (x) { return x > 0.3; })) return h('svg', { viewBox: '0 0 96 48', preserveAspectRatio: 'none', 'aria-hidden': 'true' },
+    h('path', { className: 'gh', d: 'M0 0L' + H.map(function (x, i) { return ((48 - H.length + i) * 2.04).toFixed(1) + ' ' + Math.min(47, x / top * 48).toFixed(1); }).join('L') + 'L96 0Z' }));
+  var d = ''; for (var x = -90; x <= 0; x += 3) d += (d ? 'L' : 'M') + ((x + 90) / 90 * 96).toFixed(1) + ' ' + clamp(48 - (dynOut(c, b, x) + 90) / 90 * 48, 0, 48).toFixed(1);
+  return h('svg', { viewBox: '0 0 96 48', preserveAspectRatio: 'none', 'aria-hidden': 'true' }, h('path', { className: 'cf' + (on ? ' on' : ''), d: d + 'L96 48L0 48Z' }), h('path', { className: 'cl' + (on ? ' on' : ''), d: d }));
+}
+function EqThumb(p) {
+  var c = p.c, d = '', e = '';
+  for (var k = 0; k <= 48; k++) { var f = 20 * Math.pow(1000, k / 48), g = 0; c.peq.bands.forEach(function (b, j) { g += bandCurve(b, j, f); }); d += (k ? 'L' : 'M') + (k * 2) + ' ' + (24 - clamp(g, -15, 15) * 1.4).toFixed(1);
+    if (c.hpf) e += (k ? 'L' : 'M') + (k * 2) + ' ' + (24 - clamp(hpfCurve(c, f), -24, 0)).toFixed(1); }
+  return h('svg', { viewBox: '0 0 96 48', preserveAspectRatio: 'none', 'aria-hidden': 'true' }, c.hpf ? h('path', { className: 'hp' + (c.hpf.on ? ' on' : ''), d: e }) : null, h('path', { className: 'eq' + (c.peq.on ? ' on' : ''), d: d }));
+}
+function GeqThumb(p) {
+  var G = p.c.geq;
+  if (G.mode === 'fba') return h('span', { className: 'fbt16' }, h('span', { className: 'w' }, G.fba.det ? 'Detecting' : 'FBA'), h('span', { className: 'gr', 'aria-hidden': 'true' }, range(0, 15).map(function (i) { var x = G.fba.filters[i]; return h('i', { key: i, className: x ? x.mode : '' }); })));
+  return h('svg', { viewBox: '0 0 140 48', preserveAspectRatio: 'none', 'aria-hidden': 'true' }, G.g.map(function (v, i) { return h('path', { key: i, className: 'gl', d: 'M' + (3.5 + i * 4.93) + ' 4V44' }); }), h('path', { className: 'gd' + (G.on ? ' on' : ''), d: G.g.map(function (v, i) { return 'M' + (2 + i * 4.93) + ' ' + (24 - v * 1.6).toFixed(1) + 'h3'; }).join('') }));
+}
+function badge(on, t, say) { return h(React.Fragment, { key: t }, h('i', { className: 'bdg' + (on ? ' on' : ''), 'aria-hidden': 'true' }, t), on ? h('span', { className: 'qs-sr' }, ' ' + say) : null); }
+function TabThumb(c, k) {
+  if (k === 'source') {
+    var amm = M.amm.on && M.amm.ch[c.id] && M.amm.ch[c.id].on, pre = c.kind === 'in' && hasPreamp(c.socket);
+    return [h('span', { key: 's', className: 'sm' }, c.kind === 'in' ? sockShort(c.socket) : c.socket || ''),
+      h('span', { key: 'b', className: 'bdgs' }, pre ? badge(c.ph48, '48V', '48V on') : null, badge(c.tube.added && c.tube.on, 'TS', 'Tube Stage on'), badge(c.pol, '\u2212POL', 'polarity inverted'), pre ? badge(c.ag, 'AG', 'Auto Gain on') : null, badge(amm, 'AMM', 'in the automatic mixer')),
+      h('span', { key: 'v', className: 'vl' }, h('span', { className: 'sm' }, pre ? 'Gain' : 'Trim'), ' ', pre ? c.gain + ' dB' : sgn(c.trim) + ' dB'),
+      h(StageVu, { key: 'm', id: c.id, at: 'pre' })];
+  }
+  if (k === 'gate') return [h('span', { key: 'p', className: 'pic' }, h(DynThumb, { c: c, block: 'gate' })), h(StageVu, { key: 'm', id: c.id, at: 'gate' })];
+  if (k === 'comp') { var cm = compModel(c.comp); return [cm === COMPM.std ? h('span', { key: 'p', className: 'pic' }, h('span', { className: 'w' }, c.comp.rms ? 'RMS' : 'Peak'), h(DynThumb, { c: c, block: 'comp' })) : h('span', { key: 'p', className: 'pic plate' }, h('span', { className: 'w' }, cm.tag)), h(StageVu, { key: 'm', id: c.id, at: 'comp' })]; }
+  if (k === 'eq') return [h('span', { key: 'p', className: 'pic' }, h(EqThumb, { c: c })), h(StageVu, { key: 'm', id: c.id, at: 'eq' })];
+  if (k === 'geq') return [h('span', { key: 'p', className: 'pic' }, h(GeqThumb, { c: c })), h(StageVu, { key: 'm', id: c.id, at: 'geq' })];
+  if (k === 'insert') { var u = /^fxu/.test(c.ins.send) ? +c.ins.send.slice(3) : 0; return u ? [h('span', { key: 's', className: 'sm' }, 'FX Unit ' + u), h(FxPlate, { key: 'p', t: M.fx[u - 1].type })] : c.ins.send === 'none' && c.ins.ret === 'none' ? null : h('span', { className: 'sm' }, 'Socket'); }
+  if (k === 'delay') return h('span', { className: 'vl bar', style: { '--at': paramAt(delayP(c), c.delay.ms).toFixed(3) } }, delayTxt(c.delay.ms));
+  if (k === 'fxunit') return h(FxPlate, { t: M.fx[unitOf(c)].type });
+  return null;
+}
+function TabLamps(c, k) {
+  if (k === 'eq') return [c.hpf ? h(Lamp, { key: 'h', label: 'HPF', on: c.hpf.on }) : null, c.hpf ? ' ' : null, h(Lamp, { key: 'p', label: c.hpf ? 'PEQ' : null, on: c.peq.on })];
+  if (k === 'source' || k === 'fxunit') return null;
+  return h(Lamp, { on: k === 'delay' ? delayOn(c) : k === 'insert' ? c.ins.on : c[k].on });
+}
+/* Pan to the selected mix (Main LR, or a stereo aux), above the Delay tab as on the desk. */
+function panP(c) {
+  if (!c || !isSource(c)) return null; var st = c.kind !== 'in', lr = M.mix === 'lr', m = C(M.mix);
+  if (!lr && !(m.kind === 'mix' && m.stereo && m.type !== 'grp')) return null;
+  return P(c.id, lr ? 'pan' : 'sends.' + M.mix + '.pan', (st ? 'Balance' : 'Pan') + (lr ? '' : ' to ' + m.name), -100, 100, 1, panTxt, false, 0);
+}
+/* Pan and balance drawn as a line with a marker, the way the desk shows them. */
+function PanLine(p) {
+  var d = p.d, v = paramVal(d), on = !!M.param && paramKey(M.param) === paramKey(d);
+  return h('button', { type: 'button', className: 'pnl', 'aria-pressed': on, disabled: M.locked, 'aria-label': 'L ' + (p.word ? p.word + ' ' : '') + 'R: ' + d.name + ', ' + d.fmt(v) + (on ? ', on the touchscreen rotary' : '. Select to adjust with the touchscreen rotary'),
+    onClick: function () { M.param = on ? null : d; emit(on ? 'Touchscreen rotary released.' : d.name + ' on the touchscreen rotary: turn it, or use the arrow keys on it.'); } },
+    h('span', { className: 'lr' }, h('span', null, 'L'), ' ', p.word ? [h('span', { key: 'w' }, p.word), ' '] : null, h('span', null, 'R')), h('span', { className: 'ln', 'aria-hidden': 'true' }, h('i', { style: { left: ((v - d.min) / (d.max - d.min) * 100).toFixed(1) + '%' } })));
+}
 function ProcScreen() {
   var c = C(M.sel), tabs = c.kind === 'fxr' ? TABS_FXR : c.kind === 'fxs' ? TABS_FXS : isSource(c) ? TABS_IN : TABS_MIX;
   if (!tabs.some(function (t) { return t[0] === M.procTab; })) M.procTab = tabs.some(function (t) { return t[0] === 'eq'; }) ? 'eq' : tabs[0][0];
-  var mod = M.mod === 'copy' || M.mod === 'paste' || M.mod === 'reset';
-  return h('div', { className: 'qs-body' },
-    h('div', { className: 'qs-tabs' }, h('div', { className: 'qs-tabrow', role: 'tablist', 'aria-label': 'Processing blocks, in signal order', onKeyDown: tabKeys },
+  var mod = M.mod === 'copy' || M.mod === 'paste' || M.mod === 'reset', word = mod ? M.mod.charAt(0).toUpperCase() + M.mod.slice(1) : '', pan = tabs === TABS_IN ? panP(c) : null;
+  return h('div', { className: 'qs-body prc' }, h(WithPopup, { pop: M.lib.open ? h(LibraryPanel) : null },
+    h('div', { className: 'qs-tabs pt' },
+      h('div', { className: 'ptr ' + (tabs === TABS_IN ? 'in' : tabs === TABS_MIX ? 'mix' : 'few'), role: 'tablist', 'aria-label': 'Processing blocks, in signal order', onKeyDown: tabKeys },
       tabs.map(function (t) {
-        var sel = M.procTab === t[0], st = tabState(c, t[0]), blk = blockOfTab(t[0]);
-        return h('button', { key: t[0], type: 'button', role: 'tab', 'aria-selected': sel, className: 'qs-tab' + (mod && blk ? ' mod' : ''),
+        var sel = M.procTab === t[0], blk = blockOfTab(t[0]);
+        return h('button', { key: t[0], type: 'button', role: 'tab', 'aria-selected': sel, className: 'qs-tab th t-' + t[0] + (mod && blk ? ' mod m-' + M.mod : ''),
           onClick: function () {
             if (mod && blk) { var m = M.mod; if (m === 'copy') { M.clip = { kind: 'block', block: blk, data: (function () { var o = {}; o[blk] = clone(c[blk]); return o; })() }; endMod(); return emit('Copied ' + blockName(blk) + ' from ' + c.name + '.'); } return inKey(blk); }
             M.procTab = t[0]; M.param = null; emit(); } },
-          h('span', null, mod && blk ? M.mod.charAt(0).toUpperCase() + M.mod.slice(1) + ' ' + t[1] : t[1]), h('span', { className: 'st' + (/^In|in$/.test(st) || / in /.test(st) ? ' in' : '') }, st));
+          mod && blk ? h('span', { className: 'ov' }, word + ' ' + t[1]) : [h('span', { key: 'h', className: 'hd' }, h('span', { className: 'nm' }, t[1]), ' ', TabLamps(c, t[0])), ' ', h('span', { key: 'b', className: 'bd' }, TabThumb(c, t[0]))]);
       })),
-      h(Key, { small: true, arm: mod, onClick: function () { if (M.mod === 'copy') return selectCh(c.id); if (M.mod === 'paste') { endMod(); return pasteTo(c.id); } if (M.mod === 'reset') { endMod(); return resetProc(c.id); } setMod('copy'); }, aria: mod ? M.mod.charAt(0).toUpperCase() + M.mod.slice(1) + ' processing, all blocks' : 'Copy processing, all blocks of ' + c.name }, mod ? (M.mod.charAt(0).toUpperCase() + M.mod.slice(1) + ' processing') : 'Copy processing')),
-    h('div', { className: 'qs-split' }, h('div', { className: 'qs-body', role: 'tabpanel', 'aria-label': M.lib.open ? 'Library' : M.procTab }, M.lib.open ? h(LibraryPanel) : ProcBody(c))));
+      pan ? h('div', { className: 'pbx' }, h(PanLine, { d: pan, word: c.kind === 'in' ? 'Pan' : 'Bal' })) : null,
+      mod ? h(Key, { small: true, arm: true, className: 'all', onClick: function () { if (M.mod === 'copy') return selectCh(c.id); if (M.mod === 'paste') { endMod(); return pasteTo(c.id); } endMod(); return resetProc(c.id); }, aria: word + ' processing, all blocks' }, word + ' processing') : null),
+    h('div', { className: 'qs-body pp', role: 'tabpanel', 'aria-label': tabs.filter(function (t) { return t[0] === M.procTab; })[0][1] }, ProcBody(c))));
+}
+/* A card on a page: a title over a thin rule. */
+function Card(p) { return h('section', { className: 'pc' + (p.className ? ' ' + p.className : ''), 'aria-label': p.title }, h('h3', null, p.title), p.children); }
+function openLib(msg) { M.lib.open = true; M.lib.scope = 'proc'; M.lib.src = 'factory'; M.lib.sel = 0; emit(msg); }
+function InKey(p) { return h(Key, { className: 'inq', pressed: p.on, col: 'green', onClick: p.onClick, aria: (p.cap ? p.cap + ' ' : '') + (p.on ? 'In' : 'Out') + ': ' + p.name }, p.cap ? h('span', { className: 'stack' }, h('span', null, p.cap), ' ', h('span', null, p.on ? 'In' : 'Out')) : p.on ? 'In' : 'Out'); }
+var IMAGES = ['L/R', 'R/L', 'L-Pol/R', 'R-Pol/L', 'Mono', 'L/L', 'R/R', 'M/S'];
+/* The valve stage has the desk's six modes. The amount of drive in each is this simulator's own. Older saves used three names. */
+var TUBEMODES = ['Pentode', 'Triode', 'Warm Pentode', 'Dual Pentode', 'Pentode Triode', 'Hi Drive'];
+function tubeMode(m) { return { Clean: 'Triode', Warm: 'Warm Pentode', Hot: 'Hi Drive' }[m] || (TUBEMODES.indexOf(m) >= 0 ? m : 'Warm Pentode'); }
+function TubePanel(p) {
+  var c = p.c, id = c.id, T = c.tube, mode = tubeMode(T.mode);
+  if (!T.added) return addonOn('tube') ? h('button', { type: 'button', className: 'addbox', disabled: M.locked, onClick: function () { T.added = true; T.on = true; emit('Tube Stage added to ' + c.name + '.'); } }, '+ Add Tube Stage')
+    : h('div', { className: 'addbox' }, h('span', { className: 'qs-hint' }, 'Add-on off: turn it on in UTILITY > General > Add-Ons to use a Tube Stage here.'));
+  return h('section', { className: 'fxr fxu dyp dy-tube', 'aria-label': 'Tube Stage' },
+    h('div', { className: 'bar' }, h('span', { className: 'np' }, 'Tube Stage'), h(FxLamp, { name: 'On', on: T.on, onPick: function (v) { T.on = v; emit('Tube Stage ' + (v ? 'on' : 'off') + ' on ' + c.name + '.'); } })),
+    h('div', { className: 'tb2' },
+      h('div', { className: 'fxc' },
+        h(FxPick, { name: 'Tube mode', value: mode, opts: TUBEMODES.map(function (m) { return [m, m]; }), onPick: function (v) { T.mode = v; emit(); } }),
+        h('div', { className: 'two' },
+          h(FxKnob, { ticks: 11, label: 'Fine Adj.', d: P(id, 'tube.fine', 'Fine Adj.', 0, 100, 1, pct) }),
+          h(FxKnob, { ticks: 11, label: 'Level', d: P(id, 'tube.level', 'Tube Stage Level', -18, 18, 0.5, function (v) { return sgn(v) + ' dB'; }, false, 0) }))),
+      h(StageVu, { id: id, at: 'tube', name: 'Tube Stage output' })));
+}
+function SourceBody(c) {
+  var id = c.id, arm = M.armed48 === id, pre = c.kind === 'in' && hasPreamp(c.socket);
+  function set48() { c.ph48 = !c.ph48; M.armed48 = null; emit('48V ' + (c.ph48 ? 'on' : 'off') + ' on ' + c.name + '.'); }
+  return [h('div', { key: 'g', className: 'srcg' + (pre ? '' : ' nog') },
+    h(Card, { title: 'Source Select', className: 'a-src' }, c.kind === 'in' ? h(PatchSelect, { id: id }) : h('p', { className: 'ctr' }, c.socket || '\u2014')),
+    c.kind === 'st' ? h(Card, { title: 'Stereo Image', className: 'a-img' },
+      h(Sel, { label: 'Image', value: c.image, options: IMAGES.map(function (x) { return [x, x.replace('/', ' / ')]; }), onChange: function (v) { c.image = v; emit('Stereo image: ' + v + '.'); } }),
+      h(ParamBtn, { d: P(id, 'width', 'Width', 0, 100, 1, function (v) { return v === 100 ? 'Stereo' : v === 0 ? 'Mono' : v + '%'; }) })) : null,
+    h(Card, { title: 'Preamp', className: 'a-pre' }, h('div', { className: 'side' }, h(StageVu, { id: id, at: 'pre', marks: true, name: 'Preamp level' }),
+      pre ? h('div', { className: 'col' },
+        h('span', { className: 'cap', 'aria-hidden': 'true' }, '(Hold)'),
+        h(HoldAct, { pressed: c.ph48, led: true, arm: arm, onHold: set48,
+          onTap: function () { if (arm || c.ph48) set48(); else { M.armed48 = id; emit('48V: touch and hold it, or press again to confirm.'); setTimeout(function () { if (M.armed48 === id) { M.armed48 = null; emit(); } }, 3000); } }, aria: arm ? 'Confirm 48V phantom power, press again to confirm' : '48V phantom power' }, arm ? 'Confirm 48V' : '48V'),
+        h(Toggle, { on: c.pad, onClick: function () { c.pad = !c.pad; emit('Pad ' + (c.pad ? 'in (\u221220 dB).' : 'out.')); } }, 'Pad'),
+        h(ParamBtn, { d: P(id, 'gain', 'Gain', 0, 60, 1, function (v) { return v + ' dB'; }) })) : h('p', { className: 'qs-hint' }, 'This source has no preamp. Use Trim.'))),
+    pre ? h(Card, { title: 'Gain', className: 'a-gain' },
+      h(Key, { onClick: function () { autoSet(c); }, aria: 'Auto Set, Gain Assistant' }, 'Auto Set'),
+      h('span', { className: 'cap', 'aria-hidden': 'true' }, 'Auto Gain'),
+      h(Key, { pressed: !!c.ag, col: 'yellow', onClick: function () { c.ag = !c.ag; emit('Auto Gain ' + (c.ag ? 'on: the preamp turns itself down when ' + c.name + ' comes close to clipping.' : 'off.')); }, aria: 'AG ' + (c.ag ? 'On' : 'Off') + ', Auto Gain' }, 'AG ' + (c.ag ? 'On' : 'Off'))) : null,
+    h('div', { className: 'pc row a-trim' }, h(ParamBtn, { d: P(id, 'trim', 'Trim', -24, 24, 0.5, function (v) { return sgn(v) + ' dB'; }, false, 0) }), h(Toggle, { on: c.pol, onClick: function () { c.pol = !c.pol; emit('Polarity ' + (c.pol ? 'inverted' : 'normal') + ' on ' + c.name + '.'); }, aria: 'Pol \u00D8, polarity invert' }, 'Pol \u00D8')),
+    h('div', { className: 'a-tube' }, h(TubePanel, { c: c }))),
+    c.kind === 'in' && sharers(c).length ? h('p', { key: 'n', className: 'qs-hint' }, 'Source: ' + sockShort(c.socket) + preampNote(c)) : null];
+}
+/* Drag points on a graph with a mouse, or hold and drag on touch, where a swipe still scrolls the page. */
+function useGraphDrag(start, move, near) {   /* near: where points overlap, take the one closest to the press */
+  var drag = useRef(null), touch = S.useTouch({ start: function (k) { if (M.locked) return null; drag.current = { k: k }; start(k); return 0; }, move: function (a, b, e) { go(e); } }), svg = touch.ref;
+  function go(e) { if (!drag.current || M.locked) return; var r = svg.current.getBoundingClientRect(); move(drag.current.k, clamp((e.clientX - r.left) / r.width, 0, 1), clamp((e.clientY - r.top) / r.height, 0, 1)); }
+  function stop() { touch.end(); drag.current = null; }
+  return { svg: { ref: svg, onPointerMove: function (e) { if (S.isTouch(e)) touch.move(e); else go(e); }, onPointerUp: stop, onPointerCancel: stop, onPointerLeave: stop, onContextMenu: touch.menu },
+    down: function (k) { return { onPointerDown: function (e) { if (M.locked) return; if (near) { var r = svg.current.getBoundingClientRect(); k = near((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height); } if (S.isTouch(e)) return touch.down(e, k); drag.current = { k: k }; start(k); svg.current.setPointerCapture(e.pointerId); } }; } };
+}
+function closest(l) { return l.reduce(function (a, b) { return b[1] * b[1] + b[2] * b[2] < a[1] * a[1] + a[2] * a[2] ? b : a; })[0]; }
+function ratioTxt(v) { return v >= 20 ? '\u221E:1' : v.toFixed(1) + ':1'; }
+var GATEP = {
+  thr: function (id) { return P(id, 'gate.thr', 'Threshold', -90, 0, 1, thrTxt); }, depth: function (id) { return P(id, 'gate.depth', 'Depth', 0, 60, 1, function (v) { return v + ' dB'; }); },
+  ratio: function (id) { return P(id, 'gate.ratio', 'Ratio', 1, 10, 0.1, function (v) { return '1:' + v.toFixed(1); }, true); } };
+var COMPP = {
+  thr: function (id) { return P(id, 'comp.thr', 'Threshold', -64, 0, 1, thrTxt); }, ratio: function (id) { return P(id, 'comp.ratio', 'Ratio', 1, 20, 0.1, ratioTxt, true); },
+  gain: function (id) { return P(id, 'comp.gain', 'Gain', 0, 18, 0.5, function (v) { return sgn(v) + ' dB'; }); } };
+/* The gate and compressor graph: input along the bottom, output up the side, -72 to the digital ceiling. The rings are the settings. */
+function DynGraph(p) {
+  var g0 = useRef(null), sz = useState([200, 230]), W = sz[0][0], Hh = sz[0][1];   /* drawn at its real size, so rings stay round */
+  useEffect(function () { if (!window.ResizeObserver || !g0.current) return; var o = new ResizeObserver(function (e) { var r = e[0].contentRect; if (r.width > 20) sz[1]([Math.round(r.width), Math.round(r.height)]); }); o.observe(g0.current); return function () { o.disconnect(); }; }, []);
+  var c = p.c, id = c.id, b = p.block, B = c[b], defs = b === 'gate' ? GATEP : COMPP, lo = -90, exp = b === 'gate' && B.type === 'exp';
+  function X(x) { return (x - lo) / -lo * W; } function Y(y) { return clamp(Hh - (y - lo) / -lo * Hh, 0, Hh); }
+  var pts = b === 'gate' ? [exp ? ['ratio', B.thr - 12, B.thr - 12 * B.ratio, 'red'] : ['depth', B.thr, B.thr - B.depth, 'red'], ['thr', B.thr, B.thr, 'green']]
+    : [['gain', -80, -80 + B.gain, 'magenta'], ['ratio', Math.max(-6, B.thr / 2), dynOut(c, b, Math.max(-6, B.thr / 2)), 'blue'], ['thr', B.thr, B.thr + B.gain, 'green']];
+  function put(k, x, y) {
+    var d = defs[k](id), v;
+    if (k === 'thr') v = x; else if (k === 'depth') v = B.thr - y; else if (k === 'gain') v = y + 80;
+    else if (exp) v = (B.thr - y) / 12; else { var rx = Math.max(-6, B.thr / 2), up = y - B.gain - B.thr; v = up <= (rx - B.thr) / 20 ? 20 : (rx - B.thr) / up; }
+    setParam(d, clamp(Math.round(v / d.step) * d.step, d.min, d.max));
+  }
+  function pick(k) { var d = defs[k](id); if (!M.param || paramKey(M.param) !== paramKey(d)) { M.param = d; emit(); } }
+  var g = useGraphDrag(pick, function (k, x, y) { put(k, lo - x * lo, -y * -lo); }, function (x, y) { return closest(pts.map(function (q) { return [q[0], X(q[1]) - x * W, Y(q[2]) - y * Hh]; })); }), line = [];
+  for (var x = lo; x <= 0; x++) line.push(X(x).toFixed(1) + ',' + Y(dynOut(c, b, x)).toFixed(1));
+  if (b === 'gate' && !exp) line.splice(B.thr - lo, 0, X(B.thr).toFixed(1) + ',' + Y(B.thr - B.depth).toFixed(1));
+  return h('div', { ref: g0, className: 'dgb' }, h('svg', Object.assign({ className: 'qs-graph dg', viewBox: '0 0 ' + W + ' ' + Hh, preserveAspectRatio: 'none', role: 'group', 'aria-label': (b === 'gate' ? (exp ? 'Expander' : 'Gate') : 'Compressor') + ' graph for ' + c.name + '. Each ring is a setting: drag it, or focus it and use the arrow keys.' }, g.svg),
+    [0, -20, -40, -60].map(function (m) { var q = m - REF; return h('g', { key: m }, h('line', { className: 'grid', x1: 0, y1: Y(q), x2: W, y2: Y(q) }), h('line', { className: 'grid', x1: X(q), y1: 0, x2: X(q), y2: Hh }), h('text', { className: 'lbl', x: 4, y: Y(q) - 3 }, String(m).replace('-', '\u2212'))); }),
+    h('polygon', { className: 'dyf' + (B.on ? ' on' : ''), points: line.join(' ') + ' ' + W + ',' + Hh + ' 0,' + Hh }), h('polyline', { className: 'dyl' + (B.on ? ' on' : ''), points: line.join(' ') }),
+    pts.map(function (q) {
+      var d = defs[q[0]](id), cx = clamp(X(q[1]), 8, W - 8), cy = clamp(Y(q[2]), 8, Hh - 8), sel = !!M.param && paramKey(M.param) === paramKey(d), v = paramVal(d);
+      return h('g', Object.assign({ key: q[0], tabIndex: M.locked ? -1 : 0, role: 'slider', 'aria-label': d.name + ' ring on the graph', 'aria-valuemin': d.min, 'aria-valuemax': d.max, 'aria-valuenow': v, 'aria-valuetext': d.fmt(v), onFocus: function () { pick(q[0]); },
+          onKeyDown: function (e) { var s = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1 }[e.key]; if (!s || M.locked) return; e.preventDefault(); if (d.log) s *= Math.max(1, Math.round(v * 0.5)); setParam(d, clamp(Math.round((v + s * d.step) / d.step) * d.step, d.min, d.max)); } }, g.down(q[0])),
+        h('circle', { className: 'hit', cx: cx, cy: cy, r: 18 }), sel ? h('circle', { className: 'halo', cx: cx, cy: cy, r: 14 }) : null, h('circle', { className: 'ring r-' + q[3], cx: cx, cy: cy, r: 7 }));
+    })));
+}
+/* Input meter, graph, reduction and output meter, side by side. */
+function DynRow(p) {
+  return h('div', { className: 'dyr' }, h(StageVu, { id: p.c.id, at: p.block === 'gate' ? 'tube' : 'eq', lo: -72, marks: true, name: 'Level going in' }), h(DynGraph, { c: p.c, block: p.block }), h(GrBar, { id: p.c.id, block: p.block, span: 60 }), h(StageVu, { id: p.c.id, at: p.block === 'gate' ? 'gate' : 'comp', lo: -72, marks: p.block === 'gate', flip: true, name: 'Level coming out' }));
+}
+function GateState(p) { useMeters(); var c = C(p.id), st = lv(p.id); var open = !c.gate.on || st.gate !== false;
+  /* Plain text, not a live region: it follows the meters and can change many times a second with drums. */
+  return h('p', { className: 'qs-hint' }, !Engine.audible(p.id) ? 'No signal on this channel.' : c.gate.on && c.gate.type === 'exp' ? (open ? '\u25CF Above the threshold: no expansion' : '\u25CB Below the threshold: expanding') : c.gate.on ? (open ? '\u25CF Gate open' : '\u25CB Gate closed (' + c.gate.depth + ' dB down)') : 'Gate out: signal passes.'); }
+/* Side chain, shared by the gate and the compressor */
+function SideChain(p) {
+  var c = p.c, b = c[p.block], id = c.id, FN = { off: 'Off', hpf: 'HPF', bpf: 'BPF', lpf: 'LPF' };
+  var list = [['self', 'Self Keyed']].concat(KEYSRC.filter(function (k) { return k !== id; }).map(function (k) { return [k, C(k).short + ' ' + C(k).name]; }));
+  return h(Card, { title: 'Side Chain', className: 'sch' },
+    h(Sel, { label: 'Key source', value: b.sc, options: list, onChange: function (v) { b.sc = v; emit((p.block === 'gate' ? 'Gate' : 'Compressor') + ' on ' + c.name + (v === 'self' ? ' is self keyed.' : ' is keyed from ' + C(v).name + '.')); } }),
+    h(Key, { onClick: function () { var L = ['off', 'hpf', 'bpf', 'lpf']; b.scf = L[(L.indexOf(b.scf) + 1) % 4]; emit('Key filter: ' + FN[b.scf] + '.'); }, aria: 'Filter ' + FN[b.scf] + ': key filter. Press to change' }, h('span', { className: 'stack' }, h('span', { className: 'cap' }, 'Filter'), ' ', FN[b.scf])),
+    b.scf !== 'off' ? h(ParamBtn, { label: 'Freq', d: P(id, p.block + '.scfreq', 'Key filter Freq', 20, 20000, 0, hz, true) }) : h('span', { className: 'cap', 'aria-hidden': 'true' }, 'Freq'));
+}
+var KEYNOTE = 'Only inputs 1\u201312 carry sound in this simulator, so they are the key sources offered. ';
+function GateBody(c) {
+  var g = c.gate, id = c.id, ex = g.type === 'exp';
+  return [h('div', { key: 'g', className: 'dyn gt' }, h(SideChain, { c: c, block: 'gate' }),
+      h('div', { className: 'dcol a-tim' }, h(ParamBtn, { d: P(id, 'gate.att', 'Attack', 0.05, 300, 0, msTxt, true) }), ex ? null : h(ParamBtn, { label: '(Hold)', d: P(id, 'gate.hold', '(Hold) Hold', 10, 5000, 0, msTxt, true) }), h(ParamBtn, { d: P(id, 'gate.rel', 'Release', 10, 1000, 0, msTxt, true) })),
+      h(DynRow, { c: c, block: 'gate' }),
+      h('div', { className: 'dcol a-set' }, ex ? h('strong', { className: 'exl' }, 'EXPANDER') : null, h(ParamBtn, { d: GATEP.thr(id) }), h(ParamBtn, { d: Object.assign(GATEP[ex ? 'ratio' : 'depth'](id), { tone: 'red' }) }),
+        h(Key, { small: true, onClick: function () { openLib('Gate Library open: recall Gate or Expander.'); } }, 'Library\u2026'),
+        h(InKey, { on: g.on, name: ex ? 'expander' : 'gate', onClick: function () { inKey('gate'); } }))),
+    h(GateState, { key: 's', id: id }),
+    h('p', { key: 'n', className: 'qs-hint' }, KEYNOTE + (ex ? 'An expander turns quiet signal down gradually, by the ratio, instead of shutting it like a gate.' : 'A key filter makes the gate listen to part of the spectrum: a kick gate keyed through an LPF ignores cymbal spill. Recall Expander from the Library to expand instead.'))];
+}
+/* A compressor model's gain reduction on a needle, 0 at the right and 20 dB at the left. */
+function GrNeedle(p) {
+  useMeters(); var g = reduction(p.id, 'comp'), S0 = [20, 10, 7, 5, 3, 1, 0];
+  function ang(x) { return 46 - 92 * Math.pow(clamp(x, 0, 20) / 20, 0.6); }
+  function at(x, r) { var a = ang(x) * Math.PI / 180; return (60 + r * Math.sin(a)).toFixed(1) + ' ' + (66 - r * Math.cos(a)).toFixed(1); }
+  return h('svg', { className: 'fvu', viewBox: '0 0 120 62', role: 'meter', 'aria-label': 'Gain reduction', 'aria-valuemin': 0, 'aria-valuemax': 20, 'aria-valuenow': Math.round(Math.min(g, 20)), 'aria-valuetext': g.toFixed(1) + ' dB' },
+    h('path', { className: 'arc', d: 'M' + at(20, 42) + 'A42 42 0 0 1 ' + at(0, 42) }), S0.map(function (x) { var q = at(x, 49).split(' '); return h('text', { key: x, x: q[0], y: q[1], textAnchor: 'middle' }, x); }), h('path', { className: 'ndl', d: 'M60 66L' + at(g, 43) }));
+}
+/* The optional compressor models have a front panel of their own, drawn for this simulator. */
+function CompPanel(p) {
+  var c = p.c, cp = c.comp, cm = p.cm, id = c.id;
+  function rTxt(v) { return v === 'all' ? 'All buttons' : v >= 20 ? '\u221E:1' : v + ':1'; }
+  function step(label, key, list, fmt) {   /* stepped control: one lamp button per value */
+    var cur = key === 'ratio' ? (cp.allb ? 'all' : cp.ratio) : key === 'rel' && cp.relAuto ? 'auto' : cp[key];
+    return h('div', { className: 'fxb', key: key }, h('span', { className: 't' }, label), h(FxPick, { across: true, name: label, tag: label, value: cur, opts: list.map(function (v) { return [v, fmt(v)]; }), onPick: function (v) {
+      if (key === 'ratio') { cp.allb = v === 'all'; cp.ratio = v === 'all' ? 20 : v; } else if (key === 'rel') { cp.relAuto = v === 'auto'; if (v !== 'auto') cp.rel = v; } else cp[key] = v; } }));
+  }
+  function knob(d, label) { return h(FxKnob, { key: d.path, ticks: 11, label: label, d: d }); }
+  function tTxt(v) { return v < 0.1 ? Math.round(v * 1000) + ' \u00B5s' : msTxt(v); }
+  var steps = [cm.ratios ? step('Ratio', 'ratio', cm.ratios, rTxt) : null, cm.atts ? step('Attack', 'att', cm.atts, tTxt) : null, cm.rels ? step('Release', 'rel', cm.rels, function (v) { return v === 'auto' ? 'Auto' : msTxt(v); }) : null,
+    cm.opto ? h('div', { className: 'fxb', key: 'mode' }, h('span', { className: 't' }, 'Mode'), h(FxPick, { across: true, name: 'Mode', tag: 'Mode', value: cp.ratio > 6 ? 10 : 3, opts: [[3, 'Compress'], [10, 'Limit']], onPick: function (v) { cp.ratio = v; } })) : null].filter(Boolean);
+  return h('section', { className: 'fxr fxu dyp dy-' + cp.model, 'aria-label': cm.name },
+    h('div', { className: 'bar' }, h('span', { className: 'np' }, cm.name), h(GrNeedle, { id: id })),
+    h('div', { className: 'kn' }, knob(COMPP.thr(id)), cm.ratios || cm.opto ? null : knob(COMPP.ratio(id)), cm.atts || cm.opto ? null : knob(P(id, 'comp.att', 'Attack', 0.03, 300, 0, msTxt, true)), cm.rels || cm.opto ? null : knob(P(id, 'comp.rel', 'Release', 50, 2000, 0, msTxt, true)), knob(COMPP.gain(id), 'Make-up')), steps);
+}
+function CompBody(c) {
+  var cp = c.comp, id = c.id, cm = compModel(cp), want = COMPM[cp.model] || COMPM.std, std = cm === COMPM.std;
+  return [h('div', { key: 'g', className: 'dyn cm' + (std ? '' : ' pnl1') }, h(SideChain, { c: c, block: 'comp' }),
+      std ? h('div', { className: 'dcol a-tim' },
+        h('div', { className: 'lk' }, h('span', { className: 'cap', 'aria-hidden': 'true' }, 'Detect'), h(Key, { onClick: function () { cp.rms = !cp.rms; emit(cp.rms ? 'RMS detection.' : 'Peak detection.'); }, aria: (cp.rms ? 'RMS' : 'Peak') + ' detection. Press to change' }, cp.rms ? 'RMS' : 'Peak')),
+        h(ParamBtn, { d: P(id, 'comp.att', 'Attack', 0.03, 300, 0, msTxt, true) }), h(ParamBtn, { d: P(id, 'comp.rel', 'Release', 50, 2000, 0, msTxt, true) })) : null,
+      std ? h(DynRow, { c: c, block: 'comp' }) : h(CompPanel, { c: c, cm: cm }),
+      std ? h('div', { className: 'dcol a-set' },
+        h('div', { className: 'lk' }, h('span', { className: 'cap', 'aria-hidden': 'true' }, 'Knee'), h(Key, { onClick: function () { cp.soft = !cp.soft; emit(cp.soft ? 'Soft knee.' : 'Hard knee.'); }, aria: (cp.soft ? 'Soft' : 'Hard') + ' knee. Press to change' }, cp.soft ? 'Soft' : 'Hard')),
+        h(ParamBtn, { d: COMPP.ratio(id) }), h(ParamBtn, { d: COMPP.thr(id) }), h(ParamBtn, { d: COMPP.gain(id) })) : null,
+      h('div', { className: 'dcol a-par' }, h('div', { className: 'pc' }, h(Toggle, { on: cp.par, onClick: function () { cp.par = !cp.par; emit('Parallel path ' + (cp.par ? 'in.' : 'out.')); } }, 'Parallel Path'),
+          h(ParamBtn, { off: !cp.par, d: P(id, 'comp.dry', 'Dry', -60, 0, 0.5, dbTxt) }), h(ParamBtn, { off: !cp.par, d: P(id, 'comp.wet', 'Wet', -60, 0, 0.5, dbTxt) })),
+        h(InKey, { on: cp.on, name: 'compressor', onClick: function () { inKey('comp'); } }))),
+    h('div', { key: 'm', className: 'qs-params' }, h('span', { className: 'qs-model' }, 'Model: ', h('strong', null, want.name), want !== cm ? ' (add-on off: plays as the standard compressor)' : null), h(Key, { small: true, onClick: function () { openLib('Library open: recall a compressor model from the Factory items.'); } }, 'Change model\u2026')),
+    h('p', { key: 'n', className: 'qs-hint' }, KEYNOTE + 'Release above 1 s plays as 1 s here (a browser limit). With another key source or a key filter, this simulator runs the compressor every 8 ms, so its fastest attacks are slower than on the desk. Models other than the standard compressor stand in for the desk\u2019s optional add-ons; how they look and sound here is this simulator\u2019s own.')];
+}
+function DelayBody(c) {
+  var ms = c.delay.ms, m = soundSpeed() * ms / 1000, F = M.tempF;
+  function out(n, v) { return h('div', { className: 'rd' }, h('span', { className: 'cap' }, n), ' ', h('strong', null, v)); }
+  return [h('div', { key: 'g', className: 'dlg' },
+    h(Card, { title: 'Delay Control' }, h(ParamBtn, { d: delayP(c) }), h(InKey, { on: delayOn(c), name: 'delay', onClick: function () { inKey('delay'); } })),
+    h('div', { className: 'dcol' }, h(Card, { title: 'Delay Units' }, h('div', { className: 'two', role: 'group', 'aria-label': 'Delay units' }, [['ms', 'ms'], ['m', 'm'], ['samples', 'Samples'], ['ft', 'ft']].map(function (u) { return h(Key, { key: u[0], col: 'blue', pressed: M.unit === u[0], onClick: function () { M.unit = u[0]; emit('Delay shown in ' + u[1] + '.'); } }, u[1]); }))),
+      h('div', { className: 'pc row' }, h(ParamBtn, { d: { id: '__temp', path: 'temp', name: 'Temperature', min: -20, max: 40, step: 1, fmt: function (v) { return F ? Math.round(v * 9 / 5 + 32) + ' \u00B0F' : v + ' \u00B0C'; } } }), h(Key, { onClick: function () { M.tempF = !F; emit('Temperature shown in \u00B0' + (F ? 'C' : 'F') + '.'); }, aria: (F ? '\u00B0F' : '\u00B0C') + ', temperature unit. Press to change' }, F ? '\u00B0F' : '\u00B0C'))),
+    h(Card, { title: 'Time' }, out('Milliseconds', ms.toFixed(1) + ' ms'), out('Samples', String(Math.round(ms * 96)))),
+    h(Card, { title: 'Distance' }, out('Metres', m.toFixed(1) + ' m'), out('Feet', (m * 3.28084).toFixed(1) + ' ft'))),
+    h('p', { key: 'n', className: 'qs-hint' }, 'The desk runs at 96,000 samples a second, so 1 ms is 96 samples. Distances use the speed of sound at the temperature set here (' + soundSpeed().toFixed(1) + ' m/s).')];
 }
 function ProcBody(c) {
-  var id = c.id, t = M.procTab;
+  var t = M.procTab;
   if (t === 'fxunit') return [h('p', { key: 'fxh', className: 'qs-hint' }, c.name + ' belongs to FX unit ' + (unitOf(c) + 1) + '. The FX screen has the full unit, its Library and its routing.')].concat(FxFront(unitOf(c)));
-  if (t === 'source') {
-    var arm = M.armed48 === id;
-    return [
-      c.kind === 'in' ? h(PatchSelect, { key: 'ps', id: c.id }) : null,
-      h('p', { key: 'h', className: 'qs-hint' }, 'Source: ' + (c.kind === 'in' ? sockShort(c.socket) + preampNote(c) : (c.socket || '') + '.')),
-      h('div', { key: 'p', className: 'qs-params' },
-        c.kind === 'in' ? [
-          h(HoldAct, { key: '48', pressed: c.ph48, led: true, arm: arm,
-            onHold: function () { c.ph48 = !c.ph48; M.armed48 = null; emit('48V ' + (c.ph48 ? 'on' : 'off') + ' on ' + c.name + '.'); },
-            onTap: function () { if (arm || c.ph48) { c.ph48 = !c.ph48; M.armed48 = null; emit('48V ' + (c.ph48 ? 'on' : 'off') + ' on ' + c.name + '.'); } else { M.armed48 = id; emit('48V: touch and hold it, or press again to confirm.'); setTimeout(function () { if (M.armed48 === id) { M.armed48 = null; emit(); } }, 3000); } }, aria: arm ? 'Confirm 48V phantom power, press again to confirm' : '48V phantom power' }, arm ? 'Confirm 48V' : '48V'),
-          h(Toggle, { key: 'pad', on: c.pad, onClick: function () { c.pad = !c.pad; emit('Pad ' + (c.pad ? 'in (\u221220 dB).' : 'out.')); }, aria: 'Pad' }, 'Pad'),
-          h(ParamBtn, { key: 'g', d: P(id, 'gain', 'Gain', 0, 60, 1, function (v) { return v + ' dB'; }) })] : null,
-        h(ParamBtn, { key: 't', d: P(id, 'trim', 'Trim', -24, 24, 0.5, function (v) { return sgn(v) + ' dB'; }, false, 0) }),
-        h(Toggle, { key: 'pol', on: c.pol, onClick: function () { c.pol = !c.pol; emit(); }, aria: 'Pol \u00D8, polarity invert' }, 'Pol \u00D8'),
-        c.kind === 'st' ? h(Key, { key: 'img', onClick: function () { var L = ['L/R', 'R/L', 'L-Pol/R', 'R-Pol/L', 'Mono', 'L/L', 'R/R', 'M/S']; c.image = L[(L.indexOf(c.image) + 1) % L.length]; emit('Stereo image: ' + c.image + '.'); } }, 'Image: ' + c.image) : null,
-        c.kind === 'st' ? h(ParamBtn, { key: 'w', d: P(id, 'width', 'Width', 0, 100, 1, function (v) { return v + '%'; }) }) : null),
-      c.kind === 'in' ? h('div', { key: 'ga', className: 'qs-params' },
-        h(Key, { onClick: function () { autoSet(c); }, aria: 'Gain Assistant Auto Set' }, 'Auto Set'),
-        h('p', { className: 'qs-hint' }, 'Auto Set listens to the input for 3 seconds and sets the preamp so the signal peaks around 0 dB on the meters (sound must be on).')) : null,
-      h('div', { key: 'tube', className: 'qs-blk' },
-        h('div', { className: 'qs-blk-h' }, h('h3', null, 'Tube Stage (DEEP preamp add-on)'),
-          c.tube.added ? h(Toggle, { on: c.tube.on, onClick: function () { c.tube.on = !c.tube.on; emit('Tube Stage ' + (c.tube.on ? 'on.' : 'off.')); }, aria: 'Tube Stage on' }, 'On')
-            : addonOn('tube') ? h(Key, { onClick: function () { c.tube.added = true; c.tube.on = true; emit('Tube Stage added to ' + c.name + '.'); } }, '+ Tube Stage')
-            : h('span', { className: 'qs-hint' }, 'Add-on off: turn it on in UTILITY > General > Add-Ons.')),
-        c.tube.added ? h('div', { className: 'qs-params' },
-          h(Key, { onClick: function () { var L = ['Clean', 'Warm', 'Hot']; c.tube.mode = L[(L.indexOf(c.tube.mode) + 1) % 3]; emit('Tube mode: ' + c.tube.mode + '.'); } }, 'Mode: ' + c.tube.mode),
-          h(ParamBtn, { d: P(id, 'tube.fine', 'Fine adj.', 0, 100, 1, function (v) { return v + '%'; }) }),
-          h(ParamBtn, { d: P(id, 'tube.level', 'Level', -18, 18, 0.5, function (v) { return sgn(v) + ' dB'; }, false, 0) })) : h('p', { className: 'qs-hint' }, 'Reacts to input level, so set the preamp first. Mode names here are illustrative.'))];
-  }
+  if (t === 'source') return SourceBody(c);
   if (t === 'gate') return GateBody(c);
   if (t === 'eq') return [h(EqGraph, { key: 'g', c: c }), h(EqParams, { key: 'p', c: c })];
-  if (t === 'comp') {
-    var cp = c.comp, cm = compModel(cp), want = COMPM[cp.model] || COMPM.std, std = cm === COMPM.std;
-    function rTxt(v) { return v === 'all' ? 'All buttons' : v >= 20 ? '\u221E:1' : v + ':1'; }
-    function step(label, key, list, fmt) {   /* stepped control: each press moves to the next value */
-      var cur = key === 'ratio' ? (cp.allb ? 'all' : cp.ratio) : key === 'rel' && cp.relAuto ? 'auto' : cp[key], i = list.indexOf(cur);
-      return h(Key, { key: key, onClick: function () { var v = list[(i + 1) % list.length];
-        if (key === 'ratio') { cp.allb = v === 'all'; if (v !== 'all') cp.ratio = v; else cp.ratio = 20; }
-        else if (key === 'rel') { cp.relAuto = v === 'auto'; if (v !== 'auto') cp.rel = v; }
-        else cp[key] = v;
-        emit(label + ': ' + fmt(v) + '.'); } }, label + ': ' + fmt(cur)); }
-    var ctl = std ? [
-      h(Key, { key: 'rms', onClick: function () { cp.rms = !cp.rms; emit(cp.rms ? 'RMS detection.' : 'Peak detection.'); } }, cp.rms ? 'RMS' : 'Peak'),
-      h(Key, { key: 'knee', onClick: function () { cp.soft = !cp.soft; emit(cp.soft ? 'Soft knee.' : 'Hard knee.'); } }, cp.soft ? 'Soft knee' : 'Hard knee'),
-      h(ParamBtn, { key: 'thr', d: P(id, 'comp.thr', 'Threshold', -64, 0, 1, thrTxt) }),
-      h(ParamBtn, { key: 'ratio', d: P(id, 'comp.ratio', 'Ratio', 1, 20, 0.1, function (v) { return v >= 20 ? '\u221E:1' : v.toFixed(1) + ':1'; }, true) }),
-      h(ParamBtn, { key: 'att', d: P(id, 'comp.att', 'Attack', 0.03, 300, 0, msTxt, true) }),
-      h(ParamBtn, { key: 'rel', d: P(id, 'comp.rel', 'Release', 50, 2000, 0, msTxt, true) })]
-      : cm.opto ? [
-      h(ParamBtn, { key: 'thr', d: P(id, 'comp.thr', 'Threshold', -64, 0, 1, thrTxt) }),
-      h(Key, { key: 'mode', onClick: function () { cp.ratio = cp.ratio > 6 ? 3 : 10; emit(cp.ratio > 6 ? 'Limit mode.' : 'Compress mode.'); } }, cp.ratio > 6 ? 'Mode: Limit' : 'Mode: Compress')]
-      : [h(ParamBtn, { key: 'thr', d: P(id, 'comp.thr', 'Threshold', -64, 0, 1, thrTxt) }),
-        cm.ratios ? step('Ratio', 'ratio', cm.ratios, rTxt) : h(ParamBtn, { key: 'ratio', d: P(id, 'comp.ratio', 'Ratio', 1, 20, 0.1, function (v) { return v >= 20 ? '\u221E:1' : v.toFixed(1) + ':1'; }, true) }),
-        cm.atts ? step('Attack', 'att', cm.atts, msTxt) : h(ParamBtn, { key: 'att', d: P(id, 'comp.att', 'Attack', 0.03, 300, 0, msTxt, true) }),
-        cm.rels ? step('Release', 'rel', cm.rels, function (v) { return v === 'auto' ? 'Auto' : msTxt(v); }) : h(ParamBtn, { key: 'rel', d: P(id, 'comp.rel', 'Release', 50, 2000, 0, msTxt, true) })];
-    return [h('div', { key: 'md', className: 'qs-params' },
-        h('span', { className: 'qs-model' }, 'Model: ', h('strong', null, want.name), want !== cm ? ' (add-on off: plays as the standard compressor)' : null),
-        h(Key, { onClick: function () { M.lib.open = true; M.lib.scope = 'proc'; M.lib.src = 'factory'; M.lib.sel = 0; emit('Library open: recall a compressor model from the Factory items.'); } }, 'Change model\u2026')),
-      h('div', { key: 'r', className: 'qs-params' },
-      h(Toggle, { on: cp.on, onClick: function () { inKey('comp'); }, aria: (cp.on ? 'Comp In' : 'Comp Out') + ', compressor' }, cp.on ? 'Comp In' : 'Comp Out'),
-      ctl,
-      h(ParamBtn, { d: P(id, 'comp.gain', 'Gain', 0, 18, 0.5, function (v) { return sgn(v) + ' dB'; }) })),
-      h('div', { key: 'pp', className: 'qs-params' },
-        h(Toggle, { on: cp.par, onClick: function () { cp.par = !cp.par; emit('Parallel path ' + (cp.par ? 'in.' : 'out.')); }, aria: 'Parallel path' }, 'Parallel path'),
-        cp.par ? h(ParamBtn, { d: P(id, 'comp.dry', 'Dry', -60, 0, 0.5, dbTxt) }) : null,
-        cp.par ? h(ParamBtn, { d: P(id, 'comp.wet', 'Wet', -60, 0, 0.5, dbTxt) }) : null),
-      h(CompView, { key: 'v', c: c }),
-      h(SideChain, { key: 'sc', c: c, block: 'comp' }),
-      h('p', { key: 'n', className: 'qs-hint' }, 'Release above 1 s plays as 1 s here (a browser limit). With another key source or a key filter, this simulator runs the compressor at control rate (every 8 ms), so its fastest attacks are slower than on the desk. Models other than the standard compressor stand in for the desk\u2019s optional add-ons; how they sound here is illustrative.')];
-  }
-  if (t === 'delay') {
-    var temp = M.temp, cms = 331.3 * Math.sqrt(1 + temp / 273.15), ms = c.delay.ms, m = cms * ms / 1000;
-    var shown = { ms: msTxt(ms), m: m.toFixed(2) + ' m', ft: (m * 3.28084).toFixed(2) + ' ft', samples: Math.round(ms * 96) + ' samples' }[M.unit];
-    return [h('div', { key: 'r', className: 'qs-params' },
-      h(ParamBtn, { d: P(id, 'delay.ms', 'Delay', 0, isSource(c) ? 341 : 682, 0.1, function () { return shown; }) }),
-      ['ms', 'm', 'ft', 'samples'].map(function (u) { return h(Key, { key: u, pressed: M.unit === u, onClick: function () { M.unit = u; emit('Delay shown in ' + u + '.'); } }, u); }),
-      h(ParamBtn, { d: { id: '__temp', path: 'temp', name: 'Temperature', min: -20, max: 40, step: 1, fmt: function (v) { return v + ' \u00B0C (' + Math.round(v * 9 / 5 + 32) + ' \u00B0F)'; } } })),
-      h('p', { key: 'n', className: 'qs-hint' }, 'The desk runs at 96,000 samples a second, so 1 ms is 96 samples. Distances use the speed of sound at the temperature set here (' + cms.toFixed(1) + ' m/s); temperature runs from \u221220 to +40 \u00B0C as in the manual.')];
-  }
-  if (t === 'insert') return InsertBody(c);
+  if (t === 'comp') return CompBody(c);
+  if (t === 'delay') return DelayBody(c);
+  if (t === 'insert') return h(InsertBody, { key: c.id, c: c });
   if (t === 'geq') return GeqBody(c);
   return null;
 }
@@ -2493,35 +2748,16 @@ function defineTemps() {
 }
 defineTemps();
 
-function GateState(p) { useMeters(); var c = C(p.id), st = lv(p.id); var open = !c.gate.on || st.gate !== false;
-  /* Plain text, not a live region: it follows the meters and can change many times a second with drums. */
-  return h('p', { className: 'qs-hint' }, !Engine.audible(p.id) ? 'No signal on this channel.' : c.gate.on && c.gate.type === 'exp' ? (open ? '\u25CF Above the threshold: no expansion' : '\u25CB Below the threshold: expanding') : c.gate.on ? (open ? '\u25CF Gate open' : '\u25CB Gate closed (' + c.gate.depth + ' dB down)') : 'Gate out: signal passes.'); }
-function CompView(p) {
-  useMeters();
-  var c = p.c, cp = c.comp, gr = Engine.on ? Math.abs(lv(c.id).gr || 0) : 0, W = 180, H = 150;
-  function y(db) { return H - (db + 60) / 60 * H; } function x(db) { return (db + 60) / 60 * W; }
-  var pts = [];
-  var rr = compRatio(cp);
-  for (var i = -60; i <= 0; i += 1) { var o = i < cp.thr ? i : cp.thr + (i - cp.thr) / rr; pts.push(x(i).toFixed(1) + ',' + y(Math.min(o + cp.gain, 0)).toFixed(1)); }
-  return h('div', { className: 'qs-dyn' },
-    h('svg', { className: 'qs-graph', viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': compModel(cp).name + ' curve: threshold ' + thrTxt(cp.thr) + ', ' + (cp.allb ? 'all-buttons mode' : 'ratio ' + (+rr).toFixed(1) + ' to 1') },
-      [0, -20].map(function (m) { var g = m - REF; return h('g', { key: m }, h('line', { className: 'grid', x1: 0, y1: y(g), x2: W, y2: y(g) }), h('line', { className: 'grid', x1: x(g), y1: 0, x2: x(g), y2: H }), h('text', { className: 'lbl', x: 3, y: y(g) - 3 }, m), h('text', { className: 'lbl', x: x(g) - 3, y: H - 4, textAnchor: 'end' }, m)); }),
-      h('line', { className: 'zero', x1: 0, y1: H, x2: W, y2: 0 }),
-      h('line', { className: 'thr', x1: x(cp.thr), y1: 0, x2: x(cp.thr), y2: H }),
-      cp.on ? h('polygon', { className: 'area b2', points: x(-60) + ',' + H + ' ' + pts.join(' ') + ' ' + W + ',' + H }) : null,
-      h('polyline', { className: 'curve dyn' + (cp.on ? '' : ' off'), points: pts.join(' ') })),
-    h('div', { className: 'qs-gr' }, h('span', null, 'Gain reduction'), h('div', { className: 'bar', role: 'meter', 'aria-label': 'Gain reduction', 'aria-valuemin': 0, 'aria-valuemax': 30, 'aria-valuenow': gr, 'aria-valuetext': gr.toFixed(1) + ' dB' },
-      h('div', { className: 'fill', style: { width: clamp(gr / 30 * 100, 0, 100) + '%' } })), h('span', { className: 'marks', 'aria-hidden': 'true' }, [30, 20, 10, 0].map(function (n) { return h('span', { key: n }, n ? '\u2212' + n : 0); })), h('span', null, gr.toFixed(1) + ' dB'),
-      h('span', { className: 'qs-hint' }, Engine.audible(c.id) || isMixLike(c) ? (Engine.on ? '' : 'Turn the sound on to see it work.') : 'No signal on this channel.')));
-}
 var EQW = 640, EQH = 240, FLO = 20, FHI = 20000, GMAX = 18;
 function fx(f) { return Math.log(f / FLO) / Math.log(FHI / FLO) * EQW; }
 function xf(x) { return FLO * Math.pow(FHI / FLO, clamp(x / EQW, 0, 1)); }
 function gy(g) { return EQH / 2 - g / GMAX * (EQH / 2 - 10); }
 function yg(y) { return clamp((EQH / 2 - y) / (EQH / 2 - 10) * GMAX, -15, 15); }
+var BANDNAME = ['LF', 'LM', 'HM', 'HF', 'HPF'];
+function eqBand(c) { return M.band === 4 && !c.hpf ? 0 : M.band; }
 function EqGraph(p) {
   useModel(); useMeters();
-  var c = p.c, drag = useRef(null);
+  var c = p.c, sel = eqBand(c);
   /* As on the desk: the PEQ is the yellow curve, the HPF a green one, and each band's own share is tinted in its colour. Redrawn only when the EQ changes, not on every meter tick. */
   var memo = useRef({}), key = JSON.stringify([c.hpf, c.peq.on, c.peq.bands]);
   if (memo.current.key !== key) {
@@ -2533,23 +2769,23 @@ function EqGraph(p) {
     }
     memo.current = { key: key, peq: P0.join(' '), hpf: H0.join(' '), bands: B0.map(function (x) { return x.join(' '); }) };
   }
-  var cv = memo.current, base = '0,' + gy(0) + ' ', end = ' ' + EQW + ',' + gy(0);
-  var rta = null;
-  if (c.peq.rta) { var d = Engine.rta(c.id); if (d) { var sr = Engine.sampleRate(), bins = d.length, rp = []; for (var k = 1; k < bins; k += Math.max(1, Math.floor(k / 24))) { var fq = k * sr / 2 / bins; if (fq < FLO || fq > FHI) continue; rp.push(fx(fq).toFixed(1) + ',' + clamp(EQH - (d[k] + 100) / 80 * EQH, 0, EQH).toFixed(1)); } rta = rp.join(' '); } }
-  /* On touch, hold a band point and then drag it; a swipe across the graph scrolls the page. */
-  var touch = S.useTouch({ start: function (i) { if (M.locked) return null; setBand(i); drag.current = { i: i }; emit(); return i; }, move: function (i, up, e) { moveBand(e); } }), svg = touch.ref;
-  function onMove(e) { if (S.isTouch(e)) touch.move(e); else moveBand(e); }
-  function stop() { touch.end(); drag.current = null; }
-  function moveBand(e) {
-    if (!drag.current || M.locked) return;
-    var r = svg.current.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * EQW, y = (e.clientY - r.top) / r.height * EQH;
-    var b = c.peq.bands[drag.current.i]; b.f = Math.round(xf(x)); if (b.type !== 'hpf' && b.type !== 'lpf') b.g = Math.round(yg(y) * 2) / 2; emit();
+  var cv = memo.current, base = '0,' + gy(0) + ' ', end = ' ' + EQW + ',' + gy(0), rta = c.peq.rta ? rtaPts(c.id) : null;
+  function moveBand(i, x, y) {
+    if (i === 4) { c.hpf.f = Math.round(clamp(xf(x * EQW), 20, 2000)); return emit(); }
+    var b = c.peq.bands[i]; b.f = Math.round(xf(x * EQW)); if (b.type !== 'hpf' && b.type !== 'lpf') b.g = Math.round(yg(y * EQH) * 2) / 2; emit();
   }
-  var grid = [50, 100, 200, 500, 1000, 2000, 5000, 10000];
-  return h('svg', { ref: svg, className: 'qs-graph', viewBox: '0 0 ' + EQW + ' ' + EQH, role: 'group', 'aria-label': 'EQ graph for ' + c.name + '. Each band is a draggable point; focus one and use the arrow keys.',
-      onPointerMove: onMove, onPointerUp: stop, onPointerCancel: stop, onPointerLeave: stop, onContextMenu: touch.menu },
-    grid.map(function (g) { return h('g', { key: g }, h('line', { className: 'grid', x1: fx(g), y1: 0, x2: fx(g), y2: EQH }), h('text', { className: 'lbl', x: fx(g) + 3, y: 12 }, g >= 1000 ? g / 1000 + 'k' : g)); }),
-    [12, 6, 0, -6, -12].map(function (g) { return h('g', { key: g }, h('line', { className: 'grid', x1: 0, y1: gy(g), x2: EQW, y2: gy(g) }), h('text', { className: 'lbl', x: 3, y: gy(g) - 3 }, (g > 0 ? '+' : '') + g)); }),
+  var g = useGraphDrag(function (i) { setBand(i); emit(); }, moveBand, function (x, y) { return closest(c.peq.bands.map(function (b, i) { return [i, fx(b.f) - x * EQW, gy(b.type === 'hpf' || b.type === 'lpf' ? 0 : b.g) - y * EQH]; }).concat(c.hpf ? [[4, fx(c.hpf.f) - x * EQW, gy(-3) - y * EQH]] : [])); }), grid = [50, 100, 200, 500, 1000, 2000, 5000, 10000];
+  function point(i, cx, cy, say, keys) {
+    return h('g', Object.assign({ key: i, tabIndex: M.locked ? -1 : 0, role: 'slider', 'aria-label': BANDNAME[i] + ' band point on the graph', 'aria-valuetext': say,
+        onFocus: function () { if (sel !== i) { setBand(i); emit(); } },
+        onKeyDown: function (e) { var k = { ArrowUp: [0, 1], ArrowDown: [0, -1], ArrowRight: [1, 0], ArrowLeft: [-1, 0] }[e.key]; if (!k || M.locked) return; e.preventDefault(); keys(k[0], k[1]); emit(); } }, g.down(i)),
+      h('circle', { className: 'hit', cx: cx, cy: cy, r: 26 }), sel === i ? h('circle', { className: 'halo', cx: cx, cy: cy, r: 24 }) : null,
+      h('circle', { className: 'pt p' + i, cx: cx, cy: cy, r: 13 }),
+      h('text', { className: 'ptl', x: cx, y: cy + 4, textAnchor: 'middle' }, i === 4 ? 'HPF' : BANDNAME[i]));
+  }
+  return h('div', { className: 'eqp' }, h('svg', Object.assign({ className: 'qs-graph', viewBox: '0 0 ' + EQW + ' ' + EQH, role: 'group', 'aria-label': 'EQ graph for ' + c.name + '. Each band is a draggable point; focus one and use the arrow keys.' }, g.svg),
+    grid.map(function (x) { return h('g', { key: x }, h('line', { className: 'grid', x1: fx(x), y1: 0, x2: fx(x), y2: EQH }), h('text', { className: 'lbl', x: fx(x) + 3, y: 13 }, x >= 1000 ? x / 1000 + 'k' : x)); }),
+    [12, 6, 0, -6, -12].map(function (x) { return h('g', { key: x }, h('line', { className: 'grid', x1: 0, y1: gy(x), x2: EQW, y2: gy(x) }), h('text', { className: 'lbl', x: 3, y: gy(x) - 3 }, String(x).replace('-', '\u2212'))); }),
     h('line', { className: 'zero', x1: 0, y1: gy(0), x2: EQW, y2: gy(0) }),
     rta ? h('polyline', { className: 'rta', points: rta }) : null,
     cv.hpf ? h('polygon', { className: 'area b-hpf', points: base + cv.hpf + end }) : null,
@@ -2557,45 +2793,42 @@ function EqGraph(p) {
     cv.hpf ? h('polyline', { className: 'curve hpf', points: cv.hpf }) : null,
     h('polyline', { className: 'curve' + (c.peq.on ? '' : ' off'), points: cv.peq }),
     c.peq.bands.map(function (b, i) {
-      var cx = fx(b.f), cy = gy(b.type === 'hpf' || b.type === 'lpf' ? 0 : b.g), nm = ['LF', 'LM', 'HM', 'HF'][i];
-      return h('g', { key: i, tabIndex: M.locked ? -1 : 0, role: 'slider', 'aria-label': nm + ' band point on the graph', 'aria-valuetext': hz(b.f) + ', ' + sgn(b.g) + ' dB, ' + b.type,
-          onFocus: function () { if (M.band !== i) { setBand(i); emit(); } },
-          onKeyDown: function (e) {
-            if (M.locked) return;
-            var k = e.key; if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].indexOf(k) < 0) return; e.preventDefault();
-            if (k === 'ArrowUp' || k === 'ArrowDown') b.g = clamp(b.g + (k === 'ArrowUp' ? 0.5 : -0.5), -15, 15);
-            else b.f = Math.round(clamp(b.f * Math.pow(2, (k === 'ArrowRight' ? 1 : -1) / 12), 20, 20000)); emit();
-          },
-          onPointerDown: function (e) { if (M.locked) return; if (S.isTouch(e)) return touch.down(e, i); drag.current = { i: i }; setBand(i); e.currentTarget.parentNode.setPointerCapture && svg.current.setPointerCapture(e.pointerId); emit(); } },
-        M.band === i ? h('circle', { className: 'halo', cx: cx, cy: cy, r: 20 }) : null,
-        h('circle', { className: 'pt p' + i, cx: cx, cy: cy, r: 13 }),
-        h('text', { className: 'ptl', x: cx - 9, y: cy + 4 }, nm));
-    }));
+      return point(i, clamp(fx(b.f), 13, EQW - 13), gy(b.type === 'hpf' || b.type === 'lpf' ? 0 : b.g), hz(b.f) + ', ' + sgn(b.g) + ' dB, ' + b.type, function (x, y) { if (y) b.g = clamp(b.g + y * 0.5, -15, 15); else b.f = Math.round(clamp(b.f * Math.pow(2, x / 12), 20, 20000)); });
+    }),
+    c.hpf ? point(4, clamp(fx(c.hpf.f), 13, EQW - 13), gy(-3), hz(c.hpf.f) + ', ' + c.hpf.slope + ' dB per octave, ' + (c.hpf.on ? 'in' : 'out'), function (x, y) { if (x) c.hpf.f = Math.round(clamp(c.hpf.f * Math.pow(2, x / 12), 20, 2000)); }) : null),
+    h(PageSide, { c: c, at: 'eq', rta: c.peq }));
+}
+/* The meter and RTA key at the right of the EQ, GEQ and FBA pages. */
+function PageSide(p) {
+  return h('div', { className: 'psd' }, h(StageVu, { id: p.c.id, at: p.at, marks: true, name: 'Level after this block' }),
+    h(Key, { pressed: !!p.rta.rta, onClick: function () { p.rta.rta = !p.rta.rta; emit('RTA ' + (p.rta.rta ? 'on: the gray line shows the sound\u2019s spectrum.' : 'off.')); }, aria: 'RTA ' + (p.rta.rta ? 'On' : 'Off') + ', real-time analyzer' }, 'RTA ' + (p.rta.rta ? 'On' : 'Off')), p.children);
 }
 var BANDTYPES = { shelf: 'Shelf', bell: 'Bell', hpf: 'HPF', lpf: 'LPF' };
+/* The shape of a band, drawn like the desk's shape key. */
+var BANDSHAPE = { bell: 'M1 8H7C10 8 10 2 13 2S16 8 19 8H25', shelf0: 'M1 3H8C12 3 12 11 16 11H25', shelf3: 'M1 11H10C14 11 14 3 18 3H25', hpf: 'M3 13C6 4 9 4 12 4H25', lpf: 'M1 4H14C17 4 20 4 23 13' };
 function bandParam(id, i, f) {
-  var b = C(id).peq.bands[i], nm = ['LF', 'LM', 'HM', 'HF'][i], at = 'peq.bands.' + i + '.' + f;
+  if (i === 4) return f === 'f' && C(id).hpf ? P(id, 'hpf.f', 'HPF freq', 20, 2000, 0, hz, true) : null;
+  var b = C(id).peq.bands[i], nm = BANDNAME[i], at = 'peq.bands.' + i + '.' + f;
   return f === 'f' ? P(id, at, nm + ' freq', 20, 20000, 0, hz, true)
     : f === 'w' ? (b.type === 'bell' ? P(id, at, nm + ' width', 0.11, 1.5, 0.01, function (v) { return v.toFixed(2) + ' oct'; }) : null)
     : b.type !== 'hpf' && b.type !== 'lpf' ? P(id, at, nm + ' gain', -15, 15, 0.5, function (v) { return sgn(v) + ' dB'; }) : null;
 }
 /* Choosing a band moves the touchscreen rotary to the same setting of that band. */
 function setBand(i) {
-  var d = M.param, m = d && /^peq\.bands\.(\d)\.(\w)$/.exec(d.path);
+  var d = M.param, m = d && (/^peq\.bands\.(\d)\.(\w)$/.exec(d.path) || (d.path === 'hpf.f' && [0, 4, 'f']));
   M.band = i; if (m && +m[1] !== i) M.param = d.id === M.sel ? bandParam(d.id, i, m[2]) : null;
 }
 function EqParams(p) {
-  var c = p.c, id = c.id, i = M.band, b = c.peq.bands[i], nm = ['LF', 'LM', 'HM', 'HF'][i];
-  var types = i === 0 ? ['shelf', 'bell', 'hpf'] : i === 3 ? ['shelf', 'bell', 'lpf'] : null;
-  return h('div', { className: 'qs-params' },
-    c.hpf ? h(Toggle, { on: c.hpf.on, onClick: function () { inKey('hpf'); }, aria: (c.hpf.on ? 'HPF In' : 'HPF Out') + ', high-pass filter' }, c.hpf.on ? 'HPF In' : 'HPF Out') : null,
-    c.hpf ? h(ParamBtn, { d: P(id, 'hpf.f', 'HPF freq', 20, 2000, 0, hz, true) }) : null,
-    c.hpf ? h(Key, { onClick: function () { c.hpf.slope = { 12: 18, 18: 24, 24: 12 }[c.hpf.slope]; emit('HPF slope ' + c.hpf.slope + ' dB per octave.'); }, aria: c.hpf.slope + ' dB/oct, HPF slope. Press to change' }, c.hpf.slope + ' dB/oct') : null,
-    h(Toggle, { on: c.peq.on, onClick: function () { inKey('peq'); }, aria: (c.peq.on ? 'PEQ In' : 'PEQ Out') + ', parametric EQ' }, c.peq.on ? 'PEQ In' : 'PEQ Out'),
-    ['LF', 'LM', 'HM', 'HF'].map(function (n, k) { return h(Key, { key: n, small: true, col: BANDCOL[k], pressed: i === k, onClick: function () { setBand(k); emit(); } }, n); }),
-    types ? h(Key, { onClick: function () { b.type = types[(types.indexOf(b.type) + 1) % 3]; emit(nm + ' type: ' + b.type + '.'); }, aria: 'Type: ' + BANDTYPES[b.type] + ', ' + nm + ' band. Press to change' }, 'Type: ' + BANDTYPES[b.type]) : null,
-    ['f', 'w', 'g'].map(function (f) { var d = bandParam(id, i, f); return d ? h(ParamBtn, { key: f, d: d }) : null; }),
-    h(Toggle, { on: c.peq.rta, onClick: function () { c.peq.rta = !c.peq.rta; emit('RTA ' + (c.peq.rta ? 'on' : 'off') + '.'); }, aria: 'RTA, real-time analyser' }, 'RTA'));
+  var c = p.c, id = c.id, i = eqBand(c), hp = i === 4, b = hp ? null : c.peq.bands[i], nm = BANDNAME[i];
+  var types = i === 0 ? ['shelf', 'bell', 'hpf'] : i === 3 ? ['shelf', 'bell', 'lpf'] : null, shape = b && h('svg', { viewBox: '0 0 26 14', width: 26, height: 14, 'aria-hidden': 'true' }, h('path', { d: BANDSHAPE[b.type === 'shelf' ? 'shelf' + i : b.type] }));
+  return h('div', { className: 'eqb' },
+    c.hpf ? h('div', { className: 'g', role: 'group', 'aria-label': 'High-pass filter' }, h(Key, { small: true, col: 'green', className: 'bn', pressed: hp, onClick: function () { setBand(4); emit(); } }, 'HPF'), h(InKey, { on: c.hpf.on, name: 'high-pass filter', onClick: function () { inKey('hpf'); } })) : null,
+    h('div', { className: 'g bands', role: 'group', 'aria-label': 'Bands' }, [0, 1, 2, 3].map(function (k) { return h(Key, { key: k, small: true, className: 'bn', col: BANDCOL[k], pressed: i === k, onClick: function () { setBand(k); emit(); } }, BANDNAME[k]); })),
+    h('div', { className: 'g vals', role: 'group', 'aria-label': nm + ' settings' },
+      hp ? h(Key, { onClick: function () { c.hpf.slope = { 12: 18, 18: 24, 24: 12 }[c.hpf.slope]; emit('HPF slope ' + c.hpf.slope + ' dB per octave.'); }, aria: c.hpf.slope + ' dB/oct, HPF slope. Press to change' }, c.hpf.slope + ' dB/oct')
+        : types ? h(Key, { className: 'shp', onClick: function () { b.type = types[(types.indexOf(b.type) + 1) % 3]; M.param = null; emit(nm + ' type: ' + b.type + '.'); }, aria: BANDTYPES[b.type] + ', type of the ' + nm + ' band. Press to change' }, shape) : h('span', { className: 'shp', role: 'img', 'aria-label': 'Bell' }, shape),
+      ['w', 'f', 'g'].map(function (f) { var d = bandParam(id, i, f); return d ? h(ParamBtn, { key: f, d: d, label: { w: 'Width', f: 'Freq', g: 'Gain' }[f] }) : null; })),
+    h('div', { className: 'g', role: 'group', 'aria-label': 'Parametric EQ' }, h(InKey, { on: c.peq.on, cap: 'PEQ', name: 'parametric EQ', onClick: function () { inKey('peq'); } })));
 }
 function TouchRotary() {
   if (M.param && paramVal(M.param) == null) M.param = null;
@@ -2624,86 +2857,103 @@ function autoSet(c) {
 }
 
 /* ------------------------------------------------------------------ screen: routing */
+function sendCols(c, k) { return k === 'mix' ? range(1, MIXES).map(function (n) { return 'mx' + n; }) : range(1, FXN).map(function (n) { return 'fx' + n; }).filter(function (mid) { return !feedsOwnUnit(c, mid); }); }
+/* The small pictures on the Routing tabs: levels as bars, with a green dot for pre-fade, magenta for post-fade and blue for a group. */
+function MiniBars(p) {
+  return h('span', { className: 'mb', 'aria-hidden': 'true' }, p.list.map(function (x, i) { return h('i', { key: i, className: (x.on ? '' : 'off') }, h('b', { className: x.grp ? 'g' : x.pre ? 'p' : 'q' }), x.grp ? null : h('em', { style: { '--at': clamp((x.lvl + 60) / 70, 0, 1).toFixed(2) } })); }));
+}
+function Boxes(p) { return h('span', { className: 'bx', 'aria-hidden': 'true' }, range(1, 8).map(function (n) { return h('i', { key: n, className: p.list.indexOf(n) >= 0 ? 'on' : '' }); })); }
+function RouteThumb(c, k) {
+  if (k === 'dout') return h('span', { className: 'vl bar', style: { '--at': paramAt(doutP(c), c.dout).toFixed(3) } }, dbTxt(c.dout));
+  if (k === 'dcamg') return h('span', { className: 'dm' }, h(Boxes, { list: c.dca || [] }), h('span', null, 'MG Assign'), h(Boxes, { list: c.mg || [] }));
+  if (k === 'lr') return h(MiniBars, { list: [{ on: c.lrOn, lvl: c.fader }] });
+  if (k === 'mix' || k === 'fx') return h(MiniBars, { list: sendCols(c, k).map(function (m) { var s = c.sends[m], d = C(m); return { on: s.on, lvl: s.lvl, pre: s.pre && d.kind === 'mix', grp: d.kind === 'mix' && d.type === 'grp' }; }) });
+  if (k === 'settings') return balOf(c) ? h('span', { className: 'vl' }, h('span', { className: 'sm' }, 'Output Bal'), ' ', panTxt(c.bal)) : null;
+  if (k === 'mtxs' || k === 'mtxsrc') return h(MiniBars, { list: mtxPairs(c, k).map(function (q) { var s = C(q[0]).msends[q[1]]; return { on: s.on, lvl: s.lvl, pre: s.pre }; }) });
+  if (k === 'members') return h('span', { className: 'vl' }, dcaMembers(+c.id.slice(3)).length + ' assigned');
+  return null;
+}
+function balOf(c) { return c.kind === 'lr' || (c.kind === 'mix' && c.stereo); }
+function doutP(c) { return P(c.id, 'dout', 'Direct Out Level', -60, 10, 0.5, dbTxt); }
+function mtxPairs(c, k) { return k === 'mtxs' ? range(1, MTX).map(function (n) { return [c.id, 'mtx' + n]; }) : MIXDEST.map(function (m) { return [m, c.id]; }); }
+function dcaMembers(n) { return Object.keys(M.ch).filter(function (k) { return (C(k).dca || []).indexOf(n) >= 0; }); }
 function RouteScreen() {
-  var c = C(M.sel);
-  var tabs = c.kind === 'dca' ? [['members', 'Members']] : isSource(c) ? [['dout', 'Direct Out'], ['lr', 'Main LR'], ['mix', 'Mix 1\u201312'], ['fx', 'FX 1\u20134'], ['dcamg', 'DCA/MG']] : [['settings', 'Settings'], ['dcamg', 'DCA/MG']];
-  if (c.kind === 'lr' || c.kind === 'mix') tabs = [['settings', 'Settings'], ['mtxs', 'Matrix sends'], ['dcamg', 'DCA/MG']];
-  if (c.kind === 'mtx') tabs = [['settings', 'Settings'], ['mtxsrc', 'Sources']];
-  if (!tabs.some(function (t) { return t[0] === M.routeTab; })) M.routeTab = tabs[0][0];
-  return h('div', { className: 'qs-body' },
-    h(Tabs, { label: 'Routing', value: M.routeTab, tabs: tabs.map(function (t) { return [t[0], t[1], { members: 'dca', dout: 'output', lr: 'main', mix: 'mix', fx: 'wave', dcamg: 'dca', settings: 'gear', mtxs: 'net', mtxsrc: 'input' }[t[0]]]; }), onPick: function (k) { M.routeTab = k; M.param = null; emit(); } }),
-    h('div', { className: 'qs-split' }, h('div', { className: 'qs-body', role: 'tabpanel' }, RouteBody(c))));
+  var c = C(M.sel), D = ['dcamg', 'DCA Assign'];
+  var tabs = c.kind === 'dca' ? [['members', 'Members']] : isSource(c) ? [['dout', 'Direct Out'], D, ['lr', 'Main'], ['mix', 'Mix'], ['fx', 'FX']] : c.kind === 'lr' || c.kind === 'mix' ? [['settings', 'Settings'], D, ['mtxs', 'Matrix']] : c.kind === 'mtx' ? [['settings', 'Settings'], D, ['mtxsrc', 'Matrix']] : [['settings', 'Settings'], D];
+  if (!tabs.some(function (t) { return t[0] === M.routeTab; })) M.routeTab = isSource(c) ? 'mix' : tabs[0][0];
+  return h('div', { className: 'qs-body prc' }, h(WithPopup, { pop: M.asg ? h(AssignPop) : null },
+    h('div', { className: 'qs-tabs pt rt' }, h('div', { className: 'ptr ' + (isSource(c) ? 'rin' : c.kind === 'mtx' ? 'rmx' : 'rout'), role: 'tablist', 'aria-label': 'Routing', onKeyDown: tabKeys }, tabs.map(function (t) {
+      var sel = M.routeTab === t[0];
+      return h('button', { key: t[0], type: 'button', role: 'tab', 'aria-selected': sel, className: 'qs-tab th t-' + t[0], onClick: function () { M.routeTab = t[0]; M.param = null; emit(); } }, h('span', { className: 'hd' }, h('span', { className: 'nm' }, t[1])), ' ', h('span', { className: 'bd' }, RouteThumb(c, t[0]))); }))),
+    h('div', { className: 'qs-body pp', role: 'tabpanel', 'aria-label': tabs.filter(function (t) { return t[0] === M.routeTab; })[0][1] }, RouteBody(c))));
+}
+/* A level drawn as an upright bar with its value under it. Touch it, then turn the touchscreen rotary. */
+function VBar(p) {
+  var d = p.d, v = paramVal(d), on = !!M.param && paramKey(M.param) === paramKey(d);
+  return h('button', { type: 'button', className: 'vb', 'aria-pressed': on, disabled: M.locked, 'aria-label': d.name + ', ' + d.fmt(v) + (on ? ', on the touchscreen rotary' : '. Select to adjust with the touchscreen rotary'),
+    onClick: function () { M.param = on ? null : d; emit(on ? 'Touchscreen rotary released.' : d.name + ' on the touchscreen rotary: turn it, or use the arrow keys on it.'); } },
+    h('span', { className: 'trk', 'aria-hidden': 'true', style: { '--at': paramAt(d, v).toFixed(3) } }), h('span', { className: 'v' }, d.fmt(v)));
+}
+/* One column per mix, as on the desk: name, Pre or Post, On or Off, pan, level. */
+function SendCol(p) {
+  var s = p.s, what = p.what;
+  return h('li', { className: 'scl' }, h('div', { className: 'hd' }, h('strong', null, p.name), ' ', h('span', null, p.sub)),
+    p.pre ? h(Key, { small: true, col: s.pre ? 'green' : 'magenta', className: 'lit', onClick: function () { s.pre = !s.pre; emit(what + (s.pre ? ' pre-fade.' : ' post-fade.')); }, aria: what + ': ' + (s.pre ? 'Pre' : 'Post') + '-fade. Press to change' }, s.pre ? 'Pre' : 'Post') : h('span', { className: 'gap' }),
+    h(Key, { small: true, col: 'blue', pressed: s.on, onClick: function () { s.on = !s.on; emit(p.from + (s.on ? ' assigned to ' : ' unassigned from ') + p.to + '.'); }, aria: 'Assign ' + p.asg + ': ' + (s.on ? 'On' : 'Off') }, s.on ? 'On' : 'Off'),
+    p.pan ? h(PanLine, { d: p.pan }) : h('span', { className: 'gap' }), p.lvl ? h(VBar, { d: p.lvl }) : h('span', { className: 'gap g' }, p.note || null));
+}
+/* Who belongs to a DCA or mute group: opened with View, or renamed with the name key. */
+function groupOf(a) { return a.kind === 'dca' ? { name: C('dca' + a.n).name, key: 'dca', col: 'red' } : { name: M.mgName[a.n - 1], key: 'mg', col: 'green' }; }
+function groupCands() { return Object.keys(M.ch).filter(function (k) { var x = C(k); return isSource(x) || x.kind === 'mix' || x.kind === 'lr' || x.kind === 'mtx' || x.kind === 'fxs'; }); }
+function toggleGroup(x, key, n, name) { var on = (x[key] || []).indexOf(n) >= 0; x[key] = on ? x[key].filter(function (y) { return y !== n; }) : (x[key] || []).concat([n]); emit(x.name + (on ? ' left ' : ' joined ') + name + '.'); }
+function MemberKeys(p) { return h('div', { className: 'grid4' }, groupCands().map(function (k) { var x = C(k); return h(Key, { key: k, small: true, led: true, col: p.col, pressed: (x[p.k] || []).indexOf(p.n) >= 0, onClick: function () { toggleGroup(x, p.k, p.n, p.name); } }, x.name); })); }
+function AssignPop() {
+  useModel(); var a = M.asg, g = groupOf(a);
+  function close() { M.asg = null; emit(); }
+  if (a.what === 'name') return h(Popup, { title: 'Rename ' + g.name, onClose: close }, h(Rename, { label: 'Name', value: g.name, onSave: function (v) { v = v.slice(0, 12); if (a.kind === 'dca') C('dca' + a.n).name = v; else M.mgName[a.n - 1] = v; M.asg = null; emit('Renamed to ' + v + '.'); } }));
+  return h(Popup, { title: g.name + ' members', onClose: close }, h(MemberKeys, { k: g.key, n: a.n, name: g.name, col: g.col }));
 }
 function RouteBody(c) {
   var t = M.routeTab, id = c.id;
   if (t === 'dout') {
     var g = M.dout;
-    return [h('div', { key: 'l', className: 'qs-params' }, h(ParamBtn, { d: P(id, 'dout', 'Direct out level', -60, 10, 0.5, dbTxt) })),
-      h('h3', { key: 'h' }, 'Global direct out settings (all inputs)'),
-      h('div', { key: 'g', className: 'qs-params' },
-        h(Key, { onClick: function () { var L = ['Post-Preamp', 'Post-HPF', 'Post-Gate', 'Insert Return', 'Post-PEQ', 'Post-Comp', 'Post-Delay']; g.source = L[(L.indexOf(g.source) + 1) % L.length]; emit('Direct outs now taken ' + g.source + '.'); } }, 'Source: ' + g.source),
-        [['followMute', 'Follow mute'], ['followFader', 'Follow fader'], ['followDcaMute', 'Follow DCA mute'], ['followDcaFader', 'Follow DCA fader'], ['followMg', 'Follow mute group']].map(function (o) {
-          return h(Toggle, { key: o[0], on: g[o[0]], onClick: function () { g[o[0]] = !g[o[0]]; emit(o[1] + (g[o[0]] ? ' on.' : ' off.')); } }, o[1]); })),
-      h('p', { key: 'n', className: 'qs-hint' }, 'Direct outs are patched to sockets on the I/O screen. Their settings are kept here.')];
+    return [h('div', { key: 'g', className: 'g2' }, h(Card, { title: 'Direct Out' }, h(ParamBtn, { label: 'Level', d: doutP(c) })),
+      h(Card, { title: 'Global Direct Out Settings' }, h(Sel, { label: 'Source', value: g.source, options: ['Post-Preamp', 'Post-HPF', 'Post-Gate', 'Insert Return', 'Post-PEQ', 'Post-Comp', 'Post-Delay'].map(function (x) { return [x, x.replace('-', ' ')]; }), onChange: function (v) { g.source = v; emit('Direct outs now taken ' + v + '.'); } }),
+        h('div', { className: 'three' }, [['followMute', 'Follow Mute'], ['followFader', 'Follow Fader'], ['followDcaMute', 'Follow DCA Mute'], ['followDcaFader', 'Follow DCA Fader'], ['followMg', 'Follow Mute Group']].map(function (o) {
+          return h('div', { key: o[0], className: 'lk' }, h('span', { className: 'cap', 'aria-hidden': 'true' }, o[1]), h(Key, { col: 'blue', pressed: g[o[0]], onClick: function () { g[o[0]] = !g[o[0]]; emit(o[1] + (g[o[0]] ? ' on.' : ' off.')); }, aria: o[1] + ': ' + (g[o[0]] ? 'On' : 'Off') }, g[o[0]] ? 'On' : 'Off')); })))),
+      h('p', { key: 'n', className: 'qs-hint' }, 'The global settings apply to every input. Direct outs are patched to sockets on the I/O screen; here their settings are kept but carry no sound.')];
   }
-  if (t === 'lr') return [h('div', { key: 'r', className: 'qs-params' },
-    h(Toggle, { col: 'blue', on: c.lrOn, onClick: function () { c.lrOn = !c.lrOn; emit(c.name + (c.lrOn ? ' assigned to Main LR.' : ' unassigned from Main LR.')); } }, c.lrOn ? 'Assigned' : 'Not assigned'),
-    h(ParamBtn, { d: P(id, 'fader', 'Level (fader)', -60, 10, 0.5, dbTxt) }),
-    h(ParamBtn, { d: P(id, 'pan', 'Pan', -100, 100, 1, panTxt, false, 0) }))];
-  if (t === 'mix' || t === 'fx') {
-    var list = t === 'mix' ? range(1, MIXES).map(function (n) { return 'mx' + n; }) : range(1, FXN).map(function (n) { return 'fx' + n; }).filter(function (mid) { return !feedsOwnUnit(c, mid); });
-    return h('div', { className: 'qs-scroll' }, h('table', { className: 'qs-table' },
-      h('thead', null, h('tr', null, ['Mix', 'Assign', 'Pre/Post', 'Level', 'Pan'].map(function (x) { return h('th', { key: x, scope: 'col' }, x); }))),
-      h('tbody', null, list.map(function (mid) {
-        var s = c.sends[mid], d = C(mid), grp = d.kind === 'mix' && d.type === 'grp', aux = d.kind === 'mix' && !grp;
-        return h('tr', { key: mid },
-          h('th', { scope: 'row' }, mixLabel(mid)),
-          h('td', null, h(Toggle, { col: 'blue', on: s.on, onClick: function () { s.on = !s.on; emit(c.name + (s.on ? ' assigned to ' : ' unassigned from ') + d.name + '.'); }, aria: 'Assign to ' + d.name + ': ' + (s.on ? 'On' : 'Off') }, s.on ? 'On' : 'Off')),
-          h('td', null, aux ? h(Key, { col: s.pre ? 'green' : 'magenta', className: 'lit', onClick: function () { s.pre = !s.pre; emit(c.name + ' to ' + d.name + (s.pre ? ' pre-fade.' : ' post-fade.')); }, aria: d.name + ' send: ' + (s.pre ? 'pre-fade' : 'post-fade') + '. Press to change' }, s.pre ? 'Pre' : 'Post') : h('span', null, grp ? 'Post (group)' : 'Post')),
-          h('td', null, grp ? h('span', null, 'Follows fader') : h(ParamBtn, { d: P(id, 'sends.' + mid + '.lvl', d.name + ' level', -60, 10, 0.5, dbTxt) })),
-          h('td', null, d.kind === 'mix' && d.stereo && !grp ? h(ParamBtn, { d: P(id, 'sends.' + mid + '.pan', d.name + ' pan', -100, 100, 1, panTxt, false, 0) }) : h('span', null, grp && d.stereo ? 'Follows pan' : '\u2014')));
-      }))));
-  }
-  if (t === 'dcamg') {
-    return [h('h3', { key: 'd' }, 'DCAs'),
-      h('div', { key: 'dr', className: 'qs-params' }, range(1, DCAN).map(function (n) { var on = (c.dca || []).indexOf(n) >= 0; return h(Toggle, { col: 'blue', key: n, on: on, onClick: function () { if (on) c.dca = c.dca.filter(function (x) { return x !== n; }); else c.dca.push(n); emit(c.name + (on ? ' left ' : ' joined ') + C('dca' + n).name + '.'); }, aria: 'Assign to ' + C('dca' + n).name }, C('dca' + n).name); })),
-      h('h3', { key: 'm' }, 'Mute groups'),
-      h('div', { key: 'mr', className: 'qs-params' }, range(1, MGN).map(function (n) { var on = (c.mg || []).indexOf(n) >= 0; return h(Toggle, { col: 'blue', key: n, on: on, onClick: function () { if (on) c.mg = c.mg.filter(function (x) { return x !== n; }); else c.mg.push(n); emit(c.name + (on ? ' left ' : ' joined ') + M.mgName[n - 1] + '.'); }, aria: 'Assign to ' + M.mgName[n - 1] }, M.mgName[n - 1]); })),
-      h('p', { key: 'n', className: 'qs-hint' }, 'A DCA moves the members\u2019 main level and mutes; it carries no audio. Mute groups are switched with the 8 soft keys on the right (set to mute groups 1\u20138 here).')];
-  }
+  if (t === 'lr') return h(Card, { title: 'Main LR', className: 'mnc' }, h('ul', { className: 'scols one flat' }, h(SendCol, { name: 'Main', sub: 'LR', s: { get on() { return c.lrOn; }, set on(v) { c.lrOn = v; } }, what: 'Main LR', from: c.name, to: 'Main LR', asg: 'to Main LR', pan: P(id, 'pan', (c.kind === 'in' ? 'Pan' : 'Balance'), -100, 100, 1, panTxt, false, 0), lvl: P(id, 'fader', 'Main LR level', -60, 10, 0.5, dbTxt) })));
+  if (t === 'mix' || t === 'fx') return [h('ul', { key: 'l', className: 'scols' + (t === 'fx' ? ' four flat' : ''), 'aria-label': 'Sends from ' + c.name }, sendCols(c, t).map(function (mid) {
+      var s = c.sends[mid], d = C(mid), grp = d.kind === 'mix' && d.type === 'grp', aux = d.kind === 'mix' && !grp;
+      return h(SendCol, { key: mid, name: d.name === 'Mix ' + d.num ? 'Mix' + d.num : d.name, sub: grp ? 'Grp' : aux ? 'Aux' : 'FX', s: s, pre: aux, what: d.name + ' send', from: c.name, to: d.name, asg: 'to ' + d.name, pan: d.stereo && aux ? P(id, 'sends.' + mid + '.pan', d.name + ' pan', -100, 100, 1, panTxt, false, 0) : null, lvl: grp ? null : P(id, 'sends.' + mid + '.lvl', d.name + ' level', -60, 10, 0.5, dbTxt) });
+    })), t === 'mix' ? h('p', { key: 'n', className: 'qs-hint' }, 'A group has no send level or Pre/Post: it follows the channel\u2019s fader and pan.') : null];
+  if (t === 'dcamg') return h('div', { className: 'asg' }, [['dca', DCAN, 'red', 'DCA'], ['mg', MGN, 'green', 'Mute group']].map(function (q) {
+    return h('ul', { key: q[0], className: 'row8 r-' + q[2], 'aria-label': q[3] + ' assignment for ' + c.name }, range(1, q[1]).map(function (n) {
+      var a = { kind: q[0], n: n }, G = groupOf(a), on = (c[q[0]] || []).indexOf(n) >= 0;
+      return h('li', { key: n }, h('button', { type: 'button', className: 'nmk', disabled: M.locked, onClick: function () { a.what = 'name'; M.asg = a; emit(); }, 'aria-label': G.name + ', rename' }, G.name),
+        h(Key, { small: true, col: q[2], pressed: on, onClick: function () { toggleGroup(c, q[0], n, G.name); }, aria: 'Assign to ' + G.name }, 'Assign'), h(Key, { small: true, onClick: function () { a.what = 'view'; M.asg = a; emit(); }, aria: 'View members of ' + G.name }, 'View')); })); }),
+    h('p', { className: 'qs-hint' }, 'A DCA moves its members\u2019 main level and mutes them; it carries no audio. Mute groups are switched with soft keys (1\u20138 here).'));
   if (t === 'members') {
-    var dn = +id.slice(3), mem = Object.keys(M.ch).filter(function (k) { return (C(k).dca || []).indexOf(dn) >= 0; });
-    var cands = Object.keys(M.ch).filter(function (k) { var x = C(k); return isSource(x) || x.kind === 'mix' || x.kind === 'lr' || x.kind === 'mtx' || x.kind === 'fxs'; });
-    return [h('div', { key: 'a', className: 'qs-params' },
-      h(ParamBtn, { d: P(id, 'fader', c.name + ' level', -60, 10, 0.5, dbTxt) }),
-      h(Key, { onClick: function () { spillTo(dn); emit(c.name + ' spilled: its ' + mem.length + ' members are on the strips, with the DCA on the last strip.'); } }, 'Spill ' + c.name)),
-      h('p', { key: 'c', className: 'qs-hint' }, mem.length ? 'Members: ' + mem.map(function (k) { return C(k).name; }).join(', ') + '.' : 'No members yet.'),
-      h('div', { key: 'l', className: 'qs-scroll' }, h('div', { className: 'qs-params' }, cands.map(function (k) { var x = C(k), on = (x.dca || []).indexOf(dn) >= 0; return h(Toggle, { col: 'blue', key: k, small: true, on: on, onClick: function () { if (on) x.dca = x.dca.filter(function (y) { return y !== dn; }); else x.dca.push(dn); emit(x.name + (on ? ' left ' : ' joined ') + c.name + '.'); } }, x.name); })))];
+    var dn = +id.slice(3), mem = dcaMembers(dn);
+    return [h('div', { key: 'a', className: 'qs-params' }, h(ParamBtn, { d: P(id, 'fader', c.name + ' level', -60, 10, 0.5, dbTxt) }),
+      h(Key, { onClick: function () { spillTo(dn); emit(c.name + ' spilled: its ' + mem.length + ' members are on the strips, with the DCA on the last strip.'); } }, 'Spill ' + c.name)), h(MemberKeys, { key: 'm', k: 'dca', n: dn, name: c.name, col: 'red' })];
   }
   if (t === 'settings') {
-    var out = [];
-    if (c.kind === 'lr' || (c.kind === 'mix' && c.stereo)) out.push(h(ParamBtn, { key: 'b', d: P(id, 'bal', 'Output balance', -100, 100, 1, panTxt, false, 0) }));
-    if (c.kind === 'mix' || c.kind === 'fxs') {
-      out.push(h(Key, { key: 'on', onClick: function () { Object.keys(M.ch).forEach(function (k) { if (isSource(C(k))) C(k).sends[id].on = true; }); emit('Every channel assigned to ' + c.name + '.'); } }, 'All On'));
-      out.push(h(Key, { key: 'off', onClick: function () { Object.keys(M.ch).forEach(function (k) { if (isSource(C(k))) C(k).sends[id].on = false; }); emit('Every channel unassigned from ' + c.name + '.'); } }, 'All Off'));
-    }
-    if (c.kind === 'mix' && c.type === 'aux') {
-      out.push(h(Key, { key: 'pre', onClick: function () { Object.keys(M.ch).forEach(function (k) { if (isSource(C(k))) C(k).sends[id].pre = true; }); emit('All sends to ' + c.name + ' pre-fade.'); } }, 'All Pre'));
-      out.push(h(Key, { key: 'post', onClick: function () { Object.keys(M.ch).forEach(function (k) { if (isSource(C(k))) C(k).sends[id].pre = false; }); emit('All sends to ' + c.name + ' post-fade.'); } }, 'All Post'));
-      out.push(h(Key, { key: 'src', onClick: function () { var L = ['Post-Preamp', 'Post-PEQ', 'Post-Comp', 'Post-Delay']; c.source = L[(L.indexOf(c.source) + 1) % 4]; emit('Pre-fade sends to ' + c.name + ' taken ' + c.source + '.'); } }, 'Source: ' + c.source));
-    }
-    if (c.kind === 'mix') {
-      out.push(h(Key, { key: 'type', onClick: function () { c.type = c.type === 'aux' ? 'grp' : 'aux'; emit(c.name + ' is now ' + (c.type === 'grp' ? 'a group: it sums its channels into Main LR.' : 'an aux: an independent output.')); } }, c.type === 'grp' ? 'Mode: Group' : 'Mode: Aux'));
-      out.push(h(Key, { key: 'st', disabled: c.num <= 6, onClick: function () { c.stereo = !c.stereo; emit(c.name + (c.stereo ? ' stereo.' : ' mono.')); } }, c.stereo ? 'Stereo' : 'Mono'));
-    }
-    return [h('div', { key: 'p', className: 'qs-params' }, out),
-      c.kind === 'mix' ? h('p', { key: 'n', className: 'qs-hint' }, 'Post-fade send level = send level to the mix + the channel\u2019s level to Main LR (manual). Pairing mixes 1\u20136 into stereo, and Aux/Group mode for all 12, live in SETUP > Config on the desk; the shortcut is here. ' + (c.type === 'aux' ? 'The source point is shown but every pre-fade send is taken after delay in this simulator.' : '')) : null,
-      c.kind === 'fxs' ? h('p', { key: 'f', className: 'qs-hint' }, 'FX sends 1\u20134 feed FX units 1\u20134 by default. Change what feeds a unit on the FX screen, Back panel.') : null];
+    var srcs = Object.keys(M.ch).filter(function (k) { return isSource(C(k)) && C(k).sends[id]; }).map(function (k) { return C(k).sends[id]; }), aux = c.kind === 'mix' && c.type === 'aux';
+    function all(k, v) { srcs.forEach(function (s) { s[k] = v; }); emit('Every send to ' + c.name + (k === 'on' ? (v ? ' assigned.' : ' unassigned.') : (v ? ' pre-fade.' : ' post-fade.'))); }
+    function is(k, v) { return srcs.every(function (s) { return !!s[k] === v; }); }
+    return [h('div', { key: 'g', className: 'g2' }, h(Card, { title: 'Output Balance' }, balOf(c) ? h(PanLine, { word: 'Output Bal', d: P(id, 'bal', 'Output Bal', -100, 100, 1, panTxt, false, 0) }) : h('p', { className: 'qs-hint' }, c.name + ' is mono, so it has no balance.')),
+      c.kind === 'mix' || c.kind === 'fxs' ? h(Card, { title: c.kind === 'fxs' ? 'FX Send Settings' : aux ? 'Aux Send Settings' : 'Group Settings' },
+        aux ? h(Sel, { label: 'Source', value: c.source, options: ['Post-Preamp', 'Post-PEQ', 'Post-Comp', 'Post-Delay'].map(function (x) { return [x, x.replace('-', ' ')]; }), onChange: function (v) { c.source = v; emit('Pre-fade sends to ' + c.name + ' taken ' + v + '.'); } }) : null,
+        h('div', { className: 'lk', role: 'group', 'aria-label': 'Assign' }, h('span', { className: 'cap' }, 'Assign'), h('div', { className: 'two' }, h(Key, { col: 'blue', pressed: is('on', true), onClick: function () { all('on', true); } }, 'All On'), h(Key, { col: 'blue', pressed: is('on', false), onClick: function () { all('on', false); } }, 'All Off'))),
+        aux ? h('div', { className: 'lk', role: 'group', 'aria-label': 'Pre-Fade' }, h('span', { className: 'cap' }, 'Pre-Fade'), h('div', { className: 'two' }, h(Key, { col: 'blue', pressed: is('pre', true), onClick: function () { all('pre', true); } }, 'All Pre'), h(Key, { col: 'blue', pressed: is('pre', false), onClick: function () { all('pre', false); } }, 'All Post'))) : null) : null),
+      h('p', { key: 'n', className: 'qs-hint' }, c.kind === 'fxs' ? 'FX sends 1\u20134 feed FX units 1\u20134 by default. Change what feeds a unit on the FX screen, Back Panel.' : c.kind === 'mix' ? 'Aux or group, and mono or stereo, are set in SETUP > Config. ' + (aux ? 'The source point is kept, but every pre-fade send is taken after the delay in this simulator.' : '') : c.kind === 'mtx' ? 'Matrix pairs are set in SETUP > Config.' : 'Main LR is always stereo.')];
   }
-  if (t === 'mtxsrc') return [h('p', { key: 'h', className: 'qs-hint' }, c.name + ' is a mix of mixes: Main LR, groups and auxes feed it. Here sends are taken after each source\u2019s fader (illustrative). Pairing matrices into stereo is in SETUP > Config.'),
-    h(MtxTable, { key: 't', first: 'Source', row: 'src', pairs: MIXDEST.map(function (m) { return [m, id]; }) })];
-  if (t === 'mtxs') return [h('p', { key: 'h', className: 'qs-hint' }, 'Sends from ' + c.name + ' to the 4 matrices. Main LR feeds Matrix 1 (Stream) at 0 dB as a starting point.'),
-    h(MtxTable, { key: 't', first: 'Matrix', row: 'dest', pairs: range(1, MTX).map(function (n) { return [id, 'mtx' + n]; }) })];
+  if (t === 'mtxsrc' || t === 'mtxs') return [h('ul', { key: 'l', className: 'scols flat' + (t === 'mtxs' ? ' four' : ' x13'), 'aria-label': t === 'mtxs' ? 'Matrix sends from ' + c.name : 'What feeds ' + c.name }, mtxPairs(c, t).map(function (q) {
+      var a = C(q[0]), b = C(q[1]), s = a.msends[q[1]], n = t === 'mtxs' ? b : a;
+      return h(SendCol, { key: q.join('-'), name: n.kind === 'lr' ? 'Main' : n.name === 'Mix ' + n.num ? 'Mix' + n.num : n.name, sub: n.kind === 'lr' ? 'LR' : n.short, s: s, pre: true, what: a.name + ' to ' + b.name, from: a.name, to: b.name, asg: a.name + ' to ' + b.name, lvl: P(a.id, 'msends.' + q[1] + '.lvl', a.name + ' to ' + b.name, -60, 10, 0.5, dbTxt) });
+    })), h('p', { key: 'n', className: 'qs-hint' }, 'A matrix is a mix of mixes: Main LR, groups and auxes feed it. Its sound is mono in this simulator, so the desk\u2019s pan for stereo matrices isn\u2019t here.')];
   return null;
 }
 
@@ -2739,23 +2989,33 @@ function insStatus(c) {
   if (I.ret === 'sock') return '\u25B2 Insert In with an empty socket return: the channel is silent.';
   return '\u25CF Insert In, but no return is assigned: the signal passes straight through.';
 }
-function InsertBody(c) {
-  var I = c.ins, fxr = /^fxu/.test(I.ret) || /^fxu/.test(I.send);
-  var opts = [['none', 'Unassigned']].concat(FXU.map(function (u) { return [u, unitName(u)]; }), [['sock', 'Output socket']]);
-  function sel(part, label) {
-    return h('label', { key: part, className: 'qs-sel' }, h('span', null, label),
-      h('select', { value: I[part], disabled: M.locked, onChange: function (e) { insSet(c, part, e.target.value); } },
-        opts.map(function (o) { return h('option', { key: o[0], value: o[0] }, o[1]); })));
+/* The insert page: Send, the unit in the middle, Return. Nothing is patched until Apply. */
+function InsertBody(p) {
+  var c = p.c, I = c.ins, st = useState(null), ref = useRef(null), keep = useKeepFocus(ref), live = { send: I.send, ret: I.ret, level: I.level }, D = st[0] || live;
+  var dirty = D.send !== live.send || D.ret !== live.ret || D.level !== live.level, unit = /^fxu/.test(D.send) ? +D.send.slice(3) : 0;
+  var list = [['none', 'Unassigned']].concat(FXU.map(function (u) { return [u, unitName(u)]; }), [['sock', 'Output socket']]);
+  function pick(part, v) {   /* an FX unit is a matched pair: send and return follow each other */
+    var o = part === 'send' ? 'ret' : 'send', n = Object.assign({}, D); n[part] = v;
+    if (/^fxu/.test(v)) n[o] = v; else if (/^fxu/.test(D[o])) n[o] = 'none';
+    st[1](n); emit((part === 'send' ? 'Send' : 'Return') + ': ' + unitName(v) + '. Press Apply to patch it.');
   }
-  return [
-    h('p', { key: 'h', className: 'qs-hint' }, 'The insert point on ' + c.name + ' sits ' + (isSource(c) ? 'after the gate and before the EQ' : 'before the FBA/GEQ') + '. Send it to one of the FX units, or to a socket for an outboard processor.'),
-    h('div', { key: 'r', className: 'qs-params' },
-      h(Toggle, { on: I.on, onClick: function () { I.on = !I.on; emit('Insert ' + (I.on ? 'in' : 'out') + ' on ' + c.name + '.'); }, aria: (I.on ? 'Insert In' : 'Insert Out') + ' on ' + c.name }, I.on ? 'Insert In' : 'Insert Out'),
-      sel('send', 'Send'), sel('ret', 'Return'),
-      h(Key, { disabled: fxr, onClick: function () { var L = ['Digital', 'Analogue (+4 dBu)', '\u221210 dBV']; I.level = L[(L.indexOf(I.level) + 1) % 3]; emit('Insert operating level: ' + I.level + '.'); }, aria: 'Operating level: ' + I.level + (fxr ? '. Not used with an FX unit' : '. Press to change') }, 'Level: ' + I.level),
-      h(Key, { onClick: function () { insUnassign(c); } }, 'Unassign')),
-    h('p', { key: 's', className: 'qs-hint' }, insStatus(c)),
-    h('p', { key: 'n', className: 'qs-hint' }, 'Choosing an FX unit sets the send and the return together, and the operating level does not apply. A socket return is silent in this simulator because nothing is plugged in, so with the insert In the channel goes quiet, as it would on a desk with an empty return.')];
+  function apply() {
+    I.level = D.level;
+    if (unit) { if (I.send !== D.send) insSet(c, 'send', D.send); }
+    else { if (I.send !== D.send) insSet(c, 'send', D.send); if (I.ret !== D.ret) insSet(c, 'ret', D.ret); }
+    st[1](null); emit(D.send === 'none' && D.ret === 'none' ? 'Insert unassigned on ' + c.name + '.' : 'Insert on ' + c.name + ': send ' + unitName(D.send) + ', return ' + unitName(D.ret) + '. ' + (I.on ? 'It is In.' : 'Press Out to switch it In.'));
+  }
+  return h('div', { ref: ref, tabIndex: -1, onFocus: keep, className: 'insp' },
+    h('div', { className: 'insg' }, h(Card, { title: 'Send' }, h(Sel, { label: 'Send to', value: D.send, options: list, onChange: function (v) { pick('send', v); } })),
+      h('div', { className: 'pc mid' }, unit ? [h('span', { key: 'n' }, 'FX Unit ' + unit), h(FxPlate, { key: 'p', t: M.fx[unit - 1].type })] : h('span', { className: 'cap' }, D.send === 'none' && D.ret === 'none' ? 'No unit' : 'Outboard')),
+      h(Card, { title: 'Return' }, h(Sel, { label: 'Return from', value: D.ret, options: list, onChange: function (v) { pick('ret', v); } }))),
+    h('div', { className: 'pbar', role: 'group', 'aria-label': 'Insert settings' },
+      h(Sel, { label: 'Operating Level', value: D.level, disabled: !!unit, options: [['Digital', 'Digital'], ['Analogue (+4 dBu)', '+4 dBu'], ['\u221210 dBV', '\u221210 dBV']], onChange: function (v) { st[1](Object.assign({}, D, { level: v })); emit('Operating level ' + v + '. Press Apply to use it.'); } }),
+      h(Key, { disabled: I.send === 'none' && I.ret === 'none', onClick: function () { st[1](null); insUnassign(c); } }, 'Unassign'),
+      h(Key, { className: 'go', arm: dirty, disabled: !dirty, onClick: apply }, 'Apply'), h(Key, { className: 'no', disabled: !dirty, onClick: function () { st[1](null); emit('Insert changes dropped.'); } }, 'Cancel'),
+      h(InKey, { on: I.on, name: 'insert', onClick: function () { I.on = !I.on; emit('Insert ' + (I.on ? 'in' : 'out') + ' on ' + c.name + '.'); } })),
+    h('p', { className: 'qs-hint' }, dirty ? 'Changes are not live until you press Apply.' : insStatus(c)),
+    h('p', { className: 'qs-hint' }, 'The insert point sits ' + (isSource(c) ? 'after the gate and before the EQ' : 'before the FBA/GEQ') + '. The operating level is for sockets, not FX units. A socket return is silent in this simulator because nothing is plugged in, so with the insert In the channel goes quiet, as it would on a desk with an empty return.'));
 }
 
 /* FBA/GEQ */
@@ -2764,29 +3024,53 @@ function geqSwitch(c, mode) {
   c.geq = geqDefault(mode, type); if (M.flip === c.id && mode !== 'geq') M.flip = null;
   emit(mode === 'geq' ? 'Recalled a flat ' + GEQM[type].name + ' on ' + c.name + '.' : 'Recalled FBA Reset on ' + c.name + ': 16 empty filters, detection off.');
 }
+/* The Feedback Assistant's graph: every notch goes down from 0, with its number at the bottom of it. */
+function FbaGraph(p) {
+  useModel(); useMeters();
+  var c = p.c, G = c.geq, pts = [], HH = 190, marks = G.fba.filters, rta = G.rta ? rtaPts(c.id) : null;
+  function y(g) { return 14 + clamp(-g, -1, 19) / 19 * (HH - 30); }
+  for (var i = 0; i <= 240; i++) { var f = FLO * Math.pow(FHI / FLO, i / 240); pts.push(fx(f).toFixed(1) + ',' + y(geqCurve(c, f)).toFixed(1)); }
+  return h('svg', { className: 'qs-graph', viewBox: '0 0 ' + EQW + ' ' + HH, role: 'img', 'aria-label': 'Feedback Assistant curve for ' + c.name + ': ' + (marks.length ? marks.length + ' notch filters' : 'no filters yet') + (G.on ? '' : ', block out') },
+    [50, 100, 200, 500, 1000, 2000, 5000, 10000].map(function (g) { return h('g', { key: g }, h('line', { className: 'grid', x1: fx(g), y1: 0, x2: fx(g), y2: HH }), h('text', { className: 'lbl', x: fx(g) + 3, y: 12 }, g >= 1000 ? g / 1000 + 'k' : g)); }),
+    [-3, -6, -9, -12, -15, -18].map(function (g) { return h('g', { key: g }, h('line', { className: 'grid', x1: 0, y1: y(g), x2: EQW, y2: y(g) }), h('text', { className: 'lbl', x: 3, y: y(g) - 2 }, '\u2212' + -g)); }),
+    rta ? h('polyline', { className: 'rta', transform: 'scale(1 ' + (HH / EQH).toFixed(3) + ')', points: rta }) : null,
+    h('polyline', { className: 'curve' + (G.on ? '' : ' off'), points: pts.join(' ') }),
+    marks.map(function (x, k) {
+      var mx = fx(x.f), my = Math.min(HH - 12, y(-x.cut) + 11), cls = M.fbaTab === 'adjust' && k === G.fba.sel ? 'mk-on' : x.mode === 'fixed' ? 'mk-fixed' : 'mk-live';
+      /* Fixed is a square and Live a circle, so the shape says it as well as the color. */
+      return h('g', { key: k }, x.mode === 'fixed' ? h('rect', { className: cls, x: mx - 10, y: my - 10, width: 20, height: 20, rx: 3 }) : h('circle', { className: cls, cx: mx, cy: my, r: 11 }), h('text', { className: 'mkl', x: mx, y: my + 4 }, k + 1));
+    }));
+}
 function rtaPts(id) {
   var d = Engine.rta(id); if (!d) return null;
   var sr = Engine.sampleRate(), bins = d.length, rp = [];
   for (var k = 1; k < bins; k += Math.max(1, Math.floor(k / 24))) { var fq = k * sr / 2 / bins; if (fq < FLO || fq > FHI) continue; rp.push(fx(fq).toFixed(1) + ',' + clamp(EQH - (d[k] + 100) / 80 * EQH, 0, EQH).toFixed(1)); }
   return rp.join(' ');
 }
-function GeqGraph(p) {
+/* The loudest bin in each third of an octave, 0 to 1 up the faders. */
+function rtaBands(id) {
+  var d = Engine.rta(id); if (!d) return null; var w = Engine.sampleRate() / 2 / d.length;
+  return GEQF.map(function (f) { var a = Math.max(1, Math.round(f * 0.891 / w)), b = Math.max(a, Math.round(f * 1.122 / w)), m = -160; for (var k = a; k <= b && k < d.length; k++) m = Math.max(m, d[k]); return clamp((m + 100) / 80, 0, 1); });
+}
+function bandLab(f) { return f < 1000 ? String(Math.floor(f)) : String(Math.round(f / 10) / 100).replace('.', 'k') + (f % 1000 && Math.round(f / 10) % 100 ? '' : 'k'); }
+function geqP(c, i) { return P(c.id, 'geq.g.' + i, hz(GEQF[i]), -12, 12, 0.5, dbS, false, 0); }
+/* Half of the GEQ's 28 faders. The two halves sit side by side, or one above the other on a narrow screen. */
+function GeqHalf(p) {
   useModel(); useMeters();
-  var c = p.c, G = c.geq, pts = [];
-  for (var i = 0; i <= 160; i++) { var f = FLO * Math.pow(FHI / FLO, i / 160); pts.push(fx(f).toFixed(1) + ',' + gy(clamp(geqCurve(c, f), -GMAX - 6, GMAX + 6)).toFixed(1)); }
-  var rta = G.rta ? rtaPts(c.id) : null, marks = G.mode === 'fba' ? G.fba.filters : [];
-  var grid = [50, 100, 200, 500, 1000, 2000, 5000, 10000];
-  return h('svg', { className: 'qs-graph', viewBox: '0 0 ' + EQW + ' ' + EQH, role: 'img',
-      'aria-label': (G.mode === 'fba' ? 'Feedback Assistant curve for ' + c.name + ': ' + (marks.length ? marks.length + ' notch filters' : 'no filters yet') : 'GEQ curve for ' + c.name) + (G.on ? '' : ', block out') },
-    grid.map(function (g) { return h('g', { key: g }, h('line', { className: 'grid', x1: fx(g), y1: 0, x2: fx(g), y2: EQH }), h('text', { className: 'lbl', x: fx(g) + 3, y: 12 }, g >= 1000 ? g / 1000 + 'k' : g)); }),
-    [12, 6, 0, -6, -12].map(function (g) { return h('g', { key: g }, h('line', { className: 'grid', x1: 0, y1: gy(g), x2: EQW, y2: gy(g) }), h('text', { className: 'lbl', x: 3, y: gy(g) - 3 }, (g > 0 ? '+' : '') + g)); }),
-    h('line', { className: 'zero', x1: 0, y1: gy(0), x2: EQW, y2: gy(0) }),
-    rta ? h('polyline', { className: 'rta', points: rta }) : null,
-    h('polyline', { className: 'curve' + (G.on ? '' : ' off'), points: pts.join(' ') }),
-    marks.map(function (x, k) {
-      var mx = fx(x.f), my = EQH - 14, cls = M.fbaTab === 'adjust' && k === G.fba.sel ? 'mk-on' : x.mode === 'fixed' ? 'mk-fixed' : 'mk-live';
-      /* Fixed is a square and Live a circle, so the shape says it as well as the colour. */
-      return h('g', { key: k }, x.mode === 'fixed' ? h('rect', { className: cls, x: mx - 9, y: my - 9, width: 18, height: 18, rx: 3 }) : h('circle', { className: cls, cx: mx, cy: my, r: 10 }), h('text', { className: 'mkl', x: mx, y: my + 4 }, k + 1));
+  var c = p.c, G = c.geq, n = 14, W = 320, HH = 250, x0 = 24, top = 12, bot = 206, w = (W - x0) / n, bars = G.rta ? rtaBands(c.id) : null;
+  function y(g) { return top + (12 - g) / 24 * (bot - top); }
+  function pick(i) { var d = geqP(c, i); if (!M.param || paramKey(M.param) !== paramKey(d)) { M.param = d; emit(); } }
+  var g = useGraphDrag(pick, function (i, x, v) { G.g[i] = clamp(Math.round((12 - (v * HH - top) / (bot - top) * 24) * 2) / 2, -12, 12); emit(); });
+  return h('svg', Object.assign({ className: 'gqh', viewBox: '0 0 ' + W + ' ' + HH, role: 'group', 'aria-label': 'GEQ faders, ' + hz(GEQF[p.from]) + ' to ' + hz(GEQF[p.from + n - 1]) }, g.svg),
+    [12, 6, 0, -6, -12].map(function (v) { return h('g', { key: v }, h('path', { className: 'tk', d: 'M' + x0 + ' ' + y(v) + 'H' + W }), h('text', { className: 'gt', x: x0 - 3, y: y(v) + 4, textAnchor: 'end' }, (v > 0 ? '+' : '') + String(v).replace('-', '\u2212'))); }),
+    range(p.from, p.from + n - 1).map(function (i, k) {
+      var v = G.g[i], x = x0 + (k + 0.5) * w, d = geqP(c, i), sel = !!M.param && paramKey(M.param) === paramKey(d);
+      return h('g', Object.assign({ key: i, tabIndex: M.locked ? -1 : 0, role: 'slider', 'aria-orientation': 'vertical', 'aria-label': hz(GEQF[i]) + ' band', 'aria-valuemin': -12, 'aria-valuemax': 12, 'aria-valuenow': v, 'aria-valuetext': dbS(v), onFocus: function () { pick(i); },
+          onKeyDown: function (e) { var s = { ArrowUp: 1, ArrowRight: 1, PageUp: 6, ArrowDown: -1, ArrowLeft: -1, PageDown: -6 }[e.key]; if (M.locked || (!s && e.key !== 'Home' && e.key !== 'End')) return; e.preventDefault(); G.g[i] = e.key === 'Home' ? -12 : e.key === 'End' ? 12 : clamp(v + s * 0.5, -12, 12); emit(); } }, g.down(i)),
+        h('rect', { className: 'hit', x: x - w / 2, y: 0, width: w, height: HH }), h('path', { className: 'sl', d: 'M' + x + ' ' + top + 'V' + bot }),
+        bars ? h('rect', { className: 'rb', x: x - 3.5, y: bot - bars[i] * (bot - top), width: 7, height: bars[i] * (bot - top) }) : null,
+        h('rect', { className: 'cp' + (sel ? ' sel' : ''), x: x - 6.5, y: y(v) - 10, width: 13, height: 20, rx: 2.5 }), h('path', { className: 'cx', d: 'M' + (x - 5) + ' ' + y(v) + 'h10' }),
+        h('text', { className: 'gt', 'aria-hidden': 'true', transform: 'translate(' + (x + 4) + ' ' + (HH - 4) + ') rotate(-90)' }, bandLab(GEQF[i])));
     }));
 }
 function fbaDetectors() { return Object.keys(M.ch).filter(function (k) { var G = M.ch[k].geq; return G && G.mode === 'fba' && G.fba.det; }).length; }
@@ -2794,51 +3078,47 @@ function RingState(p) {
   useMeters(); var r = Engine.ring(p.id);
   return h('p', { className: 'qs-hint' }, !M.fbSim ? '\u25CB Room simulation off: nothing will ring.' : !Engine.on ? 'Turn the sound on to hear the room.' : r ? '\u25B2 Ringing near ' + hz(r.f) + ' (' + mdb(r.db) + ' dB on the meter).' : '\u25CF No ringing on this mix.');
 }
+function setDet(c, on) {
+  if (on && fbaDetectors() >= 8) return emit('Up to 8 detectors can run at once. Turn detection off on another mix first.');
+  c.geq.fba.det = on; emit('Feedback detection ' + (on ? 'on' : 'off') + ' for ' + c.name + '.');
+}
+/* Which mixes are listening for feedback. */
+function FbaConfig() {
+  var L = Object.keys(M.ch).filter(function (k) { return M.ch[k].geq && !M.ch[k].paired; });
+  return h(Popup, { title: 'Detection Config', onClose: function () { M.fbaCfg = false; emit('Detection Config closed.'); } }, h('p', { className: 'qs-hint' }, fbaDetectors() + ' of 8 detectors in use. A mix that uses a GEQ has no detector: recall FBA Reset on it first.'),
+    h('div', { className: 'grid4' }, L.map(function (k) { var c = C(k), f = c.geq.mode === 'fba'; return h(Key, { key: k, small: true, col: 'magenta', led: true, disabled: !f, pressed: f && c.geq.fba.det, onClick: function () { setDet(c, !c.geq.fba.det); }, aria: c.name + ' ' + (f ? 'detection' : 'GEQ, no detector') }, c.name, f ? null : ' GEQ'); })));
+}
 function GeqBody(c) {
-  var G = c.geq, id = c.id, F = G.fba;
-  var head = h('div', { key: 'm', className: 'qs-params' },
-    h(Toggle, { on: G.on, onClick: function () { G.on = !G.on; emit((G.mode === 'fba' ? 'Feedback Assistant ' : 'GEQ ') + (G.on ? 'in.' : 'out.')); }, aria: (G.mode === 'fba' ? 'FBA ' : 'GEQ ') + (G.on ? 'In' : 'Out') + (G.mode === 'fba' ? ', Feedback Assistant' : ', graphic EQ') }, (G.mode === 'fba' ? 'FBA ' : 'GEQ ') + (G.on ? 'In' : 'Out')),
-    h(Toggle, { on: G.rta, onClick: function () { G.rta = !G.rta; emit('RTA ' + (G.rta ? 'on.' : 'off.')); }, aria: 'RTA' }, 'RTA'),
-    h(Key, { onClick: function () { M.lib.open = true; M.lib.scope = 'proc'; M.lib.src = 'factory'; M.lib.sel = 0; emit('Library open: recall a GEQ model or FBA Reset to change what this block is.'); } }, 'Library\u2026'),
-    G.mode === 'geq' ? h('span', { className: 'qs-model' }, 'Model: ', h('strong', null, GEQM[G.type || 'cq'].name), geqType(G) !== (G.type || 'cq') ? ' (add-on off: plays as constant-Q)' : null) : null);
-  if (G.mode === 'geq') return [head, h(GeqGraph, { key: 'g', c: c }),
-    h('div', { key: 'b', className: 'qs-params' }, GEQF.map(function (f, i) { return h(ParamBtn, { key: i, d: P(id, 'geq.g.' + i, hz(f), -12, 12, 0.5, dbS, false, 0) }); })),
-    h('div', { key: 'f', className: 'qs-params' },
-      h(Key, { pressed: M.flip === id, onClick: flipKey }, M.flip === id ? 'Faders show the GEQ' : 'GEQ on the faders'),
-      h(Key, { onClick: function () { G.g = GEQF.map(function () { return 0; }); emit('All 28 bands flat.'); } }, 'Flatten')),
-    h('p', { key: 'n', className: 'qs-hint' }, 'A graphic EQ, \u00B112 dB per band. The standard GEQ is constant-Q; the Proportional-Q, Hybrid and Low-interaction models stand in for the desk\u2019s optional GEQ add-ons and are recalled from the Library. The guide gives the range but not the band count, so 28 third-octave bands are illustrative. GEQ FADER FLIP puts the bands on the faders. To use the Feedback Assistant instead, recall FBA Reset from the Library, or switch in SETUP > FBA/GEQ config.')];
-  var tab = M.fbaTab || 'detect';
-  var tabs = h('div', { key: 't', className: 'qs-params', role: 'group', 'aria-label': 'Feedback Assistant pages' },
-    [['detect', 'Detect'], ['adjust', 'Adjust']].map(function (x) { return h(Key, { key: x[0], pressed: tab === x[0], onClick: function () { M.fbaTab = x[0]; M.param = null; emit(); } }, x[1]); }));
-  if (tab === 'detect') return [head, tabs, h(GeqGraph, { key: 'g', c: c }),
-    h('div', { key: 'd', className: 'qs-params' },
-      h(Toggle, { col: 'magenta', on: F.det, onClick: function () { if (!F.det && fbaDetectors() >= 8) return emit('Up to 8 detectors can run at once. Turn detection off on another mix first.'); F.det = !F.det; emit('Feedback detection ' + (F.det ? 'on' : 'off') + ' for ' + c.name + '.'); }, aria: (F.det ? 'Detection On' : 'Detection Off') + ', feedback detection' }, F.det ? 'Detection On' : 'Detection Off'),
-      h(Key, { onClick: function () { F.auto = F.auto === 'fixed' ? 'live' : 'fixed'; emit('Auto apply: ' + (F.auto === 'fixed' ? 'Fixed. New filters stay put, for ringing out before the show.' : 'Live. New filters recover over time, for use during the show.')); }, aria: 'Auto apply: ' + F.auto + '. Press to change' }, 'Auto apply: ' + (F.auto === 'fixed' ? 'Fixed' : 'Live')),
-      F.auto === 'live' ? h(ParamBtn, { d: P(id, 'geq.fba.resp', 'Live response', 0, 100, 1, pct) }) : null,
-      F.auto === 'live' ? h(ParamBtn, { d: P(id, 'geq.fba.rec', 'Live recovery', 0, 100, 1, function (v) { return v === 0 ? 'Off' : pct(v); }) }) : null),
-    h('div', { key: 's', className: 'qs-params' },
-      h(Toggle, { on: M.fbSim, onClick: function () { M.fbSim = !M.fbSim; emit('Room feedback simulation ' + (M.fbSim ? 'on: raise this mix or the vocal sends until it rings.' : 'off.')); }, aria: 'Room feedback simulation' }, 'Room feedback simulation')),
-    h(RingState, { key: 'r', id: id }),
-    h('p', { key: 'n', className: 'qs-hint' }, 'Room feedback simulation (off by default) imagines a vocal mic in front of this mix\u2019s speaker. With Lead vox or Backing vox loud in the mix and its fader high, a few room resonances start to ring. With detection on, the Feedback Assistant notches each one. Turn the headphones down first: ringing builds fast, although the safety limiter still caps it. The resonances, detection times and notch depths are illustrative.')];
-  var x = F.filters[F.sel];
-  return [head, tabs, h(GeqGraph, { key: 'g', c: c }),
-    h('div', { key: 'b', className: 'qs-fbag', role: 'group', 'aria-label': '16 filters' }, range(0, 15).map(function (i) {
-      var y = F.filters[i], on = !!y && i === F.sel;
-      return h('button', { key: i, type: 'button', className: 'qs-fbf' + (y ? ' ' + y.mode : ''), disabled: M.locked || !y, 'aria-pressed': on,
-          'aria-label': 'Filter ' + (i + 1) + ' ' + (y ? hz(y.f) + ' \u2212' + f1(y.cut) + ' dB ' + (y.mode === 'fixed' ? 'Fixed' : 'Live') + ' cut' + (on ? ', selected' : '') : 'Empty'),
-          onClick: function () { F.sel = i; M.param = null; emit(); } },
-        h('span', { className: 'n' }, (on ? '\u25B6 ' : '') + (i + 1)), ' ',
-        y ? [h('span', { key: 'f' }, hz(y.f)), ' ', h('span', { key: 'c' }, '\u2212' + f1(y.cut) + ' dB'), ' ', h('span', { key: 'm' }, y.mode === 'fixed' ? '\u25A0 Fixed' : '\u25B3 Live')] : h('span', null, 'Empty'));
-    })),
-    x ? h('div', { key: 'x', className: 'qs-params' },
-      h(ParamBtn, { d: P(id, 'geq.fba.filters.' + F.sel + '.w', 'Width', 0.02, 1, 0.01, function (v) { return v == null ? '\u2014' : v.toFixed(2) + ' oct'; }, true) }),
-      h(ParamBtn, { d: P(id, 'geq.fba.filters.' + F.sel + '.cut', 'Cut', 0, 24, 0.5, function (v) { return v == null ? '\u2014' : '\u2212' + f1(v) + ' dB'; }) }),
-      h(Key, { onClick: function () { x.mode = x.mode === 'fixed' ? 'live' : 'fixed'; emit('Filter ' + (F.sel + 1) + ' is now ' + x.mode + '.'); }, aria: 'Filter type: ' + x.mode + '. Press to change' }, 'Type: ' + (x.mode === 'fixed' ? 'Fixed' : 'Live')),
-      h(Key, { onClick: function () { F.filters.splice(F.sel, 1); F.sel = 0; M.param = null; emit('Filter removed.'); } }, 'Remove')) : h('p', { key: 'x', className: 'qs-hint' }, 'No filters yet. Turn detection on (Detect page) and let the mix ring, or wait until feedback is found.'),
-    h('div', { key: 'a', className: 'qs-params' },
-      h(ParamBtn, { d: P(id, 'geq.fba.allW', 'All filters width', -50, 50, 1, function (v) { return '\u00D7' + Math.pow(2, v / 50).toFixed(2); }, false, 0) }),
-      h(ParamBtn, { d: P(id, 'geq.fba.allCut', 'All filters cut', -12, 12, 0.5, dbS, false, 0) })),
-    h('p', { key: 'n', className: 'qs-hint' }, '\u25A0 Fixed filters stay until removed. \u25B3 Live filters recover (get shallower) over time. A live filter can only replace another live filter when all 16 are used; a fixed one can replace any. Scene recall leaves live filters alone.')];
+  var G = c.geq, id = c.id, F = G.fba, fba = G.mode === 'fba', tab = M.fbaTab || 'detect', x = F.filters[F.sel];
+  var side = h(PageSide, { c: c, at: 'geq', rta: G }, h(InKey, { on: G.on, name: fba ? 'FBA, Feedback Assistant' : 'GEQ, graphic EQ', onClick: function () { G.on = !G.on; emit((fba ? 'Feedback Assistant ' : 'GEQ ') + (G.on ? 'in.' : 'out.')); } }));
+  var lib = h(Key, { key: 'lib', small: true, onClick: function () { openLib('Library open: recall a GEQ model or FBA Reset to change what this block is.'); } }, 'Library\u2026');
+  if (!fba) return [h('div', { key: 'g', className: 'eqp' }, h('section', { className: 'fxr fxu dyp gq gq-' + geqType(G), 'aria-label': GEQM[geqType(G)].name }, h('span', { className: 'np' }, GEQM[geqType(G)].name), h('div', { className: 'gqs' }, h(GeqHalf, { c: c, from: 0 }), h(GeqHalf, { c: c, from: 14 }))), side),
+    h('div', { key: 'f', className: 'qs-params' }, lib, h(Key, { small: true, pressed: M.flip === id, onClick: flipKey }, M.flip === id ? 'Faders show the GEQ' : 'GEQ on the faders'), h(Key, { small: true, onClick: function () { G.g = GEQF.map(function () { return 0; }); emit('All 28 bands flat.'); } }, 'Flatten'),
+      h('span', { className: 'qs-model' }, 'Model: ', h('strong', null, GEQM[G.type || 'cq'].name), geqType(G) !== (G.type || 'cq') ? ' (add-on off: plays as constant-Q)' : null)),
+    h('p', { key: 'n', className: 'qs-hint' }, '28 bands, \u00B112 dB each. The standard GEQ is constant-Q; the other models stand in for the desk\u2019s optional GEQ add-ons, with panels drawn for this simulator, and are recalled from the Library. Recall FBA Reset there to use the Feedback Assistant instead. Touch a fader to put it on the touchscreen rotary.')];
+  var body = tab === 'detect' ? h('div', { className: 'fbd' },
+      h('div', { className: 'box mg', role: 'group', 'aria-label': 'Find Feedback' }, h('span', { className: 'bt' }, 'Find Feedback'), h(Key, { col: 'magenta', pressed: F.det, onClick: function () { setDet(c, !F.det); }, aria: (F.det ? 'Detection On' : 'Detection Off') + ', feedback detection' }, F.det ? 'Detection On' : 'Detection Off'), h(Key, { onClick: function () { M.fbaCfg = true; emit('Detection Config open.'); } }, 'Config')),
+      h('div', { className: 'box no' }, h('span', { className: 'bt' }, 'Auto Apply'), h(Seg, { label: 'Auto Apply', value: F.auto, options: [['fixed', 'Fixed Filters'], ['live', 'Live Filters']], onChange: function (v) { F.auto = v; emit('Auto Apply: ' + (v === 'fixed' ? 'Fixed Filters. New filters stay put, for ringing out before the show.' : 'Live Filters. New filters recover over time, for use during the show.')); } })),
+      h('div', { className: 'box gn', role: 'group', 'aria-label': 'Live Filters' }, h('span', { className: 'bt' }, 'Live Filters'), h(ParamBtn, { d: P(id, 'geq.fba.resp', 'Response', 0, 100, 1, pct) }), h(ParamBtn, { d: P(id, 'geq.fba.rec', 'Recovery', 0, 100, 1, function (v) { return v === 0 ? 'Off' : pct(v); }) })))
+    : h('div', { className: 'fba' },
+      h('div', { className: 'g16', role: 'group', 'aria-label': '16 filters' }, range(0, 15).map(function (i) {
+        var y = F.filters[i], on = !!y && i === F.sel;
+        return h('button', { key: i, type: 'button', className: 'f16' + (y ? ' ' + y.mode : '') + (on ? ' on' : ''), disabled: M.locked || !y, 'aria-pressed': on,
+            'aria-label': (i + 1) + ': filter ' + (y ? hz(y.f) + ', \u2212' + f1(y.cut) + ' dB, ' + (y.mode === 'fixed' ? 'Fixed' : 'Live') + (on ? ', selected' : '') : 'empty'),
+            onClick: function () { F.sel = i; M.param = null; emit('Filter ' + (i + 1) + ': ' + hz(y.f) + ', cut ' + f1(y.cut) + ' dB, ' + y.mode + '.'); } }, i + 1, y ? h('i', { 'aria-hidden': 'true' }) : null);
+      })),
+      h('div', { className: 'box or', role: 'group', 'aria-label': 'Adjust Filter' }, h('span', { className: 'bt' }, 'Adjust Filter'), x ? [
+        h('div', { key: 'f', className: 'rd' }, h('span', { className: 'cap' }, 'Freq'), ' ', h('strong', null, hz(x.f))),
+        h(ParamBtn, { key: 'w', label: 'Width', d: P(id, 'geq.fba.filters.' + F.sel + '.w', 'Width', 0.02, 1, 0.01, function (v) { return v == null ? '\u2014' : v.toFixed(2) + ' oct'; }, true) }),
+        h(ParamBtn, { key: 'c', label: 'Cut', d: P(id, 'geq.fba.filters.' + F.sel + '.cut', 'Cut', 0, 24, 0.5, function (v) { return v == null ? '\u2014' : '\u2212' + f1(v) + ' dB'; }) }),
+        h(Seg, { key: 't', label: 'Filter Type', value: x.mode, options: [['fixed', 'Fixed'], ['live', 'Live']], onChange: function (v) { x.mode = v; emit('Filter ' + (F.sel + 1) + ' is now ' + v + '.'); } }),
+        h(Key, { key: 'r', onClick: function () { F.filters.splice(F.sel, 1); F.sel = 0; M.param = null; emit('Filter removed.'); } }, 'Remove Filter')] : h('p', { className: 'qs-hint' }, 'No filters yet. Turn Detection on and let the mix ring, or wait until feedback is found.')),
+      h('div', { className: 'box gy', role: 'group', 'aria-label': 'All Filters' }, h('span', { className: 'bt' }, 'All Filters'), h(ParamBtn, { label: 'Width', d: P(id, 'geq.fba.allW', 'Width (all filters)', -50, 50, 1, function (v) { return '\u00D7' + Math.pow(2, v / 50).toFixed(2); }, false, 0) }), h(ParamBtn, { label: 'Cut', d: P(id, 'geq.fba.allCut', 'Cut (all filters)', -12, 12, 0.5, dbS, false, 0) })));
+  return h(WithPopup, { pop: M.fbaCfg ? h(FbaConfig) : null }, h('div', { className: 'eqp' }, h('div', { className: 'fbc' }, h(FbaGraph, { c: c }),
+      h('div', { className: 'fbb' }, h('div', { className: 'vt', role: 'group', 'aria-label': 'Feedback Assistant pages' }, [['detect', 'Detect'], ['adjust', 'Adjust']].map(function (q) { return h(Key, { key: q[0], pressed: tab === q[0], onClick: function () { M.fbaTab = q[0]; M.param = null; emit(); } }, q[1]); })), body)), side),
+    h('div', { className: 'qs-params' }, lib, h(Toggle, { small: true, on: M.fbSim, onClick: function () { M.fbSim = !M.fbSim; emit('Room feedback simulation ' + (M.fbSim ? 'on: raise this mix or the vocal sends until it rings.' : 'off.')); }, aria: 'Room feedback simulation' }, 'Room feedback simulation'), h(RingState, { id: id })),
+    h('p', { className: 'qs-hint' }, tab === 'detect' ? 'Room feedback simulation is this simulator\u2019s own (off by default): it imagines a vocal mic in front of this mix\u2019s speaker. With Lead vox or Backing vox loud in the mix and its fader high, a few room resonances start to ring, and with detection on the Feedback Assistant notches each one. Turn the headphones down first: ringing builds fast, although the safety limiter still caps it. Resonances, detection times and notch depths are illustrative.'
+      : 'Fixed filters (blue, square) stay until removed. Live filters (green, round) recover over time. When all 16 are used, a live filter can only replace another live one; a fixed one can replace any. Scene recall leaves live filters alone.'));
 }
 
 /* GEQ fader flip */
@@ -2882,39 +3162,11 @@ function FlipStrips() {
     h(MasterStrip));
 }
 
-/* Side chain, shared by the gate and the compressor */
-function SideChain(p) {
-  var c = p.c, b = c[p.block], id = c.id, FN = { off: 'Off', hpf: 'HPF', bpf: 'BPF', lpf: 'LPF' };
-  var opts = [['self', 'Self keyed']].concat(KEYSRC.filter(function (k) { return k !== id; }).map(function (k) { return [k, C(k).short + ' ' + C(k).name]; }));
-  return h('div', { className: 'qs-blk' }, h('div', { className: 'qs-blk-h' }, h('h3', null, 'Side chain')),
-    h('div', { className: 'qs-params' },
-      h('label', { className: 'qs-sel' }, h('span', null, 'Key source'),
-        h('select', { value: b.sc, disabled: M.locked, onChange: function (e) { b.sc = e.target.value; emit((p.block === 'gate' ? 'Gate' : 'Compressor') + ' on ' + c.name + (b.sc === 'self' ? ' is self keyed.' : ' is keyed from ' + C(b.sc).name + '.')); } },
-          opts.map(function (o) { return h('option', { key: o[0], value: o[0] }, o[1]); }))),
-      h(Key, { onClick: function () { var L = ['off', 'hpf', 'bpf', 'lpf']; b.scf = L[(L.indexOf(b.scf) + 1) % 4]; emit('Key filter: ' + FN[b.scf] + '.'); }, aria: 'Key filter: ' + FN[b.scf] + '. Press to change' }, 'Filter: ' + FN[b.scf]),
-      b.scf !== 'off' ? h(ParamBtn, { d: P(id, p.block + '.scfreq', 'Key filter freq', 20, 20000, 0, hz, true) }) : null),
-    h('p', { className: 'qs-hint' }, 'Only inputs 1\u201312 carry sound in this simulator, so they are the key sources offered.'));
-}
-function GateBody(c) {
-  var g = c.gate, id = c.id, ex = g.type === 'exp';
-  return [h('div', { key: 'r', className: 'qs-params' },
-      h(Toggle, { on: g.on, onClick: function () { inKey('gate'); }, aria: (ex ? 'Expander ' : 'Gate ') + (g.on ? 'In' : 'Out') }, (ex ? 'Expander ' : 'Gate ') + (g.on ? 'In' : 'Out')),
-      h(Key, { onClick: function () { g.type = ex ? 'gate' : 'exp'; emit(ex ? 'Gate.' : 'Expander: below the threshold the level falls by the ratio.'); }, aria: 'Type: ' + (ex ? 'Expander' : 'Gate') + '. Press to change' }, ex ? 'Type: Expander' : 'Type: Gate'),
-      h(ParamBtn, { d: P(id, 'gate.thr', 'Threshold', -90, 0, 1, thrTxt) }),
-      ex ? h(ParamBtn, { d: P(id, 'gate.ratio', 'Ratio', 1, 10, 0.1, function (v) { return '1:' + v.toFixed(1); }, true) }) : h(ParamBtn, { d: P(id, 'gate.depth', 'Depth', 0, 60, 1, function (v) { return v + ' dB'; }) }),
-      h(ParamBtn, { d: P(id, 'gate.att', 'Attack', 0.05, 300, 0, msTxt, true) }),
-      ex ? null : h(ParamBtn, { d: P(id, 'gate.hold', 'Hold', 10, 5000, 0, msTxt, true) }),
-      h(ParamBtn, { d: P(id, 'gate.rel', 'Release', 10, 1000, 0, msTxt, true) })),
-    h(GateState, { key: 's', id: id }),
-    h(SideChain, { key: 'sc', c: c, block: 'gate' }),
-    h('p', { key: 'n', className: 'qs-hint' }, ex ? 'An expander turns quiet signal down gradually, by the ratio, instead of shutting it like a gate. On the desk it is recalled from the Gate Library; the Type key here is a shortcut.' : 'A key filter makes the gate listen to part of the spectrum. For example, a kick gate keyed through an LPF ignores cymbal spill.')];
-}
-
 /* Libraries: Factory and User, Channel or Processing (one block). Factory presets other than GEQ and FBA Reset are illustrative. */
 function peqOf(b) { return { on: true, rta: false, bands: b.map(function (x) { return { type: x[0], f: x[1], g: x[2], w: x[3] }; }) }; }
 var LIBNAME = { preamp: 'Preamp', gate: 'Gate', peq: 'PEQ', comp: 'Compressor', geq: 'FBA/GEQ' };
 var LIBF = {
-  preamp: [['Standard preamp', { tube: { added: false, on: false, mode: 'Warm', fine: 50, level: 0 } }], ['Tube Stage (DEEP)', { tube: { added: true, on: true, mode: 'Warm', fine: 50, level: 0 } }]],
+  preamp: [['Standard preamp', { tube: { added: false, on: false, mode: 'Warm Pentode', fine: 50, level: 0 } }], ['Tube Stage (DEEP)', { tube: { added: true, on: true, mode: 'Warm Pentode', fine: 50, level: 0 } }]],
   gate: [['Gate', Object.assign(gateDefault(), { on: true })], ['Expander', Object.assign(gateDefault(), { on: true, type: 'exp', thr: -45, ratio: 2 })]],
   peq: [['Flat', peqDefault()],
     ['Vocal presence', peqOf([['shelf', 120, -2, 1], ['bell', 350, -2, 1], ['bell', 3200, 3, 1], ['shelf', 10000, 2, 1]])],
@@ -2954,7 +3206,7 @@ function libItems(c) {
 }
 function libSnap(c, scope) {
   if (scope === 'proc') { var b = libBlock(c); if (b === 'preamp') return { gain: c.gain, pad: c.pad, pol: c.pol, tube: clone(c.tube) }; return clone(c[b]); }
-  var o = {}; CHKEYS[chanKind(c)].concat(['gain', 'pad', 'tube', 'name']).forEach(function (k) { if (c[k] !== undefined) o[k] = clone(c[k]); }); return o;
+  var o = {}; CHKEYS[chanKind(c)].concat(['gain', 'pad', 'ag', 'tube', 'name']).forEach(function (k) { if (c[k] !== undefined) o[k] = clone(c[k]); }); return o;
 }
 function libRecall(c, it) {
   if (it.scope === 'proc') {
@@ -2965,7 +3217,7 @@ function libRecall(c, it) {
     return emit('Recalled ' + it.name + ' into the ' + LIBNAME[it.block] + ' of ' + c.name + '.');
   }
   var keys = CHKEYS[it.kind].slice();
-  if (it.kind === 'in' && M.lib.preamp) keys = keys.concat(['gain', 'pad', 'tube']);
+  if (it.kind === 'in' && M.lib.preamp) keys = keys.concat(['gain', 'pad', 'ag', 'tube']);
   if (M.lib.name) keys.push('name');
   keys.forEach(function (k) { if (it.data[k] !== undefined && c[k] !== undefined) c[k] = k === 'hpf' && c.kind !== 'in' ? c[k] : clone(it.data[k]); });
   emit('Recalled channel ' + it.name + ' onto ' + c.name + ' (' + keys.join(', ') + ').');
@@ -2979,49 +3231,33 @@ function libKey() {
 }
 function LibraryPanel() {
   useModel();
-  var c = C(M.sel), L = M.lib, b = libBlock(c), items = libItems(c);
+  var c = C(M.sel), L = M.lib, b = libBlock(c), items = libItems(c), user = L.src === 'user', chan = L.scope === 'chan';
   L.sel = clamp(L.sel, 0, Math.max(0, items.length - 1));
-  var it = items[L.sel], user = L.src === 'user';
+  var it = items[L.sel], ok = chan ? !!chanKind(c) : !!b, title = (chan ? 'Channel' : b ? LIBNAME[b] : 'Processing') + ' Library';
   function store() {
     if (M.userLib.length >= 128) return emit('The user library is full (128 items). Delete one first.');
-    var x = { name: c.name + ' ' + (L.scope === 'chan' ? 'channel' : LIBNAME[b]), scope: L.scope, kind: chanKind(c), block: L.scope === 'proc' ? b : null, data: libSnap(c, L.scope) };
+    var x = { name: c.name + ' ' + (chan ? 'channel' : LIBNAME[b]), scope: L.scope, kind: chanKind(c), block: chan ? null : b, data: libSnap(c, L.scope) };
     M.userLib.push(x); L.src = 'user'; L.sel = libItems(c).indexOf(x); emit('Stored ' + x.name + ' in the user library.');
   }
-  var ok = L.scope === 'chan' ? !!chanKind(c) : !!b;
-  return h('div', { className: 'qs-body' },
-    h('div', { className: 'qs-params' },
-      h(Key, { pressed: L.scope === 'chan', onClick: function () { L.scope = 'chan'; L.sel = 0; emit('Channel library: the whole channel\u2019s processing.'); } }, 'Channel'),
-      h(Key, { pressed: L.scope === 'proc', onClick: function () { L.scope = 'proc'; L.sel = 0; emit('Processing library: ' + (b ? LIBNAME[b] : 'pick a block tab first') + '.'); } }, 'Processing: ' + (b ? LIBNAME[b] : 'none')),
-      h(Key, { pressed: !user, onClick: function () { L.src = 'factory'; L.sel = 0; emit('Factory items.'); } }, 'Factory'),
-      h(Key, { pressed: user, onClick: function () { L.src = 'user'; L.sel = 0; emit('User items.'); } }, 'User'),
-      h(Key, { onClick: function () { L.open = false; emit('Library closed.'); } }, 'Close library')),
-    ok ? h(ListBox, { label: (user ? 'User ' : 'Factory ') + (L.scope === 'chan' ? 'channel' : LIBNAME[b]) + ' library for ' + c.name, empty: 'No user items here yet. Press Store New to keep ' + c.name + '\u2019s settings.',
-      items: items.map(function (x, k) { var need = libAddon(x); return { num: pad3(k + 1), text: x.name, tag: (x.factory ? 'Factory' : 'User') + (need ? (addonOn(need) ? ' \u00B7 Add-on' : ' \u00B7 Add-on off') : ''), sel: k === L.sel }; }), onSelect: function (k) { L.sel = k; emit(); } })
-      : h('p', { className: 'qs-hint' }, L.scope === 'chan' ? 'FX returns have no channel library here.' : 'This block has no library. Pick the Source, Gate, EQ, Comp or FBA/GEQ tab above.'),
-    h('div', { className: 'qs-params' },
-      h(Key, { disabled: !it, onClick: function () { libRecall(c, it); } }, 'Recall'),
-      h(Key, { disabled: !ok, onClick: store }, 'Store New'),
-      user && it ? confirmOp('lib-ow', 'Overwrite', function () { it.data = libSnap(c, it.scope); emit('Overwrote ' + it.name + '.'); }) : null,
-      user && it ? confirmOp('lib-del', 'Delete', function () { M.userLib.splice(M.userLib.indexOf(it), 1); L.sel = 0; emit('Deleted ' + it.name + '.'); }) : null),
-    L.scope === 'chan' ? h('div', { className: 'qs-params', role: 'group', 'aria-label': 'Recall options' },
-      chanKind(c) === 'in' ? h(Toggle, { on: L.preamp, onClick: function () { L.preamp = !L.preamp; emit('Recall ' + (L.preamp ? 'includes' : 'leaves out') + ' the preamp.'); } }, 'Include preamp') : null,
-      h(Toggle, { on: L.name, onClick: function () { L.name = !L.name; emit('Recall ' + (L.name ? 'includes' : 'leaves out') + ' the name.'); } }, 'Include name')) : null,
-    user && it ? h(Rename, { label: 'Item name', value: it.name, onSave: function (v) { it.name = v; emit('Renamed to ' + v + '.'); } }) : null,
-    h('p', { className: 'qs-hint' }, L.scope === 'chan' ? (chanKind(c) === 'mix' ? 'A mix channel item holds the FBA/GEQ, PEQ and compressor; the name is optional.' : 'An input channel item holds trim, HPF, gate, PEQ and compressor; the preamp and name are optional. Phantom power is never recalled here.')
-      : 'A processing item holds one block. The user library keeps up to 128 items. Factory names other than GEQ, FBA Reset and Tube Stage are illustrative. Items tagged Add-on stand in for the desk\u2019s optional add-ons, as on the desk, where the extra compressor and GEQ models are recalled from the Factory library.'));
-}
-
-/* Matrix sends */
-function MtxTable(p) {
-  return h('div', { className: 'qs-scroll' }, h('table', { className: 'qs-table' },
-    h('thead', null, h('tr', null, [p.first, 'Assign', 'Level'].map(function (x) { return h('th', { key: x, scope: 'col' }, x); }))),
-    h('tbody', null, p.pairs.map(function (pr) {
-      var src = C(pr[0]), d = C(pr[1]), s = src.msends[pr[1]];
-      return h('tr', { key: pr.join('-') },
-        h('th', { scope: 'row' }, p.row === 'src' ? src.name : d.name),
-        h('td', null, h(Toggle, { col: 'blue', on: s.on, onClick: function () { s.on = !s.on; emit(src.name + (s.on ? ' assigned to ' : ' unassigned from ') + d.name + '.'); }, aria: 'Assign ' + src.name + ' to ' + d.name + ': ' + (s.on ? 'On' : 'Off') }, s.on ? 'On' : 'Off')),
-        h('td', null, h(ParamBtn, { d: P(src.id, 'msends.' + pr[1] + '.lvl', src.name + ' to ' + d.name, -60, 10, 0.5, dbTxt) })));
-    }))));
+  return h(Popup, { title: title, onClose: function () { L.open = false; emit('Library closed.'); } },
+    h('div', { className: 'qs-lib3' },
+      h('div', { className: 'col' },
+        h(Seg, { label: 'Channel or one block', value: L.scope, options: [['chan', 'Channel'], ['proc', b ? LIBNAME[b] : 'Block']], onChange: function (v) { L.scope = v; L.sel = 0; emit(v === 'chan' ? 'Channel library: the whole channel\u2019s processing.' : (b ? LIBNAME[b] : 'Processing') + ' library.'); } }),
+        chan && chanKind(c) === 'in' ? h(Toggle, { on: L.preamp, onClick: function () { L.preamp = !L.preamp; emit('Recall ' + (L.preamp ? 'includes' : 'leaves out') + ' the preamp.'); } }, 'Include Preamp') : null,
+        chan ? h(Toggle, { on: L.name, onClick: function () { L.name = !L.name; emit('Recall ' + (L.name ? 'includes' : 'leaves out') + ' the name.'); } }, 'Include Name') : null),
+      h('div', { className: 'col' },
+        ok ? h(ListBox, { label: (user ? 'User ' : 'Factory ') + (chan ? 'channel' : LIBNAME[b]) + ' library for ' + c.name, empty: 'No user items here yet. Press Store New to keep ' + c.name + '\u2019s settings.',
+          items: items.map(function (x, k) { var need = libAddon(x); return { num: pad3(k + 1), text: x.name, tag: need ? (addonOn(need) ? 'Add-on' : 'Add-on off') : '', sel: k === L.sel }; }), onSelect: function (k) { L.sel = k; emit(); } })
+          : h('p', { className: 'qs-hint' }, chan ? 'FX returns have no channel library here.' : 'This block has no library. Close this and pick the Source, Gate, EQ, Comp or FBA/GEQ tab.'),
+        user && it ? h(Rename, { label: 'Item name', value: it.name, onSave: function (v) { it.name = v; emit('Renamed to ' + v + '.'); } }) : null),
+      h('div', { className: 'col' },
+        h(Seg, { label: 'Factory or user items', value: L.src, options: [['factory', 'Factory'], ['user', 'User']], onChange: function (v) { L.src = v; L.sel = 0; emit(v === 'user' ? 'User items.' : 'Factory items.'); } }),
+        h(Key, { className: 'go', disabled: !it, onClick: function () { libRecall(c, it); } }, 'Recall'),
+        user && it ? confirmOp('lib-ow', 'Overwrite', function () { it.data = libSnap(c, it.scope); emit('Overwrote ' + it.name + '.'); }) : h(Key, { key: 'lib-ow', disabled: true }, 'Overwrite'),
+        h(Key, { key: 'st', disabled: !ok, onClick: store }, 'Store New'),
+        user && it ? confirmOp('lib-del', 'Delete', function () { M.userLib.splice(M.userLib.indexOf(it), 1); L.sel = 0; emit('Deleted ' + it.name + '.'); }) : h(Key, { key: 'lib-del', disabled: true }, 'Delete'))),
+    h('p', { className: 'qs-hint' }, chan ? (chanKind(c) === 'mix' ? 'A mix channel item holds the FBA/GEQ, PEQ and compressor; the name is optional.' : 'An input channel item holds trim, HPF, gate, PEQ and compressor; the preamp and name are optional. Phantom power is never recalled here.')
+      : 'A processing item holds one block. The user library keeps up to 128 items. Factory names other than GEQ, FBA Reset and Tube Stage are illustrative. Items marked Add-on stand in for the desk\u2019s optional add-ons.'));
 }
 
 /* AMM */
@@ -3183,7 +3419,7 @@ function pflTrim() { return dbLin(M.pafl.trim); }
 
 /* Linked stereo inputs: whichever side was changed last is copied to the other. Name, socket, preamp, pan,
    send pans, insert and direct out stay per channel. */
-var MSKIP = ['id', 'short', 'name', 'socket', 'pan', 'kind', 'ins', 'dout', 'gain', 'pad', 'ph48'];
+var MSKIP = ['id', 'short', 'name', 'socket', 'pan', 'kind', 'ins', 'dout', 'gain', 'pad', 'ph48', 'ag'];
 function mirrorKey(c) { var o = {}; Object.keys(c).forEach(function (k) { if (MSKIP.indexOf(k) < 0) o[k] = c[k]; }); return JSON.stringify(o).replace(/"pan":-?\d+(\.\d+)?/g, ''); }
 function mirrorCopy(a, b) {
   var pans = {}; Object.keys(b.sends || {}).forEach(function (m) { pans[m] = b.sends[m].pan; });
@@ -4670,7 +4906,7 @@ function recallScene(i) {
     if (S0.safes[id]) { safe++; return; }
     var k = cur.kind;
     if (k === 'in' || k === 'st') {
-      if (!B('in.name')) cp(cur, st, ['name']); if (!B('in.patch')) cp(cur, st, ['socket']); if (!B('in.preamp')) cp(cur, st, ['gain', 'pad', 'ph48', 'pol']);
+      if (!B('in.name')) cp(cur, st, ['name']); if (!B('in.patch')) cp(cur, st, ['socket']); if (!B('in.preamp')) cp(cur, st, ['gain', 'pad', 'ph48', 'pol', 'ag']);
       if (!B('in.fader')) cp(cur, st, ['fader', 'lrOn']); if (!B('in.pan')) cp(cur, st, ['pan']); if (!B('in.mute')) cp(cur, st, ['mute']);
       if (!B('in.eq')) cp(cur, st, ['hpf', 'peq']); if (!B('in.ins')) insRecall(cur, st); if (k === 'in' && !B('in.amm') && D.amm && D.amm.ch[id]) M.amm.ch[id] = clone(D.amm.ch[id]); if (!B('in.dyn')) cp(cur, st, ['gate', 'comp']); if (!B('in.other')) cp(cur, st, ['trim', 'tube', 'image', 'width', 'delay']);
       sends(cur, st);

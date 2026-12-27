@@ -229,14 +229,21 @@ try {
   check("Qu-5: levels use the desk's scale (0 dB = -18 dBFS), and no reading goes above the digital ceiling",
     qu.includes("var REF = 18;") && qu.includes("sgn(Math.min(v, 0) + REF, d)"));
   check("Qu-5: thresholds cover the datasheet's ranges and stop at the digital ceiling",
-    (qu.match(/'comp\.thr', (?:'Threshold', )?-64, 0, 1, thrTxt/g) || []).length === 4 && (qu.match(/'gate\.thr', (?:'Threshold', )?-90, 0, 1, thrTxt/g) || []).length === 2);
+    (qu.match(/'comp\.thr', (?:'Threshold', )?-64, 0, 1, thrTxt/g) || []).length === 2 && (qu.match(/'gate\.thr', (?:'Threshold', )?-90, 0, 1, thrTxt/g) || []).length === 2);
   check("Qu-5: 0 on the meters is -18 dBFS, and Auto Set aims for it", /\bREF = 18\b/.test(qu) && qu.includes("var target = -REF,"));
   // The touchscreen: one frame for every screen, and an FX screen laid out like the desk's.
-  check("Qu-5: every screen's tab bar comes from one component, with arrow-key movement", (qu.match(/h\(Tabs, \{/g) || []).length === 6 && qu.includes("role: 'tablist', 'aria-label': p.label, onKeyDown: tabKeys"));
+  check("Qu-5: every screen's tab bar has arrow-key movement, and all but the picture tabs come from one component", (qu.match(/h\(Tabs, \{/g) || []).length === 5 && qu.includes("role: 'tablist', 'aria-label': p.label, onKeyDown: tabKeys") && (qu.match(/role: 'tablist'/g) || []).length === (qu.match(/onKeyDown: tabKeys/g) || []).length);
   check("Qu-5: the FX screen has six units, a Front/Back key, Global Tap, and a send, PEQ and return bar", ["fxCable(i)", "'aria-label': 'FX units', onKeyDown: tabKeys", "'Global Tap '", "side(snd, ", "h(MiniEq, { c: ret })", "side(ret, "].every((t) => qu.includes(t)));
   check("Qu-5: every FX type has its own nameplate and color", (() => { const types = qu.match(/var FXORDER = \[([^\]]+)\]/)[1].match(/\w+/g); return types.length === 15 && types.every((t) => new RegExp(`\\b${t}: \\['`).test(qu.slice(qu.indexOf("var FXPLATE"))) && new RegExp(`\\.fx-${t}\\b`).test(qu)); })());
   check("Qu-5: a pop-up closes with Escape, and the page under it can't be reached", qu.includes("role: 'dialog'") && qu.includes("if (e.key === 'Escape') { e.stopPropagation(); p.onClose(); }") && qu.includes("inert: p.pop ? '' : undefined"));
-  check("Qu-5: a key that grays out when used hands the keyboard focus to its pop-up or panel", (qu.match(/keep = useKeepFocus\(ref\)/g) || []).length === 2 && (qu.match(/onFocus: keep/g) || []).length === 2);
+  check("Qu-5: a key that grays out when used hands the keyboard focus to its pop-up or panel", (qu.match(/keep = useKeepFocus\(ref\)/g) || []).length === 3 && (qu.match(/onFocus: keep/g) || []).length === 3);
+  // PROCESSING and ROUTING: the desk's pages, with a live picture on every tab.
+  check("Qu-5: the processing tabs show each block's picture, its level after that block, and an In/Out light with words", ["h(DynThumb, { c: c, block: 'gate' })", "h(EqThumb, { c: c })", "h(GeqThumb, { c: c })", "h(StageVu, { key: 'm', id: c.id, at: 'comp' })", "p.on ? 'in' : 'out'"].every((t) => qu.includes(t)));
+  check("Qu-5: each point of a channel that has a small meter is measured in the sound engine", ["pre: 'anPre'", "tube: 'anTube'", "gate: 'anGate'", "geq: 'anGeq'", "eq: 'anEq'", "comp: 'anComp'"].every((t) => qu.includes(t)) && /n\.anGate = mkAn/.test(qu) && /n\.anGeq = mkAn/.test(qu));
+  check("Qu-5: every point on a graph and every GEQ fader also works from the keyboard, and waits for a hold on touch", (qu.match(/= useGraphDrag\(/g) || []).length === 3 && ["' ring on the graph'", "' band point on the graph'", "' band', 'aria-valuemin': -12"].every((t) => qu.includes(t)));
+  check("Qu-5: the Tube Stage has the desk's six modes", qu.includes("['Pentode', 'Triode', 'Warm Pentode', 'Dual Pentode', 'Pentode Triode', 'Hi Drive']"));
+  check("Qu-5: an insert changes only on Apply, and Cancel drops it", /function InsertBody\(p\)[\s\S]{0,4000}arm: dirty, disabled: !dirty, onClick: apply/.test(qu));
+  check("Qu-5: sends show Pre in green and Post in magenta, in words too", qu.includes("col: s.pre ? 'green' : 'magenta'") && qu.includes("s.pre ? 'Pre' : 'Post')"));
   // FX front panels: the desk's controls, its printed numbers at the pointer's own angle, and safe limits.
   const panel = (t) => { const from = qu.indexOf(`\n  ${t}: function (i, p, set) {`); return from < 0 ? "" : qu.slice(from, qu.indexOf("\n  }", from)); };
   for (const [t, name, want] of [
