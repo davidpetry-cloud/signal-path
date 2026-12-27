@@ -235,6 +235,12 @@ try {
     qu.includes("var REF = 18;") && qu.includes("sgn(Math.min(v, 0) + REF, d)"));
   check("Qu-5: thresholds cover the datasheet's ranges and stop at the digital ceiling",
     (qu.match(/'comp\.thr', (?:'Threshold', )?-64, 0, 1, thrTxt/g) || []).length === 2 && (qu.match(/'gate\.thr', (?:'Threshold', )?-90, 0, 1, thrTxt/g) || []).length === 2);
+  check("Qu-5: the datasheet's limits hold (FBA cut and width, side chain filters, AMM, PAFL delay, talkback HPF)",
+    qu.includes("var FBACUT = 18, FBAW = [0.002254, 0.2402], FBAAUTO = 0.08009;") && qu.includes("var KEYR = { hpf: [20, 5000], bpf: [120, 10000], lpf: [120, 20000] };") &&
+    /n\.ahp\.frequency\.value = 250;.*n\.alp\.frequency\.value = 5000;/.test(qu) && qu.includes("'PAFL delay', 0, 682,") && qu.includes("'Talkback HPF Freq', 20, 20000,") && qu.includes("'Priority ' + C(id).name, -15, 15,"));
+  check("Qu-5: Go asks for a second press while Confirm Scene Operations is on", /confirmOp\('go' \+ idx/.test(qu));
+  check("Qu-5: the loudest RTA band is outlined and named, not only colored", qu.includes("Loudest band") && /\.gqh \.rp \{/.test(qu));
+  check("Qu-5: all 16 strips fit from a 1280 px screen up", qu.includes("@container strips (min-width: 990px) and (max-width: 1371px)"));
   check("Qu-5: 0 on the meters is -18 dBFS, and Auto Set aims for it", /\bREF = 18\b/.test(qu) && qu.includes("var target = -REF,"));
   // The touchscreen: one frame for every screen, and an FX screen laid out like the desk's.
   check("Qu-5: every screen's tab bar has arrow-key movement, and all but the picture tabs come from one component", (qu.match(/h\(Tabs, \{/g) || []).length === 5 && qu.includes("role: 'tablist', 'aria-label': p.label, onKeyDown: tabKeys") && (qu.match(/role: 'tablist'/g) || []).length === (qu.match(/onKeyDown: tabKeys/g) || []).length);
