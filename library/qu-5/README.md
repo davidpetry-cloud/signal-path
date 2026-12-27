@@ -46,18 +46,18 @@ Sound starts only when a person presses **Start sound**. A band plays into input
     - The dynamic EQ draws how far each band may move as a line, and what it is doing now as a filled shape. **Thresh** and **Filter** choose which settings its band cards show.
     - The delay with note values (BBD) can be tapped on its panel, from a soft key or from Global Tap.
     - The subharmonic synth's Infra Bass makes 18 to 36 Hz, which can damage speakers. The panel says so, and it starts Off in the insert preset. An octave below this band's kick falls in that range, so the kick needs Infra Bass; the bass guitar doesn't.
-- **Meters screen.** Pages for Overview, Inputs, FX, Mixes, USB/SD, Layers and Channel Meters. Channel Meters sets the level, color and intensity of each state of the one light per strip, with the guide's defaults. The input meter source steps through Post Preamp, Post PEQ, Post Compressor and Post Delay, and the strip meters follow it. The mix meter source is Post Fader or Pre Fader. Each meter shows a peak arrow, a filled or hollow square for a closed or open gate, and a gain-reduction bar while the compressor is in. Screen readers hear the same as text.
-- **Scenes screen.** 300 scene slots, in All Scenes or Cue List mode. Go recalls the selected scene and, with Auto Increment on, moves to the next one. Also here: Store New, Overwrite, Rename, Delete and Recall Defaults.
-  - Recall filters: a global filter and one per scene. The global filter wins. Items that arrive in a later phase are marked and recall nothing yet.
+- **Meters screen.** Laid out like the desk's: Overview, Inputs, FX, Mixes, USB/SD, Layers and Channel Meters. Overview shows every meter at once, and the Inputs, FX, Mixes and Layer keys open the larger pages. On the larger pages the scale runs from −40 to +10 dB with PK above, and when the meters don't all fit, a small picture of the whole row has a blue window you drag, or move with the arrow keys. Red beside a meter is gain reduction. The small light is the gate: a ring when it is closing the channel. The input meter source is Post Preamp, Post PEQ, Post Compressor or Post Delay, and the strip meters follow it. The mix meter source is Post Fader or Pre Fader. Channel Meters sets the level, color and intensity of each state of the one light per strip, with the guide's defaults. Screen readers hear the levels as text.
+- **Scenes screen.** Laid out like the desk's, with the list on the left and the Recall and Modify keys on the right. There are 300 scene slots, shown as All Scenes or as the Cue List. Go recalls the selected scene and, with Auto Increment on, moves to the next one. Also here: Store New, Overwrite, Rename (the pencil), Delete, a Recall Filter for the scene, and Recall Defaults, which you hold.
+  - Recall filters: a global filter and one per scene, on four pages (Input/FX, Grp/Aux, Main/Matrix and Other). The global filter wins. A page with a blocked item is marked in red and says so.
   - Channel Safes: a safe channel is left alone by every recall. Input 12 starts safe.
-  - Cue List Editor: Add, Remove, Remove All, Up, Down and Renumber, with cue numbers to two decimal places.
+  - Cue List Editor: scenes on the left, cues on the right, and Add, Remove, Remove All, Up, Down and Renumber, with cue numbers to two decimal places.
   - Confirm Scene Operations: when on, Overwrite, Delete and Recall Defaults ask for a second press within 4 seconds.
   - Two starting scenes: 001 Band, and 002 Interval: talk only, which mutes the band and the effects except the vocal plate.
 
 ## What Phase 3a adds
 
 - **Insert.** Every input and mix has an insert point: after the gate on inputs, before the FBA/GEQ on mixes. Send and return can be one of the 6 FX units (they pair up automatically) or an output socket, with operating level Digital, Analogue (+4 dBu) or −10 dBV, plus In/Out and Unassign. Nothing is patched until Apply; Cancel drops the change. An inserted FX unit's return channel goes quiet, and the unit's back panel shows where it is inserted. A socket return is silent, because nothing is plugged in.
-- **FBA/GEQ.** Main LR, the 12 mixes and the 4 matrices each have one block, either a GEQ or the Feedback Assistant (FBA). You switch it from the Library (GEQ or FBA Reset) or SETUP > FBA/GEQ config.
+- **FBA/GEQ.** Main LR, the 12 mixes and the 4 matrices each have one block, either a GEQ or the Feedback Assistant (FBA). You switch it from the Library (GEQ or FBA Reset) or SETUP > Config > FBA/GEQ.
   - GEQ: 28 faders on the screen, ±12 dB each, with an RTA behind them and In/Out. GEQ FADER FLIP puts the bands on the faders in two pages.
   - FBA Detect page: detection on or off (at most 8 detectors at once), a Config pop-up that turns detectors on and off for every mix, Auto Apply Fixed or Live, Live Response, and Live Recovery (which can be Off).
   - FBA Adjust page: 16 filters, each marked ■ Fixed or ● Live, with width, cut, type and Remove, plus width and cut for all filters at once.
@@ -66,32 +66,35 @@ Sound starts only when a person presses **Start sound**. A band plays into input
 - **Side chains and the Expander.** The gate and the compressor can be self keyed or keyed from another input, through an Off, HPF, BPF or LPF key filter. The gate has an Expander type with a ratio.
 - **Libraries.** LIBRARY opens a pop-up with the Channel library (the whole channel) or the Processing library (the block on screen: Preamp, Gate, PEQ, Compressor or FBA/GEQ). Each has Factory and User items, with Recall, Store New, Overwrite, Delete and Rename, and up to 128 user items. Channel recall can include the preamp and the name.
 - **Matrices.** Matrices 1–4 are fed from Main LR and the 12 mixes. Each source and each matrix has a Matrix page on the Routing screen, where a send can be pre- or post-fade. Main LR feeds Matrix 1, "Stream", as a starting point.
-- **AMM** (UTILITY screen): AMM In/Out, plus per-input On, priority and a live gain readout.
+- **AMM** (UTILITY screen): In/Out, and one strip per mono channel with On/Off, a priority fader and a live gain bar.
+- **Gain Assist** (UTILITY screen): pick channels, then Auto Set listens to them all for 3 seconds and sets each preamp so it peaks near 0 dB on the meters. Auto Gain can be switched on for all of them together. The desk raises the gain slowly from 0 dB instead.
 - **Touch.** A swipe scrolls, even when it starts on a knob, a fader, the EQ graph or a press-and-hold key such as TALK or a soft key. Tap a knob or fader for a bar with − and + buttons, Reset and Done, or hold it for a moment and then drag. Hold an EQ point to drag it.
-- **Talkback** (SETUP screen, and the TALK key): gain, trim, HPF, mix assigns, and Momentary + latch (a quick press latches, holding talks only while held). It works with a pointer or the keyboard.
-- **Signal generator** (SETUP screen): Sine, White, Pink or Band-pass, frequency, level, mute and mix assigns. It starts muted and sent nowhere. Talkback has priority over it.
+- **Talkback** (SETUP > Audio, and the TALK key): 48V, gain, HPF, trim, a meter, a key for each mix and matrix, and Momentary + Latch (a quick press latches, holding talks only while held). It works with a pointer or the keyboard.
+- **Signal generator** (SETUP > Audio > SigGen): Sine, White, Pink or Band Pass noise, frequency, level, mute, a meter, and a key for each mix and matrix. It starts muted and sent nowhere. Talkback has priority over it.
 - **Scenes.** The Phase 3a recall filters now work: input AMM and insert, and each mix type's insert, FBA/GEQ and matrix sends. The Global Filter blocks FBA/GEQ by default, and a recall keeps the Live FBA filters that are on the mix now.
 
 ## What Phase 3b adds
 
-- **I/O screen.** Pick the model, Qu-5 or Qu-5D. The Inputs page patches every channel to a socket: Local 1–16, ST1 and ST2, USB, SLink, talkback or the signal generator, and on the Qu-5D, Dante. What you patch is what the channel hears: move the kick to Local 2 and it plays the snare. Two channels on one socket share its preamp, and the Source tab says so. Each channel has "+1" to patch the next socket, and there is a default patch. The Outputs page patches the Local, USB, SLink and Dante (Qu-5D only) outputs, with quick patches for direct outs. Patches can be stored in and recalled from the Input Patch Library.
-- **SETUP screen.**
-  - **Surface:** Processing and FX screens that follow SEL, and screen, LED and display brightness.
-  - **Soft keys:** what each of the 8 keys does (mute groups, channel and DCA mute and PAFL, DCA spill, mix select, scene recall and stepping, AMM, MIDI and MMC, PAFL clear and more), and the footswitch's tip and ring, each set to Momentary, Latching or Soft Latch.
-  - **Strip assign:** any channel or mix on any strip of layers A–D, with a default layout.
-  - **Mixer config:** stereo pairs for inputs, mixes 1–6 and matrices, applied with Apply. A paired mix key is grayed out and says which mix it's paired with.
-  - **Sync & USB:** the clock source (Internal, SLink or Dante), the AES output rate and the USB mode (Stereo or Multitrack) and rate. A clock with no signal shows a cross.
-  - **PAFL:** Sel Follow PAFL, PAFL Follow Mix, input override, PFL trim and a monitor delay.
-  - **Users:** Admin plus 10 users, each with an active switch, a permission preset and per-item rights. You can log in as any user to see what is blocked.
-  - **Network:** DHCP or a fixed address, mask, gateway and name. A malformed address is refused with a message.
+- **I/O screen.** Laid out like the desk's: one key per channel or output socket, showing what it is patched to, with a stripe in the channel type's color. Touch a key to choose a source in a pop-up, then Apply.
+  - Inputs: Local 1–16, ST1 and ST2, USB, SLink, talkback or the signal generator, Dante on the Qu-5D, or Unassign. What you patch is what the channel hears: move the kick to Local 2 and it plays the snare. Two channels on one socket share its preamp, and both say so.
+  - Outputs: Local, SLink, ME (40 channels), USB and, on the Qu-5D, Dante.
+  - **+1** patches the next channel to the next socket. **Quick Patch** patches a whole type in order, or goes back to the default. The LIBRARY key opens the Input Channel Patch Library.
+  - Pick the model, Qu-5 or Qu-5D, under the keys. That switch belongs to the simulator, not the desk.
+- **SETUP screen.** Six tabs in the desk's order.
+  - **Audio:** PAFL (Sel Follow PAFL, PAFL Follow Mix, input override, PFL trim, a monitor delay and the Listen bus), Talkback, SigGen, and Sync & USB (the clock source, the AES output rate, the USB mode and rate; a clock with no signal shows a cross).
+  - **Surface:** Soft Keys (what each of the 8 does: mute groups, channel and DCA mute and PAFL, DCA spill, mix select, scene recall and stepping, AMM, MIDI and MMC, PAFL clear and more), Footswitch (tip and ring, each Momentary, Latching or Soft Latch, with two on-screen pedals to try them) and Surface Pref (confirm scene operations, screens that follow SEL, and brightness).
+  - **Config:** Input Stereo, Mix Stereo and Bus Config, applied with Apply, and FBA/GEQ. A paired mix key is grayed out and says which mix it's paired with.
+  - **Network:** DHCP or a fixed address, mask, gateway and unit name. A malformed address is refused with a message.
+  - **Users:** Admin plus 10 users, each with an active switch, a scene range, a user scene, and permissions on three pages with a library of presets. The simulator stores permissions but doesn't lock its own controls with them.
+  - **Strip Assign:** touch a channel and then a strip, or drag it there with a mouse. Drag a strip out, or pick it up and press Remove, to empty it. Works on all four layers.
 - **UTILITY screen.**
-  - **Qu Drive:** stereo record and play with a clock and the 4 GB limit; multitrack record and play with its track count set by the sample rate; and moving scenes, Shows and libraries to and from the drive.
-  - **Data:** store, overwrite, rename and recall Shows (the whole desk), and scenes and libraries.
+  - **General:** Diagnostics, Calibration (a walk-through of the five fader positions), MIDI (MMC transport keys, the channel and the NRPN fader law) and Add-ons.
+  - **Data:** store, overwrite, rename and recall Shows (the whole desk), and copy scenes and libraries between the desk and the drive.
   - **USB Utility:** insert and format the SD card or the USB-A drive.
-  - **General:** the MIDI channel, MMC controls, the NRPN fader law and firmware details.
-- **Scenes.** The I/O and SETUP recall filters now work: the Local, SLink, USB and Dante output patches, input stereo config, strip assign and the footswitch. Recall Defaults resets them too.
+  - **Qu Drive:** stereo record and play with a clock and the 4 GB limit, and multitrack record and play with its track count set by the sample rate, both with meters.
+- **Scenes.** The I/O and SETUP recall filters now work: the Local, SLink, ME, USB and Dante output patches, input stereo config, strip assign and the footswitch. Recall Defaults resets them too.
 
-The Dante 32 × 32 upgrade, the ME output patch, MIDI strips and remote apps are not part of this simulator.
+MIDI strips and remote apps are not part of this simulator. Nothing patched to SLink, ME, USB or Dante leaves the page.
 
 ## What Phase 4 adds: guided lessons
 
@@ -216,7 +219,7 @@ What lights, and in which color, follows the Qu user guide (firmware 1.2) and ph
 - **Dynamics and feedback.** Threshold is green, depth red, ratio blue and make-up gain magenta. Gain reduction is red. Fixed feedback filters are blue squares and Live ones green circles; the selected one turns orange.
 - **Level scale.** Meters, thresholds and level readings use Allen & Heath's own scale, where 0 dB is −18 dBFS (datasheet). Underneath, levels are digital: the ceiling, 0 dBFS, is +18 on this scale, and nothing reads above it. The simulator doesn't add the harsh distortion a real clip makes; a limiter on the output keeps it safe to listen to.
 - **Light meters.** Every strip, the master and the PAFL meter have the desk's 12 segments at the marks printed beside its main meter: Pk (−3 dBFS), +12, +6, +3, 0, −3, −6, −9, −12, −16, −20 and −40. Pk is red, +3 to +12 yellow and the rest green. The real desk has one light per strip that changes color. That light is here too, above the full meter, which is this simulator's addition. It uses the guide's default levels: orange above +12, orange-yellow above +3, green above −20, green-blue above −40, blue above −50.
-- **Meters screen.** −40 to +10 dB, as in the guide, with a dashed line at 0.
+- **Meters screen.** −40 to +10 dB, as in the guide, with a line at 0.
 - **Thresholds.** Compressor −46 to +18 and gate −72 to +18, as in the datasheet. It gives them in dBu, and +18 dBu is 0 dBFS, so they line up with the meters.
 - **Gain Assistant.** Auto Set aims for peaks at 0 dB on the meters, which is −18 dBFS. The guide says around 0 dB.
 - **Other printed numbers.** The faders carry the panel's 10, 5, 0, 5, 10, 20, 30, 40 and ∞ at the spacing measured from a photograph, and move along that scale. The phones knob is marked 0 and 10, and gain reduction 0 to −30 dB.

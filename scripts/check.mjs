@@ -208,13 +208,18 @@ try {
 // 2h. The same for the shared knob and fader, and for everything on the Qu-5 that acts on a press.
 {
   const css = readFileSync("components/bundle.css", "utf8"), js = readFileSync("components/bundle.js", "utf8"), qu = readFileSync("library/qu-5/preview.html", "utf8");
+  const inOrder = (line, names) => { const l = (qu.match(line) || [""])[0]; let at = -1; return names.every((n) => { const i = l.indexOf(`'${n}'`, at + 1); const ok = i > at; at = i; return ok; }); };
+  check("Qu-5: METERS, SETUP and UTILITY keep the desk's tabs in the desk's order", inOrder(/var MTABS = .*/, ["Overview", "Inputs", "FX", "Mixes", "USB/SD", "Layers", "Channel Meters"]) &&
+    inOrder(/var SETG = [^;]*;/, ["Audio", "Surface", "Config", "Network", "Users", "Strip Assign"]) && inOrder(/var UTABS = .*/, ["General", "Data", "USB Utility", "Qu Drive", "AMM", "Gain Assist"]));
+  check("Qu-5: what you can drag also works by touch or key (Strip Assign, the meter window)", /onClick: function \(\) \{ if \(pick\) return drop\(i, pick\);/.test(qu) && /ArrowRight: first \+ 1/.test(qu));
+  check("Qu-5: a new patch waits for Apply, and ME has 40 outputs", /className: 'go', disabled: o\.v === o\.was, onClick: function \(\) \{ M\.ioPop = null; if \(c\) patchIn/.test(qu) && /me: range\(1, 40\)\.map\(none\)/.test(qu));
   const flows = readdirSync(".github/workflows").map((f) => readFileSync(join(".github/workflows", f), "utf8")).join("\n");
   check("every workflow action is pinned to an exact commit, and checkouts keep no token", (flows.match(/uses:.*/g) || []).every((u) => /@[0-9a-f]{40} # v/.test(u)) && (flows.match(/uses: actions\/checkout@/g) || []).length === (flows.match(/persist-credentials: false/g) || []).length);
   check("no knob, fader or graph blocks a swipe from scrolling", ![css, ...published.map((d) => readFileSync(join("library", d, "preview.html"), "utf8"))].some((t) => /touch-action:\s*none/.test(t)));
   check("the shared knob and fader wait for a hold on touch", (js.match(/if \(isTouch\(e\)\) return touch\.down\(e\)/g) || []).length === 2);
   check("Qu-5: its rotary and EQ points wait for a hold on touch", (qu.match(/if \(S\.isTouch\(e\)\) return touch\.down\(e/g) || []).length === 2);
   check("Qu-5: press-and-hold keys also answer a plain click, as screen readers send", /onClick: function \(\) \{ if \(byPointer\.current\)/.test(qu));
-  check("Qu-5: every press-and-hold key ignores a swipe", (qu.match(/usePress\(start, end\)/g) || []).length === 3 && (qu.match(/usePress\(function/g) || []).length === 2 && (qu.match(/onPointerDown:/g) || []).length === 5 && qu.includes("onPointerDown: from('onPointerDown'") && /\.v3-stage \{[^}]*touch-action: pan-y/.test(qu));
+  check("Qu-5: every press-and-hold key ignores a swipe", (qu.match(/usePress\(start, end\)/g) || []).length === 3 && (qu.match(/usePress\(function/g) || []).length === 2 && (qu.match(/onPointerDown:/g) || []).length === 6 && qu.includes("onPointerDown: from('onPointerDown'") && /\.v3-stage \{[^}]*touch-action: pan-y/.test(qu) && /\.nav \{[^}]*touch-action: pan-y/.test(qu));
 }
 
 // 2i. The Qu-5's band is synthesised in the page: no recordings, and levels fixed by a table the gain lesson relies on.
