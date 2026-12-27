@@ -243,8 +243,20 @@ try {
     ["smr", "SMR reverb", ["LF Cut", "HF Cut", "Predelay", "Delay Time", "HF Decay", "HF Slope", "Expert", "Decay Texture", "Body Diffusion", "Tail Diffusion", "Mod Depth", "Mod Speed", "'Classic', 'Classic'", "'EMT', 'EMT'"]],
     ["tap", "tap delay", ["Input Filters", "Local Tap", "Global Tap", "'BPM', 'BPM'", "Feedback Filter", "'Frequency'", "'Slope'", "Scatter", "'Feedback'", "'Width'", "[150, '150']", "[1600, '1k6']", "[7000, '7k']"]],
     ["gated", "gated reverb", ["decay filters", "lo cut", "hi cut", "predelay", "attack", "hold", "release", "diffusion", "classic nonlinear", "panner", "powerbox", "mono", "stereo", "wide", "[2100, '2K1']", "[170, '170']", "500 ms max limit"]],
-    ["adt", "double tracker", ["Double Track", "Quad Track", "Delay Separation", "Thickness", "'wide'", "Autopan Speed", "Autopan Depth"]]])
+    ["adt", "double tracker", ["Double Track", "Quad Track", "Delay Separation", "Thickness", "'wide'", "Autopan Speed", "Autopan Depth"]],
+    ["chorus", "chorus", ["Stereo Field", "LFO Split", "'Wide'", "Multi Voice", "'Rate'", "'Depth'", "'Sine', 'Sine'", "'Peaks', 'Peaks'", "Auto Panner", "Pan Speed", "Pan Depth"]],
+    ["symph", "symphonic chorus", ["'Frequency'", "'Depth'"]],
+    ["flange", "flanger", ["'Manual', 'Sine', 'Peaks', 'Dips', 'Triangle'", "'Speed'", "Stereo Split", "'Depth'", "Stereo Spread", "Regenerate", "Emulation Type", "'Ambient', 'Vintage', 'Wild'"]],
+    ["phaser", "phaser", ["Phasing Stages", "Resonant Stages", "Mix Resonance", "Sweep", "Rate Hz", "[0.3, '.3']", "[10, '10']", "'Split'", "LFO Select", "Offset", "range(-5, 5)"]],
+    ["deq4", "dynamic EQ", ["Cascade", "'Thresh'", "'Filter'", "'Fast', 'Medium', 'Slow'", "'Comp'", "'Exp'", "'Thres'", "'Above'", "'Below'", "Master Trim", "Bypass"]],
+    ["deess", "de-esser", ["Auto threshold", "Filter Type", "'Classic'", "'Shelf'", "'Band Pass'", "[3000, '3k'], [5000, '5k'], [6000, '6k'], [8000, '8k']", "'Reduction'", "'Response'", "FxGrRow"]],
+    ["bbd", "BBD delay", ["Lo Cut", "Hi Cut", "Delay Width", "'Link'", "'Tap'", "'Local'", "'Global'", "'BPM'", "'ms'", "Feedback", "'Dist'", "Lo Damp", "Hi Damp", "'Level'", "'12 dB cut'"]],
+    ["tape", "tape echo", ["FxNeedle", "Input Gain", "'noise'", "Mode Selector", "'Bass'", "'Treble'", "Repeat Rate", "Intensity", "Echo Volume"]],
+    ["sub", "subharmonic synth", ["LF Input", "'Out'", "'Boost'", "Infra Bass", "Lost Fundamental", "Infra Level", "Sub Level", "40 Hz", "Upper Freq Cut", "[63, '63'], [170, '170']", "can damage speakers"]]])
     check(`Qu-5: the ${name} panel has the desk's controls`, want.every((w) => panel(t).includes(w)), want.filter((w) => !panel(t).includes(w)).join(", "));
+  check("Qu-5: the multiband panels have the desk's controls", ["'Slope ' + v", "'Auto Punch', 'Slow Auto', 'Manual'", "' Knee'", "'Attack'", "'Release'", "' crossover'", "label: 'Gain'", "label: 'Thres'", "label: 'Ratio'", "'Link'", "'Rel'", "Master trim", "'Bypass'"].every((w) => qu.slice(qu.indexOf("function mbPanel"), qu.indexOf("var MB_TIMES")).includes(w)) && qu.includes("mb3: mbPanel, mb4: mbPanel"));
+  check("Qu-5: every FX type has its own drawn panel, and no feedback path can grow", !qu.includes("var FXP = {") && ["p.res * 0.09)", "clamp(p.int, 0, 10) * 0.095", "p.regen / 100 * k[1]", "Wild: [1.8, 0.96, 20000]"].every((w) => qu.includes(w)));
+  check("Qu-5: infra bass starts off when the sub synth is inserted", qu.includes("['Insert: add sub to bass', { lf: 7, infra: false"));
   check("Qu-5: numbers round an FX knob sit where its pointer reaches that value", qu.includes("function ang(z) { return -135 + 270 * paramAt(d, z); }") && qu.includes("var a = ang(m[0]), q = at(a, 28)") && qu.includes("d: line(ang(v), 6, 15)"));
   check("Qu-5: the gated reverb stops at 500 ms and the delay's feedback always fades", qu.includes("Math.max(lo, 500 - rest)") && qu.includes("setP(x.fb.gain, clamp(p.fb, 0, 10) * 0.095)"));
   // Part 2: the desk is laid out as in the user guide and photographs.
