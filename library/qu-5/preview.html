@@ -389,7 +389,7 @@
 .lmp { display: inline-flex; gap: 3px; align-items: center; } .lmp .x { font: 600 10px/14px var(--font-sans); }
 .lmp i { box-sizing: border-box; width: 16px; height: 8px; border: 1px solid var(--edge); border-radius: 4px; } .lmp.on i { border-color: var(--led-green); background: var(--led-green); }
 .th .pic { position: relative; flex: 1 1 0; min-width: 0; border: 1px solid var(--hairline); border-radius: 3px; background: var(--console); overflow: hidden; } .th .pic svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.th .pic .w { position: absolute; z-index: 1; left: 4px; top: 2px; font: 700 10px/13px var(--font-sans); } .th .pic.plate { display: grid; place-items: center; background: var(--cap-black); color: var(--cap-white); } .th .pic.plate .w { position: static; padding: 2px; text-align: center; font-size: 11px; }
+.th .pic .w { position: absolute; z-index: 1; left: 4px; top: 2px; font: 700 10px/13px var(--font-sans); } .th .pic .w.low { top: auto; bottom: 3px; padding: 0 3px; border-radius: 2px; background: var(--console); } .th .pic.plate { display: grid; place-items: center; background: var(--cap-black); color: var(--cap-white); } .th .pic.plate .w { position: static; padding: 2px; text-align: center; font-size: 11px; }
 .th path { vector-effect: non-scaling-stroke; } .th .cf { fill: var(--muted); opacity: .45; } .th .cf.on { fill: var(--led-blue); opacity: .55; } .th .cl { fill: none; stroke: var(--muted); stroke-width: 1.5; } .th .cl.on { stroke: var(--led-blue); } .th .gh { fill: var(--clip); opacity: .75; }
 .th .eq, .th .hp { fill: none; stroke: var(--muted); stroke-width: 2; stroke-dasharray: 4 3; } .th .eq.on { stroke: var(--led-yellow); stroke-dasharray: none; } .th .hp.on { stroke: var(--led-green); stroke-dasharray: none; }
 .th .gl { stroke: var(--hairline); } .th .gd { fill: none; stroke: var(--muted); stroke-width: 3; } .th .gd.on { stroke: var(--led-yellow); }
@@ -752,6 +752,17 @@ html:has(.qs-cap) { scroll-padding-top: 130px; }
   .qs-master { width: auto; }
   .qs-master > * { max-width: 120px; }
 }
+/* On a phone the screen and the faders are far apart, so a bar along the bottom jumps between them. */
+.qs-jump { display: none; }
+@media (max-width: 950px) {
+  .qs-jump { position: fixed; left: 0; right: 0; bottom: 0; z-index: 19; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; padding: 6px max(8px, env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); border-top: 1px solid var(--edge); background: var(--rack); }
+  .qs-jump .qk { padding: 4px; }
+  html { scroll-padding-bottom: 72px; } body { padding-bottom: calc(58px + env(safe-area-inset-bottom)); }
+  html.sp-adjusting .qs-jump, .qs.has-les .qs-jump, .qs.cert-open .qs-jump { display: none; }
+}
+@media print { .qs-jump.qs-jump { display: none; } }
+/* An iPhone zooms the whole page when it focuses a box whose text is under 16px. */
+@media (max-width: 950px), (pointer: coarse) { .qs.qs.qs :is(select, textarea, input:not([type="range"], [type="checkbox"], [type="radio"])) { font-size: 16px; } }
 @media (max-width: 420px) { .qs-desk { padding: var(--space-2) var(--space-2) 24px; } .hb-4 { gap: 3px; } .qs-ctrl .qr .sp-knob { width: 48px; height: 48px; } }
 @media (prefers-reduced-motion: reduce) { .qs * { transition: none !important; } }
 </style></head>
@@ -798,7 +809,7 @@ var MIXES = 12, FXN = 4, FXR = 6, MTX = 4, DCAN = 8, MGN = 8;
 function peqDefault() { return { on: true, rta: false, bands: [
   { type: 'shelf', f: 100, g: 0, w: 1 }, { type: 'bell', f: 400, g: 0, w: 1 },
   { type: 'bell', f: 2500, g: 0, w: 1 }, { type: 'shelf', f: 8000, g: 0, w: 1 }] }; }
-function compDefault() { return { model: 'std', allb: false, relAuto: false, on: false, rms: true, soft: true, thr: -12, ratio: 3, att: 10, rel: 150, gain: 0, par: false, dry: -6, wet: 0, sc: 'self', scf: 'off', scfreq: 1000 }; }
+function compDefault() { return { model: 'std', allb: false, relAuto: false, on: false, rms: true, soft: true, thr: -12, ratio: 3, att: 10, rel: 150, gain: 0, par: false, dry: -6, wet: 0, depth: 20, hold: 500, sc: 'self', scf: 'off', scfreq: 1000 }; }   /* depth and hold belong to the ducker */
 function gateDefault() { return { on: false, type: 'gate', ratio: 2, thr: -50, att: 1, hold: 50, rel: 200, depth: 40, sc: 'self', scf: 'off', scfreq: 1000 }; }
 /* Insert point: send and return are an FX unit (fxu1-6), a socket ('sock') or nothing. */
 function insDefault() { return { on: false, send: 'none', ret: 'none', level: 'Digital', wet: 100 }; }
@@ -832,6 +843,7 @@ function addonName(id) { var a = ADDONS.filter(function (x) { return x.id === id
 /* Compressor models. ratios/atts/rels: stepped values ('all' = all-buttons, 'auto' = auto release); null = continuous. */
 var COMPM = {
   std: { name: 'Standard compressor', addon: null },
+  duck: { name: 'Ducker', tag: 'Ducker', addon: null, duck: true },   /* the datasheet's Ducker mode: part of the desk, not an add-on */
   fet: { name: 'FET limiter, vintage', tag: 'FET Vintage', addon: 'fet', ratios: [4, 8, 12, 20, 'all'], atts: [0.02, 0.1, 0.4, 0.8], rels: [50, 150, 400, 1100], knee: 0, drive: 0.35 },
   fetm: { name: 'FET limiter, modern', tag: 'FET Modern', addon: 'fet', ratios: [4, 8, 12, 20, 'all'], atts: [0.02, 0.1, 0.4, 0.8], rels: [50, 150, 400, 1100], knee: 0, drive: 0.12 },
   vcat: { name: 'VCA RMS compressor, tight', tag: 'VCA Tight', addon: 'vcat', knee: 0, rms: true },
@@ -848,6 +860,8 @@ function compModelSet(cp, id) {
   if (m.opto) { cp.ratio = cp.ratio > 6 ? 10 : 3; }
   return cp;
 }
+function isDuck(c) { return !!c && !!c.comp && !!compModel(c.comp).duck; }
+function compWord(c) { return isDuck(c) ? 'ducker' : 'compressor'; }
 function compRatio(cp) { return cp.allb ? 20 : cp.ratio; }
 /* GEQ models: the Q of each band for its gain. Constant-Q is the desk's standard GEQ. */
 var GEQM = { cq: { name: 'Constant-Q GEQ', addon: null }, pq: { name: 'Proportional-Q GEQ', addon: 'pq' }, hy: { name: 'Hybrid GEQ', addon: 'hy' }, dg: { name: 'Low-interaction GEQ', addon: 'dg' } };
@@ -1617,19 +1631,20 @@ var Engine = (function () {
     });
     if (n.geq && c.geq) geqBands(c).forEach(function (b, i) { setP(n.geq[i].frequency, b.f); setP(n.geq[i].gain, b.g); setP(n.geq[i].Q, b.q); });
     var cp = c.comp;
-    n.keyed = !!cp.on && (cp.sc !== 'self' || cp.scf !== 'off');
+    n.keyed = !!cp.on && (cp.sc !== 'self' || cp.scf !== 'off' || isDuck(c));
     setP(n.cSel.gain, n.keyed ? 0 : 1); setP(n.kSel.gain, n.keyed ? 1 : 0); if (!n.keyed) { setP(n.kc.gain, 1); n.kgr = 0; }
-    var cm = compModel(cp); n.cm = cm;
+    var cm = compModel(cp); n.cm = cm; if (!n.keyed || !cm.duck) n.dk = null;
     n.comp.threshold.value = clamp(cp.thr, -100, 0); n.comp.ratio.value = clamp(compRatio(cp), 1, 20); n.comp.knee.value = cm.knee != null ? cm.knee : cp.soft ? 12 : 0;
+    if (cm.duck) { n.comp.threshold.value = 0; n.comp.ratio.value = 1; n.comp.knee.value = 0; }   /* the ducker does its own work, so the browser's compressor rests */
     if (cm.opto) { n.comp.attack.value = 0.01; }
     else n.comp.attack.value = clamp(cp.att / 1000 * ((cm.rms || (cm === COMPM.std && cp.rms)) ? 1.5 : 1) * (cm.attMul || 1), 0, 1);
     if (!cm.opto && !(cm.rels && cp.relAuto)) n.comp.release.value = clamp(cp.rel / 1000, 0, 1);   /* Web Audio stops at 1 s; the desk goes to 2 s */
     var drv = cp.on ? (cm.drive || 0) + (cp.allb ? 0.3 : 0) : 0;
     if (n.cdrvK !== drv) { n.cdrv.curve = drv ? driveCurve(drv) : null; n.cdrvK = drv; }
     if (!cp.on || !cm.lowmid) setP(n.clm.gain, 0);
-    setP(n.mk.gain, dbLin(cp.gain));
+    setP(n.mk.gain, cm.duck ? 1 : dbLin(cp.gain));   /* a ducker has no make-up gain and no parallel path */
     if (!cp.on) { setP(n.dry.gain, 1); setP(n.wet.gain, 0); }
-    else if (cp.par) { setP(n.dry.gain, dbLin(cp.dry)); setP(n.wet.gain, dbLin(cp.wet)); }
+    else if (cp.par && !cm.duck) { setP(n.dry.gain, dbLin(cp.dry)); setP(n.wet.gain, dbLin(cp.wet)); }
     else { setP(n.dry.gain, 0); setP(n.wet.gain, 1); }
     n.delay.delayTime.setTargetAtTime(clamp(c.delay.on === false ? 0 : c.delay.ms / 1000, 0, 0.99), k.currentTime, 0.02);
   }
@@ -1923,7 +1938,9 @@ var Engine = (function () {
   function soundOn() { return 'Sound on. The band plays into inputs 1 to 11; headphones (PAFL) start at ' + dbTxt(M.phones) + ' with a safety limiter.'; }
   function schedule() {
     var ctx = A(); if (!band.ready) return;
-    while (E.nextT < ctx.currentTime + 0.12) { play(E.step, E.nextT); E.nextT += SPB; E.step++; }
+    /* A hidden tab runs its timers about once a second: plan further ahead there, and skip missed notes instead of playing them all at once. */
+    var late = ctx.currentTime - E.nextT; if (late > SPB) { var miss = Math.ceil(late / SPB); E.step += miss; E.nextT += miss * SPB; }
+    while (E.nextT < ctx.currentTime + (document.hidden ? 1.3 : 0.12)) { play(E.step, E.nextT); E.nextT += SPB; E.step++; }
   }
 
   /* -------- gate (control-rate), meters and gain reduction */
@@ -1933,8 +1950,17 @@ var Engine = (function () {
     var pk = 0, sq = 0; for (var i = 0; i < gbuf.length; i++) { var a = Math.abs(gbuf[i]); if (a > pk) pk = a; sq += gbuf[i] * gbuf[i]; }
     return linDb(rms ? Math.sqrt(sq / gbuf.length) * 1.414 : pk);
   }
+  /* Ducker: while the side chain is over the threshold the channel drops by the depth, stays there for the hold, then comes back. */
+  function duckTick(n, cp, now) {
+    var d = n.dk || (n.dk = { down: false, held: 0, k: '' });
+    if (keyDb(n.ckAn, false) >= cp.thr) { d.down = true; d.held = now; } else if (d.down && now - d.held > cp.hold / 1000) d.down = false;
+    var k = d.down ? 'down ' + cp.depth + ' ' + cp.att : 'up ' + cp.rel;
+    if (k !== d.k) { d.k = k; n.kc.gain.setTargetAtTime(d.down ? dbLin(-cp.depth) || 0.001 : 1, now, (d.down ? Math.max(cp.att, 0.1) : Math.max(cp.rel, 5)) / 3000); }
+    n.kgr = Math.max(0, -linDb(n.kc.gain.value)); if (n.kgr < 0.05) n.kgr = 0;
+  }
   /* Control-rate compressor, used when the compressor is keyed from another channel or through a side-chain filter. */
   function kcTick(n, cp, now) {
+    if (n.cm && n.cm.duck) return duckTick(n, cp, now);
     var db = keyDb(n.ckAn, cp.rms), over = db - cp.thr, k = cp.soft ? 12 : 0, r = 1 - 1 / clamp(cp.ratio, 1, 20), gr;
     if (k && Math.abs(over) < k / 2) gr = r * Math.pow(over + k / 2, 2) / (2 * k); else gr = over > 0 ? over * r : 0;
     var attack = gr > (n.kgr || 0); n.kgr = gr;
@@ -2013,7 +2039,7 @@ var Engine = (function () {
     var pk = peakOf(E.n[id].anPre); if (pk > -3) { agAt[id] = now; c.gain = Math.max(0, c.gain - clamp(Math.ceil(pk + 3), 1, 6)); setTimeout(function () { emit('Auto Gain turned the preamp on ' + c.name + ' down to ' + c.gain + ' dB.'); }, 0); }
   }
   /* The level at one point of a channel, for the small meters on the PROCESSING screen. */
-  var STAGE = { pre: 'anPre', tube: 'anTube', gate: 'anGate', geq: 'anGeq', eq: 'anEq', comp: 'anComp' }, stg = {};
+  var STAGE = { pre: 'anPre', tube: 'anTube', gate: 'anGate', geq: 'anGeq', eq: 'anEq', comp: 'anComp', key: 'ckAn' }, stg = {};
   function stage(id, at) {
     var n = E.n && E.n[id] || E.bus && E.bus[id]; if (!E.on || !n) return -120; var an = n[STAGE[at]] || n.an, k = id + at, o = stg[k] || (stg[k] = { db: -120, t: 0 }), now = performance.now(); if (!an) return -120;
     if (now - o.t > 40) { o.db = Math.max(peakOf(an), o.db - (now - o.t) * 0.05); o.t = now; } return o.db;
@@ -2052,19 +2078,33 @@ var Engine = (function () {
     E.rafId = requestAnimationFrame(fr);
   }
 
+  /* A phone call, a locked screen or another app can pause a page's sound. Say so, and bring it back as soon as the browser allows, which on an iPhone can need a tap. */
+  var paused = false;
+  function wake() { if (E.on && E.ctx && E.ctx.state !== 'running') { var r = E.ctx.resume(); if (r && r.catch) r.catch(function () {}); } }
+  function stateSeen() {
+    if (!E.on) { paused = false; return; }
+    if (E.ctx.state === 'running') { if (paused) { paused = false; emit('Sound is back on.'); } }
+    else { paused = true; emit('Your device paused the sound. Tap anywhere to bring it back.'); }
+  }
+  document.addEventListener('visibilitychange', function () { if (!E.on) return; if (document.hidden) { if (E.ctx.state === 'running') schedule(); } else wake(); });
+  window.addEventListener('pageshow', wake);
+  ['pointerup', 'touchend', 'keydown'].forEach(function (t) { document.addEventListener(t, wake, true); });
+  /* An iPhone's silent switch also silences web audio, unless the page says that it plays media. */
+  function session(t) { try { if (navigator.audioSession) navigator.audioSession.type = t; } catch (e) {} }
+
   return {
     get on() { return E.on; },
     start: function () {
       var AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) { emit('This browser has no Web Audio, so the simulator runs without sound.'); return; }
-      if (!E.ctx) { E.ctx = new AC({ latencyHint: 'interactive' }); FS = E.ctx.sampleRate; build(); }
-      E.ctx.resume(); E.on = true; if (band.ready) bandCue(); else bandBuild();
+      if (!E.ctx) { E.ctx = new AC({ latencyHint: 'interactive' }); FS = E.ctx.sampleRate; build(); E.ctx.addEventListener('statechange', stateSeen); }
+      session('playback'); E.ctx.resume(); E.on = true; if (band.ready) bandCue(); else bandBuild();
       E.timer = setInterval(schedule, 25); E.gateTimer = setInterval(gateTick, 8);
       sync(); loop(); emit(band.ready ? soundOn() : 'Getting the band ready\u2026');
     },
     stop: function () {
       E.on = false; clearInterval(E.timer); clearInterval(E.gateTimer); cancelAnimationFrame(E.rafId);
-      if (E.ctx) E.ctx.suspend();
+      if (E.ctx) E.ctx.suspend(); paused = false; session('auto');
       Object.keys(LV).forEach(function (k) { LV[k].db = -120; LV[k].gr = 0; });
       meterSubs.forEach(function (fn) { fn(); });
       emit('Sound off.');
@@ -2316,7 +2356,7 @@ function GrLight(p) { useMeters(); var c = p.id && C(p.id), t = p.id ? lv(p.id) 
 
 /* Parameter descriptors: what the touchscreen rotary edits. */
 /* The desk tints these names: threshold green, depth red, ratio blue, make-up gain magenta. */
-var TONES = { 'gate.thr': 'green', 'gate.depth': 'red', 'gate.ratio': 'blue', 'comp.thr': 'green', 'comp.ratio': 'blue', 'comp.gain': 'magenta' };
+var TONES = { 'gate.thr': 'green', 'gate.depth': 'red', 'gate.ratio': 'blue', 'comp.thr': 'green', 'comp.ratio': 'blue', 'comp.gain': 'magenta', 'comp.depth': 'red' };
 function P(id, path, name, min, max, step, fmt, log, def) { return { id: id, path: path, name: name, min: min, max: max, step: step, fmt: fmt, log: log, def: def, tone: TONES[path] }; }
 function paramKey(p) { return p.id + ':' + p.path; }
 /* Most settings live on a channel; a few (METERS > Channel Meters) bring their own get and set. */
@@ -2495,7 +2535,7 @@ function Controls() {
           : h(Rot, { below: true, label: 'Trim', aria: (c ? c.name + ' ' : '') + 'trim', value: src ? c.trim : null, min: -24, max: 24, step: 0.5, fmt: function (v) { return sgn(v) + ' dB'; }, onChange: function (v) { c.trim = v; emit(); } })),
       box('HPF', inK('hpf', 'High-pass filter'), null, rot('Freq', 'HPF', 'hpf.f', 20, 2000, 0, hz, true, 100)),
       box('GATE', inK('gate'), h(GrLight, { id: meterId, block: 'gate' }), rot('Thresh', 'Gate', 'gate.thr', -90, 0, 1, thrTxt, false, -50)),
-      box('COMP', inK('comp'), [h(Pk, { key: 'p', id: meterId }), h(GrLight, { key: 'g', id: meterId, block: 'comp' })], rot('Thresh', 'Compressor', 'comp.thr', -64, 0, 1, thrTxt, false, -12))),
+      box('COMP', inK('comp'), [h(Pk, { key: 'p', id: meterId }), h(GrLight, { key: 'g', id: meterId, block: 'comp' })], isDuck(c) ? rot('Thresh', 'Ducker', 'comp.thr', -90, 0, 1, thrTxt, false, -36) : rot('Thresh', 'Compressor', 'comp.thr', -64, 0, 1, thrTxt, false, -12))),
     h('div', { className: 'hb hb-peq' }, h('h3', { className: 'hb-t low' }, 'PEQ'),
       h('div', { className: 'hb-peqin' }, h('span'), inK('peq'), h(Pk, { id: meterId })),
       h('div', { className: 'hb-4 hb-bands' }, BANDS.map(function (n, i) {
@@ -2547,6 +2587,7 @@ function GrBar(p) {
 /* Output for a given input through the gate or the compressor, in dBFS. */
 function dynOut(c, block, x) {
   if (block === 'gate') { var g = c.gate; return x >= g.thr ? x : g.type === 'exp' ? g.thr - (g.thr - x) * g.ratio : x - g.depth; }
+  if (isDuck(c)) return -REF - (x < c.comp.thr ? 0 : c.comp.depth);   /* a channel playing at 0 on its meter, for each side chain level */
   var cp = c.comp; return (x < cp.thr ? x : cp.thr + (x - cp.thr) / compRatio(cp)) + cp.gain;
 }
 /* The small picture on a tab: the block's curve, or its last few seconds of gain reduction while it works. */
@@ -2581,7 +2622,7 @@ function TabThumb(c, k) {
       h(StageVu, { key: 'm', id: c.id, at: 'pre' })];
   }
   if (k === 'gate') return [h('span', { key: 'p', className: 'pic' }, h(DynThumb, { c: c, block: 'gate' })), h(StageVu, { key: 'm', id: c.id, at: 'gate' })];
-  if (k === 'comp') { var cm = compModel(c.comp); return [cm === COMPM.std ? h('span', { key: 'p', className: 'pic' }, h('span', { className: 'w' }, c.comp.rms ? 'RMS' : 'Peak'), h(DynThumb, { c: c, block: 'comp' })) : h('span', { key: 'p', className: 'pic plate' }, h('span', { className: 'w' }, cm.tag)), h(StageVu, { key: 'm', id: c.id, at: 'comp' })]; }
+  if (k === 'comp') { var cm = compModel(c.comp); return [cm === COMPM.std || cm.duck ? h('span', { key: 'p', className: 'pic' }, h('span', { className: 'w' + (cm.duck ? ' low' : '') }, cm.duck ? cm.tag : c.comp.rms ? 'RMS' : 'Peak'), h(DynThumb, { c: c, block: 'comp' })) : h('span', { key: 'p', className: 'pic plate' }, h('span', { className: 'w' }, cm.tag)), h(StageVu, { key: 'm', id: c.id, at: 'comp' })]; }
   if (k === 'eq') return [h('span', { key: 'p', className: 'pic' }, h(EqThumb, { c: c })), h(StageVu, { key: 'm', id: c.id, at: 'eq' })];
   if (k === 'geq') return [h('span', { key: 'p', className: 'pic' }, h(GeqThumb, { c: c })), h(StageVu, { key: 'm', id: c.id, at: 'geq' })];
   if (k === 'insert') { var u = /^fxu/.test(c.ins.send) ? +c.ins.send.slice(3) : 0; return u ? [h('span', { key: 's', className: 'sm' }, 'FX Unit ' + u), h(FxPlate, { key: 'p', t: M.fx[u - 1].type })] : c.ins.send === 'none' && c.ins.ret === 'none' ? null : h('span', { className: 'sm' }, 'Socket'); }
@@ -2687,17 +2728,20 @@ var GATEP = {
 var COMPP = {
   thr: function (id) { return P(id, 'comp.thr', 'Threshold', -64, 0, 1, thrTxt); }, ratio: function (id) { return P(id, 'comp.ratio', 'Ratio', 1, 20, 0.1, ratioTxt, true); },
   gain: function (id) { return P(id, 'comp.gain', 'Gain', 0, 18, 0.5, function (v) { return sgn(v) + ' dB'; }); } };
+/* The ducker's threshold and depth have the gate's ranges, as Allen & Heath give them for their SQ desks. */
+var DUCKP = {
+  thr: function (id) { return P(id, 'comp.thr', 'Threshold', -90, 0, 1, thrTxt); }, depth: function (id) { return P(id, 'comp.depth', 'Depth', 0, 60, 1, function (v) { return v + ' dB'; }); } };
 /* The gate and compressor graph: input along the bottom, output up the side, -72 to the digital ceiling. The rings are the settings. */
 function DynGraph(p) {
   var g0 = useRef(null), sz = useState([200, 230]), W = sz[0][0], Hh = sz[0][1];   /* drawn at its real size, so rings stay round */
   useEffect(function () { if (!window.ResizeObserver || !g0.current) return; var o = new ResizeObserver(function (e) { var r = e[0].contentRect; if (r.width > 20) sz[1]([Math.round(r.width), Math.round(r.height)]); }); o.observe(g0.current); return function () { o.disconnect(); }; }, []);
-  var c = p.c, id = c.id, b = p.block, B = c[b], defs = b === 'gate' ? GATEP : COMPP, lo = -90, exp = b === 'gate' && B.type === 'exp';
+  var c = p.c, id = c.id, b = p.block, B = c[b], duck = b === 'comp' && isDuck(c), defs = b === 'gate' ? GATEP : duck ? DUCKP : COMPP, lo = -90, exp = b === 'gate' && B.type === 'exp';
   function X(x) { return (x - lo) / -lo * W; } function Y(y) { return clamp(Hh - (y - lo) / -lo * Hh, 0, Hh); }
   var pts = b === 'gate' ? [exp ? ['ratio', B.thr - 12, B.thr - 12 * B.ratio, 'red'] : ['depth', B.thr, B.thr - B.depth, 'red'], ['thr', B.thr, B.thr, 'green']]
-    : [['gain', -80, -80 + B.gain, 'magenta'], ['ratio', Math.max(-6, B.thr / 2), dynOut(c, b, Math.max(-6, B.thr / 2)), 'blue'], ['thr', B.thr, B.thr + B.gain, 'green']];
+    : duck ? [['depth', B.thr / 2, -REF - B.depth, 'red'], ['thr', B.thr, -REF, 'green']] : [['gain', -80, -80 + B.gain, 'magenta'], ['ratio', Math.max(-6, B.thr / 2), dynOut(c, b, Math.max(-6, B.thr / 2)), 'blue'], ['thr', B.thr, B.thr + B.gain, 'green']];
   function put(k, x, y) {
     var d = defs[k](id), v;
-    if (k === 'thr') v = x; else if (k === 'depth') v = B.thr - y; else if (k === 'gain') v = y + 80;
+    if (k === 'thr') v = x; else if (k === 'depth') v = (duck ? -REF : B.thr) - y; else if (k === 'gain') v = y + 80;
     else if (exp) v = (B.thr - y) / 12; else { var rx = Math.max(-6, B.thr / 2), up = y - B.gain - B.thr; v = up <= (rx - B.thr) / 20 ? 20 : (rx - B.thr) / up; }
     setParam(d, clamp(Math.round(v / d.step) * d.step, d.min, d.max));
   }
@@ -2705,7 +2749,8 @@ function DynGraph(p) {
   var g = useGraphDrag(pick, function (k, x, y) { put(k, lo - x * lo, -y * -lo); }, function (x, y) { return closest(pts.map(function (q) { return [q[0], X(q[1]) - x * W, Y(q[2]) - y * Hh]; })); }), line = [];
   for (var x = lo; x <= 0; x++) line.push(X(x).toFixed(1) + ',' + Y(dynOut(c, b, x)).toFixed(1));
   if (b === 'gate' && !exp) line.splice(B.thr - lo, 0, X(B.thr).toFixed(1) + ',' + Y(B.thr - B.depth).toFixed(1));
-  return h('div', { ref: g0, className: 'dgb' }, h('svg', Object.assign({ className: 'qs-graph dg', viewBox: '0 0 ' + W + ' ' + Hh, preserveAspectRatio: 'none', role: 'group', 'aria-label': (b === 'gate' ? (exp ? 'Expander' : 'Gate') : 'Compressor') + ' graph for ' + c.name + '. Each ring is a setting: drag it, or focus it and use the arrow keys.' }, g.svg),
+  if (duck) line.splice(B.thr - lo, 0, X(B.thr).toFixed(1) + ',' + Y(-REF).toFixed(1));
+  return h('div', { ref: g0, className: 'dgb' }, h('svg', Object.assign({ className: 'qs-graph dg', viewBox: '0 0 ' + W + ' ' + Hh, preserveAspectRatio: 'none', role: 'group', 'aria-label': (b === 'gate' ? (exp ? 'Expander' : 'Gate') : duck ? 'Ducker' : 'Compressor') + ' graph for ' + c.name + '. ' + (duck ? 'The side chain\u2019s level runs along the bottom, and this channel\u2019s level up the side. ' : '') + 'Each ring is a setting: drag it, or focus it and use the arrow keys.' }, g.svg),
     [0, -20, -40, -60].map(function (m) { var q = m - REF; return h('g', { key: m }, h('line', { className: 'grid', x1: 0, y1: Y(q), x2: W, y2: Y(q) }), h('line', { className: 'grid', x1: X(q), y1: 0, x2: X(q), y2: Hh }), h('text', { className: 'lbl', x: 4, y: Y(q) - 3 }, String(m).replace('-', '\u2212'))); }),
     h('polygon', { className: 'dyf' + (B.on ? ' on' : ''), points: line.join(' ') + ' ' + W + ',' + Hh + ' 0,' + Hh }), h('polyline', { className: 'dyl' + (B.on ? ' on' : ''), points: line.join(' ') }),
     pts.map(function (q) {
@@ -2717,7 +2762,8 @@ function DynGraph(p) {
 }
 /* Input meter, graph, reduction and output meter, side by side. */
 function DynRow(p) {
-  return h('div', { className: 'dyr' }, h(StageVu, { id: p.c.id, at: p.block === 'gate' ? 'tube' : 'eq', lo: -72, marks: true, name: 'Level going in' }), h(DynGraph, { c: p.c, block: p.block }), h(GrBar, { id: p.c.id, block: p.block, span: 60 }), h(StageVu, { id: p.c.id, at: p.block === 'gate' ? 'gate' : 'comp', lo: -72, marks: p.block === 'gate', flip: true, name: 'Level coming out' }));
+  var duck = p.block === 'comp' && isDuck(p.c), wide = p.block === 'gate' || duck;   /* the ducker shows the side chain's level: that is what its threshold is set against */
+  return h('div', { className: 'dyr' }, h(StageVu, { id: p.c.id, at: duck ? 'key' : p.block === 'gate' ? 'tube' : 'eq', lo: -72, marks: true, name: duck ? 'Side chain level' : 'Level going in' }), h(DynGraph, { c: p.c, block: p.block }), h(GrBar, { id: p.c.id, block: p.block, span: 60 }), h(StageVu, { id: p.c.id, at: p.block === 'gate' ? 'gate' : 'comp', lo: -72, marks: wide, flip: true, name: 'Level coming out' }));
 }
 function GateState(p) { useMeters(); var c = C(p.id), st = lv(p.id); var open = !c.gate.on || st.gate !== false;
   /* Plain text, not a live region: it follows the meters and can change many times a second with drums. */
@@ -2728,7 +2774,7 @@ function SideChain(p) {
   var c = p.c, b = c[p.block], id = c.id, FN = { off: 'Off', hpf: 'HPF', bpf: 'BPF', lpf: 'LPF' };
   var list = [['self', 'Self Keyed']].concat(KEYSRC.filter(function (k) { return k !== id; }).map(function (k) { return [k, C(k).short + ' ' + C(k).name]; }));
   return h(Card, { title: 'Side Chain', className: 'sch' },
-    h(Sel, { label: 'Key source', value: b.sc, options: list, onChange: function (v) { b.sc = v; emit((p.block === 'gate' ? 'Gate' : 'Compressor') + ' on ' + c.name + (v === 'self' ? ' is self keyed.' : ' is keyed from ' + C(v).name + '.')); } }),
+    h(Sel, { label: 'Key source', value: b.sc, options: list, onChange: function (v) { b.sc = v; emit((p.block === 'gate' ? 'Gate' : isDuck(c) ? 'Ducker' : 'Compressor') + ' on ' + c.name + (v === 'self' ? ' is self keyed.' : ' is keyed from ' + C(v).name + '.')); } }),
     h(Key, { onClick: function () { var L = ['off', 'hpf', 'bpf', 'lpf']; b.scf = L[(L.indexOf(b.scf) + 1) % 4]; if (KEYR[b.scf]) b.scfreq = clamp(b.scfreq, KEYR[b.scf][0], KEYR[b.scf][1]); emit('Key filter: ' + FN[b.scf] + '.'); }, aria: 'Filter ' + FN[b.scf] + ': key filter. Press to change' }, h('span', { className: 'stack' }, h('span', { className: 'cap' }, 'Filter'), ' ', FN[b.scf])),
     b.scf !== 'off' ? h(ParamBtn, { label: 'Freq', d: P(id, p.block + '.scfreq', 'Key filter Freq', KEYR[b.scf][0], KEYR[b.scf][1], 0, hz, true) }) : h('span', { className: 'cap', 'aria-hidden': 'true' }, 'Freq'));
 }
@@ -2769,7 +2815,26 @@ function CompPanel(p) {
     h('div', { className: 'bar' }, h('span', { className: 'np' }, cm.name), h(GrNeedle, { id: id })),
     h('div', { className: 'kn' }, knob(COMPP.thr(id)), cm.ratios || cm.opto ? null : knob(COMPP.ratio(id)), cm.atts || cm.opto ? null : knob(P(id, 'comp.att', 'Attack', 0.03, 300, 0, msTxt, true)), cm.rels || cm.opto ? null : knob(P(id, 'comp.rel', 'Release', 50, 2000, 0, msTxt, true)), knob(COMPP.gain(id), 'Make-up')), steps);
 }
+function DuckState(p) {
+  useMeters(); var c = C(p.id), cp = c.comp, who = cp.sc === 'self' ? 'its own signal' : C(cp.sc).name, g = reduction(p.id, 'comp');
+  /* Plain text, not a live region, like the gate's: it can change many times a second. */
+  return h('p', { className: 'qs-hint' }, h('strong', null, !cp.on ? 'Ducker out: signal passes.' : !Engine.on ? 'Start sound to hear it work.' : g > 0.5 ? '\u25CF Ducking: ' + c.name + ' is ' + g.toFixed(0) + ' dB down, because of ' + who + '.' : '\u25CB Not ducking: ' + who + ' is below the threshold.'),
+    cp.sc === 'self' ? ' Choose the channel that should do the ducking as the Key source.' : null);
+}
+/* Ducker mode, recalled from the Compressor Library. The controls follow Allen & Heath's description for their SQ desks; the layout is this simulator's own, after the gate's. */
+function DuckBody(c) {
+  var id = c.id;
+  return [h('div', { key: 'g', className: 'dyn gt' }, h(SideChain, { c: c, block: 'comp' }),
+      h('div', { className: 'dcol a-tim' }, h(ParamBtn, { d: P(id, 'comp.att', 'Attack', 0.05, 300, 0, msTxt, true) }), h(ParamBtn, { d: P(id, 'comp.hold', 'Hold', 10, 5000, 0, msTxt, true) }), h(ParamBtn, { d: P(id, 'comp.rel', 'Release', 10, 1000, 0, msTxt, true) })),
+      h(DynRow, { c: c, block: 'comp' }),
+      h('div', { className: 'dcol a-set' }, h('strong', { className: 'exl' }, 'DUCKER'), h(ParamBtn, { d: DUCKP.thr(id) }), h(ParamBtn, { d: DUCKP.depth(id) }),
+        h(Key, { small: true, onClick: function () { openLib('Compressor Library open: recall Standard compressor to go back.'); } }, 'Library\u2026'),
+        h(InKey, { on: c.comp.on, name: 'ducker', onClick: function () { inKey('comp'); } }))),
+    h(DuckState, { key: 's', id: id }),
+    h('p', { key: 'n', className: 'qs-hint' }, 'A ducker turns this channel down while another one is loud: background music under an announcement, or keys under a singer. Choose that other channel as the Key source, set Threshold a little below its level, and set Depth for how far this one drops. Hold and Release decide how soon, and how smoothly, it comes back. ' + KEYNOTE)];
+}
 function CompBody(c) {
+  if (isDuck(c)) return DuckBody(c);
   var cp = c.comp, id = c.id, cm = compModel(cp), want = COMPM[cp.model] || COMPM.std, std = cm === COMPM.std;
   return [h('div', { key: 'g', className: 'dyn cm' + (std ? '' : ' pnl1') }, h(SideChain, { c: c, block: 'comp' }),
       std ? h('div', { className: 'dcol a-tim' },
@@ -3260,7 +3325,8 @@ var LIBF = {
     ['Vocal presence', peqOf([['shelf', 120, -2, 1], ['bell', 350, -2, 1], ['bell', 3200, 3, 1], ['shelf', 10000, 2, 1]])],
     ['Kick punch', peqOf([['shelf', 60, 3, 1], ['bell', 380, -5, 1.5], ['bell', 3500, 4, 1], ['shelf', 9000, -2, 1]])],
     ['Acoustic guitar', peqOf([['shelf', 100, -3, 1], ['bell', 220, -2, 1], ['bell', 2500, 2, 1], ['shelf', 9000, 3, 1]])]],
-  comp: [['Standard compressor', Object.assign(compDefault(), { on: true })], ['Smooth vocal', Object.assign(compDefault(), { on: true, thr: -18, ratio: 3, att: 10, rel: 150, gain: 3 })],
+  comp: [['Standard compressor', Object.assign(compDefault(), { on: true })], ['Ducker Mode', Object.assign(compDefault(), { on: true, model: 'duck', thr: -36, depth: 20, att: 10, hold: 500, rel: 500 })],
+    ['Smooth vocal', Object.assign(compDefault(), { on: true, thr: -18, ratio: 3, att: 10, rel: 150, gain: 3 })],
     ['FET limiter, vintage', Object.assign(compDefault(), { on: true, model: 'fet', thr: -14, ratio: 4, att: 0.4, rel: 150, gain: 3 })],
     ['FET limiter, modern', Object.assign(compDefault(), { on: true, model: 'fetm', thr: -14, ratio: 4, att: 0.4, rel: 150, gain: 3 })],
     ['VCA RMS compressor, tight', Object.assign(compDefault(), { on: true, model: 'vcat', thr: -16, ratio: 4, att: 5, rel: 120, gain: 3 })],
@@ -4988,7 +5054,7 @@ function meterCell(id, small, lab) {
   var c = C(id); if (!c) return null;
   var st = lv(id), d = clamp(st.db + REF, -40, 10), silent = st.db < -100, hasC = !!c.comp, hasG = !!c.gate;
   var comp = hasC && c.comp.on, gr = clamp(-(st.gr || 0), 0, 30), gate = hasG && c.gate.on && Engine.audible(id), shut = gate && st.gate === false, pk = peaking(id);
-  var txt = (silent ? 'no signal' : mdb(st.db) + ' dB') + (comp ? ', compressor in, ' + f1(gr) + ' dB reduction' : '') + (gate ? (shut ? ', gate closed' : ', gate open') : '') + (pk ? ', peaking' : '');
+  var txt = (silent ? 'no signal' : mdb(st.db) + ' dB') + (comp ? ', ' + compWord(c) + ' in, ' + f1(gr) + ' dB reduction' : '') + (gate ? (shut ? ', gate closed' : ', gate open') : '') + (pk ? ', peaking' : '');
   return h('div', { key: id, className: 'mtc' + (small ? ' sm' : '') + ' ty-' + typeCol(c), role: 'meter', 'aria-label': c.name, 'aria-valuemin': -40, 'aria-valuemax': 10, 'aria-valuenow': Math.round(d), 'aria-valuetext': txt },
     h('span', { className: 'mtn', 'aria-hidden': 'true', title: c.name }, lab || (small ? meterNum(c) : c.short)),
     h('span', { className: 'mts', 'aria-hidden': 'true' }, h(LevelBar, { db: st.db, pk: pk }),
@@ -5994,7 +6060,7 @@ function deskSummary() {
     if (c.hpf) b.push(c.hpf.on ? 'high-pass filter at ' + hz(c.hpf.f) : 'high-pass filter out');
     if (c.gate) b.push((c.gate.type === 'exp' ? 'expander ' : 'gate ') + (c.gate.on ? 'in' : 'out'));
     if (c.peq) b.push('EQ ' + (c.peq.on ? 'in' : 'out'));
-    if (c.comp) b.push('compressor ' + (c.comp.on ? 'in' : 'out'));
+    if (c.comp) b.push(compWord(c) + ' ' + (c.comp.on ? 'in' : 'out'));
     out.push('Selected: ' + c.name + (c.mute ? ', muted' : effMuted(c) ? ', muted by a ' + (dcaMuted(c) ? 'DCA' : 'mute group') : '') + '. ' + b.join(', ') + '.');
   } else out.push('No channel is selected.');
   var mu = all.filter(function (k) { return C(k).kind !== 'dca' && effMuted(C(k)); });
@@ -6380,6 +6446,15 @@ function toggle3D() {
   V3.open = !V3.open; emit(V3.open ? '3D view open.' : '3D view closed.');
   setTimeout(function () { var t = document.getElementById(V3.open ? 'qs-3d-t' : 'qs-3d-btn'); if (t) t.focus(); }, 0);
 }
+/* The jump bar's places, in page order. */
+var JUMPS = [['Knobs', '.qs-ctrl', 'the channel\u2019s knobs'], ['Screen', '.qs-screen', 'the touchscreen'], ['Mixes', '.qs-mixcol', 'the mix keys'], ['Faders', '.qs-strips', 'the fader strips']];
+function JumpBar() {
+  return h('nav', { className: 'qs-jump', 'aria-label': 'Jump to a part of the desk' }, JUMPS.map(function (j) {
+    return h('button', { key: j[0], type: 'button', className: 'qk', 'aria-label': j[0] + ': jump to ' + j[2], onClick: function () {
+      var t = document.querySelector(j[1]); if (!t) return; if (!t.hasAttribute('tabindex')) t.setAttribute('tabindex', '-1');
+      t.focus({ preventScroll: true }); t.scrollIntoView({ block: 'start' }); } }, j[0]);
+  }));
+}
 function App() {
   useModel(); useLessons();
   return h('div', { className: 'qs' + (L.open ? ' has-les' : '') + (L.open && L.cert ? ' cert-open' : ''), style: { '--qs-led': M.surf.ledB / 100 } },
@@ -6407,6 +6482,7 @@ function App() {
       h(MixColumn),
       h('div', { id: 'qs-strips' }, h(Strips),
         h('p', { className: 'qs-hint qs-lv' }, h('b', null, 'Meters show level, on Allen & Heath\u2019s scale. '), '0 is a healthy working level (\u221218 dBFS). Pk lights 3 dB before the digital ceiling, 0 dBFS, which is +18 here. ', h('b', null, 'Faders show gain, in dB. '), '0 leaves the level as it is, so a fader can go above 0.'))),
+    h(JumpBar),
     h('p', { className: 'qs-foot' }, 'Counts, routing rules and parameter ranges come from the online Qu user guide (firmware 1.2) and the Qu-5 / Qu-5D technical datasheet (issue 1): 32 mono and 3 stereo inputs, 12 mixes, 4 FX sends, 6 FX returns, 4 matrices, 8 DCAs, 8 mute groups, 8 soft keys, 16 + 1 faders on 4 layers; preamp 0 to +60 dB in 1 dB steps, trim \u00B124 dB, HPF 20 Hz\u20132 kHz at 12, 18 or 24 dB/oct, gate, compressor and PEQ ranges, input delay up to 341 ms and mix delay up to 682 ms, 96 kHz, peak at \u22123 dBFS. The panel follows the guide and photographs of the desk; exact sizes, the default strip layout and Tube Stage mode names are illustrative; meters and thresholds use the desk\u2019s own scale (0 dB is \u221218 dBFS, Pk is \u22123 dBFS). FX types, scene filters and meter scales follow the guide and datasheet; FX parameter sets and ranges, preset names, the meter source choices for mixes, and the sound of each effect are illustrative (simple browser models, not the desk\u2019s algorithms). Allen & Heath and Qu are trademarks of their owner.'));
 }
 ReactDOM.createRoot(document.getElementById('root')).render(h(App));
