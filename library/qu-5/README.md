@@ -21,6 +21,7 @@ Sound starts only when a person presses **Start sound**. A band plays into input
   - Gate: threshold, depth, attack, hold and release, a side chain, and a live open or closed readout.
   - EQ: the HPF (20 Hz–2 kHz at 12, 18 or 24 dB/oct) and a 4-band PEQ. LF can be Shelf, Bell or HPF; HF can be Shelf, Bell or LPF. The graph has a draggable point for each band and the HPF, and an optional RTA.
   - Compressor: RMS or Peak, hard or soft knee, threshold, ratio, attack, release, gain, a side chain, and the parallel path with dry and wet levels in dB. On the gate and compressor graphs, each ring is a setting you can drag. An add-on compressor has a front panel of its own, drawn for this simulator.
+  - Ducker mode: recall **Ducker Mode** from the Compressor Library on any input or mix, then choose the Key source. While that channel is over the threshold, this one drops by the depth. Attack, Hold and Release set how it goes down and comes back. The left meter shows the side chain's level, and a line of text says when it is ducking and because of which channel.
   - Delay: up to 341 ms on inputs and 682 ms on mixes, shown in ms, m, ft or samples, with a temperature in °C or °F and an In key.
 
   A touchscreen rotary edits whichever value you touch.
@@ -169,6 +170,8 @@ The desk is drawn from above, in the order shown in the user guide and photograp
 
 - **Top panel, left to right.** PREAMP, HPF, GATE and COMP over the four-band PEQ; soft keys 1 to 6 and PAN; the touchscreen; then LIBRARY, the main meter, TALK and the touchscreen rotary.
 - **All 16 strips in view.** On a screen 1280 px wide or more, all 16 faders and the mix fader fit side by side, as on the desk. Below about 1700 px the strips narrow, and names may take two lines. Fader caps and keys stay at least 44 px. On smaller screens the row scrolls sideways.
+- **On a phone or tablet.** Up to 950 px wide, a bar along the bottom jumps between the knobs, the touchscreen, the mix keys and the faders. It steps aside for the adjust bar and the lessons. Boxes and drop-downs use 16 px text, because an iPhone zooms the whole page when it focuses smaller text. If a call, a locked screen or another app pauses the sound, the page says so and a tap brings it back. On an iPhone, the page asks to play as media, so the silent switch shouldn't mute it.
+- **In a background tab.** The band is planned further ahead, and notes missed while the tab slept are skipped instead of played all at once.
 - **Faders.** VIEW, the hold keys, GEQ FADER FLIP and layers A to D are on the left. Then come 16 strips in groups of four, and the mix strip with LR at the top. Each strip runs display, MUTE, SEL, PAFL, lights, fader.
 - **Right-hand edge.** Phones, FX 1 to 4, Mix 1 to 6, Mix 7 to 12, and soft keys 7 and 8.
 - **Keys.** Each has its name printed above it. The shape follows the desk (square, oval or round). A lit key fills its light as well as changing color.
@@ -243,7 +246,7 @@ These figures are verified against the user guide or the datasheet:
 - Delay units, 96 kHz and the −20 to +40 °C temperature range.
 - From the datasheet: preamp 0 to +60 dB in 1 dB steps; HPF 20 Hz–2 kHz at 12, 18 or 24 dB/oct; gate threshold −72 to +18 dBu, depth 0–60 dB, attack 50 µs–300 ms, hold 10 ms–5 s, release 10 ms–1 s; PEQ 20 Hz–20 kHz, ±15 dB, width 1.5 to 1/9 octave; compressor threshold −46 to +18 dBu, attack 30 µs–300 ms, release 50 ms–2 s, makeup up to +18 dB; parallel dry and wet −∞ to 0 dB; input delay up to 341 ms and mix delay up to 682 ms; 8 soft keys; a dual 12-segment main meter that follows PAFL; a GEQ with 28 constant third-octave bands from 31 Hz to 16 kHz; FBA cut 0 to 18 dB, with filters from Q 6 to Q 640 set by hand and Q 18 to 116 when automatic; gate and compressor side chain filters (HPF 20 Hz–5 kHz, BPF 120 Hz–10 kHz with a Q of 1, LPF 120 Hz–20 kHz); AMM priority ±15 dB and its 250 Hz to 5 kHz listening range; PFL trim 0 to −24 dB and PAFL delay up to 682 ms; and the talkback HPF, 20 Hz to 20 kHz at 12 dB/oct.
 
-Not simulated: the compressor's Ducker mode, which issue 1 of the datasheet lists and the firmware 1.2 guide doesn't describe; MIDI strips; and the remote apps.
+Not simulated: MIDI strips and the remote apps.
 
 These are illustrative, because neither document states them, or the browser cannot match them:
 
@@ -269,6 +272,7 @@ These are illustrative, because neither document states them, or the browser can
 - Phase 5a: how every add-on model sounds is illustrative, built from the add-on descriptions and general engineering practice, not measured from the desk: the ratio, attack and release steps, the saturation amounts, the classic VCA's low-mid lift, the optical and Auto release timing, and the GEQ models' Q curves. The Tube Stage has the desk's 6 mode names, but how much drive each one adds is this simulator's own. So is how Auto Gain works: it turns the preamp down 1 to 6 dB at a time while the input is within 3 dB of clipping, and never turns it back up. The panels of the add-on compressors and GEQs are drawn for this simulator, not copied.
 - Phase 6: the ranges that count as fixed (the gain within about −14 to +8 dB of the starting kick gain, the keys between −20 and +3 dB, a send between −20 and +8 dB, a high-pass filter of 70 to 200 Hz), the time limits and the point values are teaching choices, not rules from the guide.
 - Phase 5b: the FX add-ons are simple Web Audio sketches of each kind of effect, not the desk's algorithms. Their controls follow the guide's pictures; ranges the guide doesn't print, and the preset names, are the simulator's own. The multiband crossovers add back up flat within about half a dB. The dynamic EQ, the de-esser and the subharmonic synth's pitch tracking run at control rate (every 15–25 ms), so they react more slowly than the desk.
+- The Ducker. The datasheet lists Ducker mode for input and mix compressors, but neither it nor the firmware 1.2 guide says what its controls are. They follow Allen & Heath's published description for its SQ mixers: recalled from the Compressor Library, driven by the side chain, threshold −72 to +18, depth 0–60 dB, attack 50 µs–300 ms, hold 10 ms–5 s, release 10 ms–1 s. The page layout, the graph and the starting values (threshold −18, depth 20 dB, 10 ms, 500 ms, 500 ms) are this simulator's own.
 - A compressor keyed from another channel, or through a key filter, runs at control rate (every 8 ms) in the browser, so its fastest attacks are slower than on the desk. Only inputs 1–12 carry sound, so only they are offered as key sources.
 
 ## Do and Don't
